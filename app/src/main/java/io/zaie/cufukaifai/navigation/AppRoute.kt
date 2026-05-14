@@ -13,11 +13,13 @@ sealed interface CufukaifaiNavKey : NavKey
 @Serializable
 data object Welcome : CufukaifaiNavKey
 
-@Serializable
-data object Onboarding : CufukaifaiNavKey
-
+// fromOnboarding = true  → lepas onboarding selesai, terus ke Dashboard
+// fromOnboarding = false → dari Welcome > Log Masuk, terus ke Dashboard
 @Serializable
 data class Login(val fromOnboarding: Boolean = false) : CufukaifaiNavKey
+
+@Serializable
+data object Onboarding : CufukaifaiNavKey
 
 @Serializable
 data object UploadSlip : CufukaifaiNavKey

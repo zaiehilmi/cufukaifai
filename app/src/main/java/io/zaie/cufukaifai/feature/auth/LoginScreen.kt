@@ -26,7 +26,7 @@ fun LoginScreen(
     var supabaseUrl by rememberSaveable { mutableStateOf("") }
     var anonKey by rememberSaveable { mutableStateOf("") }
 
-    val isFormValid = supabaseUrl.isNotBlank() && anonKey.isNotBlank()
+    supabaseUrl.isNotBlank() && anonKey.isNotBlank()
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -121,7 +121,7 @@ fun LoginScreen(
                     // TODO: simpan ke DataStore, init Supabase client
                     onLoginSuccess()
                 },
-                enabled = isFormValid,
+//                enabled = isFormValid,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 32.dp),

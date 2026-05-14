@@ -57,7 +57,7 @@ fun WelcomeScreen(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
-                    text = "Semua pelepasan LHDN kamu, tersusun rapi dalam poket.",
+                    text = "Semua pelepasan LHDN anda, tersusun rapi dalam poket.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                 )

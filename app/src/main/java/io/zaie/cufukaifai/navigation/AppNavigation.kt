@@ -7,6 +7,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.zaie.cufukaifai.feature.auth.LoginScreen
+import io.zaie.cufukaifai.feature.dashboard.DashboardScreen
 import io.zaie.cufukaifai.feature.onboarding.OnboardingScreen
 import io.zaie.cufukaifai.feature.welcome.WelcomeScreen
 
@@ -17,9 +18,6 @@ fun CufukaifaiNavHost() {
     NavDisplay(
         backStack = backStack,
         onBack = { backStack.removeLastOrNull() },
-        // Decorators penting — jangan skip
-        // rememberSaveableStateHolderNavEntryDecorator → simpan state across recomposition
-        // rememberViewModelStoreNavEntryDecorator → scope ViewModel kepada setiap entry
         entryDecorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
             rememberViewModelStoreNavEntryDecorator(),
@@ -36,8 +34,7 @@ fun CufukaifaiNavHost() {
             entry<Onboarding> {
                 OnboardingScreen(
                     onOnboardingComplete = {
-                        backStack.clear()
-                        backStack.add(Dashboard)
+                        backStack.add(Login(fromOnboarding = true))
                     },
                     onNavigateToUploadSlip = {
                         backStack.add(UploadSlip)
@@ -45,23 +42,23 @@ fun CufukaifaiNavHost() {
                 )
             }
 
-            entry<Login> {
-                LoginScreen(
-                    onBack = { backStack.removeLastOrNull() },
-                    onLoginSuccess = {
-                        // TODO: gi dashboard
-                        backStack.clear()
-                        backStack.add(Dashboard)
-                    }
-                )
-            }
-
             entry<UploadSlip> {
                 // UploadSlipScreen() — buat kemudian
             }
 
+            entry<Login> {
+                LoginScreen(
+                    onBack = { backStack.removeLastOrNull() },
+                    onLoginSuccess = {
+                        // Bersihkan semua history — user tak boleh back ke welcome/onboarding
+                        backStack.clear()
+                        backStack.add(Dashboard)
+                    },
+                )
+            }
+
             entry<Dashboard> {
-                // DashboardScreen() — buat kemudian
+                DashboardScreen()
             }
         },
     )
