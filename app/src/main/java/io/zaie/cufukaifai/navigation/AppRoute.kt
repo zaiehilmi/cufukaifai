@@ -22,7 +22,10 @@ data class Login(val fromOnboarding: Boolean = false) : CufukaifaiNavKey
 data object Onboarding : CufukaifaiNavKey
 
 @Serializable
-data object UploadSlip : CufukaifaiNavKey
+data class MuatnaikSlip(val fromOnboarding: Boolean = false) : CufukaifaiNavKey
+
+@Serializable
+data class MuatnaikSlipPreview(val fromOnboarding: Boolean = false) : CufukaifaiNavKey
 
 @Serializable
 data object Dashboard : CufukaifaiNavKey  // buat kemudian

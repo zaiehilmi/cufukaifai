@@ -1,6 +1,7 @@
 package io.zaie.cufukaifai.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -8,6 +9,9 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.zaie.cufukaifai.feature.auth.LoginScreen
 import io.zaie.cufukaifai.feature.dashboard.DashboardScreen
+import io.zaie.cufukaifai.feature.muatnaikSlip.MuatnaikSlipPreviewScreen
+import io.zaie.cufukaifai.feature.muatnaikSlip.MuatnaikSlipScreen
+import io.zaie.cufukaifai.feature.muatnaikSlip.MuatnaikSlipViewModel
 import io.zaie.cufukaifai.feature.onboarding.OnboardingScreen
 import io.zaie.cufukaifai.feature.welcome.WelcomeScreen
 
@@ -24,6 +28,10 @@ fun CufukaifaiNavHost() {
         ),
         entryProvider = entryProvider {
 
+            // Flow 1: Welcome → Onboarding → UploadSlip → SlipPreview → Login → Dashboard
+            // Flow 2: Welcome → Login → Dashboard
+            // Flow 3: Dashboard → Profil → UploadSlip → SlipPreview → back ke Profil
+
             entry<Welcome> {
                 WelcomeScreen(
                     onGetStarted = { backStack.add(Onboarding) },
@@ -37,20 +45,49 @@ fun CufukaifaiNavHost() {
                         backStack.add(Login(fromOnboarding = true))
                     },
                     onNavigateToUploadSlip = {
-                        backStack.add(UploadSlip)
+                        backStack.add(MuatnaikSlip(fromOnboarding = true))
                     },
                 )
             }
 
-            entry<UploadSlip> {
-                // UploadSlipScreen() — buat kemudian
+            entry<MuatnaikSlip> { key ->
+                // ViewModel dikongsi antara UploadSlip dan SlipPreview
+                // supaya data tak hilang masa navigate ke preview
+                val uploadVm: MuatnaikSlipViewModel = viewModel()
+                MuatnaikSlipScreen(
+                    fromOnboarding = key.fromOnboarding,
+                    onBack = { backStack.removeLastOrNull() },
+                    onNavigateToPreview = {
+                        backStack.add(MuatnaikSlipPreview(fromOnboarding = key.fromOnboarding))
+                    },
+                    viewModel = uploadVm,
+                )
+            }
+
+            entry<MuatnaikSlipPreview> { key ->
+                // Ambil ViewModel yang sama dari parent entry UploadSlip
+                val uploadVm: MuatnaikSlipViewModel = viewModel()
+                MuatnaikSlipPreviewScreen(
+                    onBack = { backStack.removeLastOrNull() },
+                    onSaveSuccess = {
+                        if (key.fromOnboarding) {
+                            // Clear sampai Onboarding, terus ke Login
+                            backStack.clear()
+                            backStack.add(Login(fromOnboarding = true))
+                        } else {
+                            // Dari Profile — pop balik ke Profile
+                            backStack.removeLastOrNull() // pop SlipPreview
+                            backStack.removeLastOrNull() // pop UploadSlip
+                        }
+                    },
+                    viewModel = uploadVm,
+                )
             }
 
             entry<Login> {
                 LoginScreen(
                     onBack = { backStack.removeLastOrNull() },
                     onLoginSuccess = {
-                        // Bersihkan semua history — user tak boleh back ke welcome/onboarding
                         backStack.clear()
                         backStack.add(Dashboard)
                     },
