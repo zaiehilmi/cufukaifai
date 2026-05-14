@@ -13,6 +13,9 @@ import io.zaie.cufukaifai.feature.muatnaikSlip.MuatnaikSlipPreviewScreen
 import io.zaie.cufukaifai.feature.muatnaikSlip.MuatnaikSlipScreen
 import io.zaie.cufukaifai.feature.muatnaikSlip.MuatnaikSlipViewModel
 import io.zaie.cufukaifai.feature.onboarding.OnboardingScreen
+import io.zaie.cufukaifai.feature.profil.KemaskiniProfilScreen
+import io.zaie.cufukaifai.feature.profil.ProfilScreen
+import io.zaie.cufukaifai.feature.profil.SenaraiSlipScreen
 import io.zaie.cufukaifai.feature.welcome.WelcomeScreen
 
 @Composable
@@ -95,7 +98,32 @@ fun CufukaifaiNavHost() {
             }
 
             entry<Dashboard> {
-                DashboardScreen()
+                DashboardScreen(
+                    onNavigateToProfil = { backStack.add(Profil) },
+                    onNavigateToPelepasan = { /* buat kemudian */ },
+                )
+            }
+
+            entry<Profil> {
+                ProfilScreen(
+                    onNavigateToEditProfil = { backStack.add(KemaskiniProfil) },
+                    onNavigateToSenaraiSlip = { backStack.add(SenaraiSlip) },
+                )
+            }
+
+            entry<KemaskiniProfil> {
+                KemaskiniProfilScreen(
+                    onBack = { backStack.removeLastOrNull() },
+                )
+            }
+
+            entry<SenaraiSlip> {
+                SenaraiSlipScreen(
+                    onBack = { backStack.removeLastOrNull() },
+                    onTambahSlip = {
+                        backStack.add(MuatnaikSlip(fromOnboarding = false))
+                    },
+                )
             }
         },
     )

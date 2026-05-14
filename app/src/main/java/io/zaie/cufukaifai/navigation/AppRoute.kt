@@ -13,19 +13,30 @@ sealed interface CufukaifaiNavKey : NavKey
 @Serializable
 data object Welcome : CufukaifaiNavKey
 
-// fromOnboarding = true  → lepas onboarding selesai, terus ke Dashboard
-// fromOnboarding = false → dari Welcome > Log Masuk, terus ke Dashboard
 @Serializable
 data class Login(val fromOnboarding: Boolean = false) : CufukaifaiNavKey
 
 @Serializable
 data object Onboarding : CufukaifaiNavKey
 
+// fromOnboarding = true  → lepas preview, terus ke Login
+// fromOnboarding = false → lepas preview, back ke Profile
 @Serializable
 data class MuatnaikSlip(val fromOnboarding: Boolean = false) : CufukaifaiNavKey
 
+// SlipPreview perlu tahu sama ada dari onboarding atau profile
+// supaya onSaveSuccess route ke tempat yang betul
 @Serializable
 data class MuatnaikSlipPreview(val fromOnboarding: Boolean = false) : CufukaifaiNavKey
 
 @Serializable
-data object Dashboard : CufukaifaiNavKey  // buat kemudian
+data object Dashboard : CufukaifaiNavKey
+
+@Serializable
+data object Profil : CufukaifaiNavKey
+
+@Serializable
+data object KemaskiniProfil : CufukaifaiNavKey
+
+@Serializable
+data object SenaraiSlip : CufukaifaiNavKey

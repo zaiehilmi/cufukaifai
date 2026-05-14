@@ -1,6 +1,5 @@
 package io.zaie.cufukaifai.feature.dashboard
 
-
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -32,6 +31,8 @@ import io.zaie.cufukaifai.navigation.PillNavDestination
 
 @Composable
 fun DashboardScreen(
+    onNavigateToProfil: () -> Unit = {},
+    onNavigateToPelepasan: () -> Unit = {},
     viewModel: DashboardViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -143,7 +144,14 @@ fun DashboardScreen(
             // ── Floating pill nav ── (overlay kat bawah)
             FloatingPillNav(
                 selected = selectedNav,
-                onSelect = { selectedNav = it },
+                onSelect = { destination ->
+                    selectedNav = destination
+                    when (destination) {
+                        PillNavDestination.PROFIL -> onNavigateToProfil()
+                        PillNavDestination.PELEPASAN -> onNavigateToPelepasan()
+                        PillNavDestination.DASHBOARD -> Unit
+                    }
+                },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth(),
