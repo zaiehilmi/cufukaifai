@@ -1,0 +1,26 @@
+package io.zaie.cufukaifai.navigation
+
+import androidx.navigation3.runtime.NavKey
+import kotlinx.serialization.Serializable
+
+// ── Routes ──
+// Setiap destination implement NavKey + @Serializable
+// Type-safe: argument terus letak dalam data class, bukan string route
+
+@Serializable
+sealed interface CufukaifaiNavKey : NavKey
+
+@Serializable
+data object Welcome : CufukaifaiNavKey
+
+@Serializable
+data object Onboarding : CufukaifaiNavKey
+
+@Serializable
+data class Login(val fromOnboarding: Boolean = false) : CufukaifaiNavKey
+
+@Serializable
+data object UploadSlip : CufukaifaiNavKey
+
+@Serializable
+data object Dashboard : CufukaifaiNavKey  // buat kemudian
