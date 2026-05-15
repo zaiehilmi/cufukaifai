@@ -15,16 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.ui.icons.FeatherChevronLeft
-import java.text.NumberFormat
-import java.util.Locale
-
-private fun formatRM(value: String): String {
-    val amount = value.toDoubleOrNull() ?: return "RM 0.00"
-    val format = NumberFormat.getNumberInstance(Locale("ms", "MY"))
-    format.minimumFractionDigits = 2
-    format.maximumFractionDigits = 2
-    return "RM ${format.format(amount)}"
-}
+import io.zaie.cufukaifai.util.formatRM
 
 @Composable
 fun MuatnaikSlipPreviewScreen(
@@ -121,20 +112,20 @@ fun MuatnaikSlipPreviewScreen(
                     // Nilai gaji
                     PreviewRow(
                         label = "Gaji Kasar",
-                        value = formatRM(uiState.gajiKasar),
+                        value = uiState.gajiKasar.formatRM(),
                         isHighlight = true,
                     )
                     PreviewRow(
                         label = "KWSP",
-                        value = formatRM(uiState.kwsp),
+                        value = uiState.kwsp.formatRM(),
                     )
                     PreviewRow(
                         label = "SOCSO & EIS",
-                        value = formatRM(uiState.socsoEis),
+                        value = uiState.socsoEis.formatRM(),
                     )
                     PreviewRow(
                         label = "PCB",
-                        value = formatRM(uiState.pcb),
+                        value = uiState.pcb.formatRM(),
                     )
 
                     // Gaji bersih (auto-kira)
@@ -151,7 +142,7 @@ fun MuatnaikSlipPreviewScreen(
 
                     PreviewRow(
                         label = "Anggaran Gaji Bersih",
-                        value = formatRM(gajiBersih.toString()),
+                        value = gajiBersih.toString().formatRM(),
                         isHighlight = true,
                     )
 
