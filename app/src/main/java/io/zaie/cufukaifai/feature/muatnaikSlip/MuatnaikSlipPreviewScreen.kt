@@ -1,6 +1,5 @@
 package io.zaie.cufukaifai.feature.muatnaikSlip
 
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -14,6 +13,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.zaie.cufukaifai.feature.muatnaikSlip.components.PreviewRow
 import io.zaie.cufukaifai.ui.icons.FeatherChevronLeft
 import io.zaie.cufukaifai.util.formatRM
 
@@ -207,32 +207,3 @@ fun MuatnaikSlipPreviewScreen(
     }
 }
 
-@Composable
-private fun PreviewRow(
-    label: String,
-    value: String,
-    isHighlight: Boolean = false,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 3.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-            modifier = Modifier.weight(1f),
-        )
-        Text(
-            text = value,
-            style = if (isHighlight) MaterialTheme.typography.bodyMedium
-            else MaterialTheme.typography.bodySmall,
-            fontWeight = if (isHighlight) FontWeight.SemiBold else FontWeight.Normal,
-            color = if (isHighlight) MaterialTheme.colorScheme.onSurface
-            else MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
