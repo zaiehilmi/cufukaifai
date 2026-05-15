@@ -24,8 +24,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.zaie.cufukaifai.feature.dashboard.components.DeadlineBanner
 import io.zaie.cufukaifai.feature.dashboard.components.KesimpulanPelepasanCard
+import io.zaie.cufukaifai.feature.dashboard.components.PelepasanGroupSection
 import io.zaie.cufukaifai.feature.dashboard.components.PilihTahunBar
-import io.zaie.cufukaifai.feature.dashboard.components.ReliefGroupSection
 import io.zaie.cufukaifai.navigation.FloatingPillNav
 import io.zaie.cufukaifai.navigation.PillNavDestination
 
@@ -33,6 +33,7 @@ import io.zaie.cufukaifai.navigation.PillNavDestination
 fun DashboardScreen(
     onNavigateToProfil: () -> Unit = {},
     onNavigateToPelepasan: () -> Unit = {},
+    onTapKategori: (String) -> Unit = {},
     viewModel: DashboardViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -134,9 +135,10 @@ fun DashboardScreen(
                     items = uiState.reliefGroups,
                     key = { it.nama },
                 ) { group ->
-                    ReliefGroupSection(
+                    PelepasanGroupSection(
                         group = group,
                         onToggle = { viewModel.toggleGroup(group.nama) },
+                        onTapItem = { item -> onTapKategori(item.id) },
                     )
                 }
             }

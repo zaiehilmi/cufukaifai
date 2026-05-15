@@ -29,10 +29,11 @@ import io.zaie.cufukaifai.ui.icons.FeatherChevronDown
 import io.zaie.cufukaifai.util.formatRM
 
 @Composable
-fun ReliefGroupSection(
+fun PelepasanGroupSection(
     group: ReliefGroup,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
+    onTapItem: (ReliefItem) -> Unit = {},
 ) {
     val rotationAngle by animateFloatAsState(
         targetValue = if (group.isExpanded) 180f else 0f,
@@ -129,7 +130,10 @@ fun ReliefGroupSection(
                     .background(MaterialTheme.colorScheme.surface),
             ) {
                 group.items.forEachIndexed { index, item ->
-                    ReliefItemRow(item = item)
+                    ReliefItemRow(
+                        item = item,
+                        onClick = { onTapItem(item) },
+                    )
                     if (index < group.items.lastIndex) {
                         Box(
                             modifier = Modifier
@@ -149,6 +153,7 @@ fun ReliefGroupSection(
 private fun ReliefItemRow(
     item: ReliefItem,
     modifier: Modifier = Modifier,
+    onClick: () -> Unit = {},
 ) {
     val animatedProgress by animateFloatAsState(
         targetValue = item.peratusan,
@@ -159,6 +164,7 @@ private fun ReliefItemRow(
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
         Row(
