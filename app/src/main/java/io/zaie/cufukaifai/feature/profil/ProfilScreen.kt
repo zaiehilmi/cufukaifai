@@ -13,8 +13,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.zaie.cufukaifai.feature.onboarding.model.MaritalStatus
-import io.zaie.cufukaifai.feature.onboarding.model.UserProfile
+import io.zaie.cufukaifai.feature.suaikenal.model.MaritalStatus
+import io.zaie.cufukaifai.feature.suaikenal.model.UserProfile
 import io.zaie.cufukaifai.ui.icons.FeatherChevronRight
 import io.zaie.cufukaifai.ui.icons.FeatherFeather
 import io.zaie.cufukaifai.ui.icons.FeatherUser

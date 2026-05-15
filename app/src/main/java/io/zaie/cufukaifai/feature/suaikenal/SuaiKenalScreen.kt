@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.feature.onboarding
+package io.zaie.cufukaifai.feature.suaikenal
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -17,10 +17,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import io.zaie.cufukaifai.feature.onboarding.components.SlipGajiSheet
-import io.zaie.cufukaifai.feature.onboarding.components.steps.OkuStep
-import io.zaie.cufukaifai.feature.onboarding.components.steps.StatusPerkahwinanStep
-import io.zaie.cufukaifai.feature.onboarding.components.steps.TanggunganAnakStep
+import io.zaie.cufukaifai.feature.suaikenal.components.SlipGajiSheet
+import io.zaie.cufukaifai.feature.suaikenal.components.steps.OkuStep
+import io.zaie.cufukaifai.feature.suaikenal.components.steps.StatusPerkahwinanStep
+import io.zaie.cufukaifai.feature.suaikenal.components.steps.TanggunganAnakStep
 import io.zaie.cufukaifai.ui.icons.FeatherChevronLeft
 
 // Warna background untuk setiap step — makin dalam makin gelap
@@ -34,7 +34,7 @@ private val stepBackgrounds = mapOf(
 @Preview
 @Composable
 private fun Lala() {
-    OnboardingScreen(
+    SuaiKenalScreen(
         onOnboardingComplete = {},
         onNavigateToUploadSlip = {}
     )
@@ -42,10 +42,10 @@ private fun Lala() {
 
 
 @Composable
-fun OnboardingScreen(
+fun SuaiKenalScreen(
     onOnboardingComplete: () -> Unit,
     onNavigateToUploadSlip: () -> Unit,
-    viewModel: OnboardingViewModel = viewModel(),
+    viewModel: SuaiKenalViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 

@@ -1,8 +1,8 @@
-package io.zaie.cufukaifai.feature.onboarding
+package io.zaie.cufukaifai.feature.suaikenal
 
 import androidx.lifecycle.ViewModel
-import io.zaie.cufukaifai.feature.onboarding.model.MaritalStatus
-import io.zaie.cufukaifai.feature.onboarding.model.UserProfile
+import io.zaie.cufukaifai.feature.suaikenal.model.MaritalStatus
+import io.zaie.cufukaifai.feature.suaikenal.model.UserProfile
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,7 +22,7 @@ enum class OnboardingStep(val index: Int, val total: Int = 4) {
     SALARY_SLIP(4),
 }
 
-class OnboardingViewModel : ViewModel() {
+class SuaiKenalViewModel : ViewModel() {
 
     private val _uiState = MutableStateFlow(OnboardingUiState())
     val uiState: StateFlow<OnboardingUiState> = _uiState.asStateFlow()

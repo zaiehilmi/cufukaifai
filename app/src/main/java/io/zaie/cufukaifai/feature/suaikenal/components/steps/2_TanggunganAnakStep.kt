@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.feature.onboarding.components.steps
+package io.zaie.cufukaifai.feature.suaikenal.components.steps
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -12,25 +12,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import io.zaie.cufukaifai.feature.onboarding.components.OnboardingOption
-import io.zaie.cufukaifai.feature.onboarding.components.OnboardingStepContent
+import io.zaie.cufukaifai.feature.suaikenal.components.SuaiKenalOption
+import io.zaie.cufukaifai.feature.suaikenal.components.SuaiKenalStepContent
 
 @Composable
 fun TanggunganAnakStep(
     childCount: Int,
     onCountChange: (Int) -> Unit,
 ) {
-    OnboardingStepContent(
+    SuaiKenalStepContent(
         title = "Ada tanggungan anak?",
         subtitle = "Setiap anak layak mendapat pelepasan tambahan.",
     ) {
-        OnboardingOption(
+        SuaiKenalOption(
             label = "Tiada",
             isSelected = childCount == 0,
             onClick = { onCountChange(0) },
         )
         Spacer(modifier = Modifier.height(10.dp))
-        OnboardingOption(
+        SuaiKenalOption(
             label = "Ada anak",
             isSelected = childCount > 0,
             onClick = { if (childCount == 0) onCountChange(1) },

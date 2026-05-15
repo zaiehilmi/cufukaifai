@@ -12,13 +12,13 @@ import io.zaie.cufukaifai.feature.dashboard.DashboardScreen
 import io.zaie.cufukaifai.feature.muatnaikSlip.MuatnaikSlipPreviewScreen
 import io.zaie.cufukaifai.feature.muatnaikSlip.MuatnaikSlipScreen
 import io.zaie.cufukaifai.feature.muatnaikSlip.MuatnaikSlipViewModel
-import io.zaie.cufukaifai.feature.onboarding.OnboardingScreen
 import io.zaie.cufukaifai.feature.pelepasan.PelepasanScreen
 import io.zaie.cufukaifai.feature.pelepasan.butiran.ButiranPelepasanScreen
 import io.zaie.cufukaifai.feature.pelepasan.tambahResit.TambahResitScreen
 import io.zaie.cufukaifai.feature.profil.KemaskiniProfilScreen
 import io.zaie.cufukaifai.feature.profil.ProfilScreen
 import io.zaie.cufukaifai.feature.profil.SenaraiSlipScreen
+import io.zaie.cufukaifai.feature.suaikenal.SuaiKenalScreen
 import io.zaie.cufukaifai.feature.welcome.WelcomeScreen
 
 @Composable
@@ -40,13 +40,13 @@ fun CufukaifaiNavHost() {
 
             entry<Welcome> {
                 WelcomeScreen(
-                    onGetStarted = { backStack.add(Onboarding) },
+                    onGetStarted = { backStack.add(SuaiKenal) },
                     onLogin = { backStack.add(Login(fromOnboarding = false)) },
                 )
             }
 
-            entry<Onboarding> {
-                OnboardingScreen(
+            entry<SuaiKenal> {
+                SuaiKenalScreen(
                     onOnboardingComplete = {
                         backStack.add(Login(fromOnboarding = true))
                     },

@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.feature.onboarding.components
+package io.zaie.cufukaifai.feature.suaikenal.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -14,7 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun OnboardingOption(
+fun SuaiKenalOption(
     label: String,
     isSelected: Boolean,
     onClick: () -> Unit,

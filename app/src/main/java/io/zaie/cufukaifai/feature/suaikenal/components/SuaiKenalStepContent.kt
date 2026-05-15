@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.feature.onboarding.components
+package io.zaie.cufukaifai.feature.suaikenal.components
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -10,7 +10,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun OnboardingStepContent(
+fun SuaiKenalStepContent(
     title: String,
     subtitle: String,
     content: @Composable () -> Unit,

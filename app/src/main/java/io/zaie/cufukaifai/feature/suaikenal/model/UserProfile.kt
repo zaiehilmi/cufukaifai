@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.feature.onboarding.model
+package io.zaie.cufukaifai.feature.suaikenal.model
 
 
 data class UserProfile(

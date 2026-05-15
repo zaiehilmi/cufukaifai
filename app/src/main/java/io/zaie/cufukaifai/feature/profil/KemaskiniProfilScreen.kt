@@ -14,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.zaie.cufukaifai.feature.onboarding.model.MaritalStatus
+import io.zaie.cufukaifai.feature.suaikenal.model.MaritalStatus
 import io.zaie.cufukaifai.ui.icons.FeatherChevronLeft
 
 @Composable

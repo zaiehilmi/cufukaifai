@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.feature.onboarding.components
+package io.zaie.cufukaifai.feature.suaikenal.components
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*

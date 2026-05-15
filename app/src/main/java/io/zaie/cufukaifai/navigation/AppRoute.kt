@@ -17,7 +17,7 @@ data object Welcome : CufukaifaiNavKey
 data class Login(val fromOnboarding: Boolean = false) : CufukaifaiNavKey
 
 @Serializable
-data object Onboarding : CufukaifaiNavKey
+data object SuaiKenal : CufukaifaiNavKey
 
 // fromOnboarding = true  → lepas preview, terus ke Login
 // fromOnboarding = false → lepas preview, back ke Profile
