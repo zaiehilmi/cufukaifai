@@ -42,7 +42,10 @@ data object KemaskiniProfil : CufukaifaiNavKey
 data object SenaraiSlip : CufukaifaiNavKey
 
 @Serializable
-data class ReliefDetail(val kategoriId: String) : CufukaifaiNavKey
+data object Pelepasan : CufukaifaiNavKey
+
+@Serializable
+data class ButiranPelepasan(val kategoriId: String) : CufukaifaiNavKey
 
 @Serializable
 data class TambahResit(val kategoriId: String) : CufukaifaiNavKey

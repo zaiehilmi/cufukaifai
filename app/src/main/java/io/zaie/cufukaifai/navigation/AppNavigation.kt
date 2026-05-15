@@ -13,6 +13,7 @@ import io.zaie.cufukaifai.feature.muatnaikSlip.MuatnaikSlipPreviewScreen
 import io.zaie.cufukaifai.feature.muatnaikSlip.MuatnaikSlipScreen
 import io.zaie.cufukaifai.feature.muatnaikSlip.MuatnaikSlipViewModel
 import io.zaie.cufukaifai.feature.onboarding.OnboardingScreen
+import io.zaie.cufukaifai.feature.pelepasan.PelepasanScreen
 import io.zaie.cufukaifai.feature.pelepasan.butiran.ButiranPelepasanScreen
 import io.zaie.cufukaifai.feature.pelepasan.tambahResit.TambahResitScreen
 import io.zaie.cufukaifai.feature.profil.KemaskiniProfilScreen
@@ -102,12 +103,18 @@ fun CufukaifaiNavHost() {
             entry<Dashboard> {
                 DashboardScreen(
                     onNavigateToProfil = { backStack.add(Profil) },
-                    onNavigateToPelepasan = { /* buat kemudian */ },
-                    onTapKategori = { kategoriId -> backStack.add(ReliefDetail(kategoriId)) },
+                    onNavigateToPelepasan = { backStack.add(Pelepasan) },
+                    onTapKategori = { kategoriId -> backStack.add(ButiranPelepasan(kategoriId)) },
                 )
             }
 
-            entry<ReliefDetail> { key ->
+            entry<Pelepasan> {
+                PelepasanScreen(
+                    onTapKategori = { kategoriId -> backStack.add(ButiranPelepasan(kategoriId)) },
+                )
+            }
+
+            entry<ButiranPelepasan> { key ->
                 ButiranPelepasanScreen(
                     kategoriId = key.kategoriId,
                     onBack = { backStack.removeLastOrNull() },
