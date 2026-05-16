@@ -15,15 +15,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.zaie.cufukaifai.feature.suaikenal.model.MaritalStatus
 import io.zaie.cufukaifai.feature.suaikenal.model.UserProfile
-import io.zaie.cufukaifai.ui.icons.FeatherChevronRight
-import io.zaie.cufukaifai.ui.icons.FeatherFeather
-import io.zaie.cufukaifai.ui.icons.FeatherUser
-import io.zaie.cufukaifai.ui.icons.HeroiconsUserFilled
+import io.zaie.cufukaifai.ui.icons.*
 
 @Composable
 fun ProfilScreen(
     onNavigateToEditProfil: () -> Unit,
     onNavigateToSenaraiSlip: () -> Unit,
+    onNavigateToTetapan: () -> Unit,
 ) {
     // TODO: ambil dari ViewModel / DataStore kemudian
     val profile = UserProfile(
@@ -109,6 +107,18 @@ fun ProfilScreen(
                     title = "Slip Gaji",
                     subtitle = "Urus slip gaji mengikut tahun",
                     onClick = onNavigateToSenaraiSlip,
+                    showDivider = false,
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            ProfilMenuCard {
+                ProfilMenuItem(
+                    icon = HeroiconsCog,
+                    title = "Tetapan",
+                    subtitle = "Supabase, eksport rekod, admin",
+                    onClick = onNavigateToTetapan,
                     showDivider = false,
                 )
             }

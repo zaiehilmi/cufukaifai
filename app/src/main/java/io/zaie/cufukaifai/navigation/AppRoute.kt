@@ -49,3 +49,21 @@ data class ButiranPelepasan(val kategoriId: String) : CufukaifaiNavKey
 
 @Serializable
 data class TambahResit(val kategoriId: String) : CufukaifaiNavKey
+
+@Serializable
+data object Tetapan : CufukaifaiNavKey
+
+@Serializable
+data object SupabaseSetting : CufukaifaiNavKey
+
+@Serializable
+data object EksportRekod : CufukaifaiNavKey
+
+@Serializable
+data object Admin : CufukaifaiNavKey
+
+@Serializable
+data object UrusTahun : CufukaifaiNavKey
+
+@Serializable
+data object UrusKategori : CufukaifaiNavKey

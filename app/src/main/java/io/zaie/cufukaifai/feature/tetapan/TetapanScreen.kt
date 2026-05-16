@@ -95,7 +95,7 @@ fun TetapanScreen(
 
                 TetapanMenuCard {
                     TetapanMenuItem(
-                        icon = HeroiconsCog,
+                        icon = FluentuiSystemIconsPersonShield,
                         title = "Panel Admin",
                         subtitle = "Urus tahun taksiran dan kategori pelepasan",
                         onClick = onNavigateToAdmin,

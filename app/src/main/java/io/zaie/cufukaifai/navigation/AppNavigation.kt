@@ -19,6 +19,12 @@ import io.zaie.cufukaifai.feature.profil.KemaskiniProfilScreen
 import io.zaie.cufukaifai.feature.profil.ProfilScreen
 import io.zaie.cufukaifai.feature.profil.SenaraiSlipScreen
 import io.zaie.cufukaifai.feature.suaikenal.SuaiKenalScreen
+import io.zaie.cufukaifai.feature.tetapan.EksportScreen
+import io.zaie.cufukaifai.feature.tetapan.TetapanScreen
+import io.zaie.cufukaifai.feature.tetapan.TetapanSupabaseScreen
+import io.zaie.cufukaifai.feature.tetapan.admin.AdminScreen
+import io.zaie.cufukaifai.feature.tetapan.admin.UrusKategoriScreen
+import io.zaie.cufukaifai.feature.tetapan.admin.UrusTahunScreen
 import io.zaie.cufukaifai.feature.welcome.WelcomeScreen
 
 @Composable
@@ -133,6 +139,7 @@ fun CufukaifaiNavHost() {
                 ProfilScreen(
                     onNavigateToEditProfil = { backStack.add(KemaskiniProfil) },
                     onNavigateToSenaraiSlip = { backStack.add(SenaraiSlip) },
+                    onNavigateToTetapan = { backStack.add(Tetapan) },
                 )
             }
 
@@ -148,6 +155,51 @@ fun CufukaifaiNavHost() {
                     onTambahSlip = {
                         backStack.add(MuatnaikSlip(fromOnboarding = false))
                     },
+                )
+            }
+
+            entry<Tetapan> {
+                TetapanScreen(
+                    onBack = { backStack.removeLastOrNull() },
+                    onNavigateToSupabase = { backStack.add(SupabaseSetting) },
+                    onNavigateToEksport = { backStack.add(EksportRekod) },
+                    onNavigateToAdmin = { backStack.add(Admin) },
+                )
+            }
+
+            entry<SupabaseSetting> {
+                TetapanSupabaseScreen(
+                    onBack = { backStack.removeLastOrNull() },
+                    onDisconnect = {
+                        backStack.clear()
+                        backStack.add(Welcome)
+                    },
+                )
+            }
+
+            entry<EksportRekod> {
+                EksportScreen(
+                    onBack = { backStack.removeLastOrNull() },
+                )
+            }
+
+            entry<Admin> {
+                AdminScreen(
+                    onBack = { backStack.removeLastOrNull() },
+                    onNavigateToUrusTahun = { backStack.add(UrusTahun) },
+                    onNavigateToUrusKategori = { backStack.add(UrusKategori) },
+                )
+            }
+
+            entry<UrusTahun> {
+                UrusTahunScreen(
+                    onBack = { backStack.removeLastOrNull() },
+                )
+            }
+
+            entry<UrusKategori> {
+                UrusKategoriScreen(
+                    onBack = { backStack.removeLastOrNull() },
                 )
             }
         },
