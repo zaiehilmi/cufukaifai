@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -60,10 +61,10 @@ fun ProfilScreen(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Icon(
-                    imageVector = HeroiconsUserFilled,
+                    imageVector = FluentuiSystemIconsPerson,
                     contentDescription = null,
                     modifier = Modifier.size(64.dp),
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = Color.Unspecified,
                 )
                 Column {
                     Text(
@@ -91,7 +92,7 @@ fun ProfilScreen(
             // ── Menu sections ──
             ProfilMenuCard {
                 ProfilMenuItem(
-                    icon = FeatherUser,
+                    icon = HeroiconsUserOutlined,
                     title = "Maklumat Peribadi",
                     subtitle = "Status, tanggungan, OKU",
                     onClick = onNavigateToEditProfil,

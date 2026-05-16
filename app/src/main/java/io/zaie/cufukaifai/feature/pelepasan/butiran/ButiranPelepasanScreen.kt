@@ -21,8 +21,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.zaie.cufukaifai.ui.icons.FeatherChevronLeft
 import io.zaie.cufukaifai.ui.icons.FeatherPlus
+import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptFilled
 import io.zaie.cufukaifai.ui.icons.HeroiconsCalendar
-import io.zaie.cufukaifai.ui.icons.HeroiconsReceiptPercent
 import io.zaie.cufukaifai.util.formatRM
 import java.text.NumberFormat
 import java.util.Locale
@@ -278,7 +278,7 @@ fun ButiranPelepasanScreen(
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 Icon(
-                                    imageVector = HeroiconsReceiptPercent,
+                                    imageVector = FluentuiSystemIconsReceiptFilled,
                                     contentDescription = null,
                                     modifier = Modifier.size(48.dp),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
@@ -397,7 +397,7 @@ private fun ResitCard(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = HeroiconsReceiptPercent,
+                    imageVector = FluentuiSystemIconsReceiptFilled,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.size(22.dp),
