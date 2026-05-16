@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import io.zaie.cufukaifai.ui.icons.FeatherChevronLeft
 import io.zaie.cufukaifai.ui.icons.FeatherFeather
 import io.zaie.cufukaifai.ui.icons.FeatherPlus
+import io.zaie.cufukaifai.util.formatRM
 
 // Model ringkas untuk display — migrate ke core:model kemudian
 data class SlipGajiRingkas(
@@ -173,9 +174,6 @@ fun SenaraiSlipScreen(
 private fun SlipGajiCard(
     slip: SlipGajiRingkas,
 ) {
-    val format = java.text.NumberFormat.getNumberInstance(java.util.Locale("ms", "MY"))
-    format.minimumFractionDigits = 2
-
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
@@ -217,7 +215,7 @@ private fun SlipGajiCard(
 
             Column(horizontalAlignment = Alignment.End) {
                 Text(
-                    text = "RM ${format.format(slip.gajiKasar)}",
+                    text = slip.gajiKasar.formatRM(),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

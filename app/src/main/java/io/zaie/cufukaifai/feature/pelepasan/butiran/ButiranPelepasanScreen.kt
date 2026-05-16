@@ -1,6 +1,5 @@
 package io.zaie.cufukaifai.feature.pelepasan.butiran
 
-
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -24,8 +23,6 @@ import io.zaie.cufukaifai.ui.icons.FeatherPlus
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptFilled
 import io.zaie.cufukaifai.ui.icons.HeroiconsCalendar
 import io.zaie.cufukaifai.util.formatRM
-import java.text.NumberFormat
-import java.util.Locale
 
 // ── Dummy models — migrate ke core:model kemudian ──
 
@@ -370,9 +367,6 @@ private fun ResitCard(
     resit: ResitItem,
     modifier: Modifier = Modifier,
 ) {
-    val format = NumberFormat.getNumberInstance(Locale("ms", "MY"))
-    format.minimumFractionDigits = 2
-
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
@@ -438,7 +432,7 @@ private fun ResitCard(
             }
 
             Text(
-                text = "RM ${format.format(resit.amaun)}",
+                text = resit.amaun.formatRM(),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

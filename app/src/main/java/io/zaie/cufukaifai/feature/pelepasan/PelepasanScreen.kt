@@ -23,8 +23,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import io.zaie.cufukaifai.feature.dashboard.ReliefItem
 import io.zaie.cufukaifai.ui.icons.HeroiconsAdjustmentsHorizontal
 import io.zaie.cufukaifai.ui.icons.HeroiconsMagnifyingGlass
-import java.text.NumberFormat
-import java.util.Locale
+import io.zaie.cufukaifai.util.formatRM
 
 // ── Sort options ──
 
@@ -210,9 +209,6 @@ private fun PelepasanCard(
     groupNama: String,
     onClick: () -> Unit,
 ) {
-    val format = NumberFormat.getNumberInstance(Locale("ms", "MY"))
-    format.minimumFractionDigits = 2
-
     val isEmpty = item.jumlahDiguna == 0.0
     val isFull = item.peratusan >= 1f
 
@@ -327,13 +323,13 @@ private fun PelepasanCard(
             ) {
                 if (isEmpty) {
                     Text(
-                        text = "Had: RM ${format.format(item.hadMaksimum)}",
+                        text = "Had: ${item.hadMaksimum.formatRM()}",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                     )
                 } else {
                     Text(
-                        text = "RM ${format.format(item.jumlahDiguna)} digunakan",
+                        text = "${item.jumlahDiguna.formatRM()} digunakan",
                         style = MaterialTheme.typography.labelSmall,
                         color = if (isFull)
                             MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
@@ -341,7 +337,7 @@ private fun PelepasanCard(
                             MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                     )
                     Text(
-                        text = "baki RM ${format.format(item.baki)}",
+                        text = "baki ${item.baki.formatRM()}",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = if (isFull)

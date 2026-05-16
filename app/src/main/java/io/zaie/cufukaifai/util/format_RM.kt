@@ -5,7 +5,7 @@ import java.util.Locale
 
 
 fun Double.formatRM(): String {
-    val locale = Locale.forLanguageTag("ms-MY")
+    val locale = Locale.getDefault()
     val format = NumberFormat.getNumberInstance(locale)
     format.minimumFractionDigits = 2
     format.maximumFractionDigits = 2
@@ -14,7 +14,7 @@ fun Double.formatRM(): String {
 
 fun String.formatRM(): String {
     val amount = this.toDoubleOrNull() ?: return "RM 0.00"
-    val locale = Locale.forLanguageTag("ms-MY")
+    val locale = Locale.getDefault()
     val format = NumberFormat.getNumberInstance(locale)
     format.minimumFractionDigits = 2
     format.maximumFractionDigits = 2
