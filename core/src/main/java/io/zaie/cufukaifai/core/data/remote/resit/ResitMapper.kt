@@ -1,0 +1,29 @@
+package io.zaie.cufukaifai.core.data.remote.resit
+
+import kotlin.time.Clock
+
+fun ResitDto.toDomain(): Resit {
+    return Resit(
+        id = id,
+        kategoriId = kategori_id,
+        tarikh = tarikh,
+        amaun = amaun,
+        vendor = vendor,
+        nota = nota,
+        gambarUrl = gambar_url,
+        createdAt = created_at
+    )
+}
+
+fun Resit.toDto(): ResitDto {
+    return ResitDto(
+        id = id,
+        kategori_id = kategoriId,
+        tarikh = tarikh,
+        amaun = amaun,
+        vendor = vendor,
+        nota = nota,
+        gambar_url = gambarUrl,
+        created_at = createdAt ?: Clock.System.now()
+    )
+}
