@@ -31,6 +31,7 @@ dependencies {
 
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.datastore.preferences)
     implementation(libs.material)
     implementation(libs.hilt.android)
     implementation(platform(libs.supabase.bom))
