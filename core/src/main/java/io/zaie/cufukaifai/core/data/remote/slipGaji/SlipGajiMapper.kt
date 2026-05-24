@@ -1,5 +1,6 @@
 package io.zaie.cufukaifai.core.data.remote.slipGaji
 
+import io.zaie.cufukaifai.core.domain.model.SlipGaji
 import kotlin.time.Clock
 
 fun SlipGajiDto.toDomain(): SlipGaji {

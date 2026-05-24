@@ -1,0 +1,14 @@
+package io.zaie.cufukaifai.core.model
+
+import io.zaie.cufukaifai.core.data.remote.enum.TahunStatus
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class CreateTahunRequest(
+    val tahun: Int,
+    @SerialName("tarikh_mula") val tarikhMula: String,
+    @SerialName("tarikh_akhir") val tarikhAkhir: String,
+    @SerialName("tarikh_expire") val tarikhExpire: String,
+    val status: TahunStatus = TahunStatus.DRAFT,
+)

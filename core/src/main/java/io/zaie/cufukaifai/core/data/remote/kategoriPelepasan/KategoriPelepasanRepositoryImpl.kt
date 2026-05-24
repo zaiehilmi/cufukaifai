@@ -1,0 +1,47 @@
+package io.zaie.cufukaifai.core.data.remote.kategoriPelepasan
+
+import io.github.jan.supabase.postgrest.from
+import io.zaie.cufukaifai.core.data.remote.SupabaseClientManager
+import io.zaie.cufukaifai.core.data.remote.safeCall
+import io.zaie.cufukaifai.core.domain.model.KategoriPelepasan
+import io.zaie.cufukaifai.core.domain.model.utils.FlowResource
+import io.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
+import kotlinx.coroutines.flow.flow
+
+
+class KategoriPelepasanRepositoryImpl(
+    val dbManager: SupabaseClientManager
+) : KategoriPelepasanRepository {
+
+    companion object {
+        private const val TABLE = "kategori_pelepasan"
+    }
+
+    override fun dapatkanSemua(): FlowResource<List<KategoriPelepasan>> = flow {
+        val result = dbManager.safeCall { client ->
+            client
+                .from(TABLE)
+                .select()
+                .decodeList<KategoriPelepasanDto>()
+                .map { it.toDomain() }
+        }
+
+        emit(result)
+    }
+
+    override fun dapatkan(id: String): FlowResource<KategoriPelepasan?> = flow {
+        val result = dbManager.safeCall { client ->
+            client.from(TABLE)
+                .select {
+                    filter {
+                        KategoriPelepasanDto::id eq id
+                    }
+                }
+                .decodeSingleOrNull<KategoriPelepasanDto>()
+                ?.toDomain()
+
+        }
+
+        emit(result)
+    }
+}

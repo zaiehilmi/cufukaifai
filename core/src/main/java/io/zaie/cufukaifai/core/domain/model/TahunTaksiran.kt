@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.core.data.remote.tahunTaksiran
+package io.zaie.cufukaifai.core.domain.model
 
 import io.zaie.cufukaifai.core.data.remote.enum.TahunStatus
 import kotlinx.datetime.LocalDate

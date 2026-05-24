@@ -1,5 +1,7 @@
 package io.zaie.cufukaifai.core.data.remote.kategoriPelepasan
 
+import io.zaie.cufukaifai.core.domain.model.KategoriPelepasan
+
 
 fun KategoriPelepasanDto.toDomain(): KategoriPelepasan {
     return KategoriPelepasan(

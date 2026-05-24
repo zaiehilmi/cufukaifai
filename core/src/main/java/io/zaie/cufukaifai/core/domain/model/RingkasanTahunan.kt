@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.core.data.remote.ringkasanTahunan
+package io.zaie.cufukaifai.core.domain.model
 
 import kotlin.time.Instant
 

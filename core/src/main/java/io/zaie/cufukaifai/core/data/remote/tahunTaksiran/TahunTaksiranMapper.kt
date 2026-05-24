@@ -2,6 +2,7 @@ package io.zaie.cufukaifai.core.data.remote.tahunTaksiran
 
 import io.zaie.cufukaifai.core.data.remote.enum.TahunStatus
 import io.zaie.cufukaifai.core.data.remote.enum.TahunStatusDto
+import io.zaie.cufukaifai.core.domain.model.TahunTaksiran
 
 fun TahunTaksiranDto.toDomain(): TahunTaksiran {
     return TahunTaksiran(

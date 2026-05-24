@@ -18,6 +18,7 @@ import io.zaie.cufukaifai.feature.pelepasan.tambahResit.TambahResitScreen
 import io.zaie.cufukaifai.feature.profil.KemaskiniProfilScreen
 import io.zaie.cufukaifai.feature.profil.ProfilScreen
 import io.zaie.cufukaifai.feature.profil.SenaraiSlipScreen
+import io.zaie.cufukaifai.feature.startup.SplashScreen
 import io.zaie.cufukaifai.feature.suaikenal.SuaiKenalScreen
 import io.zaie.cufukaifai.feature.tetapan.EksportScreen
 import io.zaie.cufukaifai.feature.tetapan.TetapanScreen
@@ -29,7 +30,7 @@ import io.zaie.cufukaifai.feature.welcome.WelcomeScreen
 
 @Composable
 fun CufukaifaiNavHost() {
-    val backStack = rememberNavBackStack(Welcome)
+    val backStack = rememberNavBackStack(Splash)
 
     NavDisplay(
         backStack = backStack,
@@ -40,9 +41,18 @@ fun CufukaifaiNavHost() {
         ),
         entryProvider = entryProvider {
 
-            // Flow 1: Welcome → Onboarding → UploadSlip → SlipPreview → Login → Dashboard
-            // Flow 2: Welcome → Login → Dashboard
-            // Flow 3: Dashboard → Profil → UploadSlip → SlipPreview → back ke Profil
+            entry<Splash> {
+                SplashScreen(
+                    onNavigateToWelcome = {
+                        backStack.clear()
+                        backStack.add(Welcome)
+                    },
+                    onNavigateToDashboard = {
+                        backStack.clear()
+                        backStack.add(Dashboard)
+                    },
+                )
+            }
 
             entry<Welcome> {
                 WelcomeScreen(

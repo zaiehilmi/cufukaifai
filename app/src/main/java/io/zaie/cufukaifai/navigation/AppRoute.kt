@@ -11,6 +11,9 @@ import kotlinx.serialization.Serializable
 sealed interface CufukaifaiNavKey : NavKey
 
 @Serializable
+data object Splash : CufukaifaiNavKey
+
+@Serializable
 data object Welcome : CufukaifaiNavKey
 
 @Serializable

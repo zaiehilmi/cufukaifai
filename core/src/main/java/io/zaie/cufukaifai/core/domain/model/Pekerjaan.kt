@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.core.data.remote.pekerjaan
+package io.zaie.cufukaifai.core.domain.model
 
 import kotlinx.datetime.LocalDate
 import kotlin.time.Instant

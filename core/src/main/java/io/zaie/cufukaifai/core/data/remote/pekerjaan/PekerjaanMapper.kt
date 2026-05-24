@@ -1,5 +1,6 @@
 package io.zaie.cufukaifai.core.data.remote.pekerjaan
 
+import io.zaie.cufukaifai.core.domain.model.Pekerjaan
 import kotlin.time.Clock
 
 fun PekerjaanDto.toDomain(): Pekerjaan {

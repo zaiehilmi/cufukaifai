@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.core.data.remote.kategoriPelepasan
+package io.zaie.cufukaifai.core.domain.model
 
 import kotlin.time.Instant
 

@@ -3,71 +3,39 @@ package io.zaie.cufukaifai.feature.tetapan.admin
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.zaie.cufukaifai.core.data.remote.enum.TahunStatus
+import io.zaie.cufukaifai.core.domain.model.TahunTaksiran
 import io.zaie.cufukaifai.ui.icons.*
-
-// Extended model untuk admin view
-data class TahunTaksiranAdmin(
-    val id: String,
-    val tahun: Int,
-    val tarikhMula: String,
-    val tarikhAkhir: String,
-    val tarikhExpire: String,
-    val status: TahunStatus,
-)
-
-enum class TahunStatus(val label: String) {
-    DRAFT("Draf"),
-    FINALIZED("Dimuktamad"),
-    ARCHIVED("Diarkib"),
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UrusTahunScreen(
     onBack: () -> Unit,
+    viewModel: UrusTahunViewModel = hiltViewModel(),
 ) {
-    // TODO: ambil dari Supabase
-    val tahunList = listOf(
-        TahunTaksiranAdmin(
-            "1",
-            2024,
-            "1 Jan 2024",
-            "31 Dis 2024",
-            "30 Apr 2025",
-            TahunStatus.FINALIZED
-        ),
-        TahunTaksiranAdmin(
-            "2",
-            2023,
-            "1 Jan 2023",
-            "31 Dis 2023",
-            "30 Apr 2024",
-            TahunStatus.ARCHIVED
-        ),
-        TahunTaksiranAdmin(
-            "3",
-            2022,
-            "1 Jan 2022",
-            "31 Dis 2022",
-            "30 Apr 2023",
-            TahunStatus.ARCHIVED
-        ),
-    )
-
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
     var showTambahSheet by rememberSaveable { mutableStateOf(false) }
-    var tahunBaru by rememberSaveable { mutableStateOf("") }
+
+    LaunchedEffect(uiState.error) {
+        uiState.error?.let {
+            snackbarHostState.showSnackbar(it)
+            viewModel.dismissError()
+        }
+    }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -100,32 +68,62 @@ fun UrusTahunScreen(
                     )
                 }
 
-                LazyColumn(
-                    contentPadding = PaddingValues(
-                        start = 20.dp,
-                        end = 20.dp,
-                        bottom = 100.dp,
-                    ),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    items(
-                        items = tahunList,
-                        key = { it.id },
-                    ) { tahun ->
-                        TahunCard(
-                            tahun = tahun,
-                            onFinalize = { /* TODO */ },
-                            onArchive = { /* TODO */ },
-                        )
+                when {
+                    uiState.isLoading -> {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator()
+                        }
+                    }
+
+                    uiState.tahunList.isEmpty() -> {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text(
+                                    text = "Tiada tahun taksiran lagi",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                                )
+                                Text(
+                                    text = "Tekan + untuk tambah tahun pertama",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+                                )
+                            }
+                        }
+                    }
+
+                    else -> {
+                        LazyColumn(
+                            contentPadding = PaddingValues(
+                                start = 20.dp,
+                                end = 20.dp,
+                                bottom = 100.dp,
+                            ),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+//                            items(uiState.tahunList, key = { it.id }) { tahun ->
+//                                TahunCard(
+//                                    tahun = tahun,
+//                                    onFinalize = {
+////                                        viewModel.finalizeTahun(tahun.id)
+//                                        print("finalize")
+//                                                 },
+//                                    onArchive = { viewModel.archiveTahun(tahun.id) },
+//                                    onRevertDraft = { viewModel.revertToDraft(tahun.id) },
+//                                    onDelete = { viewModel.deleteTahun(tahun.id) },
+//                                )
+//                            }
+                        }
                     }
                 }
             }
 
             ExtendedFloatingActionButton(
-                onClick = { showTambahSheet = true },
-                icon = {
-                    Icon(imageVector = FeatherPlus, contentDescription = null)
-                },
+                onClick = { viewModel.resetForm(); showTambahSheet = true },
+                icon = { Icon(imageVector = FeatherPlus, contentDescription = null) },
                 text = { Text("Tambah Tahun") },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
@@ -133,6 +131,14 @@ fun UrusTahunScreen(
                     .padding(end = 20.dp, bottom = 24.dp),
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(bottom = 80.dp),
             )
         }
     }
@@ -150,37 +156,68 @@ fun UrusTahunScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 24.dp)
                     .padding(bottom = 32.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Text(
-                    text = "Tambah Tahun Taksiran",
+                    "Tambah Tahun Taksiran",
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.Bold
                 )
+
                 OutlinedTextField(
-                    value = tahunBaru,
-                    onValueChange = { tahunBaru = it.filter { c -> c.isDigit() }.take(4) },
-                    label = { Text("Tahun") },
-                    placeholder = { Text("Contoh: 2025") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
+                    value = uiState.formTahun, onValueChange = viewModel::setFormTahun,
+                    label = { Text("Tahun *") }, placeholder = { Text("2025") },
+                    modifier = Modifier.fillMaxWidth(), singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Next
+                    ),
                     shape = MaterialTheme.shapes.medium,
                 )
-                Row(
+                OutlinedTextField(
+                    value = uiState.formTarikhMula, onValueChange = viewModel::setFormTarikhMula,
+                    label = { Text("Tarikh Mula *") }, placeholder = { Text("2025-01-01") },
+                    modifier = Modifier.fillMaxWidth(), singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                    shape = MaterialTheme.shapes.medium,
+                )
+                OutlinedTextField(
+                    value = uiState.formTarikhAkhir, onValueChange = viewModel::setFormTarikhAkhir,
+                    label = { Text("Tarikh Akhir *") }, placeholder = { Text("2025-12-31") },
+                    modifier = Modifier.fillMaxWidth(), singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                    shape = MaterialTheme.shapes.medium,
+                )
+                OutlinedTextField(
+                    value = uiState.formTarikhExpire,
+                    onValueChange = viewModel::setFormTarikhExpire,
+                    label = { Text("Tarikh Expire (Deadline e-BE) *") },
+                    placeholder = { Text("2026-04-30") },
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                ) {
-                    TextButton(onClick = { showTambahSheet = false }) {
-                        Text("Batal")
-                    }
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    shape = MaterialTheme.shapes.medium,
+                )
+
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = { showTambahSheet = false }) { Text("Batal") }
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
                     TextButton(
                         onClick = {
-                            // TODO: insert ke Supabase
-                            showTambahSheet = false
+                            viewModel.tambahTahun(onSuccess = {
+                                showTambahSheet = false
+                            })
                         },
-                        enabled = tahunBaru.length == 4,
+                        enabled = uiState.isFormValid && !uiState.isSubmitting,
                     ) {
-                        Text("Tambah")
+                        if (uiState.isSubmitting) CircularProgressIndicator(
+                            modifier = Modifier.size(
+                                16.dp
+                            ), strokeWidth = 2.dp
+                        )
+                        else Text("Tambah")
                     }
                 }
             }
@@ -190,16 +227,20 @@ fun UrusTahunScreen(
 
 @Composable
 private fun TahunCard(
-    tahun: TahunTaksiranAdmin,
+    tahun: TahunTaksiran,
     onFinalize: () -> Unit,
     onArchive: () -> Unit,
+    onRevertDraft: () -> Unit,
+    onDelete: () -> Unit,
 ) {
     var showMenu by rememberSaveable { mutableStateOf(false) }
+    var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
+    var showFinalizeDialog by rememberSaveable { mutableStateOf(false) }
 
     val statusColor = when (tahun.status) {
-        TahunStatus.DRAFT -> MaterialTheme.colorScheme.tertiaryContainer
-        TahunStatus.FINALIZED -> MaterialTheme.colorScheme.primaryContainer
-        TahunStatus.ARCHIVED -> MaterialTheme.colorScheme.surfaceVariant
+        TahunStatus.DRAFT -> MaterialTheme.colorScheme.tertiary
+        TahunStatus.FINALIZED -> MaterialTheme.colorScheme.primary
+        TahunStatus.ARCHIVED -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
     }
 
     val statusContentColor = when (tahun.status) {
@@ -211,15 +252,18 @@ private fun TahunCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(containerColor = statusColor),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        colors = CardDefaults.cardColors(
+//            containerColor = if (tahun.isFinalized) MaterialTheme.colorScheme.primaryContainer
+//            else MaterialTheme.colorScheme.surfaceVariant,
+        ),
+        elevation = CardDefaults.cardElevation(0.dp),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             // Status icon
             Icon(
@@ -234,72 +278,130 @@ private fun TahunCard(
             )
 
             Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = tahun.tahun.toString(),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.ExtraBold,
+//                        color = if (tahun.isFinalized) MaterialTheme.colorScheme.onPrimaryContainer
+//                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Box(
+                        modifier = Modifier
+                            .clip(MaterialTheme.shapes.extraLarge)
+                            .background(statusColor.copy(alpha = 0.15f))
+                            .padding(horizontal = 8.dp, vertical = 3.dp),
+                    ) {
+                        Text(
+                            tahun.status.name,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = statusColor
+                        )
+                    }
+                }
+                Spacer(Modifier.height(4.dp))
                 Text(
-                    text = tahun.tahun.toString(),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = statusContentColor,
+//                    "${tahun.tarikhMula} – ${tahun.tarikhAkhir}",
+                    "20 Jun 2021 - 19 Jun 2022",
+                    style = MaterialTheme.typography.bodySmall,
+//                    color = if (tahun.isFinalized) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.6f)
+//                    else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                 )
                 Text(
-                    text = "${tahun.tarikhMula} – ${tahun.tarikhAkhir}",
+//                    "Expire: ${tahun.tarikhExpire}",
+                    "15 April 2026",
                     style = MaterialTheme.typography.labelSmall,
-                    color = statusContentColor.copy(alpha = 0.7f),
-                )
-                Text(
-                    text = "Deadline: ${tahun.tarikhExpire}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = statusContentColor.copy(alpha = 0.6f),
+//                    color = if (tahun.isFinalized) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.5f)
+//                    else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
                 )
             }
 
-            // Status badge + menu
-            Column(horizontalAlignment = Alignment.End) {
-                Box(
-                    modifier = Modifier
-                        .clip(MaterialTheme.shapes.extraLarge)
-                        .background(statusContentColor.copy(alpha = 0.15f))
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
-                ) {
-                    Text(
-                        text = tahun.status.label,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = statusContentColor,
+            Box {
+                IconButton(onClick = { showMenu = true }) {
+                    Icon(
+                        HeroiconsEllipsisVertical, contentDescription = "Pilihan",
+//                        tint = if (tahun.isFinalized) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.5f)
+//                        else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                     )
                 }
-
-                if (tahun.status != TahunStatus.ARCHIVED) {
-                    Box {
-                        IconButton(
-                            onClick = { showMenu = true },
-                            modifier = Modifier.size(32.dp),
-                        ) {
-                            Icon(
-                                imageVector = HeroiconsEllipsisVertical,
-                                contentDescription = "Pilihan",
-                                tint = statusContentColor,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
-                        DropdownMenu(
-                            expanded = showMenu,
-                            onDismissRequest = { showMenu = false },
-                            shape = MaterialTheme.shapes.extraLarge,
-                        ) {
-                            if (tahun.status == TahunStatus.DRAFT) {
-                                DropdownMenuItem(
-                                    text = { Text("Muktamadkan") },
-                                    onClick = { showMenu = false; onFinalize() },
+                DropdownMenu(
+                    expanded = showMenu,
+                    onDismissRequest = { showMenu = false },
+                    shape = MaterialTheme.shapes.extraLarge
+                ) {
+                    when (tahun.status) {
+                        TahunStatus.DRAFT -> {
+                            DropdownMenuItem(
+                                text = { Text("Finalisasikan") },
+                                onClick = { showMenu = false; showFinalizeDialog = true })
+                            DropdownMenuItem(text = {
+                                Text(
+                                    "Padam",
+                                    color = MaterialTheme.colorScheme.error
                                 )
-                            }
+                            }, onClick = { showMenu = false; showDeleteDialog = true })
+                        }
+
+                        TahunStatus.FINALIZED -> {
                             DropdownMenuItem(
                                 text = { Text("Arkibkan") },
-                                onClick = { showMenu = false; onArchive() },
-                            )
+                                onClick = { showMenu = false; onArchive() })
+                            DropdownMenuItem(
+                                text = { Text("Kembali ke Draf") },
+                                onClick = { showMenu = false; onRevertDraft() })
+                        }
+
+                        TahunStatus.ARCHIVED -> {
+                            DropdownMenuItem(
+                                text = { Text("Kembali ke Draf") },
+                                onClick = { showMenu = false; onRevertDraft() })
                         }
                     }
                 }
             }
         }
+    }
+
+    if (showFinalizeDialog) {
+        AlertDialog(
+            onDismissRequest = { showFinalizeDialog = false },
+            shape = MaterialTheme.shapes.extraLarge,
+            title = { Text("Finalisasikan Tahun ${tahun.tahun}?", fontWeight = FontWeight.Bold) },
+            text = { Text("Tahun ${tahun.tahun} akan ditandakan sebagai finalisasi. Kategori pelepasan tidak boleh diubah selepas ini.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showFinalizeDialog = false; onFinalize()
+                }) { Text("Finalisasi") }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showFinalizeDialog = false
+                }) { Text("Batal") }
+            },
+        )
+    }
+
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            shape = MaterialTheme.shapes.extraLarge,
+            title = { Text("Padam Tahun ${tahun.tahun}?", fontWeight = FontWeight.Bold) },
+            text = { Text("Semua data berkaitan tahun ${tahun.tahun} termasuk kategori dan resit akan turut dipadam.") },
+            confirmButton = {
+                TextButton(
+                    onClick = { showDeleteDialog = false; onDelete() },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                ) { Text("Padam") }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showDeleteDialog = false
+                }) { Text("Batal") }
+            },
+        )
     }
 }

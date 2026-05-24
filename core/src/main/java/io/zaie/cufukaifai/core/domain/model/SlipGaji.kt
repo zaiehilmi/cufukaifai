@@ -1,7 +1,6 @@
-package io.zaie.cufukaifai.core.data.remote.slipGaji
+package io.zaie.cufukaifai.core.domain.model
 
 import kotlin.time.Instant
-
 
 data class SlipGaji(
     val id: String,

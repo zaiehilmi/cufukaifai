@@ -1,5 +1,6 @@
 package io.zaie.cufukaifai.core.data.remote.resit
 
+import io.zaie.cufukaifai.core.domain.model.Resit
 import kotlin.time.Clock
 
 fun ResitDto.toDomain(): Resit {
