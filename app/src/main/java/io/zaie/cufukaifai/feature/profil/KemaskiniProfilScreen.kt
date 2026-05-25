@@ -34,7 +34,6 @@ fun KemaskiniProfilScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
-                .navigationBarsPadding(),
         ) {
             // ── App bar ──
             Row(
@@ -160,7 +159,8 @@ fun KemaskiniProfilScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp)
-                    .padding(bottom = 32.dp),
+                    .navigationBarsPadding()
+                    .padding(bottom = 24.dp),
             ) {
                 Button(
                     onClick = {

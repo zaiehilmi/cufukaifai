@@ -99,9 +99,10 @@ fun ButiranPelepasanScreen(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .statusBarsPadding()
-                    .navigationBarsPadding(),
-                contentPadding = PaddingValues(bottom = 100.dp),
+                    .statusBarsPadding(),
+                contentPadding = PaddingValues(
+                    bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 100.dp
+                ),
             ) {
                 // ── App bar ──
                 item {
