@@ -8,15 +8,12 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.zaie.cufukaifai.feature.auth.LoginScreen
-import io.zaie.cufukaifai.feature.dashboard.DashboardScreen
 import io.zaie.cufukaifai.feature.muatnaikSlip.MuatnaikSlipPreviewScreen
 import io.zaie.cufukaifai.feature.muatnaikSlip.MuatnaikSlipScreen
 import io.zaie.cufukaifai.feature.muatnaikSlip.MuatnaikSlipViewModel
-import io.zaie.cufukaifai.feature.pelepasan.PelepasanScreen
 import io.zaie.cufukaifai.feature.pelepasan.butiran.ButiranPelepasanScreen
 import io.zaie.cufukaifai.feature.pelepasan.tambahResit.TambahResitScreen
 import io.zaie.cufukaifai.feature.profil.KemaskiniProfilScreen
-import io.zaie.cufukaifai.feature.profil.ProfilScreen
 import io.zaie.cufukaifai.feature.profil.SenaraiSlipScreen
 import io.zaie.cufukaifai.feature.startup.SplashScreen
 import io.zaie.cufukaifai.feature.suaikenal.SuaiKenalScreen
@@ -49,7 +46,7 @@ fun CufukaifaiNavHost() {
                     },
                     onNavigateToDashboard = {
                         backStack.clear()
-                        backStack.add(Dashboard)
+                        backStack.add(BottomNavigationBar)
                     },
                 )
             }
@@ -111,22 +108,16 @@ fun CufukaifaiNavHost() {
                     onBack = { backStack.removeLastOrNull() },
                     onLoginSuccess = {
                         backStack.clear()
-                        backStack.add(Dashboard)
+                        backStack.add(BottomNavigationBar)
                     },
                 )
             }
 
-            entry<Dashboard> {
-                DashboardScreen(
-                    onNavigateToProfil = { backStack.add(Profil) },
-                    onNavigateToPelepasan = { backStack.add(Pelepasan) },
-                    onTapKategori = { kategoriId -> backStack.add(ButiranPelepasan(kategoriId)) },
-                )
-            }
-
-            entry<Pelepasan> {
-                PelepasanScreen(
-                    onTapKategori = { kategoriId -> backStack.add(ButiranPelepasan(kategoriId)) },
+            entry<BottomNavigationBar> {
+                BottomNavHost(
+                    onNavigate = { key ->
+                        backStack.add(key)
+                    }
                 )
             }
 
@@ -142,14 +133,6 @@ fun CufukaifaiNavHost() {
                 TambahResitScreen(
                     kategoriId = key.kategoriId,
                     onBack = { backStack.removeLastOrNull() },
-                )
-            }
-
-            entry<Profil> {
-                ProfilScreen(
-                    onNavigateToEditProfil = { backStack.add(KemaskiniProfil) },
-                    onNavigateToSenaraiSlip = { backStack.add(SenaraiSlip) },
-                    onNavigateToTetapan = { backStack.add(Tetapan) },
                 )
             }
 

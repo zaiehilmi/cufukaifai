@@ -1,5 +1,6 @@
 package io.zaie.cufukaifai.feature.dashboard
 
+import android.util.Log
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -10,9 +11,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -23,20 +21,15 @@ import io.zaie.cufukaifai.feature.dashboard.components.DashboardTopBar
 import io.zaie.cufukaifai.feature.dashboard.components.DeadlineBanner
 import io.zaie.cufukaifai.feature.dashboard.components.KesimpulanPelepasanCard
 import io.zaie.cufukaifai.feature.dashboard.components.PelepasanGroupSection
-import io.zaie.cufukaifai.navigation.FloatingPillNav
-import io.zaie.cufukaifai.navigation.PillNavDestination
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun DashboardScreen(
-    onNavigateToProfil: () -> Unit = {},
-    onNavigateToPelepasan: () -> Unit = {},
     onTapKategori: (String) -> Unit = {},
     viewModel: DashboardViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
-    var selectedNav by rememberSaveable { mutableStateOf(PillNavDestination.DASHBOARD) }
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -65,7 +58,7 @@ fun DashboardScreen(
                         start = 20.dp,
                         end = 20.dp,
                         top = 16.dp,
-                        bottom = 100.dp,
+//                        bottom = 100.dp,
                     ),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
@@ -114,26 +107,13 @@ fun DashboardScreen(
                         PelepasanGroupSection(
                             group = group,
                             onToggle = { viewModel.toggleGroup(group.nama) },
-                            onTapItem = { item -> onTapKategori(item.id) },
+                            onTapItem = { item ->
+                                Log.i("DashboardScreen", "Pilih ${item.id}")
+                                onTapKategori(item.id)
+                            },
                         )
                     }
                 }
-
-                // ── Floating pill nav ──
-                FloatingPillNav(
-                    selected = selectedNav,
-                    onSelect = { destination ->
-                        selectedNav = destination
-                        when (destination) {
-                            PillNavDestination.PROFIL -> onNavigateToProfil()
-                            PillNavDestination.PELEPASAN -> onNavigateToPelepasan()
-                            PillNavDestination.DASHBOARD -> Unit
-                        }
-                    },
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth(),
-                )
             }
         }
     }

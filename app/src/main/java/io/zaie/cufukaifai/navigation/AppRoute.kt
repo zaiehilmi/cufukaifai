@@ -33,6 +33,9 @@ data class MuatnaikSlip(val fromOnboarding: Boolean = false) : CufukaifaiNavKey
 data class MuatnaikSlipPreview(val fromOnboarding: Boolean = false) : CufukaifaiNavKey
 
 @Serializable
+data object BottomNavigationBar : CufukaifaiNavKey
+
+@Serializable
 data object Dashboard : CufukaifaiNavKey
 
 @Serializable
