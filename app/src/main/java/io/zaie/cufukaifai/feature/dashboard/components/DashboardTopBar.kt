@@ -9,11 +9,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import io.zaie.cufukaifai.R
 import io.zaie.cufukaifai.feature.dashboard.DashboardViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -36,7 +38,6 @@ fun DashboardTopBar(
 
     Surface(
         color = MaterialTheme.colorScheme.background,
-        tonalElevation = 3.dp
     ) {
         Column(
             modifier = Modifier
@@ -46,7 +47,7 @@ fun DashboardTopBar(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Cufukaifai",
+                        text = stringResource(R.string.app_name),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.ExtraBold,
                         color = MaterialTheme.colorScheme.primary,
@@ -58,6 +59,7 @@ fun DashboardTopBar(
                     scrolledContainerColor = Color.Transparent,
                 )
             )
+
             uiState.tahunAktif?.let {
                 PilihTahunBar(
                     tahunList = uiState.tahunList,
