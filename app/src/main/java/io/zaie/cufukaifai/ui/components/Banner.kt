@@ -1,25 +1,38 @@
-package io.zaie.cufukaifai.feature.dashboard.components
+package io.zaie.cufukaifai.ui.components
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.zaie.cufukaifai.ui.icons.FeatherX
 
+@Preview
 @Composable
-fun DeadlineBanner(
-    tarikhDeadline: String,
-    hariSebelumDeadline: Int,
-    onDismiss: () -> Unit,
+private fun PreviewComponent() {
+    Banner(
+        title = "meoww",
+        subTitle = "meow have a lot to do"
+    )
+}
+
+@Composable
+fun Banner(
     modifier: Modifier = Modifier,
+    title: String? = null,
+    subTitle: String? = null,
+    onPressBanner: () -> Unit = {},
+    onDismiss: () -> Unit = {},
 ) {
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.tertiaryContainer,
         ),
+        onClick = onPressBanner,
         shape = MaterialTheme.shapes.large,
     ) {
         Row(
@@ -29,22 +42,21 @@ fun DeadlineBanner(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "⏰ Deadline e-BE menghampiri",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onTertiaryContainer,
-                )
+                if (title != null)
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    )
 
                 Spacer(modifier = Modifier.height(2.dp))
 
-                Text(
-                    text = if (hariSebelumDeadline > 0)
-                        "$hariSebelumDeadline hari lagi sebelum $tarikhDeadline"
-                    else
-                        "Tarikh akhir: $tarikhDeadline",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f),
-                )
+                if (subTitle != null)
+                    Text(
+                        text = subTitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f),
+                    )
             }
 
             IconButton(onClick = onDismiss) {
