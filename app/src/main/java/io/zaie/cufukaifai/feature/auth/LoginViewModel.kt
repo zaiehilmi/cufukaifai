@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.zaie.cufukaifai.core.data.remote.SupabaseClientManager
 import io.zaie.cufukaifai.core.domain.repository.CredentialRepository
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -47,37 +48,30 @@ class LoginViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true, error = null) }
 
             try {
-                // Validate URL format
                 val url = state.url.trim()
                 if (!url.startsWith("https://")) {
                     _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            error = "URL mesti bermula dengan https://",
-                        )
+                        it.copy(isLoading = false, error = "URL mesti bermula dengan https://")
                     }
                     return@launch
                 }
 
-                // Simpan credentials ke DataStore
-                // SupabaseClientManager akan auto-detect perubahan dan recreate client
                 credentialRepository.saveCredentials(
                     url = url,
                     anonKey = state.anonKey.trim(),
                 )
 
-                // Tunggu client ready
-                // Dalam production boleh tambah connection test di sini
-                // contoh: supabaseClientManager.requireClient().from("tahun_taksiran").select()
-
+                supabaseClientManager.testConnection()
+                
                 _uiState.update { it.copy(isLoading = false, isSuccess = true) }
 
+            } catch (e: TimeoutCancellationException) {
+                _uiState.update {
+                    it.copy(isLoading = false, error = "Sambungan tamat masa. Semak URL kau.")
+                }
             } catch (e: Exception) {
                 _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        error = "Gagal menyambung: ${e.message}",
-                    )
+                    it.copy(isLoading = false, error = "Gagal menyambung: ${e.message}")
                 }
             }
         }

@@ -1,9 +1,11 @@
 package io.zaie.cufukaifai.core.data.remote
 
+import android.util.Log
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.functions.Functions
 import io.github.jan.supabase.postgrest.Postgrest
+import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.storage.Storage
 import io.zaie.cufukaifai.core.data.local.CredentialDataStore
 import io.zaie.cufukaifai.core.domain.model.utils.DataError
@@ -12,6 +14,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.withTimeout
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -20,6 +23,7 @@ import javax.inject.Singleton
 class SupabaseClientManager @Inject constructor(
     credentialDataStore: CredentialDataStore,
 ) {
+    private val TAG = this::class.simpleName
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val _client = MutableStateFlow<SupabaseClient?>(null)
@@ -55,9 +59,22 @@ class SupabaseClientManager @Inject constructor(
     fun requireClient(): SupabaseClient {
         return _client.value
             ?: throw IllegalStateException(
-                "Supabase client belum diinisialisasi. " +
-                        "Pastikan user dah masukkan credentials yang valid."
+                "Supabase client belum dimulakan. " +
+                        "Pastikan user telah memasukkan credentials yang valid."
             )
+    }
+
+    /**
+     * Untuk menguji sambungan ke Supabase
+     */
+    suspend fun testConnection(): Boolean {
+        val client = withTimeout(10_000) {
+            client.filterNotNull().first()
+        }
+        client.from("tahun_taksiran").select { limit(1) }
+
+        Log.i(TAG, "Sambungan dihubungkan!")
+        return true
     }
 }
 
