@@ -64,35 +64,39 @@ class DashboardViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
-
-            when (val senaraiTahun = tahunTaksiranRepo.getTahunList().first()) {
-                is Resource.Success -> {
-                    val mappedTahun = senaraiTahun.data.map { tahun ->
-                        TahunTaksiranModel(
-                            id = tahun.id,
-                            tahun = tahun.tahun,
-                            tarikhExpire = tahun.tarikhExpire.keStringTarikh(),
-                            hariSebelumDeadline = 0,
-                        )
-                    }
-
-                    _uiState.update {
-                        it.copy(
-                            tahunList = mappedTahun,
-                            tahunAktif = mappedTahun.firstOrNull(),
-                        )
-                    }
-                }
-
-                is Resource.Error -> {
-                    Log.d("ViewModel", "Ralat semasa fetch tahun taksiran")
-                }
-            }
-            
+            setLoading(true)
+            initTahunTaksiran()
+            // masukkan lagi semua panggilan database kat sini
             loadDummyData()
+            setLoading(false)
         }
 
+    }
+
+    private suspend fun initTahunTaksiran() {
+        when (val senaraiTahun = tahunTaksiranRepo.getTahunList().first()) {
+            is Resource.Success -> {
+                val mappedTahun = senaraiTahun.data.map { tahun ->
+                    TahunTaksiranModel(
+                        id = tahun.id,
+                        tahun = tahun.tahun,
+                        tarikhExpire = tahun.tarikhExpire.keStringTarikh(),
+                        hariSebelumDeadline = 0,
+                    )
+                }
+
+                _uiState.update {
+                    it.copy(
+                        tahunList = mappedTahun,
+                        tahunAktif = mappedTahun.firstOrNull(),
+                    )
+                }
+            }
+
+            is Resource.Error -> {
+                Log.d("ViewModel", "Ralat semasa fetch tahun taksiran")
+            }
+        }
     }
 
     private fun loadDummyData() {
@@ -191,5 +195,11 @@ class DashboardViewModel @Inject constructor(
 
     fun dismissBanner() {
         _uiState.update { it.copy(showDeadlineBanner = false) }
+    }
+
+    // MARK: Utiliti
+    
+    private fun setLoading(loading: Boolean) {
+        _uiState.update { it.copy(isLoading = loading) }
     }
 }
