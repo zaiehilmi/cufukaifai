@@ -111,7 +111,7 @@ fun LoginScreen(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
-                        text = "Data kamu kekal dalam database kamu sendiri. Kami tak simpan apa-apa.",
+                        text = "Data anda kekal dalam database anda sendiri. Kami tak simpan apa-apa.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
