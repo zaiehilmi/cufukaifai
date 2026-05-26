@@ -3,7 +3,7 @@ package io.zaie.cufukaifai.feature.muatnaikSlip
 
 import android.net.Uri
 import androidx.lifecycle.ViewModel
-import io.zaie.cufukaifai.feature.dashboard.TahunTaksiran
+import io.zaie.cufukaifai.core.model.TahunTaksiranModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,8 +18,8 @@ enum class BulanEnum(val label: String, val nilai: Int) {
 
 data class UploadSlipUiState(
     // Tahun
-    val tahunList: List<TahunTaksiran> = emptyList(),
-    val tahunDipilih: TahunTaksiran? = null,
+    val tahunList: List<TahunTaksiranModel> = emptyList(),
+    val tahunDipilih: TahunTaksiranModel? = null,
 
     // Pekerjaan
     val namaMajikan: String = "",
@@ -62,8 +62,8 @@ class MuatnaikSlipViewModel : ViewModel() {
     private fun loadTahunList() {
         // TODO: gantikan dengan Supabase call
         val tahunList = listOf(
-            TahunTaksiran("1", 2024, "30 Apr 2025", 0),
-            TahunTaksiran("2", 2023, "30 Apr 2024", 0),
+            TahunTaksiranModel("1", 2024, "30 Apr 2025", 0),
+            TahunTaksiranModel("2", 2023, "30 Apr 2024", 0),
         )
         _uiState.update {
             it.copy(
@@ -73,7 +73,7 @@ class MuatnaikSlipViewModel : ViewModel() {
         }
     }
 
-    fun pilihTahun(tahun: TahunTaksiran) =
+    fun pilihTahun(tahun: TahunTaksiranModel) =
         _uiState.update { it.copy(tahunDipilih = tahun) }
 
     fun setNamaMajikan(value: String) =

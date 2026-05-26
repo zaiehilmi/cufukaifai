@@ -13,18 +13,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.zaie.cufukaifai.feature.dashboard.TahunTaksiran
+import io.zaie.cufukaifai.core.model.TahunTaksiranModel
 
 @Preview
 @Composable
 private fun PreviewComponent() {
     PilihTahunBar(
         tahunList = listOf(
-            TahunTaksiran("1", 2025, "31 Disember 2025", 5),
-            TahunTaksiran("2", 2026, "31 Disember 2025", 5),
-            TahunTaksiran("3", 2027, "31 Disember 2025", 5)
+            TahunTaksiranModel("1", 2025, "31 Disember 2025", 5),
+            TahunTaksiranModel("2", 2026, "31 Disember 2025", 5),
+            TahunTaksiranModel("3", 2027, "31 Disember 2025", 5)
         ),
-        tahunAktif = TahunTaksiran("1", 2025, "31 Disember 2025", 5),
+        tahunAktif = TahunTaksiranModel("1", 2025, "31 Disember 2025", 5),
         onTahunSelected = {}
     )
 }
@@ -32,9 +32,9 @@ private fun PreviewComponent() {
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PilihTahunBar(
-    tahunList: List<TahunTaksiran>,
-    tahunAktif: TahunTaksiran?,
-    onTahunSelected: (TahunTaksiran) -> Unit,
+    tahunList: List<TahunTaksiranModel>,
+    tahunAktif: TahunTaksiranModel?,
+    onTahunSelected: (TahunTaksiranModel) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
