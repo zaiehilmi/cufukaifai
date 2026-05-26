@@ -10,11 +10,8 @@ import io.github.jan.supabase.storage.Storage
 import io.zaie.cufukaifai.core.data.local.CredentialDataStore
 import io.zaie.cufukaifai.core.domain.model.utils.DataError
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.withTimeout
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -33,10 +30,13 @@ class SupabaseClientManager @Inject constructor(
         credentialDataStore.credentials
             .onEach { credentials ->
                 if (credentials.isValid) {
-                    // Close client lama jika ada
-                    _client.value?.close()
+                    // tutup yang lama
+                    val oldClient = _client.value
+                    _client.value = null
+                    oldClient?.close()
 
-                    // Create client baru dengan credentials terkini
+                    // buka yang terkini
+                    Log.i(TAG, "Membina SupabaseClient baru...")
                     _client.value = createSupabaseClient(
                         supabaseUrl = credentials.url,
                         supabaseKey = credentials.anonKey,
@@ -45,23 +45,16 @@ class SupabaseClientManager @Inject constructor(
                         install(Functions)
                         install(Storage)
                     }
+                    Log.i(TAG, "SupabaseClient kini sedia.")
                 } else {
                     // Credentials kosong — user dah disconnect
+                    Log.e(TAG, "Credentials tidak valid. Menutup client.")
+
                     _client.value?.close()
                     _client.value = null
                 }
             }
             .launchIn(scope)
-    }
-
-    // Helper untuk akses client dalam non-Flow context
-    // Throw kalau client belum ready (user belum login)
-    fun requireClient(): SupabaseClient {
-        return _client.value
-            ?: throw IllegalStateException(
-                "Supabase client belum dimulakan. " +
-                        "Pastikan user telah memasukkan credentials yang valid."
-            )
     }
 
     /**
@@ -81,10 +74,16 @@ class SupabaseClientManager @Inject constructor(
 suspend fun <T> SupabaseClientManager.safeCall(
     block: suspend (SupabaseClient) -> T
 ): Resource<T> = try {
-    val client = requireClient()
-    Resource.Success(block(client))
+    // Tunggu sehingga client sedia (timeout 5 saat)
+    val currentClient = withTimeoutOrNull(5000) {
+        client.filterNotNull().first()
+    } ?: throw IllegalStateException("Supabase client belum sedia.")
+
+    Resource.Success(block(currentClient))
 } catch (e: IllegalStateException) {
+    Log.e("SupabaseClientManager", "Client Not Ready: ${e.message}")
     Resource.Error(DataError.ClientNotReady)
 } catch (e: Exception) {
+    Log.e("SupabaseClientManager", "Ralat dalam safeCall: ${e.message}", e)
     Resource.Error(DataError.Network(e.message ?: "Unknown error"))
 }

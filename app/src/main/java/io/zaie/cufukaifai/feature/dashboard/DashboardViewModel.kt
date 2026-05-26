@@ -1,11 +1,17 @@
 package io.zaie.cufukaifai.feature.dashboard
 
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import io.zaie.cufukaifai.core.domain.model.utils.Resource
+import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
+import io.zaie.cufukaifai.core.model.TahunTaksiranModel
+import io.zaie.cufukaifai.util.keStringTarikh
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 // ── Models (sementara kat sini, migrate ke core:model kemudian) ──
 
@@ -32,17 +38,11 @@ data class ReliefGroup(
     val hadMaksimum: Double get() = items.sumOf { it.hadMaksimum }
 }
 
-data class TahunTaksiran(
-    val id: String,
-    val tahun: Int,
-    val tarikhExpire: String,
-    val hariSebelumDeadline: Int,
-)
 
 data class DashboardUiState(
     val isLoading: Boolean = true,
-    val tahunList: List<TahunTaksiran> = emptyList(),
-    val tahunAktif: TahunTaksiran? = null,
+    val tahunList: List<TahunTaksiranModel> = emptyList(),
+    val tahunAktif: TahunTaksiranModel? = null,
     val reliefGroups: List<ReliefGroup> = emptyList(),
     val jumlahDigunaKeseluruhan: Double = 0.0,
     val hadMaksimumKeseluruhan: Double = 0.0,
@@ -54,21 +54,48 @@ data class DashboardUiState(
         else 0f
 }
 
-class DashboardViewModel : ViewModel() {
+@HiltViewModel
+class DashboardViewModel @Inject constructor(
+    private val tahunTaksiranRepo: TahunTaksiranRepository
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DashboardUiState())
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
 
     init {
-        loadDummyData()
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+
+            when (val senaraiTahun = tahunTaksiranRepo.getTahunList().first()) {
+                is Resource.Success -> {
+                    val mappedTahun = senaraiTahun.data.map { tahun ->
+                        TahunTaksiranModel(
+                            id = tahun.id,
+                            tahun = tahun.tahun,
+                            tarikhExpire = tahun.tarikhExpire.keStringTarikh(),
+                            hariSebelumDeadline = 0,
+                        )
+                    }
+
+                    _uiState.update {
+                        it.copy(
+                            tahunList = mappedTahun,
+                            tahunAktif = mappedTahun.firstOrNull(),
+                        )
+                    }
+                }
+
+                is Resource.Error -> {
+                    Log.d("ViewModel", "Ralat semasa fetch tahun taksiran")
+                }
+            }
+            
+            loadDummyData()
+        }
+
     }
 
     private fun loadDummyData() {
-        val tahunList = listOf(
-            TahunTaksiran("1", 2024, "30 Apr 2025", 0),
-            TahunTaksiran("2", 2023, "30 Apr 2024", 0),
-        )
-
         val groups = listOf(
             ReliefGroup(
                 nama = "Kesihatan",
@@ -85,7 +112,7 @@ class DashboardViewModel : ViewModel() {
                     ),
                     ReliefItem(
                         "3", "GLASSES", "Cermin Mata & Lensa", 1000.0, 800.0,
-                        "Cermin mata atau lensa sentuh dengan preskripsi.",
+                        "Cermin mata or lensa sentuh dengan preskripsi.",
                         listOf("Cermin mata preskripsi", "Lensa sentuh")
                     ),
                 ),
@@ -129,7 +156,7 @@ class DashboardViewModel : ViewModel() {
                         listOf("Smartphone", "Laptop", "Tablet")
                     ),
                 ),
-            ),
+            )
         )
 
         val jumlahDiguna = groups.sumOf { g -> g.items.sumOf { it.jumlahDiguna } }
@@ -138,8 +165,6 @@ class DashboardViewModel : ViewModel() {
         _uiState.update {
             it.copy(
                 isLoading = false,
-                tahunList = tahunList,
-                tahunAktif = tahunList.first(),
                 reliefGroups = groups,
                 jumlahDigunaKeseluruhan = jumlahDiguna,
                 hadMaksimumKeseluruhan = hadMaksimum,
@@ -148,7 +173,7 @@ class DashboardViewModel : ViewModel() {
         }
     }
 
-    fun pilihTahun(tahun: TahunTaksiran) {
+    fun pilihTahun(tahun: TahunTaksiranModel) {
         _uiState.update { it.copy(tahunAktif = tahun) }
         // TODO: reload data dari Supabase untuk tahun dipilih
     }

@@ -29,6 +29,7 @@ android {
 
 dependencies {
     ksp(libs.hilt.compiler)
+    api(libs.kotlinx.datetime)
 
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
