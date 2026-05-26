@@ -7,8 +7,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedToggleButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -44,7 +44,7 @@ fun PilihTahunBar(
     ) {
         tahunList.forEach { tahun ->
             val isSelected = tahun.id == tahunAktif?.id
-            ToggleButton(
+            OutlinedToggleButton(
                 checked = isSelected,
                 onCheckedChange = { if (it) onTahunSelected(tahun) },
             ) {
