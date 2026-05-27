@@ -1,7 +1,6 @@
 package io.zaie.cufukaifai.ui.theme
 
 import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -120,7 +119,7 @@ fun CufukaifaiTheme(
 ) {
     val colorScheme: ColorScheme = when {
         // ✅ Dynamic color — ambil dari wallpaper system
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+        dynamicColor -> {
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context)
             else dynamicLightColorScheme(context)
@@ -147,6 +146,7 @@ fun CufukaifaiTheme(
         colorScheme = colorScheme,
         typography = CufukaifaiTypography,
         shapes = CufukaifaiShapes,
+        motionScheme = MotionScheme.expressive(),
         content = content,
     )
 }
