@@ -1,6 +1,10 @@
 package io.zaie.cufukaifai.navigation
 
+import androidx.compose.animation.*
+import androidx.compose.foundation.background
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
@@ -28,16 +32,46 @@ import io.zaie.cufukaifai.feature.welcome.WelcomeScreen
 @Composable
 fun CufukaifaiNavHost() {
     val backStack = rememberNavBackStack(Splash)
+    val motionScheme = MaterialTheme.motionScheme
 
     NavDisplay(
         backStack = backStack,
+        modifier = Modifier.background(MaterialTheme.colorScheme.background),
         onBack = { backStack.removeLastOrNull() },
         entryDecorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
             rememberViewModelStoreNavEntryDecorator(),
         ),
+        transitionSpec = {
+            slideInHorizontally(
+                initialOffsetX = { it },
+                animationSpec = motionScheme.defaultSpatialSpec()
+            ) togetherWith slideOutHorizontally(
+                targetOffsetX = { -it / 3 },
+                animationSpec = motionScheme.defaultSpatialSpec()
+            ) + fadeOut(animationSpec = motionScheme.defaultEffectsSpec())
+        },
+        popTransitionSpec = {
+            (slideInHorizontally(
+                initialOffsetX = { -it / 3 },
+                animationSpec = motionScheme.defaultSpatialSpec()
+            ) + fadeIn(animationSpec = motionScheme.defaultEffectsSpec())
+            ) togetherWith slideOutHorizontally(
+                targetOffsetX = { it },
+                animationSpec = motionScheme.defaultSpatialSpec()
+            )
+        },
+        predictivePopTransitionSpec = { _ ->
+            (slideInHorizontally(
+                initialOffsetX = { -it / 3 },
+                animationSpec = motionScheme.defaultSpatialSpec()
+            ) + fadeIn(animationSpec = motionScheme.defaultEffectsSpec())
+            ) togetherWith slideOutHorizontally(
+                targetOffsetX = { it },
+                animationSpec = motionScheme.defaultSpatialSpec()
+            )
+        },
         entryProvider = entryProvider {
-
             entry<Splash> {
                 SplashScreen(
                     onNavigateToWelcome = {
@@ -70,8 +104,6 @@ fun CufukaifaiNavHost() {
             }
 
             entry<MuatnaikSlip> { key ->
-                // ViewModel dikongsi antara UploadSlip dan SlipPreview
-                // supaya data tak hilang masa navigate ke preview
                 val uploadVm: MuatnaikSlipViewModel = viewModel()
                 MuatnaikSlipScreen(
                     fromOnboarding = key.fromOnboarding,
@@ -84,19 +116,16 @@ fun CufukaifaiNavHost() {
             }
 
             entry<MuatnaikSlipPreview> { key ->
-                // Ambil ViewModel yang sama dari parent entry UploadSlip
                 val uploadVm: MuatnaikSlipViewModel = viewModel()
                 MuatnaikSlipPreviewScreen(
                     onBack = { backStack.removeLastOrNull() },
                     onSaveSuccess = {
                         if (key.fromOnboarding) {
-                            // Clear sampai Onboarding, terus ke Login
                             backStack.clear()
                             backStack.add(Login(fromOnboarding = true))
                         } else {
-                            // Dari Profile — pop balik ke Profile
-                            backStack.removeLastOrNull() // pop SlipPreview
-                            backStack.removeLastOrNull() // pop UploadSlip
+                            backStack.removeLastOrNull()
+                            backStack.removeLastOrNull()
                         }
                     },
                     viewModel = uploadVm,
@@ -195,6 +224,6 @@ fun CufukaifaiNavHost() {
                     onBack = { backStack.removeLastOrNull() },
                 )
             }
-        },
+        }
     )
 }

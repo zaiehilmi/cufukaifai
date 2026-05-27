@@ -1,14 +1,14 @@
 package io.zaie.cufukaifai.feature.auth
 
-import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -17,8 +17,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation3.ui.LocalNavAnimatedContentScope
-import io.zaie.cufukaifai.navigation.LocalSharedTransitionScope
 import io.zaie.cufukaifai.ui.components.AppButton
 import io.zaie.cufukaifai.ui.components.AppSnackbarHost
 import io.zaie.cufukaifai.ui.components.AppTopBar
@@ -32,7 +30,7 @@ private fun PreviewScreen() {
     )
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalSharedTransitionApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun LoginScreen(
     onBack: () -> Unit,
@@ -40,12 +38,7 @@ fun LoginScreen(
     viewModel: LoginViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
-
-    val sharedTransitionScope = LocalSharedTransitionScope.current
-    val animatedVisibilityScope = LocalNavAnimatedContentScope.current
-    val motionScheme = MaterialTheme.motionScheme
 
     // Navigate bila berjaya
     LaunchedEffect(uiState.isSuccess) {
@@ -61,26 +54,7 @@ fun LoginScreen(
     }
 
     Scaffold(
-        modifier = Modifier
-            .fillMaxSize()
-            .then(
-                if (sharedTransitionScope != null) {
-                    with(sharedTransitionScope) {
-                        Modifier.sharedBounds(
-                            rememberSharedContentState(key = "login-auth"),
-                            animatedVisibilityScope = animatedVisibilityScope,
-                            boundsTransform = { _, _ ->
-                                motionScheme.defaultSpatialSpec()
-                            },
-                            // ✅ TIP: Kurangkan "keputihan" dengan buat transition lebih cepat/solid
-                            enter = fadeIn(motionScheme.defaultEffectsSpec()),
-                            exit = fadeOut(motionScheme.defaultEffectsSpec()),
-                            // ✅ TIP: Elakkan 'flash' overlay jika background sudah sama
-                            renderInOverlayDuringTransition = false
-                        )
-                    }
-                } else Modifier
-            ),
+        modifier = Modifier.fillMaxSize(),
         topBar = { AppTopBar(onPressNavIcon = onBack) },
         contentColor = MaterialTheme.colorScheme.background,
         bottomBar = {
