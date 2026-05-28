@@ -36,7 +36,13 @@ fun DashboardScreen(
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = { DashboardTopBar(scrollBehavior, viewModel) }
+        topBar = {
+            DashboardTopBar(
+                senaraiTahun = uiState.tahunList,
+                tahunAktif = uiState.tahunAktif,
+                onTahunSelected = viewModel::pilihTahun
+            )
+        }
     ) { innerPadding ->
         if (uiState.isLoading) {
             Box(

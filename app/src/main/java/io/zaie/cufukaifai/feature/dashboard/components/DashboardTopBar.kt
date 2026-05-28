@@ -6,35 +6,37 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import io.zaie.cufukaifai.R
-import io.zaie.cufukaifai.feature.dashboard.DashboardViewModel
+import io.zaie.cufukaifai.core.model.TahunTaksiranModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 @Preview
 private fun PreviewComponent() {
     DashboardTopBar(
-        scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(),
-        viewModel = viewModel(),
+        senaraiTahun = listOf<TahunTaksiranModel>(
+            TahunTaksiranModel("1", 2025, "31 Disember 2025", 5),
+            TahunTaksiranModel("2", 2026, "31 Disember 2025", 5),
+            TahunTaksiranModel("3", 2027, "31 Disember 2025", 5)
+        ),
+        tahunAktif = TahunTaksiranModel("2", 2026, "31 Disember 2025", 5),
+        onTahunSelected = {}
     )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardTopBar(
-    scrollBehavior: TopAppBarScrollBehavior,
-    viewModel: DashboardViewModel
+    senaraiTahun: List<TahunTaksiranModel>,
+    tahunAktif: TahunTaksiranModel?,
+    onTahunSelected: (TahunTaksiranModel) -> Unit
 ) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     Surface(
         color = MaterialTheme.colorScheme.background,
@@ -53,18 +55,18 @@ fun DashboardTopBar(
                         color = MaterialTheme.colorScheme.primary,
                     )
                 },
-                scrollBehavior = scrollBehavior,
+                scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(),
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color.Transparent,
                     scrolledContainerColor = Color.Transparent,
                 )
             )
 
-            uiState.tahunAktif?.let {
+            tahunAktif?.let {
                 PilihTahunBar(
-                    tahunList = uiState.tahunList,
-                    tahunAktif = uiState.tahunAktif,
-                    onTahunSelected = viewModel::pilihTahun,
+                    tahunList = senaraiTahun,
+                    tahunAktif = tahunAktif,
+                    onTahunSelected = onTahunSelected,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 20.dp)
