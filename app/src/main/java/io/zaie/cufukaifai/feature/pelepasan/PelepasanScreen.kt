@@ -1,6 +1,7 @@
 package io.zaie.cufukaifai.feature.pelepasan
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -12,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
@@ -54,7 +56,7 @@ fun PelepasanScreen(
                 scrollBehavior = scrollBehavior,
                 kategoriSize = uiState.flatItems.size
             )
-        }
+        }, contentColor = MaterialTheme.colorScheme.surface
     ) { innerPadding ->
         if (uiState.isLoading) {
             Box(
@@ -134,9 +136,16 @@ private fun PelepasanCard(
         colors = CardDefaults.cardColors(
             containerColor = when {
                 isFull -> MaterialTheme.colorScheme.primaryContainer
-                isEmpty -> MaterialTheme.colorScheme.surfaceVariant
-                else -> MaterialTheme.colorScheme.surfaceVariant
+                else -> MaterialTheme.colorScheme.surfaceContainer
             },
+        ),
+        border = BorderStroke(
+            width = 1.dp,
+            color = when {
+                isFull -> Color.Transparent
+                isEmpty -> MaterialTheme.colorScheme.outlineVariant
+                else -> MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
+            }
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         onClick = onClick,
