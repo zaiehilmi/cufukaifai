@@ -124,8 +124,8 @@ fun LoginScreen(
                 OutlinedTextField(
                     value = uiState.anonKey,
                     onValueChange = viewModel::setAnonKey,
-                    label = { Text("Anon Key") },
-                    placeholder = { Text("eyJhbGciOiJIUzI1NiIs...") },
+                    label = { Text("Publishable Key") },
+                    placeholder = { Text("sb_publishable_xxxx") },
                     modifier = Modifier.fillMaxWidth(),
                     visualTransformation = PasswordVisualTransformation(),
                     isError = uiState.error != null,
