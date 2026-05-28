@@ -9,25 +9,22 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import io.zaie.cufukaifai.feature.dashboard.ReliefItem
-import io.zaie.cufukaifai.ui.icons.HeroiconsAdjustmentsHorizontal
-import io.zaie.cufukaifai.ui.icons.HeroiconsMagnifyingGlass
+import io.zaie.cufukaifai.feature.pelepasan.components.PelepasanTopBar
 import io.zaie.cufukaifai.util.formatRM
 
 // ── Sort options ──
 
-enum class SortOption(val label: String) {
+enum class PelepasanSortOption(val label: String) {
     BAKI_TERBANYAK("Baki Terbanyak"),
     PERATUSAN_TINGGI("% Tertinggi"),
     PERATUSAN_RENDAH("% Terendah"),
@@ -35,167 +32,81 @@ enum class SortOption(val label: String) {
 }
 
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PelepasanScreen(
     onTapKategori: (String) -> Unit,
-    viewModel: PelepasanViewModel = viewModel(),
+    viewModel: PelepasanViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var showSortMenu by rememberSaveable { mutableStateOf(false) }
-    var searchActive by rememberSaveable { mutableStateOf(false) }
+    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding(),
-        ) {
-            // ── Header ──
-            Row(
+    Scaffold(
+        modifier = Modifier
+            .fillMaxSize()
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
+            PelepasanTopBar(
+                sortOption = uiState.sortOption,
+                setSortOption = viewModel::setSortOption,
+                searchQuery = uiState.query,
+                onQueryChange = viewModel::setQuery,
+                scrollBehavior = scrollBehavior,
+                kategoriSize = uiState.flatItems.size
+            )
+        }
+    ) { innerPadding ->
+        if (uiState.isLoading) {
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .padding(top = 24.dp, bottom = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
+                    .padding(innerPadding)
+                    .fillMaxSize(),
+                contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    text = "Pelepasan",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.ExtraBold,
-                )
+                LoadingIndicator()
+            }
+            return@Scaffold
+        }
 
-                // Sort button + dropdown
-                Box {
-                    IconButton(onClick = { showSortMenu = true }) {
-                        Icon(
-                            imageVector = HeroiconsAdjustmentsHorizontal,
-                            contentDescription = "Susun",
-                            tint = MaterialTheme.colorScheme.primary,
+
+        LazyColumn(
+            modifier = Modifier
+                .padding(innerPadding)
+                .fillMaxSize()
+                .navigationBarsPadding(),
+            contentPadding = PaddingValues(
+                start = 20.dp,
+                end = 20.dp,
+                bottom = 100.dp
+            ),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            if (uiState.flatItems.isEmpty()) {
+                item {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 60.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = "Tiada kategori dijumpai",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                         )
                     }
-                    DropdownMenu(
-                        expanded = showSortMenu,
-                        onDismissRequest = { showSortMenu = false },
-                        shape = MaterialTheme.shapes.extraLarge,
-                    ) {
-                        SortOption.entries.forEach { option ->
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        text = option.label,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = if (option == uiState.sortOption)
-                                            FontWeight.Bold else FontWeight.Normal,
-                                        color = if (option == uiState.sortOption)
-                                            MaterialTheme.colorScheme.primary
-                                        else
-                                            MaterialTheme.colorScheme.onSurface,
-                                    )
-                                },
-                                onClick = {
-                                    viewModel.setSortOption(option)
-                                    showSortMenu = false
-                                },
-                            )
-                        }
-                    }
                 }
             }
 
-            // ── Search bar ──
-            SearchBar(
-                inputField = {
-                    SearchBarDefaults.InputField(
-                        query = uiState.query,
-                        onQueryChange = viewModel::setQuery,
-                        onSearch = { searchActive = false },
-                        expanded = searchActive,
-                        onExpandedChange = { searchActive = it },
-                        placeholder = { Text("Cari kategori pelepasan...") },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = HeroiconsMagnifyingGlass,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        },
-                    )
-                },
-                expanded = searchActive,
-                onExpandedChange = { searchActive = it },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .padding(bottom = 12.dp),
-                shape = MaterialTheme.shapes.extraLarge,
-                colors = SearchBarDefaults.colors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                ),
-            ) {}
-
-            // ── Sort indicator ──
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .padding(bottom = 8.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = "${uiState.flatItems.size} kategori",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+            items(
+                items = uiState.flatItems,
+                key = { it.item.id },
+            ) { flatItem ->
+                PelepasanCard(
+                    item = flatItem.item,
+                    groupNama = flatItem.groupNama,
+                    onClick = { onTapKategori(flatItem.item.id) },
                 )
-                Text(
-                    text = uiState.sortOption.label,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
-
-            // ── List ──
-            LazyColumn(
-                contentPadding = PaddingValues(
-                    start = 20.dp,
-                    end = 20.dp,
-                    bottom = 100.dp
-                ),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                if (uiState.flatItems.isEmpty()) {
-                    item {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 60.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = "Tiada kategori dijumpai",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                            )
-                        }
-                    }
-                }
-
-                items(
-                    items = uiState.flatItems,
-                    key = { it.item.id },
-                ) { flatItem ->
-                    PelepasanCard(
-                        item = flatItem.item,
-                        groupNama = flatItem.groupNama,
-                        onClick = { onTapKategori(flatItem.item.id) },
-                    )
-                }
             }
         }
     }
@@ -209,13 +120,16 @@ private fun PelepasanCard(
     groupNama: String,
     onClick: () -> Unit,
 ) {
+    val motionScheme = MaterialTheme.motionScheme
     val isEmpty = item.jumlahDiguna == 0.0
     val isFull = item.peratusan >= 1f
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .animateContentSize(),
+            .animateContentSize(
+                animationSpec = motionScheme.defaultSpatialSpec()
+            ),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
             containerColor = when {

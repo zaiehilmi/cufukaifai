@@ -9,9 +9,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 data class PelepasanUiState(
+    val isLoading: Boolean = true,
     val allGroups: List<ReliefGroup> = emptyList(),
     val query: String = "",
-    val sortOption: SortOption = SortOption.BAKI_TERBANYAK,
+    val sortOption: PelepasanSortOption = PelepasanSortOption.BAKI_TERBANYAK,
 ) {
     // Flatten semua items dengan group nama sebagai metadata
     data class FlatItem(val item: ReliefItem, val groupNama: String)
@@ -29,10 +30,10 @@ data class PelepasanUiState(
             }
 
             return when (sortOption) {
-                SortOption.BAKI_TERBANYAK -> filtered.sortedByDescending { it.item.baki }
-                SortOption.PERATUSAN_TINGGI -> filtered.sortedByDescending { it.item.peratusan }
-                SortOption.PERATUSAN_RENDAH -> filtered.sortedBy { it.item.peratusan }
-                SortOption.NAMA_AZ -> filtered.sortedBy { it.item.nama }
+                PelepasanSortOption.BAKI_TERBANYAK -> filtered.sortedByDescending { it.item.baki }
+                PelepasanSortOption.PERATUSAN_TINGGI -> filtered.sortedByDescending { it.item.peratusan }
+                PelepasanSortOption.PERATUSAN_RENDAH -> filtered.sortedBy { it.item.peratusan }
+                PelepasanSortOption.NAMA_AZ -> filtered.sortedBy { it.item.nama }
             }
         }
 }
@@ -125,12 +126,12 @@ class PelepasanViewModel : ViewModel() {
                 ),
             ),
         )
-        _uiState.update { it.copy(allGroups = groups) }
+        _uiState.update { it.copy(allGroups = groups, isLoading = false) }
     }
 
     fun setQuery(value: String) =
         _uiState.update { it.copy(query = value) }
 
-    fun setSortOption(option: SortOption) =
+    fun setSortOption(option: PelepasanSortOption) =
         _uiState.update { it.copy(sortOption = option) }
 }
