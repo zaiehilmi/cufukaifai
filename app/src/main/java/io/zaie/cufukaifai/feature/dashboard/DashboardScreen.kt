@@ -56,72 +56,68 @@ fun DashboardScreen(
             }
             return@Scaffold
         }
-
-        Box(
+        
+        LazyColumn(
             modifier = Modifier
                 .padding(innerPadding)
-                .fillMaxSize()
+                .fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = 20.dp,
+                end = 20.dp,
+                top = 16.dp,
+            ),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(
-                    start = 20.dp,
-                    end = 20.dp,
-                    top = 16.dp,
-                ),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                // ── Deadline banner ──
-                item {
-                    AnimatedVisibility(
-                        visible = uiState.showDeadlineBanner,
-                        enter = fadeIn() + slideInVertically(),
-                        exit = fadeOut(),
-                    ) {
-                        uiState.tahunAktif?.let { tahun ->
-                            DeadlineBanner(
-                                tarikhDeadline = tahun.tarikhExpire,
-                                hariSebelumDeadline = tahun.hariSebelumDeadline,
-                                onDismiss = viewModel::dismissBanner,
-                            )
-                        }
+            // ── Deadline banner ──
+            item {
+                AnimatedVisibility(
+                    visible = uiState.showDeadlineBanner,
+                    enter = fadeIn() + slideInVertically(),
+                    exit = fadeOut(),
+                ) {
+                    uiState.tahunAktif?.let { tahun ->
+                        DeadlineBanner(
+                            tarikhDeadline = tahun.tarikhExpire,
+                            hariSebelumDeadline = tahun.hariSebelumDeadline,
+                            onDismiss = viewModel::dismissBanner,
+                        )
                     }
                 }
+            }
 
-                // ── Hero summary card ──
-                item {
-                    KesimpulanPelepasanCard(
-                        jumlahDiguna = uiState.jumlahDigunaKeseluruhan,
-                        hadMaksimum = uiState.hadMaksimumKeseluruhan,
-                        peratusan = uiState.peratusanKeseluruhan,
-                    )
-                }
+            // ── Hero summary card ──
+            item {
+                KesimpulanPelepasanCard(
+                    jumlahDiguna = uiState.jumlahDigunaKeseluruhan,
+                    hadMaksimum = uiState.hadMaksimumKeseluruhan,
+                    peratusan = uiState.peratusanKeseluruhan,
+                )
+            }
 
-                // ── Section label ──
-                item {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = "PERINCIAN PELEPASAN",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                        letterSpacing = MaterialTheme.typography.labelSmall.letterSpacing,
-                    )
-                }
+            // ── Section label ──
+            item {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "PERINCIAN PELEPASAN",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                    letterSpacing = MaterialTheme.typography.labelSmall.letterSpacing,
+                )
+            }
 
-                // ── Relief groups (expandable) ──
-                items(
-                    items = uiState.reliefGroups,
-                    key = { it.nama },
-                ) { group ->
-                    PelepasanGroupSection(
-                        group = group,
-                        onToggle = { viewModel.toggleGroup(group.nama) },
-                        onTapItem = { item ->
-                            Log.i("DashboardScreen", "Pilih ${item.id}")
-                            onTapKategori(item.id)
-                        },
-                    )
-                }
+            // ── Relief groups (expandable) ──
+            items(
+                items = uiState.reliefGroups,
+                key = { it.nama },
+            ) { group ->
+                PelepasanGroupSection(
+                    group = group,
+                    onToggle = { viewModel.toggleGroup(group.nama) },
+                    onTapItem = { item ->
+                        Log.i("DashboardScreen", "Pilih ${item.id}")
+                        onTapKategori(item.id)
+                    },
+                )
             }
         }
     }

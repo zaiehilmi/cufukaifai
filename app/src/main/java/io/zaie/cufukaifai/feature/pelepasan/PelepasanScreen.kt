@@ -56,7 +56,7 @@ fun PelepasanScreen(
                 scrollBehavior = scrollBehavior,
                 kategoriSize = uiState.flatItems.size
             )
-        }, contentColor = MaterialTheme.colorScheme.surface
+        },
     ) { innerPadding ->
         if (uiState.isLoading) {
             Box(
