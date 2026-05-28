@@ -83,36 +83,13 @@ fun KesimpulanUtamaPelepasanCard(
             }
 
             // ── Bottom row: RM values ──
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                if (isEmpty) {
-                    Text(
-                        text = "Had: ${item.hadMaksimum.formatRM()}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                    )
-                } else {
-                    Text(
-                        text = "${item.jumlahDiguna.formatRM()} digunakan",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (isFull)
-                            MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
-                        else
-                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                    )
-                    Text(
-                        text = "baki ${item.baki.formatRM()}",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (isFull)
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        else
-                            MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
+            BottomRow(
+                isFull = isFull,
+                isEmpty = isEmpty,
+                hadMaksimum = item.hadMaksimum,
+                jumlahDiguna = item.jumlahDiguna,
+                baki = item.baki
+            )
         }
     }
 }
@@ -212,5 +189,46 @@ private fun StatusBadge(
             fontWeight = FontWeight.SemiBold,
             color = contentColor,
         )
+    }
+}
+
+@Composable
+private fun BottomRow(
+    modifier: Modifier = Modifier,
+    isFull: Boolean = true,
+    isEmpty: Boolean = false,
+    hadMaksimum: Double = 0.0,
+    jumlahDiguna: Double = 0.0,
+    baki: Double = 0.0
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        if (isEmpty) {
+            Text(
+                text = "Had: ${hadMaksimum.formatRM()}",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+            )
+        } else {
+            Text(
+                text = "${jumlahDiguna.formatRM()} digunakan",
+                style = MaterialTheme.typography.labelSmall,
+                color = if (isFull)
+                    MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
+                else
+                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+            )
+            Text(
+                text = "baki ${baki.formatRM()}",
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = if (isFull)
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                else
+                    MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
