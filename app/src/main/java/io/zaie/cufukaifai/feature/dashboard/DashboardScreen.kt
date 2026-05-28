@@ -38,6 +38,7 @@ fun DashboardScreen(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             DashboardTopBar(
+                scrollBehavior = scrollBehavior,
                 senaraiTahun = uiState.tahunList,
                 tahunAktif = uiState.tahunAktif,
                 onTahunSelected = viewModel::pilihTahun

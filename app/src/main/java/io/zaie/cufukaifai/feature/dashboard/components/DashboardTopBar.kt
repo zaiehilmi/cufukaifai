@@ -33,6 +33,7 @@ private fun PreviewComponent() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardTopBar(
+    scrollBehavior: TopAppBarScrollBehavior? = null,
     senaraiTahun: List<TahunTaksiranModel>,
     tahunAktif: TahunTaksiranModel?,
     onTahunSelected: (TahunTaksiranModel) -> Unit
@@ -55,7 +56,7 @@ fun DashboardTopBar(
                         color = MaterialTheme.colorScheme.primary,
                     )
                 },
-                scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(),
+                scrollBehavior = scrollBehavior,
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color.Transparent,
                     scrolledContainerColor = Color.Transparent,
