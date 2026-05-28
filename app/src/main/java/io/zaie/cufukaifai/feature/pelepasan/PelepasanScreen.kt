@@ -15,16 +15,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.feature.pelepasan.components.KesimpulanUtamaPelepasanCard
 import io.zaie.cufukaifai.feature.pelepasan.components.PelepasanTopBar
 
-// ── Sort options ──
-
-enum class PelepasanSortOption(val label: String) {
-    BAKI_TERBANYAK("Baki Terbanyak"),
-    PERATUSAN_TINGGI("% Tertinggi"),
-    PERATUSAN_RENDAH("% Terendah"),
-    NAMA_AZ("Nama A–Z"),
-}
-
-
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PelepasanScreen(
@@ -60,7 +50,6 @@ fun PelepasanScreen(
             }
             return@Scaffold
         }
-
 
         LazyColumn(
             modifier = Modifier
