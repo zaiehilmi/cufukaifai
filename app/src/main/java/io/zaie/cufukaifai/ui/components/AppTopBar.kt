@@ -18,8 +18,8 @@ private fun PreviewComponent() {
 @Composable
 fun AppTopBar(
     titleText: String? = null,
+    onPressNavIcon: () -> Unit = {},
     titleComponent: @Composable (() -> Unit)? = null,
-    onPressNavIcon: () -> Unit = {}
 ) {
     TopAppBar(
         navigationIcon = {
