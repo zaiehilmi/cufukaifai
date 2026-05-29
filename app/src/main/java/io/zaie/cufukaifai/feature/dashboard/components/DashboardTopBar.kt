@@ -41,12 +41,11 @@ fun DashboardTopBar(
 
     Surface(
         color = MaterialTheme.colorScheme.background,
+        modifier = Modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-        ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             TopAppBar(
                 title = {
                     Text(
