@@ -3,6 +3,7 @@ package io.zaie.cufukaifai.feature.pelepasan
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -12,8 +13,12 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.zaie.cufukaifai.feature.pelepasan.components.FabItem
 import io.zaie.cufukaifai.feature.pelepasan.components.KesimpulanUtamaPelepasanCard
 import io.zaie.cufukaifai.feature.pelepasan.components.PelepasanTopBar
+import io.zaie.cufukaifai.feature.pelepasan.components.PelepasanUtamaFab
+import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptFilled
+import io.zaie.cufukaifai.ui.icons.HeroiconsPuzzlePieceFilled
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -23,6 +28,7 @@ fun PelepasanScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+    val listState = rememberLazyListState()
 
     Scaffold(
         modifier = Modifier
@@ -38,6 +44,21 @@ fun PelepasanScreen(
                 kategoriSize = uiState.flatItems.size
             )
         },
+        floatingActionButton = {
+            PelepasanUtamaFab(
+                items = listOf(
+                    FabItem(
+                        icon = HeroiconsPuzzlePieceFilled,
+                        text = "Urus Kategori",
+                        onPress = {}),
+                    FabItem(
+                        icon = FluentuiSystemIconsReceiptFilled,
+                        text = "Tambah Resit",
+                        onPress = {})
+                ),
+                listState = listState
+            )
+        }
     ) { innerPadding ->
         if (uiState.isLoading) {
             Box(
@@ -62,6 +83,7 @@ fun PelepasanScreen(
                 bottom = 100.dp
             ),
             verticalArrangement = Arrangement.spacedBy(10.dp),
+            state = listState
         ) {
             if (uiState.flatItems.isEmpty()) {
                 item {

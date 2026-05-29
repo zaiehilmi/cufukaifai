@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 import io.zaie.cufukaifai.ui.icons.FeatherChevronLeft
 import io.zaie.cufukaifai.ui.icons.FeatherChevronRight
 import io.zaie.cufukaifai.ui.icons.HeroiconsCalendar
-import io.zaie.cufukaifai.ui.icons.HeroiconsPuzzlePiece
+import io.zaie.cufukaifai.ui.icons.HeroiconsPuzzlePieceOutlined
 
 @Composable
 fun AdminScreen(
@@ -86,7 +86,7 @@ fun AdminScreen(
                         showDivider = true,
                     )
                     AdminMenuItem(
-                        icon = HeroiconsPuzzlePiece,
+                        icon = HeroiconsPuzzlePieceOutlined,
                         title = "Kategori Pelepasan",
                         subtitle = "Tambah, edit dan susun kategori",
                         onClick = onNavigateToUrusKategori,

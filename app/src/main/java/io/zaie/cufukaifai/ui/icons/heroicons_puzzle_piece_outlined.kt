@@ -28,7 +28,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
-val HeroiconsPuzzlePiece: ImageVector
+val HeroiconsPuzzlePieceOutlined: ImageVector
     get() {
         if (_HeroiconsPuzzlePiece != null) return _HeroiconsPuzzlePiece!!
 
