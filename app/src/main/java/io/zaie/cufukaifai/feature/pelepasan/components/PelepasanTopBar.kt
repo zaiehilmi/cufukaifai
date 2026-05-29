@@ -17,7 +17,7 @@ import io.zaie.cufukaifai.core.model.enum.PelepasanSortOption
 import io.zaie.cufukaifai.ui.icons.HeroiconsAdjustmentsHorizontal
 import io.zaie.cufukaifai.ui.icons.HeroiconsMagnifyingGlass
 
-@Preview
+@Preview(showBackground = true, showSystemUi = true)
 @Composable
 private fun PreviewComponent() {
     PelepasanTopBar(
@@ -34,7 +34,7 @@ fun PelepasanTopBar(
     searchQuery: String = "",
     onQueryChange: (String) -> Unit = {},
     scrollBehavior: TopAppBarScrollBehavior? = null,
-    kategoriSize: Int = 0
+    kategoriSize: Int = 0,
 ) {
     var showSortMenu by rememberSaveable { mutableStateOf(false) }
     var searchActive by rememberSaveable { mutableStateOf(false) }
@@ -109,12 +109,17 @@ fun PelepasanTopBar(
                     onSearch = { searchActive = false },
                     expanded = searchActive,
                     onExpandedChange = { searchActive = it },
-                    placeholder = { Text("Cari kategori pelepasan...") },
+                    placeholder = {
+                        Text(
+                            "Cari kategori pelepasan...",
+                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                    },
                     leadingIcon = {
                         Icon(
                             imageVector = HeroiconsMagnifyingGlass,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
                         )
                     },
                 )
@@ -123,7 +128,7 @@ fun PelepasanTopBar(
             onExpandedChange = { searchActive = it },
             shape = MaterialTheme.shapes.extraLarge,
             colors = SearchBarDefaults.colors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
             ),
         ) {}
 

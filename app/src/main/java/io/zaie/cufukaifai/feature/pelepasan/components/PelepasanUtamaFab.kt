@@ -48,13 +48,13 @@ fun PelepasanUtamaFab(
                         alignment = Alignment.BottomEnd,
                     ),
                 containerColor = ToggleFloatingActionButtonDefaults.containerColor(
-                    initialColor = MaterialTheme.colorScheme.tertiary,
-                    finalColor = MaterialTheme.colorScheme.tertiaryContainer
+                    initialColor = MaterialTheme.colorScheme.tertiaryContainer,
+                    finalColor = MaterialTheme.colorScheme.tertiary
                 ),
                 content = {
                     val color = ToggleFloatingActionButtonDefaults.iconColor(
-                        initialColor = MaterialTheme.colorScheme.onTertiary,
-                        finalColor = MaterialTheme.colorScheme.onTertiaryContainer
+                        initialColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                        finalColor = MaterialTheme.colorScheme.onTertiary
                     )
                     Icon(
                         imageVector = if (checkedProgress < 0.5f) FeatherPlus else FeatherX,
