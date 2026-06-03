@@ -2,14 +2,12 @@ package io.zaie.cufukaifai.feature.startup
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import io.zaie.cufukaifai.core.domain.repository.CredentialRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 sealed interface StartupDestination {
     data object Loading : StartupDestination
@@ -17,8 +15,7 @@ sealed interface StartupDestination {
     data object Dashboard : StartupDestination
 }
 
-@HiltViewModel
-class SplashViewModel @Inject constructor(
+class SplashViewModel(
     private val credentialRepository: CredentialRepository,
 ) : ViewModel() {
 

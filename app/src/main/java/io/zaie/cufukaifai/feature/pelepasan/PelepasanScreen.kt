@@ -11,7 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import org.koin.androidx.compose.koinViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.feature.pelepasan.components.FabItem
 import io.zaie.cufukaifai.feature.pelepasan.components.KesimpulanUtamaPelepasanCard
@@ -24,7 +24,7 @@ import io.zaie.cufukaifai.ui.icons.HeroiconsPuzzlePieceFilled
 @Composable
 fun PelepasanScreen(
     onTapKategori: (String) -> Unit,
-    viewModel: PelepasanViewModel = hiltViewModel(),
+    viewModel: PelepasanViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()

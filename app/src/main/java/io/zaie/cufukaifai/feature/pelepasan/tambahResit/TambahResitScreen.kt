@@ -17,8 +17,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import io.zaie.cufukaifai.ui.icons.FeatherChevronLeft
+import org.koin.androidx.compose.koinViewModel
 import io.zaie.cufukaifai.ui.icons.FeatherX
 import io.zaie.cufukaifai.ui.icons.HeroiconsCalendarDateRangeOutlined
 import io.zaie.cufukaifai.ui.icons.HeroiconsPhoto
@@ -31,7 +31,7 @@ import java.util.Locale
 fun TambahResitScreen(
     kategoriId: String,
     onBack: () -> Unit,
-    viewModel: TambahResitViewModel = viewModel(),
+    viewModel: TambahResitViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showDatePicker by remember { mutableStateOf(false) }

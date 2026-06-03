@@ -1,18 +1,11 @@
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.ksp)
-    alias(libs.plugins.hilt)
 }
 
 android {
     namespace = "io.zaie.cufukaifai.core"
     compileSdk = 37
-//    compileSdk {
-//        version = release(37) {
-//            minorApiLevel = 1
-//        }
-//    }
 
     defaultConfig {
         minSdk = 33
@@ -28,14 +21,17 @@ android {
 }
 
 dependencies {
-    ksp(libs.hilt.compiler)
     api(libs.kotlinx.datetime)
 
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.material)
-    implementation(libs.hilt.android)
+
+    implementation(platform(libs.koin.bom))
+    implementation(libs.koin.core)
+    implementation(libs.koin.android)
+
     implementation(platform(libs.supabase.bom))
     implementation(libs.supabase.postgrest)
     implementation(libs.supabase.functions)

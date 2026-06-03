@@ -15,7 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import org.koin.androidx.compose.koinViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.feature.dashboard.components.DashboardTopBar
 import io.zaie.cufukaifai.feature.dashboard.components.DeadlineBanner
@@ -29,7 +29,7 @@ import io.zaie.cufukaifai.feature.dashboard.components.PelepasanGroupSection
 @Composable
 fun DashboardScreen(
     onTapKategori: (String) -> Unit = {},
-    viewModel: DashboardViewModel = hiltViewModel(),
+    viewModel: DashboardViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()

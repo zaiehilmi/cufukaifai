@@ -3,7 +3,6 @@ package io.zaie.cufukaifai.feature.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import io.zaie.cufukaifai.core.data.remote.SupabaseClientManager
 import io.zaie.cufukaifai.core.domain.repository.CredentialRepository
 import kotlinx.coroutines.TimeoutCancellationException
@@ -12,7 +11,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 data class LoginUiState(
     val url: String = "",
@@ -25,8 +23,7 @@ data class LoginUiState(
         get() = url.isNotBlank() && anonKey.isNotBlank()
 }
 
-@HiltViewModel
-class LoginViewModel @Inject constructor(
+class LoginViewModel(
     private val credentialRepository: CredentialRepository,
     private val supabaseClientManager: SupabaseClientManager,
 ) : ViewModel() {

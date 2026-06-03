@@ -11,11 +11,8 @@ import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.model.CreateTahunRequest
 import kotlinx.coroutines.flow.flow
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-class TahunTaksiranRepositoryImpl @Inject constructor(
+class TahunTaksiranRepositoryImpl(
     private val dbManager: SupabaseClientManager,
 ) : TahunTaksiranRepository {
 

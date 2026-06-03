@@ -4,11 +4,8 @@ import io.zaie.cufukaifai.core.data.local.CredentialDataStore
 import io.zaie.cufukaifai.core.data.local.SupabaseCredentials
 import io.zaie.cufukaifai.core.domain.repository.CredentialRepository
 import kotlinx.coroutines.flow.Flow
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-class CredentialRepositoryImpl @Inject constructor(
+class CredentialRepositoryImpl(
     private val dataStore: CredentialDataStore,
 ) : CredentialRepository {
 

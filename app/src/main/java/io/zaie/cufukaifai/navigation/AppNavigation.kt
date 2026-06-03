@@ -5,7 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.viewmodel.compose.viewModel
+import org.koin.androidx.compose.koinViewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -104,19 +104,17 @@ fun CufukaifaiNavHost() {
             }
 
             entry<MuatnaikSlip> { key ->
-                val uploadVm: MuatnaikSlipViewModel = viewModel()
                 MuatnaikSlipScreen(
                     fromOnboarding = key.fromOnboarding,
                     onBack = { backStack.removeLastOrNull() },
                     onNavigateToPreview = {
                         backStack.add(MuatnaikSlipPreview(fromOnboarding = key.fromOnboarding))
                     },
-                    viewModel = uploadVm,
                 )
             }
 
             entry<MuatnaikSlipPreview> { key ->
-                val uploadVm: MuatnaikSlipViewModel = viewModel()
+                val uploadVm: MuatnaikSlipViewModel = koinViewModel()
                 MuatnaikSlipPreviewScreen(
                     onBack = { backStack.removeLastOrNull() },
                     onSaveSuccess = {

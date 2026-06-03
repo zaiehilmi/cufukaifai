@@ -2,14 +2,12 @@ package io.zaie.cufukaifai.feature.tetapan.admin
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import io.zaie.cufukaifai.core.data.remote.enum.TahunStatus
 import io.zaie.cufukaifai.core.domain.model.TahunTaksiran
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.model.CreateTahunRequest
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 data class UrusTahunUiState(
     val isLoading: Boolean = false,
@@ -30,8 +28,7 @@ data class UrusTahunUiState(
                 formTahun.toIntOrNull() != null
 }
 
-@HiltViewModel
-class UrusTahunViewModel @Inject constructor(
+class UrusTahunViewModel(
     private val repository: TahunTaksiranRepository,
 ) : ViewModel() {
 

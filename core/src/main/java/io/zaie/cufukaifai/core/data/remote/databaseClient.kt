@@ -1,5 +1,6 @@
 package io.zaie.cufukaifai.core.data.remote
 
+import android.content.Context
 import android.util.Log
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.createSupabaseClient
@@ -12,12 +13,9 @@ import io.zaie.cufukaifai.core.domain.model.utils.DataError
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
-import javax.inject.Inject
-import javax.inject.Singleton
 
 
-@Singleton
-class SupabaseClientManager @Inject constructor(
+class SupabaseClientManager(
     credentialDataStore: CredentialDataStore,
 ) {
     private val TAG = this::class.simpleName

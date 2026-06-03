@@ -17,7 +17,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import org.koin.androidx.compose.koinViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 
@@ -25,7 +25,7 @@ import kotlinx.coroutines.delay
 fun SplashScreen(
     onNavigateToWelcome: () -> Unit,
     onNavigateToDashboard: () -> Unit,
-    viewModel: SplashViewModel = hiltViewModel(),
+    viewModel: SplashViewModel = koinViewModel(),
 ) {
     val destination by viewModel.destination.collectAsStateWithLifecycle()
 

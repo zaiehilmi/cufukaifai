@@ -17,8 +17,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import io.zaie.cufukaifai.feature.muatnaikSlip.components.BulanGrid
+import org.koin.androidx.compose.koinViewModel
 import io.zaie.cufukaifai.feature.muatnaikSlip.components.DokumenPickerSheet
 import io.zaie.cufukaifai.feature.muatnaikSlip.components.GajiInputField
 import io.zaie.cufukaifai.feature.muatnaikSlip.components.SlipSection
@@ -33,7 +33,7 @@ fun MuatnaikSlipScreen(
     fromOnboarding: Boolean,
     onBack: () -> Unit,
     onNavigateToPreview: () -> Unit,
-    viewModel: MuatnaikSlipViewModel = viewModel(),
+    viewModel: MuatnaikSlipViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showDokumenSheet by remember { mutableStateOf(false) }

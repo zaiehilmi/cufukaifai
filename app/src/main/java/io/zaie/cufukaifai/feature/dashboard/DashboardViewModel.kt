@@ -4,14 +4,12 @@ package io.zaie.cufukaifai.feature.dashboard
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.model.TahunTaksiranModel
 import io.zaie.cufukaifai.util.keStringTarikh
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 // ── Models (sementara kat sini, migrate ke core:model kemudian) ──
 
@@ -54,8 +52,7 @@ data class DashboardUiState(
         else 0f
 }
 
-@HiltViewModel
-class DashboardViewModel @Inject constructor(
+class DashboardViewModel(
     private val tahunTaksiranRepo: TahunTaksiranRepository
 ) : ViewModel() {
 
