@@ -32,8 +32,8 @@ class UrusTahunViewModel(
     private val repository: TahunTaksiranRepository,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(UrusTahunUiState())
-    val uiState: StateFlow<UrusTahunUiState> = _uiState.asStateFlow()
+    val uiState: StateFlow<UrusTahunUiState>
+        field = MutableStateFlow(UrusTahunUiState())
 
     init {
         loadTahunList()
@@ -43,20 +43,20 @@ class UrusTahunViewModel(
         viewModelScope.launch {
             repository.getTahunList()
                 .onStart {
-                    _uiState.update { it.copy(isLoading = true, error = null) }
+                    uiState.update { it.copy(isLoading = true, error = null) }
                 }
                 .catch { e ->
-                    _uiState.update {
+                    uiState.update {
                         it.copy(isLoading = false, error = e.message ?: "Ralat tidak diketahui")
                     }
                 }
                 .collect { resource ->
                     resource.fold(
                         onSuccess = { list ->
-                            _uiState.update { it.copy(isLoading = false, tahunList = list) }
+                            uiState.update { it.copy(isLoading = false, tahunList = list) }
                         },
                         onError = { error ->
-                            _uiState.update { it.copy(isLoading = false, error = error.toString()) }
+                            uiState.update { it.copy(isLoading = false, error = error.toString()) }
                         }
                     )
                 }
@@ -65,19 +65,19 @@ class UrusTahunViewModel(
 
     // ── Form inputs ──
     fun setFormTahun(value: String) =
-        _uiState.update { it.copy(formTahun = value.filter { c -> c.isDigit() }) }
+        uiState.update { it.copy(formTahun = value.filter { c -> c.isDigit() }) }
 
     fun setFormTarikhMula(value: String) =
-        _uiState.update { it.copy(formTarikhMula = value) }
+        uiState.update { it.copy(formTarikhMula = value) }
 
     fun setFormTarikhAkhir(value: String) =
-        _uiState.update { it.copy(formTarikhAkhir = value) }
+        uiState.update { it.copy(formTarikhAkhir = value) }
 
     fun setFormTarikhExpire(value: String) =
-        _uiState.update { it.copy(formTarikhExpire = value) }
+        uiState.update { it.copy(formTarikhExpire = value) }
 
     fun resetForm() {
-        _uiState.update {
+        uiState.update {
             it.copy(
                 formTahun = "",
                 formTarikhMula = "",
@@ -89,11 +89,11 @@ class UrusTahunViewModel(
 
     // ── Actions ──
     fun tambahTahun(onSuccess: () -> Unit) {
-        val state = _uiState.value
+        val state = uiState.value
         if (!state.isFormValid) return
 
         viewModelScope.launch {
-            _uiState.update { it.copy(isSubmitting = true, error = null) }
+            uiState.update { it.copy(isSubmitting = true, error = null) }
 
             val result = repository.createTahun(
                 CreateTahunRequest(
@@ -106,13 +106,13 @@ class UrusTahunViewModel(
 
             result.fold(
                 onSuccess = {
-                    _uiState.update { it.copy(isSubmitting = false) }
+                    uiState.update { it.copy(isSubmitting = false) }
                     resetForm()
                     loadTahunList()
                     onSuccess()
                 },
                 onError = { error ->
-                    _uiState.update {
+                    uiState.update {
                         it.copy(
                             isSubmitting = false,
                             error = error.toString(),
@@ -137,12 +137,12 @@ class UrusTahunViewModel(
 
     private fun updateStatus(id: String, status: TahunStatus) {
         viewModelScope.launch {
-            _uiState.update { it.copy(error = null) }
+            uiState.update { it.copy(error = null) }
             val result = repository.updateStatus(id, status)
             result.fold(
                 onSuccess = { loadTahunList() },
                 onError = { error ->
-                    _uiState.update {
+                    uiState.update {
                         it.copy(error = error.toString())
                     }
                 }
@@ -156,7 +156,7 @@ class UrusTahunViewModel(
             result.fold(
                 onSuccess = { loadTahunList() },
                 onError = { error ->
-                    _uiState.update {
+                    uiState.update {
                         it.copy(error = error.toString())
                     }
                 }
@@ -165,5 +165,5 @@ class UrusTahunViewModel(
     }
 
     fun dismissError() =
-        _uiState.update { it.copy(error = null) }
+        uiState.update { it.copy(error = null) }
 }

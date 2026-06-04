@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import io.zaie.cufukaifai.core.domain.repository.CredentialRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -19,8 +18,8 @@ class SplashViewModel(
     private val credentialRepository: CredentialRepository,
 ) : ViewModel() {
 
-    private val _destination = MutableStateFlow<StartupDestination>(StartupDestination.Loading)
-    val destination: StateFlow<StartupDestination> = _destination.asStateFlow()
+    val destination: StateFlow<StartupDestination>
+        field = MutableStateFlow<StartupDestination>(StartupDestination.Loading)
 
     init {
         checkCredentials()
@@ -29,7 +28,7 @@ class SplashViewModel(
     private fun checkCredentials() {
         viewModelScope.launch {
             val credentials = credentialRepository.credentials.first()
-            _destination.value = if (credentials.isValid) {
+            destination.value = if (credentials.isValid) {
                 StartupDestination.Dashboard
             } else {
                 StartupDestination.Welcome

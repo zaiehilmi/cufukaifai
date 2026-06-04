@@ -6,7 +6,6 @@ import io.zaie.cufukaifai.feature.dashboard.ReliefGroup
 import io.zaie.cufukaifai.feature.dashboard.ReliefItem
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 data class PelepasanUiState(
@@ -41,8 +40,8 @@ data class PelepasanUiState(
 
 class PelepasanViewModel : ViewModel() {
 
-    private val _uiState = MutableStateFlow(PelepasanUiState())
-    val uiState: StateFlow<PelepasanUiState> = _uiState.asStateFlow()
+    val uiState: StateFlow<PelepasanUiState>
+        field = MutableStateFlow(PelepasanUiState())
 
     init {
         loadDummyData()
@@ -127,12 +126,12 @@ class PelepasanViewModel : ViewModel() {
                 ),
             ),
         )
-        _uiState.update { it.copy(allGroups = groups, isLoading = false) }
+        uiState.update { it.copy(allGroups = groups, isLoading = false) }
     }
 
     fun setQuery(value: String) =
-        _uiState.update { it.copy(query = value) }
+        uiState.update { it.copy(query = value) }
 
     fun setSortOption(option: PelepasanSortOption) =
-        _uiState.update { it.copy(sortOption = option) }
+        uiState.update { it.copy(sortOption = option) }
 }

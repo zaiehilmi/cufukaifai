@@ -21,21 +21,21 @@ class SupabaseClientManager(
     private val TAG = this::class.simpleName
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    private val _client = MutableStateFlow<SupabaseClient?>(null)
-    val client: StateFlow<SupabaseClient?> = _client.asStateFlow()
+    val client: StateFlow<SupabaseClient?>
+        field = MutableStateFlow<SupabaseClient?>(null)
 
     init {
         credentialDataStore.credentials
             .onEach { credentials ->
                 if (credentials.isValid) {
                     // tutup yang lama
-                    val oldClient = _client.value
-                    _client.value = null
+                    val oldClient = client.value
+                    client.value = null
                     oldClient?.close()
 
                     // buka yang terkini
                     Log.i(TAG, "Membina SupabaseClient baru...")
-                    _client.value = createSupabaseClient(
+                    client.value = createSupabaseClient(
                         supabaseUrl = credentials.url,
                         supabaseKey = credentials.anonKey,
                     ) {
@@ -48,8 +48,8 @@ class SupabaseClientManager(
                     // Credentials kosong — user dah disconnect
                     Log.e(TAG, "Credentials tidak valid. Menutup client.")
 
-                    _client.value?.close()
-                    _client.value = null
+                    client.value?.close()
+                    client.value = null
                 }
             }
             .launchIn(scope)

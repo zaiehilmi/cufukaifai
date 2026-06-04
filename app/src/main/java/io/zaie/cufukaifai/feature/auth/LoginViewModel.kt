@@ -8,7 +8,6 @@ import io.zaie.cufukaifai.core.domain.repository.CredentialRepository
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -28,26 +27,26 @@ class LoginViewModel(
     private val supabaseClientManager: SupabaseClientManager,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(LoginUiState())
-    val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
+    val uiState: StateFlow<LoginUiState>
+        field = MutableStateFlow(LoginUiState())
 
     fun setUrl(value: String) =
-        _uiState.update { it.copy(url = value, error = null) }
+        uiState.update { it.copy(url = value, error = null) }
 
     fun setAnonKey(value: String) =
-        _uiState.update { it.copy(anonKey = value, error = null) }
+        uiState.update { it.copy(anonKey = value, error = null) }
 
     fun connect() {
-        val state = _uiState.value
+        val state = uiState.value
         if (!state.isFormValid) return
 
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, error = null) }
+            uiState.update { it.copy(isLoading = true, error = null) }
 
             try {
                 val url = state.url.trim()
                 if (!url.startsWith("https://")) {
-                    _uiState.update {
+                    uiState.update {
                         it.copy(isLoading = false, error = "URL mesti bermula dengan https://")
                     }
                     return@launch
@@ -60,14 +59,14 @@ class LoginViewModel(
 
                 supabaseClientManager.testConnection()
                 
-                _uiState.update { it.copy(isLoading = false, isSuccess = true) }
+                uiState.update { it.copy(isLoading = false, isSuccess = true) }
 
             } catch (e: TimeoutCancellationException) {
-                _uiState.update {
+                uiState.update {
                     it.copy(isLoading = false, error = "Sambungan tamat masa. Semak URL kau.")
                 }
             } catch (e: Exception) {
-                _uiState.update {
+                uiState.update {
                     it.copy(isLoading = false, error = "Gagal menyambung: ${e.message}")
                 }
             }
@@ -75,5 +74,5 @@ class LoginViewModel(
     }
 
     fun dismissError() =
-        _uiState.update { it.copy(error = null) }
+        uiState.update { it.copy(error = null) }
 }

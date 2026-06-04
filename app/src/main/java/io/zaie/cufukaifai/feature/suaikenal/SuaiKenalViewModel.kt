@@ -5,7 +5,6 @@ import io.zaie.cufukaifai.feature.suaikenal.model.MaritalStatus
 import io.zaie.cufukaifai.feature.suaikenal.model.UserProfile
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 data class OnboardingUiState(
@@ -24,24 +23,24 @@ enum class OnboardingStep(val index: Int, val total: Int = 4) {
 
 class SuaiKenalViewModel : ViewModel() {
 
-    private val _uiState = MutableStateFlow(OnboardingUiState())
-    val uiState: StateFlow<OnboardingUiState> = _uiState.asStateFlow()
+    val uiState: StateFlow<OnboardingUiState>
+        field = MutableStateFlow(OnboardingUiState())
 
     fun setMaritalStatus(status: MaritalStatus) {
-        _uiState.update { it.copy(profile = it.profile.copy(maritalStatus = status)) }
+        uiState.update { it.copy(profile = it.profile.copy(maritalStatus = status)) }
     }
 
     fun setChildCount(count: Int) {
         val clamped = count.coerceIn(0, 20)
-        _uiState.update { it.copy(profile = it.profile.copy(childCount = clamped)) }
+        uiState.update { it.copy(profile = it.profile.copy(childCount = clamped)) }
     }
 
     fun setOku(isOku: Boolean) {
-        _uiState.update { it.copy(profile = it.profile.copy(isOku = isOku)) }
+        uiState.update { it.copy(profile = it.profile.copy(isOku = isOku)) }
     }
 
     fun nextStep() {
-        _uiState.update { state ->
+        uiState.update { state ->
             when (state.step) {
                 OnboardingStep.MARITAL_STATUS -> state.copy(step = OnboardingStep.CHILDREN)
                 OnboardingStep.CHILDREN -> state.copy(step = OnboardingStep.OKU)
@@ -56,7 +55,7 @@ class SuaiKenalViewModel : ViewModel() {
     }
 
     fun previousStep() {
-        _uiState.update { state ->
+        uiState.update { state ->
             when (state.step) {
                 OnboardingStep.MARITAL_STATUS -> state
                 OnboardingStep.CHILDREN -> state.copy(step = OnboardingStep.MARITAL_STATUS)
@@ -70,11 +69,11 @@ class SuaiKenalViewModel : ViewModel() {
     }
 
     fun dismissSalarySlipSheet() {
-        _uiState.update { it.copy(showSalarySlipSheet = false) }
+        uiState.update { it.copy(showSalarySlipSheet = false) }
     }
 
     fun skipSalarySlip() {
-        _uiState.update {
+        uiState.update {
             it.copy(
                 showSalarySlipSheet = false,
                 profile = it.profile.copy(hasSalarySlip = false),
@@ -84,7 +83,7 @@ class SuaiKenalViewModel : ViewModel() {
     }
 
     fun confirmSalarySlipUploaded() {
-        _uiState.update {
+        uiState.update {
             it.copy(
                 showSalarySlipSheet = false,
                 profile = it.profile.copy(hasSalarySlip = true),

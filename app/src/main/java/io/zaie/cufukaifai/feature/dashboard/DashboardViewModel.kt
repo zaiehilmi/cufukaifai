@@ -8,7 +8,10 @@ import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.model.TahunTaksiranModel
 import io.zaie.cufukaifai.util.keStringTarikh
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 // ── Models (sementara kat sini, migrate ke core:model kemudian) ──
@@ -56,8 +59,8 @@ class DashboardViewModel(
     private val tahunTaksiranRepo: TahunTaksiranRepository
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(DashboardUiState())
-    val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
+    val uiState: StateFlow<DashboardUiState>
+        field = MutableStateFlow(DashboardUiState())
 
     init {
         viewModelScope.launch {
@@ -82,7 +85,7 @@ class DashboardViewModel(
                     )
                 }
 
-                _uiState.update {
+                uiState.update {
                     it.copy(
                         tahunList = mappedTahun,
                         tahunAktif = mappedTahun.firstOrNull(),
@@ -163,7 +166,7 @@ class DashboardViewModel(
         val jumlahDiguna = groups.sumOf { g -> g.items.sumOf { it.jumlahDiguna } }
         val hadMaksimum = groups.sumOf { g -> g.items.sumOf { it.hadMaksimum } }
 
-        _uiState.update {
+        uiState.update {
             it.copy(
                 isLoading = false,
                 reliefGroups = groups,
@@ -175,12 +178,12 @@ class DashboardViewModel(
     }
 
     fun pilihTahun(tahun: TahunTaksiranModel) {
-        _uiState.update { it.copy(tahunAktif = tahun) }
+        uiState.update { it.copy(tahunAktif = tahun) }
         // TODO: reload data dari Supabase untuk tahun dipilih
     }
 
     fun toggleGroup(groupNama: String) {
-        _uiState.update { state ->
+        uiState.update { state ->
             state.copy(
                 reliefGroups = state.reliefGroups.map { group ->
                     if (group.nama == groupNama) group.copy(isExpanded = !group.isExpanded)
@@ -191,12 +194,12 @@ class DashboardViewModel(
     }
 
     fun dismissBanner() {
-        _uiState.update { it.copy(showDeadlineBanner = false) }
+        uiState.update { it.copy(showDeadlineBanner = false) }
     }
 
     // MARK: Utiliti
-    
+
     private fun setLoading(loading: Boolean) {
-        _uiState.update { it.copy(isLoading = loading) }
+        uiState.update { it.copy(isLoading = loading) }
     }
 }
