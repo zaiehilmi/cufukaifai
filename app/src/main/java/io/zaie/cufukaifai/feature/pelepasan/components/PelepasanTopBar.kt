@@ -17,6 +17,7 @@ import io.zaie.cufukaifai.core.model.enum.PelepasanSortOption
 import io.zaie.cufukaifai.ui.icons.HeroiconsAdjustmentsHorizontal
 import io.zaie.cufukaifai.ui.icons.HeroiconsMagnifyingGlass
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 private fun PreviewComponent() {
