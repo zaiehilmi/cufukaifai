@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import org.koin.core.annotation.Single
 
 
 // Extension untuk create DataStore instance — satu instance sahaja per app
@@ -22,6 +23,7 @@ data class SupabaseCredentials(
     val isValid: Boolean get() = url.isNotBlank() && anonKey.isNotBlank()
 }
 
+@Single
 class CredentialDataStore(
     private val context: Context,
 ) {

@@ -13,8 +13,10 @@ import io.zaie.cufukaifai.core.domain.model.utils.DataError
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
+import org.koin.core.annotation.Single
 
 
+@Single
 class SupabaseClientManager(
     credentialDataStore: CredentialDataStore,
 ) {

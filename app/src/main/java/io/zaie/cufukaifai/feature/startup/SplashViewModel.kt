@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import org.koin.core.annotation.KoinViewModel
 
 sealed interface StartupDestination {
     data object Loading : StartupDestination
@@ -14,6 +15,7 @@ sealed interface StartupDestination {
     data object Dashboard : StartupDestination
 }
 
+@KoinViewModel
 class SplashViewModel(
     private val credentialRepository: CredentialRepository,
 ) : ViewModel() {

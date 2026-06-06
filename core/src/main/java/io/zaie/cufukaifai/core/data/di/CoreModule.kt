@@ -1,30 +1,26 @@
 package io.zaie.cufukaifai.core.data.di
 
+import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.functions.Functions
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.storage.Storage
 import io.zaie.cufukaifai.core.data.local.CredentialDataStore
-import io.zaie.cufukaifai.core.data.local.credential.CredentialRepositoryImpl
-import io.zaie.cufukaifai.core.data.remote.SupabaseClientManager
-import io.zaie.cufukaifai.core.data.remote.tahunTaksiran.TahunTaksiranRepositoryImpl
-import io.zaie.cufukaifai.core.domain.repository.CredentialRepository
-import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import org.koin.dsl.module
+import org.koin.core.annotation.ComponentScan
+import org.koin.core.annotation.Module
+import org.koin.core.annotation.Single
 
-val coreModule = module {
-    single { CredentialDataStore(get()) }
-    single<CredentialRepository> { CredentialRepositoryImpl(get()) }
-    single { SupabaseClientManager(get()) }
-    single<TahunTaksiranRepository> { TahunTaksiranRepositoryImpl(get()) }
+@Module
+@ComponentScan("io.zaie.cufukaifai.core.data")
+class CoreModule {
 
-    single {
-        val credentialDataStore: CredentialDataStore = get()
+    @Single
+    fun supabaseClient(credentialDataStore: CredentialDataStore): SupabaseClient {
         val credentials = runBlocking { credentialDataStore.credentials.first() }
 
-        createSupabaseClient(
+        return createSupabaseClient(
             supabaseUrl = credentials.url.ifBlank { "https://placeholder.supabase.co" },
             supabaseKey = credentials.anonKey.ifBlank { "placeholder-key" },
         ) {

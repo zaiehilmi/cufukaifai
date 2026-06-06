@@ -7,8 +7,9 @@ import io.zaie.cufukaifai.core.domain.model.KategoriPelepasan
 import io.zaie.cufukaifai.core.domain.model.utils.FlowResource
 import io.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
 import kotlinx.coroutines.flow.flow
+import org.koin.core.annotation.Single
 
-
+@Single
 class KategoriPelepasanRepositoryImpl(
     val dbManager: SupabaseClientManager
 ) : KategoriPelepasanRepository {

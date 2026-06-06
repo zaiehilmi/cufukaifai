@@ -7,7 +7,9 @@ import io.zaie.cufukaifai.core.domain.model.RingkasanTahunan
 import io.zaie.cufukaifai.core.domain.model.utils.FlowResource
 import io.zaie.cufukaifai.core.domain.repository.RingkasanTahunanRepository
 import kotlinx.coroutines.flow.flow
+import org.koin.core.annotation.Single
 
+@Single
 class RingkasanTahunanRepositoryImpl(
     private val dbManager: SupabaseClientManager
 ) : RingkasanTahunanRepository {

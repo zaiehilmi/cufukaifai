@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import org.koin.core.annotation.KoinViewModel
 
 data class TambahResitUiState(
     val vendor: String = "",
@@ -22,6 +23,7 @@ data class TambahResitUiState(
                 tarikh.isNotBlank()
 }
 
+@KoinViewModel
 class TambahResitViewModel : ViewModel() {
 
     val uiState: StateFlow<TambahResitUiState>

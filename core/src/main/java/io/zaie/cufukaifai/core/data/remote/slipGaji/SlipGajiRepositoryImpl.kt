@@ -8,7 +8,9 @@ import io.zaie.cufukaifai.core.domain.model.utils.FlowResource
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.SlipGajiRepository
 import kotlinx.coroutines.flow.flow
+import org.koin.core.annotation.Single
 
+@Single
 class SlipGajiRepositoryImpl(
     private val dbManager: SupabaseClientManager
 ) : SlipGajiRepository {

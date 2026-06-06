@@ -15,6 +15,7 @@ private fun PreviewComponent() {
     AppTopBar(titleText = "meowy")
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppTopBar(
     titleText: String? = null,

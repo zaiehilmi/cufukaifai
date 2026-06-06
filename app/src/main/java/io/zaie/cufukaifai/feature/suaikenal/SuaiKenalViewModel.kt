@@ -6,6 +6,7 @@ import io.zaie.cufukaifai.feature.suaikenal.model.UserProfile
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import org.koin.core.annotation.KoinViewModel
 
 data class OnboardingUiState(
     val step: OnboardingStep = OnboardingStep.MARITAL_STATUS,
@@ -21,6 +22,7 @@ enum class OnboardingStep(val index: Int, val total: Int = 4) {
     SALARY_SLIP(4),
 }
 
+@KoinViewModel
 class SuaiKenalViewModel : ViewModel() {
 
     val uiState: StateFlow<OnboardingUiState>

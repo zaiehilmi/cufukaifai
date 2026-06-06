@@ -4,7 +4,9 @@ import io.zaie.cufukaifai.core.data.local.CredentialDataStore
 import io.zaie.cufukaifai.core.data.local.SupabaseCredentials
 import io.zaie.cufukaifai.core.domain.repository.CredentialRepository
 import kotlinx.coroutines.flow.Flow
+import org.koin.core.annotation.Single
 
+@Single
 class CredentialRepositoryImpl(
     private val dataStore: CredentialDataStore,
 ) : CredentialRepository {

@@ -11,7 +11,9 @@ import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.model.CreateTahunRequest
 import kotlinx.coroutines.flow.flow
+import org.koin.core.annotation.Single
 
+@Single
 class TahunTaksiranRepositoryImpl(
     private val dbManager: SupabaseClientManager,
 ) : TahunTaksiranRepository {

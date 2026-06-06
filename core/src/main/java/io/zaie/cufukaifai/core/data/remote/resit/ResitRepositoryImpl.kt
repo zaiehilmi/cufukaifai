@@ -8,8 +8,9 @@ import io.zaie.cufukaifai.core.domain.repository.ResitRepository
 import io.zaie.cufukaifai.core.domain.model.utils.FlowResource
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import kotlinx.coroutines.flow.flow
+import org.koin.core.annotation.Single
 
-
+@Single
 class ResitRepositoryImpl(
     private val dbManager: SupabaseClientManager
 ) : ResitRepository {

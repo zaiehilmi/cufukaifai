@@ -6,7 +6,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import io.zaie.cufukaifai.navigation.CufukaifaiNavHost
 import io.zaie.cufukaifai.ui.theme.CufukaifaiTheme
-import io.zaie.cufukaifai.di.appModule
+import io.zaie.cufukaifai.di.AppModule
+import io.zaie.cufukaifai.di.module
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.startKoin
@@ -28,7 +29,7 @@ class CufukaifaiApp : Application() {
         startKoin {
             androidLogger()
             androidContext(this@CufukaifaiApp)
-            modules(appModule)
+            modules(AppModule().module())
         }
     }
 }

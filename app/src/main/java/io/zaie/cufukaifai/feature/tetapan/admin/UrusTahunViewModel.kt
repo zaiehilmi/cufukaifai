@@ -8,6 +8,7 @@ import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.model.CreateTahunRequest
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import org.koin.core.annotation.KoinViewModel
 
 data class UrusTahunUiState(
     val isLoading: Boolean = false,
@@ -28,6 +29,7 @@ data class UrusTahunUiState(
                 formTahun.toIntOrNull() != null
 }
 
+@KoinViewModel
 class UrusTahunViewModel(
     private val repository: TahunTaksiranRepository,
 ) : ViewModel() {

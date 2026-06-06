@@ -7,6 +7,7 @@ import io.zaie.cufukaifai.feature.dashboard.ReliefItem
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import org.koin.core.annotation.KoinViewModel
 
 data class PelepasanUiState(
     val isLoading: Boolean = true,
@@ -38,6 +39,7 @@ data class PelepasanUiState(
         }
 }
 
+@KoinViewModel
 class PelepasanViewModel : ViewModel() {
 
     val uiState: StateFlow<PelepasanUiState>

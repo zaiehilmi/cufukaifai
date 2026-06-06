@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.koin.core.annotation.KoinViewModel
 
 data class LoginUiState(
     val url: String = "",
@@ -22,6 +23,7 @@ data class LoginUiState(
         get() = url.isNotBlank() && anonKey.isNotBlank()
 }
 
+@KoinViewModel
 class LoginViewModel(
     private val credentialRepository: CredentialRepository,
     private val supabaseClientManager: SupabaseClientManager,

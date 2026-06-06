@@ -7,6 +7,7 @@ import io.zaie.cufukaifai.core.model.TahunTaksiranModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import org.koin.core.annotation.KoinViewModel
 
 enum class BulanEnum(val label: String, val nilai: Int) {
     JAN("Jan", 1), FEB("Feb", 2), MAC("Mac", 3),
@@ -49,6 +50,7 @@ data class UploadSlipUiState(
                 gajiKasar.isNotBlank()
 }
 
+@KoinViewModel
 class MuatnaikSlipViewModel : ViewModel() {
 
     val uiState: StateFlow<UploadSlipUiState>

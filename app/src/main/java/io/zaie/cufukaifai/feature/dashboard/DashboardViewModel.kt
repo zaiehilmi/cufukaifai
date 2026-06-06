@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.koin.core.annotation.KoinViewModel
 
 // ── Models (sementara kat sini, migrate ke core:model kemudian) ──
 
@@ -55,6 +56,7 @@ data class DashboardUiState(
         else 0f
 }
 
+@KoinViewModel
 class DashboardViewModel(
     private val tahunTaksiranRepo: TahunTaksiranRepository
 ) : ViewModel() {
