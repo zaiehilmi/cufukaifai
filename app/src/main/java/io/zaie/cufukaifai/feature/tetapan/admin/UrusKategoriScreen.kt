@@ -45,15 +45,15 @@ fun UrusKategoriScreen(
     var kategoriList by rememberSaveable {
         mutableStateOf(
             listOf(
-                KategoriAdmin("1", "MEDICAL", "Perubatan & Rawatan", 10000.0, true, false, 1),
-                KategoriAdmin("2", "DENTAL", "Pergigian", 1000.0, true, false, 2),
-                KategoriAdmin("3", "GLASSES", "Cermin Mata & Lensa", 1000.0, true, false, 3),
-                KategoriAdmin("4", "EDU_SELF", "Pendidikan Diri", 7000.0, true, false, 4),
-                KategoriAdmin("5", "SKILLS", "Kemahiran & Latihan", 2000.0, true, false, 5),
-                KategoriAdmin("6", "LIFESTYLE", "Gaya Hidup", 2500.0, true, false, 6),
-                KategoriAdmin("7", "SPORTS", "Sukan & Rekreasi", 500.0, false, false, 7),
-                KategoriAdmin("8", "TECH", "Peralatan Teknologi", 2500.0, true, false, 8),
-                KategoriAdmin("9", "CUSTOM_1", "Kategori Khas Saya", 1000.0, true, true, 9),
+                KategoriAdmin("b1a2c3d4-e5f6-7890-abcd-ef1234567890", "MEDICAL", "Perubatan & Rawatan", 10000.0, true, false, 1),
+                KategoriAdmin("c2b3d4e5-f6a7-8901-bcde-f23456789012", "DENTAL", "Pergigian", 1000.0, true, false, 2),
+                KategoriAdmin("d3c4e5f6-a7b8-9012-cdef-345678901234", "GLASSES", "Cermin Mata & Lensa", 1000.0, true, false, 3),
+                KategoriAdmin("e4d5f6a7-b8c9-0123-def0-456789012345", "EDU_SELF", "Pendidikan Diri", 7000.0, true, false, 4),
+                KategoriAdmin("f5e6a7b8-c9d0-1234-ef01-567890123456", "SKILLS", "Kemahiran & Latihan", 2000.0, true, false, 5),
+                KategoriAdmin("a6f7b8c9-d0e1-2345-f012-678901234567", "LIFESTYLE", "Gaya Hidup", 2500.0, true, false, 6),
+                KategoriAdmin("b7a8c9d0-e1f2-3456-0123-789012345678", "SPORTS", "Sukan & Rekreasi", 500.0, false, false, 7),
+                KategoriAdmin("c8b9d0e1-f2a3-4567-1234-890123456789", "TECH", "Peralatan Teknologi", 2500.0, true, false, 8),
+                KategoriAdmin("d9c0e1f2-a3b4-5678-2345-901234567890", "CUSTOM_1", "Kategori Khas Saya", 1000.0, true, true, 9),
             )
         )
     }
@@ -288,7 +288,7 @@ fun UrusKategoriScreen(
                     TextButton(
                         onClick = {
                             if (formNama.isNotBlank() && formKod.isNotBlank() && formHad.isNotBlank()) {
-                                val newId = (kategoriList.size + 1).toString()
+                                val newId = java.util.UUID.randomUUID().toString()
                                 kategoriList = kategoriList + KategoriAdmin(
                                     id = newId,
                                     kod = formKod,

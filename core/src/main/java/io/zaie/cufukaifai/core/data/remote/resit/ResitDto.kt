@@ -6,13 +6,12 @@ import kotlin.time.Instant
 
 @Serializable
 data class ResitDto(
-    val id: String,
+    val id: String? = null,
     val kategori_id: String,
     val tarikh: LocalDate,
     val amaun: Double = 0.00,
     val vendor: String? = null,
     val nota: String? = null,
     val gambar_url: String? = null,
-    val created_at: Instant
+    val created_at: Instant? = null
 )
-

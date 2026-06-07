@@ -5,26 +5,26 @@ import kotlin.time.Clock
 
 fun ResitDto.toDomain(): Resit {
     return Resit(
-        id = id,
+        id = id ?: "",
         kategoriId = kategori_id,
         tarikh = tarikh,
         amaun = amaun,
         vendor = vendor,
         nota = nota,
         gambarUrl = gambar_url,
-        createdAt = created_at
+        createdAt = created_at ?: Clock.System.now()
     )
 }
 
 fun Resit.toDto(): ResitDto {
     return ResitDto(
-        id = id,
+        id = id.ifBlank { null },
         kategori_id = kategoriId,
         tarikh = tarikh,
         amaun = amaun,
         vendor = vendor,
         nota = nota,
         gambar_url = gambarUrl,
-        created_at = createdAt ?: Clock.System.now()
+        created_at = createdAt
     )
 }

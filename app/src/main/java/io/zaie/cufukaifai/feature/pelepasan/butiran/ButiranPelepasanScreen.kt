@@ -56,11 +56,11 @@ private fun getDummyDetail(kategoriId: String) = ReliefDetailData(
         "Langganan internet", "Yuran kelas sukan",
     ),
     resitList = listOf(
-        ResitItem("1", "Popular Bookstore", "12 Jan 2024", 89.90, "Buku programming", true),
-        ResitItem("2", "Decathlon", "3 Feb 2024", 299.00, "Kasut lari", true),
-        ResitItem("3", "Celebrity Fitness", "1 Mac 2024", 188.00, "Yuran bulanan gym"),
-        ResitItem("4", "Maxis", "5 Mac 2024", 98.00, "Langganan internet", false),
-        ResitItem("5", "Apple Store", "20 Mac 2024", 1200.00, "iPad", true),
+        ResitItem("f1e2d3c4-b5a6-4789-8901-abcdef123456", "Popular Bookstore", "12 Jan 2024", 89.90, "Buku programming", true),
+        ResitItem("e2d3c4b5-a6f7-4890-9012-bcdef0123456", "Decathlon", "3 Feb 2024", 299.00, "Kasut lari", true),
+        ResitItem("d3c4b5a6-f7e8-4901-0123-cdef01234567", "Celebrity Fitness", "1 Mac 2024", 188.00, "Yuran bulanan gym"),
+        ResitItem("c4b5a6f7-e8d9-4012-1234-def012345678", "Maxis", "5 Mac 2024", 98.00, "Langganan internet", false),
+        ResitItem("b5a6f7e8-d9c0-4123-2345-ef0123456789", "Apple Store", "20 Mac 2024", 1200.00, "iPad", true),
     ),
 )
 

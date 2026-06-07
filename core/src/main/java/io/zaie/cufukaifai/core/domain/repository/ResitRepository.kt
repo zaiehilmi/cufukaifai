@@ -10,4 +10,14 @@ interface ResitRepository {
     suspend fun tambah(resit: Resit): Resource<Unit>
     suspend fun kemaskini(resit: Resit): Resource<Unit>
     suspend fun padam(id: String): Resource<Unit>
+
+    /** @return url fail yang disimpan */
+    suspend fun muatNaikFail(
+        tahun: Int,
+        vendor: String,
+        namaFail: String,
+        bytes: ByteArray
+    ): Resource<String>
+    fun muatTurunFail(path: String): FlowResource<ByteArray>
+    fun muatTurunFailDenganProgress(path: String): FlowResource<ByteArray>
 }

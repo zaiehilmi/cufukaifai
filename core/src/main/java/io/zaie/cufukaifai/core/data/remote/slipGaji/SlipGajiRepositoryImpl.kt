@@ -1,14 +1,23 @@
 package io.zaie.cufukaifai.core.data.remote.slipGaji
 
 import io.github.jan.supabase.postgrest.from
+import io.github.jan.supabase.storage.DownloadStatus
+import io.github.jan.supabase.storage.downloadAuthenticatedAsFlow
+import io.github.jan.supabase.storage.storage
 import io.zaie.cufukaifai.core.data.remote.SupabaseClientManager
 import io.zaie.cufukaifai.core.data.remote.safeCall
 import io.zaie.cufukaifai.core.domain.model.SlipGaji
+import io.zaie.cufukaifai.core.domain.model.utils.DataError
 import io.zaie.cufukaifai.core.domain.model.utils.FlowResource
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.SlipGajiRepository
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import org.koin.core.annotation.Single
+import java.time.Month
+import java.time.format.TextStyle
+import java.util.Locale
 
 @Single
 class SlipGajiRepositoryImpl(
@@ -17,6 +26,7 @@ class SlipGajiRepositoryImpl(
 
     companion object {
         private const val TABLE = "slip_gaji"
+        private const val BUCKET = "slip_gaji"
     }
 
     override fun dapatkanSemua(pekerjaanId: String): FlowResource<List<SlipGaji>> = flow {
@@ -82,4 +92,68 @@ class SlipGajiRepositoryImpl(
                     }
                 }
         }
+
+    override suspend fun muatNaikFail(
+        tahun: Int,
+        bulan: Int,
+        namaFail: String,
+        bytes: ByteArray
+    ): Resource<String> =
+        dbManager.safeCall { client ->
+            val ext = namaFail.substringAfterLast(".", "jpg")
+            val namaBulan = try {
+                Month.of(bulan).getDisplayName(TextStyle.FULL, Locale.forLanguageTag("ms-MY"))
+            } catch (_: Exception) {
+                "Bulan_$bulan"
+            }
+
+            val path = "$tahun/bulan_$bulan ($namaBulan).$ext"
+
+            val bucket = client.storage.from(BUCKET)
+            bucket.upload(path, bytes) {
+                upsert = true
+            }
+            bucket.publicUrl(path)
+        }
+
+    override fun muatTurunFail(path: String): FlowResource<ByteArray> = flow {
+        emit(Resource.Loading())
+        val result = dbManager.safeCall { client ->
+            val bucket = client.storage.from(BUCKET)
+            bucket.downloadAuthenticated(path)
+        }
+        emit(result)
+    }
+
+    override fun muatTurunFailDenganProgress(path: String): FlowResource<ByteArray> = flow {
+        val currentClient = dbManager.client.filterNotNull().first()
+        val bucket = currentClient.storage.from(BUCKET)
+
+        try {
+            bucket.downloadAuthenticatedAsFlow(path).collect { status ->
+                when (status) {
+                    is DownloadStatus.ByteData -> {
+                        emit(Resource.Success(status.data))
+                    }
+
+                    is DownloadStatus.Progress -> {
+                        val progress = status.totalBytesReceived.toFloat() / status.contentLength
+                        emit(Resource.Loading(progress))
+                    }
+
+                    else -> {
+                        emit(Resource.Error(DataError.NotFound))
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            emit(
+                Resource.Error(
+                    DataError.Network(
+                        e.message ?: "Ralat muat turun"
+                    )
+                )
+            )
+        }
+    }
 }

@@ -3,11 +3,17 @@ package io.zaie.cufukaifai.feature.muatnaikSlip
 
 import android.net.Uri
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import io.zaie.cufukaifai.core.domain.model.SlipGaji
+import io.zaie.cufukaifai.core.domain.model.utils.Resource
+import io.zaie.cufukaifai.core.domain.repository.SlipGajiRepository
 import io.zaie.cufukaifai.core.model.TahunTaksiranModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
+import kotlin.time.Clock
 
 enum class BulanEnum(val label: String, val nilai: Int) {
     JAN("Jan", 1), FEB("Feb", 2), MAC("Mac", 3),
@@ -51,7 +57,10 @@ data class UploadSlipUiState(
 }
 
 @KoinViewModel
-class MuatnaikSlipViewModel : ViewModel() {
+class MuatnaikSlipViewModel(
+    private val repository: SlipGajiRepository,
+    private val application: android.app.Application
+) : ViewModel() {
 
     val uiState: StateFlow<UploadSlipUiState>
         field = MutableStateFlow(UploadSlipUiState())
@@ -113,13 +122,64 @@ class MuatnaikSlipViewModel : ViewModel() {
         uiState.update { it.copy(isReadyToPreview = false) }
 
     fun submit(onSuccess: () -> Unit) {
-        // TODO: hantar ke Supabase
-        // 1. Insert pekerjaan jika belum wujud
-        // 2. Insert slip_gaji dengan nilai
-        // 3. Upload dokumen ke Supabase Storage jika ada
+        val state = uiState.value
+        if (!state.isFormValid) return
+
         uiState.update { it.copy(isSubmitting = true) }
-        // Simulasi success untuk sekarang
-        uiState.update { it.copy(isSubmitting = false) }
-        onSuccess()
+
+        viewModelScope.launch {
+            var dokumenUrl: String? = null
+
+            // 1. Upload dokumen jika ada
+            state.dokumenUri?.let { uri ->
+                val bytes = application.contentResolver.openInputStream(uri)
+                    ?.use { it.readBytes() }
+
+                if (bytes != null && state.tahunDipilih != null && state.bulanDipilih != null) {
+                    val uploadResult = repository.muatNaikFail(
+                        tahun = state.tahunDipilih.tahun,
+                        bulan = state.bulanDipilih.nilai,
+                        namaFail = state.dokumenNama ?: "slip_gaji.jpg",
+                        bytes = bytes
+                    )
+
+                    if (uploadResult is Resource.Success) {
+                        dokumenUrl = uploadResult.data
+                    } else if (uploadResult is Resource.Error) {
+                        uiState.update {
+                            it.copy(
+                                isSubmitting = false,
+                                error = "Gagal muat naik: ${uploadResult.error}"
+                            )
+                        }
+                        return@launch
+                    }
+                }
+            }
+
+            // 2. Insert Slip Gaji (PekerjaanId perlu didapatkan dari context atau state)
+            // Buat sementara guna dummy ID atau biarkan logic di Repo
+            val slipGaji = SlipGaji(
+                id = "",
+                pekerjaanId = "dummy_id", // Patut ambil dari state jika ada
+                bulan = state.bulanDipilih?.nilai ?: 1,
+                gajiKasar = state.gajiKasar.toDoubleOrNull() ?: 0.0,
+                pcb = state.pcb.toDoubleOrNull() ?: 0.0,
+                kwsp = state.kwsp.toDoubleOrNull() ?: 0.0,
+                socso = state.socsoEis.toDoubleOrNull() ?: 0.0,
+                dokumenUrl = dokumenUrl,
+                createdAt = Clock.System.now()
+            )
+
+            val result = repository.tambah(slipGaji)
+
+            uiState.update { it.copy(isSubmitting = false) }
+
+            if (result is Resource.Success) {
+                onSuccess()
+            } else if (result is Resource.Error) {
+                uiState.update { it.copy(error = result.error.toString()) }
+            }
+        }
     }
 }

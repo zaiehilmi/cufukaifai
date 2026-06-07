@@ -10,4 +10,14 @@ interface SlipGajiRepository {
     suspend fun tambah(slipGaji: SlipGaji): Resource<Unit>
     suspend fun kemaskini(slipGaji: SlipGaji): Resource<Unit>
     suspend fun padam(id: String): Resource<Unit>
+
+    /** @return url fail yang disimpan */
+    suspend fun muatNaikFail(
+        tahun: Int,
+        bulan: Int,
+        namaFail: String,
+        bytes: ByteArray
+    ): Resource<String>
+    fun muatTurunFail(path: String): FlowResource<ByteArray>
+    fun muatTurunFailDenganProgress(path: String): FlowResource<ByteArray>
 }
