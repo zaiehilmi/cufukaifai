@@ -231,6 +231,11 @@ class DashboardViewModel(
         uiState.update { it.copy(showDeadlineBanner = false) }
     }
 
+    fun onUrusTahunTaksiran() {
+        // TODO: Implementasi tambah tahun baru
+        Log.i("DashboardViewModel", "Tambah tahun baru diklik")
+    }
+
     // MARK: Utiliti
 
     private fun setLoading(loading: Boolean) {

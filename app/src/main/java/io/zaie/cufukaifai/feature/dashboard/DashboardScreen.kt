@@ -15,12 +15,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
-import org.koin.androidx.compose.koinViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.feature.dashboard.components.DashboardTopBar
 import io.zaie.cufukaifai.feature.dashboard.components.DeadlineBanner
 import io.zaie.cufukaifai.feature.dashboard.components.KesimpulanPelepasanCard
 import io.zaie.cufukaifai.feature.dashboard.components.PelepasanGroupSection
+import org.koin.androidx.compose.koinViewModel
 
 @OptIn(
     ExperimentalMaterial3Api::class,
@@ -41,7 +41,8 @@ fun DashboardScreen(
                 scrollBehavior = scrollBehavior,
                 senaraiTahun = uiState.tahunList,
                 tahunAktif = uiState.tahunAktif,
-                onTahunSelected = viewModel::pilihTahun
+                onTahunSelected = viewModel::pilihTahun,
+                onUrusTahun = viewModel::onUrusTahunTaksiran
             )
         }
     ) { innerPadding ->
@@ -56,7 +57,7 @@ fun DashboardScreen(
             }
             return@Scaffold
         }
-        
+
         LazyColumn(
             modifier = Modifier
                 .padding(innerPadding)

@@ -26,7 +26,8 @@ private fun PreviewComponent() {
             TahunTaksiranModel("3", 2027, "31 Disember 2025", 5)
         ),
         tahunAktif = TahunTaksiranModel("2", 2026, "31 Disember 2025", 5),
-        onTahunSelected = {}
+        onTahunSelected = {},
+        onUrusTahun = {}
     )
 }
 
@@ -36,9 +37,9 @@ fun DashboardTopBar(
     scrollBehavior: TopAppBarScrollBehavior? = null,
     senaraiTahun: List<TahunTaksiranModel>,
     tahunAktif: TahunTaksiranModel?,
-    onTahunSelected: (TahunTaksiranModel) -> Unit
+    onTahunSelected: (TahunTaksiranModel) -> Unit,
+    onUrusTahun: () -> Unit
 ) {
-
     Surface(
         color = MaterialTheme.colorScheme.background,
         modifier = Modifier
@@ -67,6 +68,7 @@ fun DashboardTopBar(
                     tahunList = senaraiTahun,
                     tahunAktif = tahunAktif,
                     onTahunSelected = onTahunSelected,
+                    onUrusTahun = onUrusTahun,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 20.dp)
