@@ -78,6 +78,10 @@ fun BottomNavHost(
                         showNavBar = false
                         onNavigate(ButiranPelepasan(kategoriId))
                     },
+                    onNavigateToUrusKategori = {
+                        showNavBar = false
+                        onNavigate(UrusKategori)
+                    }
                 )
 
                 BottomNavTab.Profil -> ProfilScreen(

@@ -5,7 +5,7 @@ import kotlin.time.Instant
 
 @Serializable
 data class KategoriPelepasanDto(
-    val id: String,
+    val id: String? = null,
     val tahun_id: String,
     val kod: String,
     val nama: String,
@@ -15,5 +15,5 @@ data class KategoriPelepasanDto(
     val susunan: Int = 0,
     val deskripsi_ringkas: String? = null,
     val contoh_item: List<String>? = null,
-    val created_at: Instant
+    val created_at: Instant? = null
 )

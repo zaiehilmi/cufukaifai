@@ -5,6 +5,7 @@ import io.zaie.cufukaifai.core.data.remote.SupabaseClientManager
 import io.zaie.cufukaifai.core.data.remote.safeCall
 import io.zaie.cufukaifai.core.domain.model.KategoriPelepasan
 import io.zaie.cufukaifai.core.domain.model.utils.FlowResource
+import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
 import kotlinx.coroutines.flow.flow
 import org.koin.core.annotation.Single
@@ -45,4 +46,27 @@ class KategoriPelepasanRepositoryImpl(
 
         emit(result)
     }
+
+    override suspend fun tambah(kategori: KategoriPelepasan): Resource<Unit> =
+        dbManager.safeCall { client ->
+            client.from(TABLE).insert(kategori.toDto().copy(id = null, created_at = null))
+        }
+
+    override suspend fun kemaskini(kategori: KategoriPelepasan): Resource<Unit> =
+        dbManager.safeCall { client ->
+            client.from(TABLE).update(kategori.toDto()) {
+                filter {
+                    KategoriPelepasanDto::id eq kategori.id
+                }
+            }
+        }
+
+    override suspend fun padam(id: String): Resource<Unit> =
+        dbManager.safeCall { client ->
+            client.from(TABLE).delete {
+                filter {
+                    KategoriPelepasanDto::id eq id
+                }
+            }
+        }
 }

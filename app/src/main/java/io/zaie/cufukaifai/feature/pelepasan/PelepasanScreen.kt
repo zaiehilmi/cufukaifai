@@ -24,6 +24,7 @@ import io.zaie.cufukaifai.ui.icons.HeroiconsPuzzlePieceFilled
 @Composable
 fun PelepasanScreen(
     onTapKategori: (String) -> Unit,
+    onNavigateToUrusKategori: () -> Unit,
     viewModel: PelepasanViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -50,7 +51,7 @@ fun PelepasanScreen(
                     FabItem(
                         icon = HeroiconsPuzzlePieceFilled,
                         text = "Urus Kategori",
-                        onPress = {}),
+                        onPress = onNavigateToUrusKategori),
                     FabItem(
                         icon = FluentuiSystemIconsReceiptFilled,
                         text = "Tambah Resit",
