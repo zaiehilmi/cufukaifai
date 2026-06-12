@@ -11,7 +11,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
-import org.koin.androidx.compose.koinViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.feature.pelepasan.components.FabItem
 import io.zaie.cufukaifai.feature.pelepasan.components.KesimpulanUtamaPelepasanCard
@@ -19,6 +18,7 @@ import io.zaie.cufukaifai.feature.pelepasan.components.PelepasanTopBar
 import io.zaie.cufukaifai.feature.pelepasan.components.PelepasanUtamaFab
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptFilled
 import io.zaie.cufukaifai.ui.icons.HeroiconsPuzzlePieceFilled
+import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -51,7 +51,8 @@ fun PelepasanScreen(
                     FabItem(
                         icon = HeroiconsPuzzlePieceFilled,
                         text = "Urus Kategori",
-                        onPress = onNavigateToUrusKategori),
+                        onPress = onNavigateToUrusKategori
+                    ),
                     FabItem(
                         icon = FluentuiSystemIconsReceiptFilled,
                         text = "Tambah Resit",

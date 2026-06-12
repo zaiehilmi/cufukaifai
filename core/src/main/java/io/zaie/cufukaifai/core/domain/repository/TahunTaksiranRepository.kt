@@ -3,9 +3,8 @@ package io.zaie.cufukaifai.core.domain.repository
 import io.zaie.cufukaifai.core.data.remote.enum.TahunStatus
 import io.zaie.cufukaifai.core.domain.model.TahunTaksiran
 import io.zaie.cufukaifai.core.domain.model.utils.FlowResource
-import io.zaie.cufukaifai.core.model.CreateTahunRequest
-
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
+import io.zaie.cufukaifai.core.model.CreateTahunRequest
 
 interface TahunTaksiranRepository {
 

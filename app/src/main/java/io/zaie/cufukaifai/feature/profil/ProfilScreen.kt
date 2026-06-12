@@ -17,11 +17,7 @@ import androidx.compose.ui.unit.dp
 import io.zaie.cufukaifai.feature.suaikenal.model.MaritalStatus
 import io.zaie.cufukaifai.feature.suaikenal.model.UserProfile
 import io.zaie.cufukaifai.ui.components.AppTopBar
-import io.zaie.cufukaifai.ui.icons.FeatherChevronRight
-import io.zaie.cufukaifai.ui.icons.FeatherFeather
-import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsPerson
-import io.zaie.cufukaifai.ui.icons.HeroiconsCog
-import io.zaie.cufukaifai.ui.icons.HeroiconsUserOutlined
+import io.zaie.cufukaifai.ui.icons.*
 
 @Composable
 fun ProfilScreen(

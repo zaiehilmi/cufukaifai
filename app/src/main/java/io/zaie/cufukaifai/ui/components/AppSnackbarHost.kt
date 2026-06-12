@@ -12,7 +12,7 @@ fun AppSnackbarHost(
     hostState: SnackbarHostState
 ) {
     val motionScheme = MaterialTheme.motionScheme
-    
+
     SnackbarHost(hostState) { data ->
         AnimatedContent(
             targetState = data,

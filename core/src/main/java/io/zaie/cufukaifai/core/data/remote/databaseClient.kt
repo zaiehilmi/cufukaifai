@@ -1,6 +1,5 @@
 package io.zaie.cufukaifai.core.data.remote
 
-import android.content.Context
 import android.util.Log
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.createSupabaseClient

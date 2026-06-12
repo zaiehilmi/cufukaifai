@@ -18,6 +18,7 @@ interface SlipGajiRepository {
         namaFail: String,
         bytes: ByteArray
     ): Resource<String>
+
     fun muatTurunFail(path: String): FlowResource<ByteArray>
     fun muatTurunFailDenganProgress(path: String): FlowResource<ByteArray>
 }

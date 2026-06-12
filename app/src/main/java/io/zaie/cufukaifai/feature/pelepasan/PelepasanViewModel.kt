@@ -56,17 +56,29 @@ class PelepasanViewModel : ViewModel() {
                 nama = "Kesihatan",
                 items = listOf(
                     ReliefItem(
-                        "b1a2c3d4-e5f6-7890-abcd-ef1234567890", "MEDICAL", "Perubatan & Rawatan", 10000.0, 1200.0,
+                        "b1a2c3d4-e5f6-7890-abcd-ef1234567890",
+                        "MEDICAL",
+                        "Perubatan & Rawatan",
+                        10000.0,
+                        1200.0,
                         "Perbelanjaan rawatan diri, suami/isteri atau anak.",
                         listOf("Klinik swasta", "Hospital", "Ubat preskripsi")
                     ),
                     ReliefItem(
-                        "c2b3d4e5-f6a7-8901-bcde-f23456789012", "DENTAL", "Pergigian", 1000.0, 350.0,
+                        "c2b3d4e5-f6a7-8901-bcde-f23456789012",
+                        "DENTAL",
+                        "Pergigian",
+                        1000.0,
+                        350.0,
                         "Rawatan pergigian asas.",
                         listOf("Scaling gigi", "Cabut gigi", "Tampalan")
                     ),
                     ReliefItem(
-                        "d3c4e5f6-a7b8-9012-cdef-345678901234", "GLASSES", "Cermin Mata & Lensa", 1000.0, 0.0,
+                        "d3c4e5f6-a7b8-9012-cdef-345678901234",
+                        "GLASSES",
+                        "Cermin Mata & Lensa",
+                        1000.0,
+                        0.0,
                         "Cermin mata atau lensa sentuh dengan preskripsi.",
                         listOf("Cermin mata preskripsi", "Lensa sentuh")
                     ),
@@ -76,12 +88,20 @@ class PelepasanViewModel : ViewModel() {
                 nama = "Pendidikan",
                 items = listOf(
                     ReliefItem(
-                        "e4d5f6a7-b8c9-0123-def0-456789012345", "EDU_SELF", "Pendidikan Diri", 7000.0, 3000.0,
+                        "e4d5f6a7-b8c9-0123-def0-456789012345",
+                        "EDU_SELF",
+                        "Pendidikan Diri",
+                        7000.0,
+                        3000.0,
                         "Kursus atau program yang diiktiraf.",
                         listOf("Yuran universiti", "Kursus profesional")
                     ),
                     ReliefItem(
-                        "f5e6a7b8-c9d0-1234-ef01-567890123456", "SKILLS", "Kemahiran & Latihan", 2000.0, 0.0,
+                        "f5e6a7b8-c9d0-1234-ef01-567890123456",
+                        "SKILLS",
+                        "Kemahiran & Latihan",
+                        2000.0,
+                        0.0,
                         "Kursus peningkatan kemahiran.",
                         listOf("Kursus online", "Bengkel")
                     ),
@@ -91,12 +111,20 @@ class PelepasanViewModel : ViewModel() {
                 nama = "Gaya Hidup",
                 items = listOf(
                     ReliefItem(
-                        "a6f7b8c9-d0e1-2345-f012-678901234567", "LIFESTYLE", "Gaya Hidup", 2500.0, 1800.0,
+                        "a6f7b8c9-d0e1-2345-f012-678901234567",
+                        "LIFESTYLE",
+                        "Gaya Hidup",
+                        2500.0,
+                        1800.0,
                         "Pembelian barangan gaya hidup.",
                         listOf("Buku", "Peralatan sukan", "Kasut sukan")
                     ),
                     ReliefItem(
-                        "b7a8c9d0-e1f2-3456-0123-789012345678", "SPORTS", "Sukan & Rekreasi", 500.0, 0.0,
+                        "b7a8c9d0-e1f2-3456-0123-789012345678",
+                        "SPORTS",
+                        "Sukan & Rekreasi",
+                        500.0,
+                        0.0,
                         "Peralatan sukan dan kemudahan.",
                         listOf("Peralatan sukan", "Yuran kelab")
                     ),
@@ -106,7 +134,11 @@ class PelepasanViewModel : ViewModel() {
                 nama = "Teknologi",
                 items = listOf(
                     ReliefItem(
-                        "c8b9d0e1-f2a3-4567-1234-890123456789", "TECH", "Peralatan Teknologi", 2500.0, 2500.0,
+                        "c8b9d0e1-f2a3-4567-1234-890123456789",
+                        "TECH",
+                        "Peralatan Teknologi",
+                        2500.0,
+                        2500.0,
                         "Telefon, komputer dan tablet.",
                         listOf("Smartphone", "Laptop", "Tablet")
                     ),
@@ -116,7 +148,11 @@ class PelepasanViewModel : ViewModel() {
                 nama = "Keluarga",
                 items = listOf(
                     ReliefItem(
-                        "d9c0e1f2-a3b4-5678-2345-901234567890", "SPOUSE", "Suami/Isteri", 4000.0, 0.0,
+                        "d9c0e1f2-a3b4-5678-2345-901234567890",
+                        "SPOUSE",
+                        "Suami/Isteri",
+                        4000.0,
+                        0.0,
                         "Pelepasan untuk suami atau isteri.",
                         listOf("Pendapatan suami/isteri")
                     ),

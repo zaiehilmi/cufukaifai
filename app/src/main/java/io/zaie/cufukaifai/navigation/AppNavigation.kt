@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import org.koin.androidx.compose.koinViewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -28,6 +27,7 @@ import io.zaie.cufukaifai.feature.tetapan.admin.AdminScreen
 import io.zaie.cufukaifai.feature.tetapan.admin.UrusKategoriScreen
 import io.zaie.cufukaifai.feature.tetapan.admin.UrusTahunScreen
 import io.zaie.cufukaifai.feature.welcome.WelcomeScreen
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun CufukaifaiNavHost() {
@@ -56,7 +56,7 @@ fun CufukaifaiNavHost() {
                 initialOffsetX = { -it / 3 },
                 animationSpec = motionScheme.defaultSpatialSpec()
             ) + fadeIn(animationSpec = motionScheme.defaultEffectsSpec())
-            ) togetherWith slideOutHorizontally(
+                    ) togetherWith slideOutHorizontally(
                 targetOffsetX = { it },
                 animationSpec = motionScheme.defaultSpatialSpec()
             )
@@ -66,7 +66,7 @@ fun CufukaifaiNavHost() {
                 initialOffsetX = { -it / 3 },
                 animationSpec = motionScheme.defaultSpatialSpec()
             ) + fadeIn(animationSpec = motionScheme.defaultEffectsSpec())
-            ) togetherWith slideOutHorizontally(
+                    ) togetherWith slideOutHorizontally(
                 targetOffsetX = { it },
                 animationSpec = motionScheme.defaultSpatialSpec()
             )

@@ -60,7 +60,7 @@ class LoginViewModel(
                 )
 
                 supabaseClientManager.testConnection()
-                
+
                 uiState.update { it.copy(isLoading = false, isSuccess = true) }
 
             } catch (e: TimeoutCancellationException) {

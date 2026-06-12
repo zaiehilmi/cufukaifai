@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.feature.muatnaikSlip.components.PreviewRow
@@ -77,7 +76,7 @@ fun MuatnaikSlipPreviewScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Spacer(modifier = Modifier.height(4.dp))
-            
+
             Text(
                 text = "Pastikan semua maklumat betul sebelum disimpan.",
                 style = MaterialTheme.typography.bodyMedium,

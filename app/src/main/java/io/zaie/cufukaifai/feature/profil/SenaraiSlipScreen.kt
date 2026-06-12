@@ -36,11 +36,46 @@ fun SenaraiSlipScreen(
 ) {
     // TODO: ambil dari ViewModel / Supabase kemudian
     val dummySlips = listOf(
-        SlipGajiRingkas("a1b2c3d4-e5f6-4789-9012-34567890abcd", "Syarikat ABC Sdn Bhd", "Jan", 2024, 5500.0, true),
-        SlipGajiRingkas("b2c3d4e5-f6a7-4890-0123-45678901bcde", "Syarikat ABC Sdn Bhd", "Feb", 2024, 5500.0, true),
-        SlipGajiRingkas("c3d4e5f6-a7b8-4901-1234-56789012cdef", "Syarikat ABC Sdn Bhd", "Mac", 2024, 5500.0, false),
-        SlipGajiRingkas("d4e5f6a7-b8c9-4012-2345-67890123def0", "Syarikat XYZ Sdn Bhd", "Jan", 2023, 4800.0, true),
-        SlipGajiRingkas("e5f6a7b8-c9d0-4123-3456-78901234ef01", "Syarikat XYZ Sdn Bhd", "Feb", 2023, 4800.0, true),
+        SlipGajiRingkas(
+            "a1b2c3d4-e5f6-4789-9012-34567890abcd",
+            "Syarikat ABC Sdn Bhd",
+            "Jan",
+            2024,
+            5500.0,
+            true
+        ),
+        SlipGajiRingkas(
+            "b2c3d4e5-f6a7-4890-0123-45678901bcde",
+            "Syarikat ABC Sdn Bhd",
+            "Feb",
+            2024,
+            5500.0,
+            true
+        ),
+        SlipGajiRingkas(
+            "c3d4e5f6-a7b8-4901-1234-56789012cdef",
+            "Syarikat ABC Sdn Bhd",
+            "Mac",
+            2024,
+            5500.0,
+            false
+        ),
+        SlipGajiRingkas(
+            "d4e5f6a7-b8c9-4012-2345-67890123def0",
+            "Syarikat XYZ Sdn Bhd",
+            "Jan",
+            2023,
+            4800.0,
+            true
+        ),
+        SlipGajiRingkas(
+            "e5f6a7b8-c9d0-4123-3456-78901234ef01",
+            "Syarikat XYZ Sdn Bhd",
+            "Feb",
+            2023,
+            4800.0,
+            true
+        ),
     )
 
     val tahunList = dummySlips.map { it.tahun }.distinct().sortedDescending()

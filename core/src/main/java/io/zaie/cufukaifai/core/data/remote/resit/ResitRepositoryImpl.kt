@@ -97,7 +97,7 @@ class ResitRepositoryImpl(
             val ext = namaFail.substringAfterLast(".", "jpg")
             val cleanVendor = vendor.replace(" ", "_")
                 .filter { it.isLetterOrDigit() || it == '_' }
-            
+
             val timestamp = System.currentTimeMillis()
             val path = "$tahun/${timestamp}_$cleanVendor.$ext"
 

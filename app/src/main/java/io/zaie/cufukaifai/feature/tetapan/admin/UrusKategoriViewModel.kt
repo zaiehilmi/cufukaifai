@@ -40,9 +40,16 @@ class UrusKategoriViewModel(
                     is Resource.Success -> {
                         uiState.update { it.copy(isLoading = false, kategoriList = result.data) }
                     }
+
                     is Resource.Error -> {
-                        uiState.update { it.copy(isLoading = false, error = result.error.toString()) }
+                        uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                error = result.error.toString()
+                            )
+                        }
                     }
+
                     is Resource.Loading -> {
                         uiState.update { it.copy(isLoading = true) }
                     }
@@ -102,6 +109,6 @@ class UrusKategoriViewModel(
             }
         }
     }
-    
+
     fun clearError() = uiState.update { it.copy(error = null) }
 }

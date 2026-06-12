@@ -12,15 +12,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.feature.muatnaikSlip.components.BulanGrid
-import org.koin.androidx.compose.koinViewModel
-import io.zaie.cufukaifai.feature.muatnaikSlip.components.DokumenPickerSheet
-import io.zaie.cufukaifai.feature.muatnaikSlip.components.GajiInputField
 import io.zaie.cufukaifai.feature.muatnaikSlip.components.DokumenPickerSheet
 import io.zaie.cufukaifai.feature.muatnaikSlip.components.GajiInputField
 import io.zaie.cufukaifai.feature.muatnaikSlip.components.SlipSection
@@ -29,6 +25,7 @@ import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FeatherFeather
 import io.zaie.cufukaifai.ui.icons.FeatherFilePlus
 import io.zaie.cufukaifai.ui.icons.FeatherTrash2
+import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
