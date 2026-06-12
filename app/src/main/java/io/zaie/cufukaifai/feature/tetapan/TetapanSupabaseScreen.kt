@@ -32,21 +32,13 @@ fun TetapanSupabaseScreen(
 
     val isFormValid = supabaseUrl.isNotBlank() && anonKey.isNotBlank()
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .imePadding(),
-        ) {
+    Scaffold(
+        topBar = {
             // ── App bar ──
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .statusBarsPadding()
                     .padding(horizontal = 4.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -62,7 +54,14 @@ fun TetapanSupabaseScreen(
                     fontWeight = FontWeight.Bold,
                 )
             }
-
+        },
+        contentWindowInsets = WindowInsets(0, 0, 0, 0)
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
             Column(
                 modifier = Modifier
                     .weight(1f)

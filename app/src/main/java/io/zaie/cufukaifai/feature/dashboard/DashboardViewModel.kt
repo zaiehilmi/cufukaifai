@@ -231,7 +231,7 @@ class DashboardViewModel(
         uiState.update { it.copy(showDeadlineBanner = false) }
     }
 
-    fun onUrusTahunTaksiran() {
+    fun handleUrusTahun() {
         // TODO: Implementasi tambah tahun baru
         Log.i("DashboardViewModel", "Tambah tahun baru diklik")
     }

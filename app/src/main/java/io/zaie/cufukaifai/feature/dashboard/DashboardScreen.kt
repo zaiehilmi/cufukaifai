@@ -42,7 +42,7 @@ fun DashboardScreen(
                 senaraiTahun = uiState.tahunList,
                 tahunAktif = uiState.tahunAktif,
                 onTahunSelected = viewModel::pilihTahun,
-                onUrusTahun = viewModel::onUrusTahunTaksiran
+                onUrusTahun = viewModel::handleUrusTahun
             )
         }
     ) { innerPadding ->

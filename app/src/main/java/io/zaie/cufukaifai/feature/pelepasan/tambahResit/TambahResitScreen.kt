@@ -67,8 +67,7 @@ fun TambahResitScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
-                .imePadding(),
+                .padding(paddingValues),
         ) {
             Column(
                 modifier = Modifier
