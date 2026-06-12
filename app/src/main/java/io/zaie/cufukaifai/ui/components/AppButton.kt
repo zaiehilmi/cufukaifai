@@ -10,11 +10,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
-@Composable
 @Preview(backgroundColor = 0xffffff, showBackground = true)
+@Composable
 private fun PreviewComponent() {
     AppButton(
         onPress = {},
+        enabled = false,
+        isLoading = true,
     ) {
         Text("meow")
     }
@@ -35,6 +37,10 @@ fun AppButton(
         .navigationBarsPadding()
     else modifier
 
+    val loadingIndicatorColor =
+        if (enabled) MaterialTheme.colorScheme.onPrimary
+        else MaterialTheme.colorScheme.primary
+
     Button(
         onClick = onPress,
         enabled = enabled,
@@ -47,9 +53,9 @@ fun AppButton(
         if (isLoading) {
             LoadingIndicator(
                 modifier = Modifier
-                    .size(30.dp)
+                    .size(28.dp)
                     .padding(end = 8.dp),
-                color = MaterialTheme.colorScheme.onPrimary,
+                color = loadingIndicatorColor
             )
         }
 
