@@ -3,10 +3,7 @@ package io.zaie.cufukaifai.feature.pelepasan.tambahResit
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -19,6 +16,7 @@ import io.zaie.cufukaifai.ui.components.AppSnackbarHost
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import org.koin.androidx.compose.koinViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TambahResitScreen(
     kategoriId: String,

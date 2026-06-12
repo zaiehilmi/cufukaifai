@@ -27,6 +27,7 @@ enum class EksportFormat(val label: String, val icon: ImageVector) {
     ZIP("ZIP + Resit", FluentuiSystemIconsFolderZip),
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EksportScreen(
     onBack: () -> Unit,

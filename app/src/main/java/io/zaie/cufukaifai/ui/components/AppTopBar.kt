@@ -1,18 +1,31 @@
 package io.zaie.cufukaifai.ui.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.zaie.cufukaifai.ui.icons.FeatherChevronLeft
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 @Preview(backgroundColor = 0xffffff, showBackground = true)
 private fun PreviewComponent() {
-    AppTopBar(titleText = "meowy")
+    AppTopBar(
+        titleText = "meowy",
+        onPressNavIcon = {}
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -21,27 +34,49 @@ fun AppTopBar(
     titleText: String? = null,
     onPressNavIcon: (() -> Unit)? = null,
     titleComponent: @Composable (() -> Unit)? = null,
+    scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
+    val scrollFraction = scrollBehavior?.state?.overlappedFraction ?: 0f
+
+    // Menggunakan secondaryContainer untuk rupa Material 3 Expressive
+    val iconTint = lerp(
+        start = MaterialTheme.colorScheme.onSurface,
+        stop = MaterialTheme.colorScheme.onSecondaryContainer,
+        fraction = scrollFraction
+    )
+
     TopAppBar(
+        scrollBehavior = scrollBehavior,
         navigationIcon = {
             if (onPressNavIcon != null) {
-                IconButton(
-                    onClick = onPressNavIcon,
-                    modifier = Modifier.padding(vertical = 8.dp),
+                Box(
+                    modifier = Modifier
+                        .padding(start = 8.dp)
+                        .background(
+                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = scrollFraction),
+                            shape = RoundedCornerShape(12.dp)
+                        )
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable(onClick = onPressNavIcon)
+                        .size(40.dp),
+                    contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = FeatherChevronLeft,
                         contentDescription = "Kembali",
+                        tint = iconTint,
                     )
                 }
             }
         },
         title = {
-            if (titleComponent != null) titleComponent()
-            else titleText?.let {
-                Text(
-                    text = it,
-                )
+            Box(modifier = Modifier.alpha(1f - scrollFraction)) {
+                if (titleComponent != null) titleComponent()
+                else titleText?.let {
+                    Text(
+                        text = it,
+                    )
+                }
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(

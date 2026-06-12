@@ -28,6 +28,7 @@ data class SlipGajiRingkas(
     val adaDokumen: Boolean,
 )
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SenaraiSlipScreen(
     onBack: () -> Unit,

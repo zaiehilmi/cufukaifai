@@ -7,6 +7,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.zaie.cufukaifai.feature.pelepasan.butiran.components.ButiranPelepasanSectionTitle
@@ -98,7 +99,7 @@ private fun getDummyDetail(kategoriId: String) = ReliefDetailData(
     ),
 )
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun ButiranPelepasanScreen(
     kategoriId: String,
@@ -107,8 +108,17 @@ fun ButiranPelepasanScreen(
 ) {
     val detail = getDummyDetail(kategoriId)
 
+    val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+
     Scaffold(
-        topBar = { AppTopBar(titleText = "Gaya Hidup", onPressNavIcon = onBack) },
+        modifier = Modifier.nestedScroll(topAppBarScrollBehavior.nestedScrollConnection),
+        topBar = {
+            AppTopBar(
+                titleText = "Gaya Hidup",
+                onPressNavIcon = onBack,
+                scrollBehavior = topAppBarScrollBehavior
+            )
+        },
         floatingActionButton = {
             SmallExtendedFloatingActionButton(
                 onClick = { onTambahResit(kategoriId) },

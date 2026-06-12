@@ -16,6 +16,7 @@ import io.zaie.cufukaifai.ui.components.AppButton
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.util.formatRM
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MuatnaikSlipPreviewScreen(
     onBack: () -> Unit,

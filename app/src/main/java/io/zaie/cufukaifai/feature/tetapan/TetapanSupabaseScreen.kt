@@ -20,6 +20,7 @@ import io.zaie.cufukaifai.feature.tetapan.components.DisconnectSupabaseDialog
 import io.zaie.cufukaifai.ui.components.AppButton
 import io.zaie.cufukaifai.ui.components.AppTopBar
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TetapanSupabaseScreen(
     onBack: () -> Unit,
