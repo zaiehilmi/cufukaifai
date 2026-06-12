@@ -18,6 +18,7 @@ import org.koin.androidx.compose.koinViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.core.data.remote.enum.TahunStatus
 import io.zaie.cufukaifai.core.domain.model.TahunTaksiran
+import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.*
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -37,73 +38,69 @@ fun UrusTahunScreen(
         }
     }
 
-    Surface(
+    Scaffold(
         modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
-    ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .statusBarsPadding()
-                    .navigationBarsPadding(),
-            ) {
-                // ── App bar ──
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 4.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = FeatherChevronLeft,
-                            contentDescription = "Kembali",
-                        )
+        topBar = {
+            AppTopBar(
+                titleText = "Tahun Taksiran",
+                onPressNavIcon = onBack
+            )
+        },
+        floatingActionButton = {
+            ExtendedFloatingActionButton(
+                onClick = { viewModel.resetForm(); showTambahSheet = true },
+                icon = { Icon(imageVector = FeatherPlus, contentDescription = null) },
+                text = { Text("Tambah Tahun") },
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+        },
+        snackbarHost = {
+            SnackbarHost(hostState = snackbarHostState)
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .padding(innerPadding)
+                .fillMaxSize(),
+        ) {
+            when {
+                uiState.isLoading -> {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
                     }
-                    Text(
-                        text = "Tahun Taksiran",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                    )
                 }
 
-                when {
-                    uiState.isLoading -> {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator()
-                        }
-                    }
-
-                    uiState.tahunList.isEmpty() -> {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                Text(
-                                    text = "Tiada tahun taksiran lagi",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                                )
-                                Text(
-                                    text = "Tekan + untuk tambah tahun pertama",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-                                )
-                            }
-                        }
-                    }
-
-                    else -> {
-                        LazyColumn(
-                            contentPadding = PaddingValues(
-                                start = 20.dp,
-                                end = 20.dp,
-                                bottom = 100.dp,
-                            ),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                uiState.tahunList.isEmpty() -> {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
+                            Text(
+                                text = "Tiada tahun taksiran lagi",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                            )
+                            Text(
+                                text = "Tekan + untuk tambah tahun pertama",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+                            )
+                        }
+                    }
+                }
+
+                else -> {
+                    LazyColumn(
+                        contentPadding = PaddingValues(
+                            start = 20.dp,
+                            end = 20.dp,
+                            top = 16.dp,
+                            bottom = 100.dp,
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
 //                            items(uiState.tahunList, key = { it.id }) { tahun ->
 //                                TahunCard(
 //                                    tahun = tahun,
@@ -116,32 +113,12 @@ fun UrusTahunScreen(
 //                                    onDelete = { viewModel.deleteTahun(tahun.id) },
 //                                )
 //                            }
-                        }
                     }
                 }
             }
-
-            ExtendedFloatingActionButton(
-                onClick = { viewModel.resetForm(); showTambahSheet = true },
-                icon = { Icon(imageVector = FeatherPlus, contentDescription = null) },
-                text = { Text("Tambah Tahun") },
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .navigationBarsPadding()
-                    .padding(end = 20.dp, bottom = 24.dp),
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
-
-            SnackbarHost(
-                hostState = snackbarHostState,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .navigationBarsPadding()
-                    .padding(bottom = 80.dp),
-            )
         }
     }
+
 
     // ── Tambah tahun bottom sheet ──
     if (showTambahSheet) {

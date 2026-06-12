@@ -16,7 +16,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.zaie.cufukaifai.feature.suaikenal.model.MaritalStatus
 import io.zaie.cufukaifai.feature.suaikenal.model.UserProfile
-import io.zaie.cufukaifai.ui.icons.*
+import io.zaie.cufukaifai.ui.components.AppTopBar
+import io.zaie.cufukaifai.ui.icons.FeatherChevronRight
+import io.zaie.cufukaifai.ui.icons.FeatherFeather
+import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsPerson
+import io.zaie.cufukaifai.ui.icons.HeroiconsCog
+import io.zaie.cufukaifai.ui.icons.HeroiconsUserOutlined
 
 @Composable
 fun ProfilScreen(
@@ -31,28 +36,21 @@ fun ProfilScreen(
         isOku = false,
     )
 
-    Surface(
+    Scaffold(
         modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.surface,
-    ) {
+        topBar = {
+            AppTopBar(
+                titleText = "Profil",
+            )
+        }
+    ) { innerPadding ->
         Column(
             modifier = Modifier
+                .padding(innerPadding)
                 .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp),
         ) {
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // ── Header ──
-            Text(
-                text = "Profil",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.ExtraBold,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-
             Spacer(modifier = Modifier.height(24.dp))
 
             // ── Avatar + summary ──
@@ -128,6 +126,7 @@ fun ProfilScreen(
         }
     }
 }
+
 
 // ── Reusable components ──
 

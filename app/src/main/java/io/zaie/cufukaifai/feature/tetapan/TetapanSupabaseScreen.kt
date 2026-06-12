@@ -18,7 +18,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import io.zaie.cufukaifai.ui.icons.FeatherChevronLeft
+import io.zaie.cufukaifai.ui.components.AppButton
+import io.zaie.cufukaifai.ui.components.AppTopBar
 
 @Composable
 fun TetapanSupabaseScreen(
@@ -33,101 +34,26 @@ fun TetapanSupabaseScreen(
     val isFormValid = supabaseUrl.isNotBlank() && anonKey.isNotBlank()
 
     Scaffold(
+        modifier = Modifier.fillMaxSize(),
         topBar = {
-            // ── App bar ──
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(horizontal = 4.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        imageVector = FeatherChevronLeft,
-                        contentDescription = "Kembali",
-                    )
-                }
-                Text(
-                    text = "Supabase",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
+            AppTopBar(
+                titleText = "Supabase",
+                onPressNavIcon = onBack
+            )
         },
-        contentWindowInsets = WindowInsets(0, 0, 0, 0)
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Text(
-                    text = "Kemaskini sambungan Supabase kamu.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-
-                OutlinedTextField(
-                    value = supabaseUrl,
-                    onValueChange = { supabaseUrl = it },
-                    label = { Text("Supabase URL") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Uri,
-                        imeAction = ImeAction.Next,
-                    ),
-                    shape = MaterialTheme.shapes.medium,
-                )
-
-                OutlinedTextField(
-                    value = anonKey,
-                    onValueChange = { anonKey = it },
-                    label = { Text("Anon Key") },
-                    placeholder = { Text("eyJhbGciOiJIUzI1NiIs...") },
-                    modifier = Modifier.fillMaxWidth(),
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Password,
-                        imeAction = ImeAction.Done,
-                    ),
-                    shape = MaterialTheme.shapes.medium,
-                )
-
-                Text(
-                    text = "Jumpa dalam Supabase Dashboard → Project Settings → API",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-            }
-
+        bottomBar = {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
                     .padding(bottom = 32.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Button(
-                    onClick = {
+                AppButton(
+                    onPress = {
                         // TODO: simpan ke DataStore, reinit Supabase client
                         onBack()
                     },
                     enabled = isFormValid,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.extraLarge,
                 ) {
                     Text(
                         text = "Simpan Perubahan",
@@ -138,7 +64,9 @@ fun TetapanSupabaseScreen(
 
                 OutlinedButton(
                     onClick = { showDisconnectDialog = true },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp),
                     shape = MaterialTheme.shapes.extraLarge,
                     colors = ButtonDefaults.outlinedButtonColors(
                         contentColor = MaterialTheme.colorScheme.error,
@@ -152,7 +80,60 @@ fun TetapanSupabaseScreen(
                 }
             }
         }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .padding(innerPadding)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Text(
+                text = "Kemaskini sambungan Supabase kamu.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            OutlinedTextField(
+                value = supabaseUrl,
+                onValueChange = { supabaseUrl = it },
+                label = { Text("Supabase URL") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Uri,
+                    imeAction = ImeAction.Next,
+                ),
+                shape = MaterialTheme.shapes.medium,
+            )
+
+            OutlinedTextField(
+                value = anonKey,
+                onValueChange = { anonKey = it },
+                label = { Text("Anon Key") },
+                placeholder = { Text("eyJhbGciOiJIUzI1NiIs...") },
+                modifier = Modifier.fillMaxWidth(),
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Password,
+                    imeAction = ImeAction.Done,
+                ),
+                shape = MaterialTheme.shapes.medium,
+            )
+
+            Text(
+                text = "Jumpa dalam Supabase Dashboard → Project Settings → API",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+        }
     }
+
 
     // ── Confirm disconnect dialog ──
     if (showDisconnectDialog) {

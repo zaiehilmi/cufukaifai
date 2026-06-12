@@ -19,19 +19,21 @@ private fun PreviewComponent() {
 @Composable
 fun AppTopBar(
     titleText: String? = null,
-    onPressNavIcon: () -> Unit = {},
+    onPressNavIcon: (() -> Unit)? = null,
     titleComponent: @Composable (() -> Unit)? = null,
 ) {
     TopAppBar(
         navigationIcon = {
-            IconButton(
-                onClick = onPressNavIcon,
-                modifier = Modifier.padding(vertical = 8.dp),
-            ) {
-                Icon(
-                    imageVector = FeatherChevronLeft,
-                    contentDescription = "Kembali",
-                )
+            if (onPressNavIcon != null) {
+                IconButton(
+                    onClick = onPressNavIcon,
+                    modifier = Modifier.padding(vertical = 8.dp),
+                ) {
+                    Icon(
+                        imageVector = FeatherChevronLeft,
+                        contentDescription = "Kembali",
+                    )
+                }
             }
         },
         title = {

@@ -12,7 +12,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.zaie.cufukaifai.ui.icons.FeatherChevronLeft
+import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FeatherChevronRight
 import io.zaie.cufukaifai.ui.icons.HeroiconsCalendar
 import io.zaie.cufukaifai.ui.icons.HeroiconsPuzzlePieceOutlined
@@ -23,82 +23,62 @@ fun AdminScreen(
     onNavigateToUrusTahun: () -> Unit,
     onNavigateToUrusKategori: () -> Unit,
 ) {
-    Surface(
+    Scaffold(
         modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
-    ) {
+        topBar = {
+            AppTopBar(
+                titleText = "Panel Admin",
+                onPressNavIcon = onBack
+            )
+        }
+    ) { innerPadding ->
         Column(
             modifier = Modifier
+                .padding(innerPadding)
                 .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            // ── App bar ──
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 4.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Text(
+                text = "Urus data utama yang digunakan oleh semua pengguna.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.extraLarge,
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             ) {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        imageVector = FeatherChevronLeft,
-                        contentDescription = "Kembali",
-                    )
-                }
-                Text(
-                    text = "Panel Admin",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
+                AdminMenuItem(
+                    icon = HeroiconsCalendar,
+                    title = "Tahun Taksiran",
+                    subtitle = "Tambah, finalize atau archive tahun taksiran",
+                    onClick = onNavigateToUrusTahun,
+                    showDivider = true,
+                )
+                AdminMenuItem(
+                    icon = HeroiconsPuzzlePieceOutlined,
+                    title = "Kategori Pelepasan",
+                    subtitle = "Tambah, edit dan susun kategori",
+                    onClick = onNavigateToUrusKategori,
+                    showDivider = false,
                 )
             }
 
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Text(
-                    text = "Urus data utama yang digunakan oleh semua pengguna.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.extraLarge,
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    ),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                ) {
-                    AdminMenuItem(
-                        icon = HeroiconsCalendar,
-                        title = "Tahun Taksiran",
-                        subtitle = "Tambah, finalize atau archive tahun taksiran",
-                        onClick = onNavigateToUrusTahun,
-                        showDivider = true,
-                    )
-                    AdminMenuItem(
-                        icon = HeroiconsPuzzlePieceOutlined,
-                        title = "Kategori Pelepasan",
-                        subtitle = "Tambah, edit dan susun kategori",
-                        onClick = onNavigateToUrusKategori,
-                        showDivider = false,
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(32.dp))
-            }
+            Spacer(modifier = Modifier.height(32.dp))
         }
     }
 }
+
 
 @Composable
 private fun AdminMenuItem(

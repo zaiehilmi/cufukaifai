@@ -12,7 +12,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.zaie.cufukaifai.ui.icons.*
+import io.zaie.cufukaifai.ui.components.AppTopBar
+import io.zaie.cufukaifai.ui.icons.FeatherChevronRight
+import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsPersonShield
+import io.zaie.cufukaifai.ui.icons.HeroiconsArrowDownTray
+import io.zaie.cufukaifai.ui.icons.HeroiconsCloud
 
 @Composable
 fun TetapanScreen(
@@ -21,93 +25,73 @@ fun TetapanScreen(
     onNavigateToEksport: () -> Unit,
     onNavigateToAdmin: () -> Unit,
 ) {
-    Surface(
+    Scaffold(
         modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
-    ) {
+        topBar = {
+            AppTopBar(
+                titleText = "Tetapan",
+                onPressNavIcon = onBack
+            )
+        }
+    ) { innerPadding ->
         Column(
             modifier = Modifier
+                .padding(innerPadding)
                 .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            // ── App bar ──
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 4.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        imageVector = FeatherChevronLeft,
-                        contentDescription = "Kembali",
-                    )
-                }
-                Text(
-                    text = "Tetapan",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
+            Spacer(modifier = Modifier.height(4.dp))
+
+            // ── Akaun section ──
+            TetapanSectionLabel("Akaun")
+
+            TetapanMenuCard {
+                TetapanMenuItem(
+                    icon = HeroiconsCloud,
+                    title = "Supabase",
+                    subtitle = "Urus sambungan database kamu",
+                    onClick = onNavigateToSupabase,
+                    showDivider = false,
                 )
             }
 
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
-                // ── Akaun section ──
-                TetapanSectionLabel("Akaun")
+            // ── Data section ──
+            TetapanSectionLabel("Data")
 
-                TetapanMenuCard {
-                    TetapanMenuItem(
-                        icon = HeroiconsCloud,
-                        title = "Supabase",
-                        subtitle = "Urus sambungan database kamu",
-                        onClick = onNavigateToSupabase,
-                        showDivider = false,
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                // ── Data section ──
-                TetapanSectionLabel("Data")
-
-                TetapanMenuCard {
-                    TetapanMenuItem(
-                        icon = HeroiconsArrowDownTray,
-                        title = "Eksport Rekod",
-                        subtitle = "Muat turun rekod pelepasan ikut tahun",
-                        onClick = onNavigateToEksport,
-                        showDivider = false,
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                // ── Admin section ──
-                TetapanSectionLabel("Pentadbir")
-
-                TetapanMenuCard {
-                    TetapanMenuItem(
-                        icon = FluentuiSystemIconsPersonShield,
-                        title = "Panel Admin",
-                        subtitle = "Urus tahun taksiran dan kategori pelepasan",
-                        onClick = onNavigateToAdmin,
-                        showDivider = false,
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(32.dp))
+            TetapanMenuCard {
+                TetapanMenuItem(
+                    icon = HeroiconsArrowDownTray,
+                    title = "Eksport Rekod",
+                    subtitle = "Muat turun rekod pelepasan ikut tahun",
+                    onClick = onNavigateToEksport,
+                    showDivider = false,
+                )
             }
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            // ── Pentadbir section ──
+            TetapanSectionLabel("Pentadbir")
+
+            TetapanMenuCard {
+                TetapanMenuItem(
+                    icon = FluentuiSystemIconsPersonShield,
+                    title = "Panel Admin",
+                    subtitle = "Urus tahun taksiran dan kategori pelepasan",
+                    onClick = onNavigateToAdmin,
+                    showDivider = false,
+                )
+            }
+
+            Spacer(modifier = Modifier.height(32.dp))
         }
     }
 }
+
 
 // ── Reusable components ──
 

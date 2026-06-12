@@ -14,7 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.zaie.cufukaifai.ui.icons.FeatherChevronLeft
+import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FeatherFeather
 import io.zaie.cufukaifai.ui.icons.FeatherPlus
 import io.zaie.cufukaifai.util.formatRM
@@ -48,108 +48,15 @@ fun SenaraiSlipScreen(
 
     val slipDitapis = dummySlips.filter { it.tahun == tahunDipilih }
 
-    Surface(
+    Scaffold(
         modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
-    ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .statusBarsPadding()
-                    .navigationBarsPadding(),
-            ) {
-                // ── App bar ──
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 4.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = FeatherChevronLeft,
-                            contentDescription = "Kembali",
-                        )
-                    }
-                    Text(
-                        text = "Slip Gaji",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
-
-                LazyColumn(
-                    contentPadding = PaddingValues(
-                        start = 20.dp,
-                        end = 20.dp,
-                        bottom = 100.dp
-                    ),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    // ── Tahun filter ──
-                    item {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            tahunList.forEach { tahun ->
-                                FilterChip(
-                                    selected = tahun == tahunDipilih,
-                                    onClick = { tahunDipilih = tahun },
-                                    label = { Text(tahun.toString()) },
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    ),
-                                    shape = MaterialTheme.shapes.extraLarge,
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.height(4.dp))
-                    }
-
-                    // ── Empty state ──
-                    if (slipDitapis.isEmpty()) {
-                        item {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 48.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                                ) {
-                                    Icon(
-                                        imageVector = FeatherFeather,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(48.dp),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
-                                    )
-                                    Text(
-                                        text = "Tiada slip gaji untuk tahun ini",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
-                                            alpha = 0.5f
-                                        ),
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    // ── Slip list ──
-                    items(
-                        items = slipDitapis,
-                        key = { it.id },
-                    ) { slip ->
-                        SlipGajiCard(slip = slip)
-                    }
-                }
-            }
-
-            // ── FAB tambah slip ──
+        topBar = {
+            AppTopBar(
+                titleText = "Slip Gaji",
+                onPressNavIcon = onBack
+            )
+        },
+        floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onTambahSlip,
                 icon = {
@@ -159,16 +66,86 @@ fun SenaraiSlipScreen(
                     )
                 },
                 text = { Text("Tambah Slip") },
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .navigationBarsPadding()
-                    .padding(end = 20.dp, bottom = 24.dp),
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
+    ) { innerPadding ->
+        LazyColumn(
+            modifier = Modifier
+                .padding(innerPadding)
+                .fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = 20.dp,
+                end = 20.dp,
+                top = 16.dp,
+                bottom = 32.dp
+            ),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            // ── Tahun filter ──
+            item {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    tahunList.forEach { tahun ->
+                        FilterChip(
+                            selected = tahun == tahunDipilih,
+                            onClick = { tahunDipilih = tahun },
+                            label = { Text(tahun.toString()) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            ),
+                            shape = MaterialTheme.shapes.extraLarge,
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(4.dp))
+            }
+
+            // ── Empty state ──
+            if (slipDitapis.isEmpty()) {
+                item {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 48.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Icon(
+                                imageVector = FeatherFeather,
+                                contentDescription = null,
+                                modifier = Modifier.size(48.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
+                            )
+                            Text(
+                                text = "Tiada slip gaji untuk tahun ini",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                                    alpha = 0.5f
+                                ),
+                            )
+                        }
+                    }
+                }
+            }
+
+            // ── Slip list ──
+            items(
+                items = slipDitapis,
+                key = { it.id },
+            ) { slip ->
+                SlipGajiCard(slip = slip)
+            }
+        }
     }
 }
+
 
 @Composable
 private fun SlipGajiCard(

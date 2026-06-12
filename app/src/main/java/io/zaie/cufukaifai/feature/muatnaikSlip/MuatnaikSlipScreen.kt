@@ -21,8 +21,11 @@ import io.zaie.cufukaifai.feature.muatnaikSlip.components.BulanGrid
 import org.koin.androidx.compose.koinViewModel
 import io.zaie.cufukaifai.feature.muatnaikSlip.components.DokumenPickerSheet
 import io.zaie.cufukaifai.feature.muatnaikSlip.components.GajiInputField
+import io.zaie.cufukaifai.feature.muatnaikSlip.components.DokumenPickerSheet
+import io.zaie.cufukaifai.feature.muatnaikSlip.components.GajiInputField
 import io.zaie.cufukaifai.feature.muatnaikSlip.components.SlipSection
-import io.zaie.cufukaifai.ui.icons.FeatherChevronLeft
+import io.zaie.cufukaifai.ui.components.AppButton
+import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FeatherFeather
 import io.zaie.cufukaifai.ui.icons.FeatherFilePlus
 import io.zaie.cufukaifai.ui.icons.FeatherTrash2
@@ -60,34 +63,31 @@ fun MuatnaikSlipScreen(
     }
 
     Scaffold(
+        modifier = Modifier.fillMaxSize(),
         topBar = {
-            // ── App bar ──
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(horizontal = 4.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            AppTopBar(
+                titleText = "Slip Gaji",
+                onPressNavIcon = onBack
+            )
+        },
+        bottomBar = {
+            AppButton(
+                onPress = viewModel::terusKePreview,
+                enabled = uiState.isFormValid,
+                postitionedAtBottom = true
             ) {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        imageVector = FeatherChevronLeft,
-                        contentDescription = "Kembali",
-                    )
-                }
                 Text(
-                    text = "Slip Gaji",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
+                    text = "Semak & Simpan",
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(vertical = 4.dp),
                 )
             }
-        },
-        contentWindowInsets = WindowInsets(0, 0, 0, 0)
+        }
     ) { innerPadding ->
         Column(
             modifier = Modifier
-                .fillMaxSize()
                 .padding(innerPadding)
+                .fillMaxSize()
                 .verticalScroll(rememberScrollState()),
         ) {
             Column(
@@ -96,6 +96,7 @@ fun MuatnaikSlipScreen(
                     .padding(horizontal = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(24.dp),
             ) {
+                Spacer(modifier = Modifier.height(12.dp))
 
                 // ── Section 1: Tahun Taksiran ──
                 SlipSection(title = "Tahun Taksiran") {
@@ -263,24 +264,11 @@ fun MuatnaikSlipScreen(
                     }
                 }
 
-                // ── Submit button ──
-                Button(
-                    onClick = viewModel::terusKePreview,
-                    enabled = uiState.isFormValid,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 32.dp),
-                    shape = MaterialTheme.shapes.extraLarge,
-                ) {
-                    Text(
-                        text = "Semak & Simpan",
-                        style = MaterialTheme.typography.labelLarge,
-                        modifier = Modifier.padding(vertical = 4.dp),
-                    )
-                }
+                Spacer(modifier = Modifier.height(32.dp))
             }
         }
     }
+
 
     // ── Bottom sheet pilih jenis dokumen ──
     if (showDokumenSheet) {
