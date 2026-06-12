@@ -1,23 +1,25 @@
 package io.zaie.cufukaifai.feature.profil
 
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.zaie.cufukaifai.feature.profil.components.EditOptionRow
 import io.zaie.cufukaifai.feature.suaikenal.model.MaritalStatus
 import io.zaie.cufukaifai.ui.components.AppButton
+import io.zaie.cufukaifai.ui.components.AppCounterButton
+import io.zaie.cufukaifai.ui.components.AppSection
 import io.zaie.cufukaifai.ui.components.AppTopBar
-import io.zaie.cufukaifai.ui.icons.FeatherChevronLeft
 
 @Composable
 fun KemaskiniProfilScreen(
@@ -63,7 +65,7 @@ fun KemaskiniProfilScreen(
             Spacer(modifier = Modifier.height(4.dp))
 
             // ── Status Perkahwinan ──
-            EditSection(title = "Status Perkahwinan") {
+            AppSection(title = "Status Perkahwinan") {
                 EditOptionRow(
                     label = "Bujang",
                     isSelected = maritalStatus == MaritalStatus.SINGLE,
@@ -78,7 +80,7 @@ fun KemaskiniProfilScreen(
             }
 
             // ── Tanggungan Anak ──
-            EditSection(title = "Tanggungan Anak") {
+            AppSection(title = "Tanggungan Anak") {
                 EditOptionRow(
                     label = "Tiada",
                     isSelected = childCount == 0,
@@ -106,7 +108,7 @@ fun KemaskiniProfilScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(16.dp),
                         ) {
-                            CounterButton(label = "−") {
+                            AppCounterButton(label = "−") {
                                 childCount = (childCount - 1).coerceAtLeast(0)
                             }
                             Text(
@@ -114,7 +116,7 @@ fun KemaskiniProfilScreen(
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
-                            CounterButton(label = "+") {
+                            AppCounterButton(label = "+") {
                                 childCount = (childCount + 1).coerceAtMost(20)
                             }
                         }
@@ -123,7 +125,7 @@ fun KemaskiniProfilScreen(
             }
 
             // ── OKU ──
-            EditSection(title = "Status OKU") {
+            AppSection(title = "Status OKU") {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -151,83 +153,5 @@ fun KemaskiniProfilScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
         }
-    }
-}
-
-
-// ── Reusable components ──
-
-@Composable
-private fun EditSection(
-    title: String,
-    content: @Composable () -> Unit,
-) {
-    Column {
-        Text(
-            text = title.uppercase(),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-        )
-        Spacer(modifier = Modifier.height(10.dp))
-        content()
-    }
-}
-
-@Composable
-private fun EditOptionRow(
-    label: String,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.large)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-            color = if (isSelected) MaterialTheme.colorScheme.primary
-            else MaterialTheme.colorScheme.onSurface,
-        )
-        if (isSelected) {
-            Icon(
-                imageVector = FeatherChevronLeft,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier
-                    .size(16.dp)
-                    .run { this },
-            )
-        }
-    }
-}
-
-// ── Counter button yang boleh diguna semula ──
-// (Letakkan dalam package yang betul bila refactor kemudian)
-
-@Composable
-fun CounterButton(
-    label: String,
-    onClick: () -> Unit,
-) {
-    Box(
-        modifier = Modifier
-            .size(32.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
-        )
     }
 }

@@ -12,11 +12,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import io.zaie.cufukaifai.feature.tetapan.components.DisconnectSupabaseDialog
 import io.zaie.cufukaifai.ui.components.AppButton
 import io.zaie.cufukaifai.ui.components.AppTopBar
 
@@ -133,44 +133,13 @@ fun TetapanSupabaseScreen(
         }
     }
 
-
-    // ── Confirm disconnect dialog ──
     if (showDisconnectDialog) {
-        AlertDialog(
-            onDismissRequest = { showDisconnectDialog = false },
-            shape = MaterialTheme.shapes.extraLarge,
-            title = {
-                Text(
-                    text = "Putuskan Sambungan?",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                )
+        DisconnectSupabaseDialog(
+            onConfirm = {
+                showDisconnectDialog = false
+                onDisconnect()
             },
-            text = {
-                Text(
-                    text = "Semua data tempatan akan dipadam. Kamu perlu sambung semula dengan Supabase URL yang sama untuk akses data.",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showDisconnectDialog = false
-                        // TODO: clear DataStore, navigate ke Welcome
-                        onDisconnect()
-                    },
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error,
-                    ),
-                ) {
-                    Text("Putuskan")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDisconnectDialog = false }) {
-                    Text("Batal")
-                }
-            },
+            onDismiss = { showDisconnectDialog = false }
         )
     }
 }

@@ -10,12 +10,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.zaie.cufukaifai.feature.tetapan.components.EksportFormatCard
 import io.zaie.cufukaifai.ui.components.AppButton
+import io.zaie.cufukaifai.ui.components.AppSection
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsDocumentCsv
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsDocumentPdf
@@ -81,12 +81,7 @@ fun EksportScreen(
             )
 
             // ── Pilih Tahun ──
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    text = "TAHUN TAKSIRAN",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                )
+            AppSection(title = "Tahun Taksiran") {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     tahunList.forEach { tahun ->
                         FilterChip(
@@ -104,12 +99,7 @@ fun EksportScreen(
             }
 
             // ── Pilih Format ──
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    text = "FORMAT",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                )
+            AppSection(title = "Format") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     EksportFormat.entries.forEach { format ->
                         EksportFormatCard(
@@ -122,70 +112,6 @@ fun EksportScreen(
             }
 
             Spacer(modifier = Modifier.height(32.dp))
-        }
-    }
-}
-
-
-@Composable
-private fun EksportFormatCard(
-    format: EksportFormat,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-) {
-    val description = when (format) {
-        EksportFormat.PDF -> "Laporan ringkasan pelepasan dalam format PDF"
-        EksportFormat.CSV -> "Data mentah dalam format spreadsheet"
-        EksportFormat.ZIP -> "Semua data + gambar resit dalam satu fail ZIP"
-    }
-
-    Card(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(
-            containerColor = if (isSelected)
-                MaterialTheme.colorScheme.primaryContainer
-            else
-                MaterialTheme.colorScheme.surfaceVariant,
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            Icon(
-                imageVector = format.icon,
-                contentDescription = null,
-                tint = if (isSelected)
-                    MaterialTheme.colorScheme.onPrimaryContainer
-                else
-                    MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(24.dp),
-            )
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = format.label,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (isSelected)
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    else
-                        MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (isSelected)
-                        MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
-                    else
-                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                )
-            }
         }
     }
 }
