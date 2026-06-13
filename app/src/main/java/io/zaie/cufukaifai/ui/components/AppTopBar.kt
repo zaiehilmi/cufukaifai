@@ -38,7 +38,7 @@ fun AppTopBar(
 ) {
     val scrollFraction = scrollBehavior?.state?.overlappedFraction ?: 0f
 
-    // Menggunakan secondaryContainer untuk rupa Material 3 Expressive
+    // Transition warna ikon untuk rupa Expressive
     val iconTint = lerp(
         start = MaterialTheme.colorScheme.onSurface,
         stop = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -51,7 +51,7 @@ fun AppTopBar(
             if (onPressNavIcon != null) {
                 Box(
                     modifier = Modifier
-                        .padding(start = 8.dp)
+                        .padding(start = 16.dp)
                         .background(
                             color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = scrollFraction),
                             shape = RoundedCornerShape(12.dp)
@@ -70,7 +70,12 @@ fun AppTopBar(
             }
         },
         title = {
-            Box(modifier = Modifier.alpha(1f - scrollFraction)) {
+            Box(
+                modifier = Modifier
+                    .alpha(1f - scrollFraction)
+                    // Jika tiada icon, tambah 4dp supaya selaras dengan gutter 20dp (16dp internal + 4dp)
+                    .padding(start = if (onPressNavIcon == null) 4.dp else 0.dp)
+            ) {
                 if (titleComponent != null) titleComponent()
                 else titleText?.let {
                     Text(
