@@ -28,6 +28,9 @@ private fun PreviewComponent() {
     )
 }
 
+/**
+ * Pastikan gutter (horizontal padding) dengan nilai `16.dp`
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppTopBar(
