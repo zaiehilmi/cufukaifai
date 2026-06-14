@@ -220,6 +220,7 @@ fun CufukaifaiNavHost() {
             entry<UrusKategori> {
                 UrusKategoriScreen(
                     onBack = { backStack.removeLastOrNull() },
+                    onManageYears = { backStack.add(UrusTahun) },
                 )
             }
         }

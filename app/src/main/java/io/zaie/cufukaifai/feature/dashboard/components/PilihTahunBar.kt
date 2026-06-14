@@ -10,7 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.zaie.cufukaifai.core.model.TahunTaksiranModel
-import io.zaie.cufukaifai.ui.icons.FeatherEdit2
+import io.zaie.cufukaifai.ui.icons.HeroiconsAdjustmentsHorizontal
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
@@ -68,13 +68,13 @@ fun PilihTahunBar(
         IconButton(
             onClick = onUrusTahun,
             colors = IconButtonDefaults.filledIconButtonColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f),
                 contentColor = MaterialTheme.colorScheme.primary
             ), modifier = Modifier.padding(start = 8.dp)
         ) {
             Icon(
-                imageVector = FeatherEdit2,
-                contentDescription = "Tambah Tahun",
+                imageVector = HeroiconsAdjustmentsHorizontal,
+                contentDescription = "Urus Tahun",
                 modifier = Modifier.size(18.dp)
             )
         }

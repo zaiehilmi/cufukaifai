@@ -3,15 +3,12 @@ package io.zaie.cufukaifai.feature.tetapan.admin
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.feature.tetapan.admin.components.TahunCard
@@ -19,7 +16,7 @@ import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FeatherPlus
 import org.koin.androidx.compose.koinViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun UrusTahunScreen(
     onBack: () -> Unit,
@@ -65,7 +62,7 @@ fun UrusTahunScreen(
             when {
                 uiState.isLoading -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
+                        LoadingIndicator()
                     }
                 }
 
@@ -136,40 +133,48 @@ fun UrusTahunScreen(
                     fontWeight = FontWeight.Bold
                 )
 
-                OutlinedTextField(
-                    value = uiState.formTahun, onValueChange = viewModel::setFormTahun,
-                    label = { Text("Tahun *") }, placeholder = { Text("2025") },
-                    modifier = Modifier.fillMaxWidth(), singleLine = true,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Number,
-                        imeAction = ImeAction.Next
-                    ),
-                    shape = MaterialTheme.shapes.medium,
+                Text(
+                    "Pilih tahun yang ingin ditambah. Tarikh mula, akhir dan tempoh simpanan rekod (expire) akan dikira secara automatik.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                OutlinedTextField(
-                    value = uiState.formTarikhMula, onValueChange = viewModel::setFormTarikhMula,
-                    label = { Text("Tarikh Mula *") }, placeholder = { Text("2025-01-01") },
-                    modifier = Modifier.fillMaxWidth(), singleLine = true,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                    shape = MaterialTheme.shapes.medium,
-                )
-                OutlinedTextField(
-                    value = uiState.formTarikhAkhir, onValueChange = viewModel::setFormTarikhAkhir,
-                    label = { Text("Tarikh Akhir *") }, placeholder = { Text("2025-12-31") },
-                    modifier = Modifier.fillMaxWidth(), singleLine = true,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                    shape = MaterialTheme.shapes.medium,
-                )
-                OutlinedTextField(
-                    value = uiState.formTarikhExpire,
-                    onValueChange = viewModel::setFormTarikhExpire,
-                    label = { Text("Tarikh Expire (Deadline e-BE) *") },
-                    placeholder = { Text("2026-04-30") },
+
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    shape = MaterialTheme.shapes.medium,
-                )
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    uiState.availableYears.forEach { year ->
+                        val isSelected = uiState.selectedYear == year
+                        val alreadyExists = uiState.tahunList.any { it.tahun == year }
+
+                        FilterChip(
+                            selected = isSelected,
+                            onClick = { if (!alreadyExists) viewModel.setFormTahun(year) },
+                            label = { Text(year.toString()) },
+                            enabled = !alreadyExists,
+                            shape = MaterialTheme.shapes.medium
+                        )
+                    }
+                }
+
+                if (uiState.selectedYear != null) {
+                    Card(
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                        ),
+                        shape = MaterialTheme.shapes.medium
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            InfoRow("Tarikh Mula", uiState.formTarikhMula)
+                            InfoRow("Tarikh Akhir", uiState.formTarikhAkhir)
+                            InfoRow("Tarikh Expire", uiState.formTarikhExpire)
+                        }
+                    }
+                }
 
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     TextButton(onClick = { showTambahSheet = false }) { Text("Batal") }
@@ -184,15 +189,26 @@ fun UrusTahunScreen(
                         },
                         enabled = uiState.isFormValid && !uiState.isSubmitting,
                     ) {
-                        if (uiState.isSubmitting) CircularProgressIndicator(
-                            modifier = Modifier.size(
-                                16.dp
-                            ), strokeWidth = 2.dp
-                        )
+                        if (uiState.isSubmitting) LoadingIndicator(modifier = Modifier.size(24.dp))
                         else Text("Tambah")
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun InfoRow(label: String, value: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(value, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
     }
 }

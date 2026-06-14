@@ -2,15 +2,16 @@
 
 ### Columns
 
-| Name            | Type           | Constraints |
-|-----------------|----------------|-------------|
-| `tahun`         | `int4`         | Unique      |
-| `tarikh_mula`   | `date`         |             |
-| `tarikh_akhir`  | `date`         |             |
-| `tarikh_expire` | `date`         |             |
-| `id`            | `uuid`         | Primary     |
-| `status`        | `tahun_status` |             |
-| `created_at`    | `timestamptz`  | Nullable    |
+| Name                    | Type           | Constraints |
+|-------------------------|----------------|-------------|
+| `tarikh_akhir_tuntutan` | `date`         | Nullable    |
+| `tahun`                 | `int4`         | Unique      |
+| `tarikh_mula`           | `date`         |             |
+| `tarikh_akhir`          | `date`         |             |
+| `tarikh_expire`         | `date`         |             |
+| `id`                    | `uuid`         | Primary     |
+| `status`                | `tahun_status` |             |
+| `created_at`            | `timestamptz`  | Nullable    |
 
 ## Table `pekerjaan`
 

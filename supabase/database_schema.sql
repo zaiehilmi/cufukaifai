@@ -2,6 +2,7 @@
 -- Table order and constraints may not be valid for execution.
 
 CREATE TABLE public.tahun_taksiran (
+  tarikh_akhir_tuntutan date,
   tahun integer NOT NULL UNIQUE,
   tarikh_mula date NOT NULL,
   tarikh_akhir date NOT NULL,

@@ -3,8 +3,10 @@ package io.zaie.cufukaifai.feature.tetapan.admin
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.zaie.cufukaifai.core.domain.model.KategoriPelepasan
+import io.zaie.cufukaifai.core.domain.model.TahunTaksiran
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
+import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -13,32 +15,50 @@ import org.koin.core.annotation.KoinViewModel
 import kotlin.time.Clock
 
 data class UrusKategoriUiState(
-    val isLoading: Boolean = false,
+    val isLoading: Boolean = true,
     val kategoriList: List<KategoriPelepasan> = emptyList(),
+    val tahunList: List<TahunTaksiran> = emptyList(),
+    val selectedTahunId: String? = null,
     val filterAktif: Boolean? = null,
     val error: String? = null,
     val isSuccess: Boolean = false,
+    val sejarahKategori: Map<String, List<String>> = emptyMap() // Map<kod, list of tahun_id>
 )
 
 @KoinViewModel
 class UrusKategoriViewModel(
-    private val repository: KategoriPelepasanRepository
+    private val repository: KategoriPelepasanRepository,
+    private val tahunRepository: TahunTaksiranRepository
 ) : ViewModel() {
 
     val uiState: StateFlow<UrusKategoriUiState>
         field = MutableStateFlow(UrusKategoriUiState())
 
     init {
-        muatSemuaKategori()
+        muatTahun()
     }
 
-    fun muatSemuaKategori() {
+    fun muatTahun() {
         uiState.update { it.copy(isLoading = true) }
         viewModelScope.launch {
-            repository.dapatkanSemua().collect { result ->
+            tahunRepository.getTahunList().collect { result ->
                 when (result) {
                     is Resource.Success -> {
-                        uiState.update { it.copy(isLoading = false, kategoriList = result.data) }
+                        val senaraiTahun = result.data.sortedByDescending { it.tahun }
+                        uiState.update {
+                            it.copy(
+                                tahunList = senaraiTahun,
+                                selectedTahunId = it.selectedTahunId
+                                    ?: senaraiTahun.firstOrNull()?.id
+                            )
+                        }
+
+                        val tId = uiState.value.selectedTahunId
+                        if (tId != null) {
+                            muatKategori(tId)
+                        } else {
+                            uiState.update { it.copy(isLoading = false) }
+                        }
                     }
 
                     is Resource.Error -> {
@@ -58,6 +78,66 @@ class UrusKategoriViewModel(
         }
     }
 
+    fun pilihTahun(tahunId: String) {
+        uiState.update { it.copy(selectedTahunId = tahunId) }
+        muatKategori(tahunId)
+    }
+
+    fun muatKategori(tahunId: String) {
+        uiState.update { it.copy(isLoading = true) }
+        viewModelScope.launch {
+            repository.dapatkanMengikutTahun(tahunId).collect { result ->
+                when (result) {
+                    is Resource.Success -> {
+                        uiState.update { it.copy(isLoading = false, kategoriList = result.data) }
+                        // Muat sejarah untuk semua kategori yang ada
+                        result.data.forEach { muatSejarah(it.kod) }
+                    }
+
+                    is Resource.Error -> {
+                        uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                error = result.error.toString()
+                            )
+                        }
+                    }
+
+                    is Resource.Loading -> {
+                        uiState.update { it.copy(isLoading = true) }
+                    }
+                }
+            }
+        }
+    }
+
+    fun muatSejarah(kod: String) {
+        viewModelScope.launch {
+            repository.dapatkanSejarah(kod).collect { result ->
+                if (result is Resource.Success) {
+                    val tahunIds = result.data.map { it.tahunId }
+                    uiState.update { state ->
+                        state.copy(
+                            sejarahKategori = state.sejarahKategori + (kod to tahunIds)
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    fun muatSemuaKategori() {
+        // Kekalkan untuk backward compatibility atau kegunaan lain jika perlu
+        uiState.update { it.copy(isLoading = true) }
+        viewModelScope.launch {
+            repository.dapatkanSemua().collect { result ->
+                if (result is Resource.Success) {
+                    uiState.update { it.copy(isLoading = false, kategoriList = result.data) }
+                }
+            }
+        }
+    }
+
     fun setFilterAktif(aktif: Boolean?) {
         uiState.update { it.copy(filterAktif = aktif) }
     }
@@ -67,12 +147,13 @@ class UrusKategoriViewModel(
         kod: String,
         had: Double,
         deskripsi: String,
-        tahunId: String = "2025" // Default untuk sekarang
+        tahunId: String? = null
     ) {
+        val tId = tahunId ?: uiState.value.selectedTahunId ?: return
         viewModelScope.launch {
             val kategori = KategoriPelepasan(
                 id = "",
-                tahunId = tahunId,
+                tahunId = tId,
                 kod = kod,
                 nama = nama,
                 hadMaksimum = had,
@@ -84,7 +165,43 @@ class UrusKategoriViewModel(
             )
             val result = repository.tambah(kategori)
             if (result is Resource.Success) {
-                muatSemuaKategori()
+                muatKategori(tId)
+            } else if (result is Resource.Error) {
+                uiState.update { it.copy(error = result.error.toString()) }
+            }
+        }
+    }
+
+    fun salinKategoriDariTahun(dariTahunId: String) {
+        val keTahunId = uiState.value.selectedTahunId ?: return
+        uiState.update { it.copy(isLoading = true) }
+        viewModelScope.launch {
+            repository.dapatkanMengikutTahun(dariTahunId).collect { result ->
+                if (result is Resource.Success) {
+                    val senaraiBaru = result.data.map { kat ->
+                        kat.copy(id = "", tahunId = keTahunId, createdAt = Clock.System.now())
+                    }
+                    val tambahResult = repository.tambahBanyak(senaraiBaru)
+                    if (tambahResult is Resource.Success) {
+                        muatKategori(keTahunId)
+                    } else if (tambahResult is Resource.Error) {
+                        uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                error = tambahResult.error.toString()
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    fun kemaskiniKategori(kategori: KategoriPelepasan) {
+        viewModelScope.launch {
+            val result = repository.kemaskini(kategori)
+            if (result is Resource.Success) {
+                muatKategori(kategori.tahunId)
             } else if (result is Resource.Error) {
                 uiState.update { it.copy(error = result.error.toString()) }
             }
@@ -96,16 +213,17 @@ class UrusKategoriViewModel(
             val updated = kategori.copy(aktif = !kategori.aktif)
             val result = repository.kemaskini(updated)
             if (result is Resource.Success) {
-                muatSemuaKategori()
+                muatKategori(kategori.tahunId)
             }
         }
     }
 
     fun padamKategori(id: String) {
+        val tId = uiState.value.selectedTahunId
         viewModelScope.launch {
             val result = repository.padam(id)
-            if (result is Resource.Success) {
-                muatSemuaKategori()
+            if (result is Resource.Success && tId != null) {
+                muatKategori(tId)
             }
         }
     }

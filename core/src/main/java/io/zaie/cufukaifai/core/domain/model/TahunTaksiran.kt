@@ -10,6 +10,7 @@ data class TahunTaksiran(
     val tarikhMula: LocalDate,
     val tarikhAkhir: LocalDate,
     val tarikhExpire: LocalDate,
+    val tarikhAkhirTuntutan: LocalDate? = null,
     val status: TahunStatus,
     val createdAt: Instant
 )

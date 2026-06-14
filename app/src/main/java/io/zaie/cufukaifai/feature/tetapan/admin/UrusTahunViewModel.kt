@@ -8,25 +8,26 @@ import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.model.CreateTahunRequest
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import org.koin.core.annotation.KoinViewModel
+import kotlin.time.Clock
 
 data class UrusTahunUiState(
     val isLoading: Boolean = false,
     val tahunList: List<TahunTaksiran> = emptyList(),
     val error: String? = null,
-    // Form state untuk tambah tahun baru
+    val selectedYear: Int? = null,
+    val availableYears: List<Int> = emptyList(),
     val formTahun: String = "",
     val formTarikhMula: String = "",
     val formTarikhAkhir: String = "",
     val formTarikhExpire: String = "",
+    val formTarikhAkhirTuntutan: String? = null,
     val isSubmitting: Boolean = false,
 ) {
     val isFormValid: Boolean
-        get() = formTahun.isNotBlank() &&
-                formTarikhMula.isNotBlank() &&
-                formTarikhAkhir.isNotBlank() &&
-                formTarikhExpire.isNotBlank() &&
-                formTahun.toIntOrNull() != null
+        get() = selectedYear != null
 }
 
 @KoinViewModel
@@ -39,6 +40,13 @@ class UrusTahunViewModel(
 
     init {
         loadTahunList()
+        calculateAvailableYears()
+    }
+
+    private fun calculateAvailableYears() {
+        val currentYear = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).year
+        val years = ((currentYear - 7)..currentYear).toList().reversed()
+        uiState.update { it.copy(availableYears = years) }
     }
 
     fun loadTahunList() {
@@ -66,8 +74,28 @@ class UrusTahunViewModel(
     }
 
     // ── Form inputs ──
-    fun setFormTahun(value: String) =
-        uiState.update { it.copy(formTahun = value.filter { c -> c.isDigit() }) }
+    fun setFormTahun(year: Int) {
+        val tarikhMula = "$year-01-01"
+        val tarikhAkhir = "$year-12-31"
+        val expireYear = year + 7
+        val tarikhExpire =
+            "$expireYear-04-30" // Contoh: Deadline e-BE biasanya April tahun berikutnya+6?
+        // Tapi user minta 7 tahun selepas tahun dipilih. 
+        // "tarikh expire pulak buat dia 7 tahun selepas tahun yang dipilih"
+        // Jika pilih 2025, expire 2032. Biasanya 31 Disember atau 30 April.
+        // Saya buat 31 Disember mengikut kebiasaan rekod 7 tahun.
+        val tarikhExpireFinal = "$expireYear-12-31"
+
+        uiState.update {
+            it.copy(
+                selectedYear = year,
+                formTahun = year.toString(),
+                formTarikhMula = tarikhMula,
+                formTarikhAkhir = tarikhAkhir,
+                formTarikhExpire = tarikhExpireFinal
+            )
+        }
+    }
 
     fun setFormTarikhMula(value: String) =
         uiState.update { it.copy(formTarikhMula = value) }
@@ -78,13 +106,18 @@ class UrusTahunViewModel(
     fun setFormTarikhExpire(value: String) =
         uiState.update { it.copy(formTarikhExpire = value) }
 
+    fun setFormTarikhAkhirTuntutan(value: String?) =
+        uiState.update { it.copy(formTarikhAkhirTuntutan = value) }
+
     fun resetForm() {
         uiState.update {
             it.copy(
+                selectedYear = null,
                 formTahun = "",
                 formTarikhMula = "",
                 formTarikhAkhir = "",
                 formTarikhExpire = "",
+                formTarikhAkhirTuntutan = null,
             )
         }
     }
@@ -103,6 +136,7 @@ class UrusTahunViewModel(
                     tarikhMula = state.formTarikhMula,
                     tarikhAkhir = state.formTarikhAkhir,
                     tarikhExpire = state.formTarikhExpire,
+                    tarikhAkhirTuntutan = state.formTarikhAkhirTuntutan
                 )
             )
 

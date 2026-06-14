@@ -94,12 +94,20 @@ fun TahunCard(
                 }
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "20 Jun 2021 - 19 Jun 2022",
+                    "${tahun.tarikhMula} - ${tahun.tarikhAkhir}",
                     style = MaterialTheme.typography.bodySmall,
                 )
+                if (tahun.tarikhAkhirTuntutan != null) {
+                    Text(
+                        "Tamat Tuntutan: ${tahun.tarikhAkhirTuntutan}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
                 Text(
-                    "15 April 2026",
+                    "Simpan rekod sehingga: ${tahun.tarikhExpire}",
                     style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                 )
             }
 

@@ -2,6 +2,7 @@ package io.zaie.cufukaifai.feature.tetapan.admin.components
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -23,11 +24,13 @@ import io.zaie.cufukaifai.ui.icons.HeroiconsEyeSlash
 @Composable
 fun KategoriCard(
     kategori: KategoriPelepasan,
+    sejarahTahun: List<String> = emptyList(),
     onToggleAktif: () -> Unit,
     onDelete: () -> Unit,
 ) {
     var showMenu by rememberSaveable { mutableStateOf(false) }
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
+    var showSejarah by rememberSaveable { mutableStateOf(false) }
 
     val elevation by animateDpAsState(
         targetValue = 0.dp,
@@ -108,6 +111,16 @@ fun KategoriCard(
                         alpha = if (kategori.aktif) 0.6f else 0.3f
                     ),
                 )
+
+                if (sejarahTahun.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "Tersedia untuk tahun: ${sejarahTahun.joinToString(", ")}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+                        modifier = Modifier.clickable { showSejarah = !showSejarah }
+                    )
+                }
             }
 
             Switch(

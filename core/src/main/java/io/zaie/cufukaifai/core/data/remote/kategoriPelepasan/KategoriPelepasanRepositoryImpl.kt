@@ -31,6 +31,37 @@ class KategoriPelepasanRepositoryImpl(
         emit(result)
     }
 
+    override fun dapatkanMengikutTahun(tahunId: String): FlowResource<List<KategoriPelepasan>> =
+        flow {
+            val result = dbManager.safeCall { client ->
+                client
+                    .from(TABLE)
+                    .select {
+                        filter {
+                            KategoriPelepasanDto::tahun_id eq tahunId
+                        }
+                    }
+                    .decodeList<KategoriPelepasanDto>()
+                    .map { it.toDomain() }
+            }
+            emit(result)
+        }
+
+    override fun dapatkanSejarah(kod: String): FlowResource<List<KategoriPelepasan>> = flow {
+        val result = dbManager.safeCall { client ->
+            client
+                .from(TABLE)
+                .select {
+                    filter {
+                        KategoriPelepasanDto::kod eq kod
+                    }
+                }
+                .decodeList<KategoriPelepasanDto>()
+                .map { it.toDomain() }
+        }
+        emit(result)
+    }
+
     override fun dapatkan(id: String): FlowResource<KategoriPelepasan?> = flow {
         val result = dbManager.safeCall { client ->
             client.from(TABLE)
@@ -50,6 +81,12 @@ class KategoriPelepasanRepositoryImpl(
     override suspend fun tambah(kategori: KategoriPelepasan): Resource<Unit> =
         dbManager.safeCall { client ->
             client.from(TABLE).insert(kategori.toDto().copy(id = null, created_at = null))
+        }
+
+    override suspend fun tambahBanyak(senaraiKategori: List<KategoriPelepasan>): Resource<Unit> =
+        dbManager.safeCall { client ->
+            client.from(TABLE)
+                .insert(senaraiKategori.map { it.toDto().copy(id = null, created_at = null) })
         }
 
     override suspend fun kemaskini(kategori: KategoriPelepasan): Resource<Unit> =
