@@ -2,11 +2,16 @@ package io.zaie.cufukaifai.core.data.remote
 
 import android.util.Log
 import io.github.jan.supabase.SupabaseClient
+import io.github.jan.supabase.annotations.SupabaseInternal
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.functions.Functions
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.storage.Storage
+import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.plugins.logging.LogLevel
+import io.ktor.client.plugins.logging.Logger
+import io.ktor.client.plugins.logging.Logging
 import io.zaie.cufukaifai.core.data.local.CredentialDataStore
 import io.zaie.cufukaifai.core.domain.model.utils.DataError
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
@@ -21,7 +26,7 @@ import kotlin.time.Duration.Companion.milliseconds
 class SupabaseClientManager(
     credentialDataStore: CredentialDataStore,
 ) {
-    private val TAG = this::class.simpleName
+    private val tag = this::class.simpleName
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     val client: StateFlow<SupabaseClient?>
@@ -37,19 +42,84 @@ class SupabaseClientManager(
                     oldClient?.close()
 
                     // buka yang terkini
-                    Log.i(TAG, "Membina SupabaseClient baru...")
+                    Log.i(tag, "Membina SupabaseClient baru...")
+
+                    @OptIn(SupabaseInternal::class)
                     client.value = createSupabaseClient(
                         supabaseUrl = credentials.url,
                         supabaseKey = credentials.anonKey,
                     ) {
+                        httpEngine = OkHttp.create()
                         install(Postgrest)
                         install(Functions)
                         install(Storage)
+
+                        httpConfig {
+                            install(Logging) {
+                                logger = object : Logger {
+                                    override fun log(message: String) {
+                                        val lines = message.lines()
+                                        val output = StringBuilder()
+                                        var inBody = false
+
+                                        lines.forEach { line ->
+                                            val t = line.trim()
+                                            when {
+                                                t.startsWith("REQUEST:") || t.startsWith("METHOD:") ||
+                                                        t.startsWith("RESPONSE:") || t.startsWith("FROM:") -> {
+                                                    output.append(t).append("\n")
+                                                }
+
+                                                t.startsWith("BODY START") || t.startsWith("Body:") -> {
+                                                    inBody = true
+                                                    output.append("BODY START\n")
+                                                }
+
+                                                t.startsWith("BODY END") -> {
+                                                    inBody = false
+                                                    output.append("BODY END\n")
+                                                }
+
+                                                inBody -> {
+                                                    if (t.isNotBlank() && t != "None") {
+                                                        output.append(line).append("\n")
+                                                    }
+                                                }
+                                            }
+                                        }
+
+                                        val result = output.toString().trim()
+                                            .replace(
+                                                "BODY START\nBODY END",
+                                                ""
+                                            ) // Buang jika body kosong
+                                            .trim()
+
+                                        if (result.isNotBlank()) {
+                                            val isResponse =
+                                                lines.any { it.trim().startsWith("RESPONSE:") }
+                                            if (isResponse) {
+                                                Log.d(
+                                                    "Supabase-HTTP",
+                                                    "┌── RESPONSE ───────────────────────\n$result\n└──────────────────────────────────"
+                                                )
+                                            } else {
+                                                Log.d(
+                                                    "Supabase-HTTP",
+                                                    "┌── REQUEST ────────────────────────\n$result\n└──────────────────────────────────"
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                                level = LogLevel.ALL
+                            }
+                        }
                     }
-                    Log.i(TAG, "SupabaseClient kini sedia.")
+                    Log.i(tag, "SupabaseClient kini sedia.")
                 } else {
                     // Credentials kosong — user dah disconnect
-                    Log.e(TAG, "Credentials tidak valid. Menutup client.")
+                    Log.e(tag, "Credentials tidak valid. Menutup client.")
 
                     client.value?.close()
                     client.value = null
@@ -67,7 +137,7 @@ class SupabaseClientManager(
         }
         client.from("tahun_taksiran").select { limit(1) }
 
-        Log.i(TAG, "Sambungan dihubungkan!")
+        Log.i(tag, "Sambungan dihubungkan!")
         return true
     }
 }

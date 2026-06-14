@@ -65,7 +65,7 @@ class LoginViewModel(
 
             } catch (e: TimeoutCancellationException) {
                 uiState.update {
-                    it.copy(isLoading = false, error = "Sambungan tamat masa. Semak URL kau.")
+                    it.copy(isLoading = false, error = "Sambungan tamat masa. Semak URL anda.")
                 }
             } catch (e: Exception) {
                 uiState.update {
