@@ -18,6 +18,7 @@ import io.zaie.cufukaifai.core.model.TahunTaksiranModel
 import io.zaie.cufukaifai.feature.dashboard.components.PilihTahunBar
 import io.zaie.cufukaifai.feature.tetapan.admin.components.KategoriCard
 import io.zaie.cufukaifai.feature.tetapan.admin.components.TambahKategoriSheet
+import io.zaie.cufukaifai.ui.components.AppLinearWavyProgressIndicator
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FeatherPlus
 import io.zaie.cufukaifai.ui.icons.HeroiconsAdjustmentsHorizontal
@@ -49,19 +50,7 @@ fun UrusKategoriScreen(
                     titleText = "Kategori Pelepasan",
                     onPressNavIcon = onBack
                 )
-                Box(
-                    modifier = Modifier
-                        .height(4.dp)
-                        .fillMaxWidth()
-                ) {
-                    if (uiState.isLoading) return@Box
-
-                    LinearWavyProgressIndicator(
-                        modifier = Modifier.fillMaxWidth(),
-                        color = MaterialTheme.colorScheme.primary,
-                        trackColor = MaterialTheme.colorScheme.surfaceVariant
-                    )
-                }
+                AppLinearWavyProgressIndicator(isLoading = uiState.isLoading)
             }
         },
         floatingActionButton = {

@@ -16,6 +16,7 @@ import io.zaie.cufukaifai.feature.pelepasan.components.FabItem
 import io.zaie.cufukaifai.feature.pelepasan.components.KesimpulanUtamaPelepasanCard
 import io.zaie.cufukaifai.feature.pelepasan.components.PelepasanTopBar
 import io.zaie.cufukaifai.feature.pelepasan.components.PelepasanUtamaFab
+import io.zaie.cufukaifai.ui.components.AppLinearWavyProgressIndicator
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptFilled
 import io.zaie.cufukaifai.ui.icons.HeroiconsPuzzlePieceFilled
 import org.koin.androidx.compose.koinViewModel
@@ -45,19 +46,7 @@ fun PelepasanScreen(
                     scrollBehavior = scrollBehavior,
                     kategoriSize = uiState.flatItems.size
                 )
-                Box(
-                    modifier = Modifier
-                        .height(4.dp)
-                        .fillMaxWidth()
-                ) {
-                    if (!uiState.isLoading) return@Box
-
-                    LinearWavyProgressIndicator(
-                        modifier = Modifier.fillMaxWidth(),
-                        color = MaterialTheme.colorScheme.primary,
-                        trackColor = MaterialTheme.colorScheme.surfaceVariant
-                    )
-                }
+                AppLinearWavyProgressIndicator(isLoading = uiState.isLoading)
             }
         },
         floatingActionButton = {

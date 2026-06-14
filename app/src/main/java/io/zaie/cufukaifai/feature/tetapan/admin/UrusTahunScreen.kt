@@ -12,6 +12,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.feature.tetapan.admin.components.TahunCard
+import io.zaie.cufukaifai.ui.components.AppLinearWavyProgressIndicator
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FeatherPlus
 import org.koin.androidx.compose.koinViewModel
@@ -41,19 +42,7 @@ fun UrusTahunScreen(
                     titleText = "Tahun Taksiran",
                     onPressNavIcon = onBack
                 )
-                Box(
-                    modifier = Modifier
-                        .height(4.dp)
-                        .fillMaxWidth()
-                ) {
-                    if (!uiState.isLoading) return@Box
-
-                    LinearWavyProgressIndicator(
-                        modifier = Modifier.fillMaxWidth(),
-                        color = MaterialTheme.colorScheme.primary,
-                        trackColor = MaterialTheme.colorScheme.surfaceVariant
-                    )
-                }
+                AppLinearWavyProgressIndicator(isLoading = uiState.isLoading)
             }
         },
         floatingActionButton = {

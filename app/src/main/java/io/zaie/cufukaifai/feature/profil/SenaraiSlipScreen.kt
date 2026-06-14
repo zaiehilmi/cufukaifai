@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.feature.muatnaikSlip.BulanEnum
 import io.zaie.cufukaifai.feature.profil.components.SlipGajiCard
+import io.zaie.cufukaifai.ui.components.AppLinearWavyProgressIndicator
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FeatherFeather
 import io.zaie.cufukaifai.ui.icons.FeatherPlus
@@ -69,20 +70,7 @@ fun SenaraiSlipScreen(
                     titleText = "Slip Gaji",
                     onPressNavIcon = onBack
                 )
-                Box(
-                    modifier = Modifier
-                        .height(4.dp)
-                        .fillMaxWidth()
-                ) {
-                    if (!uiState.isLoading) return@Box
-
-                    LinearWavyProgressIndicator(
-                        modifier = Modifier.fillMaxWidth(),
-                        color = MaterialTheme.colorScheme.primary,
-                        trackColor = MaterialTheme.colorScheme.surfaceVariant
-                    )
-
-                }
+                AppLinearWavyProgressIndicator(isLoading = uiState.isLoading)
             }
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
