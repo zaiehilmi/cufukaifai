@@ -25,6 +25,6 @@ fun Resit.toDto(): ResitDto {
         vendor = vendor,
         nota = nota,
         gambar_url = gambarUrl,
-        created_at = createdAt
+        created_at = null
     )
 }

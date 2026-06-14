@@ -11,11 +11,11 @@ import io.zaie.cufukaifai.core.domain.model.utils.DataError
 import io.zaie.cufukaifai.core.domain.model.utils.FlowResource
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.ResitRepository
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.*
 import org.koin.core.annotation.Single
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @Single
 class ResitRepositoryImpl(
     private val dbManager: SupabaseClientManager
@@ -26,36 +26,49 @@ class ResitRepositoryImpl(
         private const val BUCKET = "resit"
     }
 
-    override fun dapatkanSemua(kategoriId: String): FlowResource<List<Resit>> = flow {
-        val result = dbManager.safeCall { client ->
-            client
-                .from(TABLE)
-                .select {
-                    filter {
-                        ResitDto::kategori_id eq kategoriId
-                    }
-                }
-                .decodeList<ResitDto>()
-                .map { it.toDomain() }
+    private val refreshTrigger = MutableSharedFlow<Unit>(replay = 1).apply { tryEmit(Unit) }
 
-        }
-        emit(result)
+    private suspend fun refresh() {
+        refreshTrigger.emit(Unit)
     }
 
-    override fun dapatkan(id: String): FlowResource<Resit?> = flow {
-        val result = dbManager.safeCall { client ->
-            client
-                .from(TABLE)
-                .select {
-                    filter {
-                        ResitDto::id eq id
-                    }
+    override fun dapatkanSemua(kategoriId: String): FlowResource<List<Resit>> =
+        refreshTrigger.flatMapLatest {
+            flow {
+                emit(Resource.Loading())
+                val result = dbManager.safeCall { client ->
+                    client
+                        .from(TABLE)
+                        .select {
+                            filter {
+                                ResitDto::kategori_id eq kategoriId
+                            }
+                        }
+                        .decodeList<ResitDto>()
+                        .map { it.toDomain() }
+
                 }
-                .decodeSingleOrNull<ResitDto>()
-                ?.toDomain()
+                emit(result)
+            }
         }
 
-        emit(result)
+    override fun dapatkan(id: String): FlowResource<Resit?> = refreshTrigger.flatMapLatest {
+        flow {
+            emit(Resource.Loading())
+            val result = dbManager.safeCall { client ->
+                client
+                    .from(TABLE)
+                    .select {
+                        filter {
+                            ResitDto::id eq id
+                        }
+                    }
+                    .decodeSingleOrNull<ResitDto>()
+                    ?.toDomain()
+            }
+
+            emit(result)
+        }
     }
 
     override suspend fun tambah(resit: Resit): Resource<Unit> =
@@ -63,6 +76,9 @@ class ResitRepositoryImpl(
             client
                 .from(TABLE)
                 .insert(resit.toDto().copy(id = null, created_at = null))
+            Unit
+        }.also { res ->
+            if (res is Resource.Success) refresh()
         }
 
     override suspend fun kemaskini(resit: Resit): Resource<Unit> =
@@ -74,6 +90,9 @@ class ResitRepositoryImpl(
                         ResitDto::id eq resit.id
                     }
                 }
+            Unit
+        }.also { res ->
+            if (res is Resource.Success) refresh()
         }
 
     override suspend fun padam(id: String): Resource<Unit> =
@@ -85,6 +104,9 @@ class ResitRepositoryImpl(
                         ResitDto::id eq id
                     }
                 }
+            Unit
+        }.also { res ->
+            if (res is Resource.Success) refresh()
         }
 
     override suspend fun muatNaikFail(

@@ -7,9 +7,13 @@ import io.zaie.cufukaifai.core.domain.model.KategoriPelepasan
 import io.zaie.cufukaifai.core.domain.model.utils.FlowResource
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import org.koin.core.annotation.Single
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @Single
 class KategoriPelepasanRepositoryImpl(
     val dbManager: SupabaseClientManager
@@ -19,74 +23,101 @@ class KategoriPelepasanRepositoryImpl(
         private const val TABLE = "kategori_pelepasan"
     }
 
-    override fun dapatkanSemua(): FlowResource<List<KategoriPelepasan>> = flow {
-        val result = dbManager.safeCall { client ->
-            client
-                .from(TABLE)
-                .select()
-                .decodeList<KategoriPelepasanDto>()
-                .map { it.toDomain() }
-        }
+    private val refreshTrigger = MutableSharedFlow<Unit>(replay = 1).apply { tryEmit(Unit) }
 
-        emit(result)
+    private suspend fun refresh() {
+        refreshTrigger.emit(Unit)
     }
+
+    override fun dapatkanSemua(): FlowResource<List<KategoriPelepasan>> =
+        refreshTrigger.flatMapLatest {
+            flow {
+                emit(Resource.Loading())
+                val result = dbManager.safeCall { client ->
+                    client
+                        .from(TABLE)
+                        .select()
+                        .decodeList<KategoriPelepasanDto>()
+                        .map { it.toDomain() }
+                }
+
+                emit(result)
+            }
+        }
 
     override fun dapatkanMengikutTahun(tahunId: String): FlowResource<List<KategoriPelepasan>> =
-        flow {
-            val result = dbManager.safeCall { client ->
-                client
-                    .from(TABLE)
-                    .select {
-                        filter {
-                            KategoriPelepasanDto::tahun_id eq tahunId
+        refreshTrigger.flatMapLatest {
+            flow {
+                emit(Resource.Loading())
+                val result = dbManager.safeCall { client ->
+                    client
+                        .from(TABLE)
+                        .select {
+                            filter {
+                                KategoriPelepasanDto::tahun_id eq tahunId
+                            }
                         }
-                    }
-                    .decodeList<KategoriPelepasanDto>()
-                    .map { it.toDomain() }
+                        .decodeList<KategoriPelepasanDto>()
+                        .map { it.toDomain() }
+                }
+                emit(result)
             }
-            emit(result)
         }
 
-    override fun dapatkanSejarah(kod: String): FlowResource<List<KategoriPelepasan>> = flow {
-        val result = dbManager.safeCall { client ->
-            client
-                .from(TABLE)
-                .select {
-                    filter {
-                        KategoriPelepasanDto::kod eq kod
-                    }
+    override fun dapatkanSejarah(kod: String): FlowResource<List<KategoriPelepasan>> =
+        refreshTrigger.flatMapLatest {
+            flow {
+                emit(Resource.Loading())
+                val result = dbManager.safeCall { client ->
+                    client
+                        .from(TABLE)
+                        .select {
+                            filter {
+                                KategoriPelepasanDto::kod eq kod
+                            }
+                        }
+                        .decodeList<KategoriPelepasanDto>()
+                        .map { it.toDomain() }
                 }
-                .decodeList<KategoriPelepasanDto>()
-                .map { it.toDomain() }
+                emit(result)
+            }
         }
-        emit(result)
-    }
 
-    override fun dapatkan(id: String): FlowResource<KategoriPelepasan?> = flow {
-        val result = dbManager.safeCall { client ->
-            client.from(TABLE)
-                .select {
-                    filter {
-                        KategoriPelepasanDto::id eq id
-                    }
+    override fun dapatkan(id: String): FlowResource<KategoriPelepasan?> =
+        refreshTrigger.flatMapLatest {
+            flow {
+                emit(Resource.Loading())
+                val result = dbManager.safeCall { client ->
+                    client.from(TABLE)
+                        .select {
+                            filter {
+                                KategoriPelepasanDto::id eq id
+                            }
+                        }
+                        .decodeSingleOrNull<KategoriPelepasanDto>()
+                        ?.toDomain()
+
                 }
-                .decodeSingleOrNull<KategoriPelepasanDto>()
-                ?.toDomain()
 
+                emit(result)
+            }
         }
-
-        emit(result)
-    }
 
     override suspend fun tambah(kategori: KategoriPelepasan): Resource<Unit> =
         dbManager.safeCall { client ->
             client.from(TABLE).insert(kategori.toDto().copy(id = null, created_at = null))
+            Unit
+        }.also { res ->
+            if (res is Resource.Success) refresh()
         }
 
     override suspend fun tambahBanyak(senaraiKategori: List<KategoriPelepasan>): Resource<Unit> =
         dbManager.safeCall { client ->
             client.from(TABLE)
                 .insert(senaraiKategori.map { it.toDto().copy(id = null, created_at = null) })
+            Unit
+        }.also { res ->
+            if (res is Resource.Success) refresh()
         }
 
     override suspend fun kemaskini(kategori: KategoriPelepasan): Resource<Unit> =
@@ -96,6 +127,9 @@ class KategoriPelepasanRepositoryImpl(
                     KategoriPelepasanDto::id eq kategori.id
                 }
             }
+            Unit
+        }.also { res ->
+            if (res is Resource.Success) refresh()
         }
 
     override suspend fun padam(id: String): Resource<Unit> =
@@ -105,5 +139,8 @@ class KategoriPelepasanRepositoryImpl(
                     KategoriPelepasanDto::id eq id
                 }
             }
+            Unit
+        }.also { res ->
+            if (res is Resource.Success) refresh()
         }
 }

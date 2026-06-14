@@ -7,13 +7,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.zaie.cufukaifai.feature.profil.SlipGajiRingkas
+import io.zaie.cufukaifai.feature.profil.SlipGajiDisplay
 import io.zaie.cufukaifai.ui.icons.FeatherFeather
 import io.zaie.cufukaifai.util.formatRM
 
 @Composable
 fun SlipGajiCard(
-    slip: SlipGajiRingkas,
+    slip: SlipGajiDisplay,
     modifier: Modifier = Modifier,
 ) {
     Card(

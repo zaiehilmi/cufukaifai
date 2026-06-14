@@ -4,13 +4,15 @@ package io.zaie.cufukaifai.feature.muatnaikSlip
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.zaie.cufukaifai.core.domain.model.Pekerjaan
 import io.zaie.cufukaifai.core.domain.model.SlipGaji
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
+import io.zaie.cufukaifai.core.domain.repository.PekerjaanRepository
 import io.zaie.cufukaifai.core.domain.repository.SlipGajiRepository
+import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.model.TahunTaksiranModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.update
+import io.zaie.cufukaifai.util.keStringTarikh
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
 import kotlin.time.Clock
@@ -28,8 +30,11 @@ data class UploadSlipUiState(
     val tahunDipilih: TahunTaksiranModel? = null,
 
     // Pekerjaan
+    val senaraiPekerjaan: List<Pekerjaan> = emptyList(),
+    val pekerjaanDipilih: Pekerjaan? = null,
     val namaMajikan: String = "",
     val noPendaftaran: String = "",
+    val isTambahPekerjaanBaru: Boolean = false,
 
     // Bulan
     val bulanDipilih: BulanEnum? = null,
@@ -58,7 +63,9 @@ data class UploadSlipUiState(
 
 @KoinViewModel
 class MuatnaikSlipViewModel(
-    private val repository: SlipGajiRepository,
+    private val slipRepo: SlipGajiRepository,
+    private val pekerjaanRepo: PekerjaanRepository,
+    private val tahunRepo: TahunTaksiranRepository,
     private val application: android.app.Application
 ) : ViewModel() {
 
@@ -66,31 +73,65 @@ class MuatnaikSlipViewModel(
         field = MutableStateFlow(UploadSlipUiState())
 
     init {
-        loadTahunList()
+        observeData()
     }
 
-    private fun loadTahunList() {
-        // TODO: gantikan dengan Supabase call
-        val tahunList = listOf(
-            TahunTaksiranModel("1", 2024, "30 Apr 2025", 0),
-            TahunTaksiranModel("2", 2023, "30 Apr 2024", 0),
-        )
-        uiState.update {
-            it.copy(
-                tahunList = tahunList,
-                tahunDipilih = tahunList.first(),
-            )
+    private fun observeData() {
+        viewModelScope.launch {
+            // 1. Dengar senarai tahun
+            tahunRepo.getTahunList().collectLatest { res ->
+                if (res is Resource.Success) {
+                    val mapped = res.data.map {
+                        TahunTaksiranModel(it.id, it.tahun, it.tarikhExpire.keStringTarikh(), 0)
+                    }
+                    uiState.update {
+                        it.copy(
+                            tahunList = mapped,
+                            tahunDipilih = it.tahunDipilih ?: mapped.firstOrNull()
+                        )
+                    }
+
+                    // 2. Bila tahun dah ada, dengar senarai pekerjaan untuk tahun itu
+                    uiState.value.tahunDipilih?.let { observePekerjaan(it.id) }
+                }
+            }
         }
     }
 
-    fun pilihTahun(tahun: TahunTaksiranModel) =
-        uiState.update { it.copy(tahunDipilih = tahun) }
+    private fun observePekerjaan(tahunId: String) {
+        viewModelScope.launch {
+            pekerjaanRepo.dapatkanSemua(tahunId).collectLatest { res ->
+                if (res is Resource.Success) {
+                    uiState.update { it.copy(senaraiPekerjaan = res.data) }
+                }
+            }
+        }
+    }
+
+    fun pilihTahun(tahun: TahunTaksiranModel) {
+        uiState.update { it.copy(tahunDipilih = tahun, pekerjaanDipilih = null) }
+        observePekerjaan(tahun.id)
+    }
+
+    fun pilihPekerjaan(pekerjaan: Pekerjaan?) {
+        uiState.update {
+            it.copy(
+                pekerjaanDipilih = pekerjaan,
+                isTambahPekerjaanBaru = pekerjaan == null,
+                namaMajikan = pekerjaan?.namaMajikan ?: "",
+                noPendaftaran = pekerjaan?.noPendaftaran ?: ""
+            )
+        }
+    }
 
     fun setNamaMajikan(value: String) =
         uiState.update { it.copy(namaMajikan = value) }
 
     fun setNoPendaftaran(value: String) =
         uiState.update { it.copy(noPendaftaran = value) }
+
+    fun clearError() =
+        uiState.update { it.copy(error = null) }
 
     fun pilihBulan(bulan: BulanEnum) =
         uiState.update { it.copy(bulanDipilih = bulan) }
@@ -128,15 +169,47 @@ class MuatnaikSlipViewModel(
         uiState.update { it.copy(isSubmitting = true) }
 
         viewModelScope.launch {
+            var pekerjaanId = state.pekerjaanDipilih?.id
+
+            // 1. Jika pekerjaan baru, tambah dulu ke DB
+            if (state.isTambahPekerjaanBaru || pekerjaanId == null) {
+                val pekerjaanBaru = Pekerjaan(
+                    id = "",
+                    tahunId = state.tahunDipilih!!.id,
+                    namaMajikan = state.namaMajikan,
+                    noPendaftaran = state.noPendaftaran.ifBlank { null },
+                    createdAt = Clock.System.now()
+                )
+                val resPekerjaan = pekerjaanRepo.tambah(pekerjaanBaru)
+                if (resPekerjaan is Resource.Error) {
+                    uiState.update { it.copy(isSubmitting = false, error = "Gagal simpan majikan") }
+                    return@launch
+                }
+
+                // NOTA: Sebaiknya Repo pulangkan ID, tapi buat masa ni kita fetch yang terbaru
+                val all = pekerjaanRepo.dapatkanSemua(state.tahunDipilih.id)
+                    .filter { it is Resource.Success }
+                    .first()
+
+                if (all is Resource.Success<List<Pekerjaan>>) {
+                    pekerjaanId = all.data.find { it.namaMajikan == state.namaMajikan }?.id
+                }
+            }
+
+            if (pekerjaanId == null) {
+                uiState.update { it.copy(isSubmitting = false, error = "Gagal mencari ID Majikan") }
+                return@launch
+            }
+
             var dokumenUrl: String? = null
 
-            // 1. Upload dokumen jika ada
+            // 2. Upload dokumen jika ada
             state.dokumenUri?.let { uri ->
                 val bytes = application.contentResolver.openInputStream(uri)
                     ?.use { it.readBytes() }
 
                 if (bytes != null && state.tahunDipilih != null && state.bulanDipilih != null) {
-                    val uploadResult = repository.muatNaikFail(
+                    val uploadResult = slipRepo.muatNaikFail(
                         tahun = state.tahunDipilih.tahun,
                         bulan = state.bulanDipilih.nilai,
                         namaFail = state.dokumenNama ?: "slip_gaji.jpg",
@@ -149,7 +222,7 @@ class MuatnaikSlipViewModel(
                         uiState.update {
                             it.copy(
                                 isSubmitting = false,
-                                error = "Gagal muat naik: ${uploadResult.error}"
+                                error = "Gagal muat naik: ${uploadResult.error.asString()}"
                             )
                         }
                         return@launch
@@ -157,11 +230,10 @@ class MuatnaikSlipViewModel(
                 }
             }
 
-            // 2. Insert Slip Gaji (PekerjaanId perlu didapatkan dari context atau state)
-            // Buat sementara guna dummy ID atau biarkan logic di Repo
+            // 3. Insert Slip Gaji
             val slipGaji = SlipGaji(
                 id = "",
-                pekerjaanId = "dummy_id", // Patut ambil dari state jika ada
+                pekerjaanId = pekerjaanId,
                 bulan = state.bulanDipilih?.nilai ?: 1,
                 gajiKasar = state.gajiKasar.toDoubleOrNull() ?: 0.0,
                 pcb = state.pcb.toDoubleOrNull() ?: 0.0,
@@ -171,14 +243,14 @@ class MuatnaikSlipViewModel(
                 createdAt = Clock.System.now()
             )
 
-            val result = repository.tambah(slipGaji)
+            val result = slipRepo.tambah(slipGaji)
 
             uiState.update { it.copy(isSubmitting = false) }
 
             if (result is Resource.Success) {
                 onSuccess()
             } else if (result is Resource.Error) {
-                uiState.update { it.copy(error = result.error.toString()) }
+                uiState.update { it.copy(error = result.error.asString()) }
             }
         }
     }

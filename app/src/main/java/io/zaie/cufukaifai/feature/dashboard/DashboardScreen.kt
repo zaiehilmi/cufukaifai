@@ -29,6 +29,7 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun DashboardScreen(
     onTapKategori: (String) -> Unit = {},
+    onUrusTahun: () -> Unit = {},
     viewModel: DashboardViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -42,7 +43,7 @@ fun DashboardScreen(
                 senaraiTahun = uiState.tahunList,
                 tahunAktif = uiState.tahunAktif,
                 onTahunSelected = viewModel::pilihTahun,
-                onUrusTahun = viewModel::handleUrusTahun
+                onUrusTahun = onUrusTahun
             )
         }
     ) { innerPadding ->

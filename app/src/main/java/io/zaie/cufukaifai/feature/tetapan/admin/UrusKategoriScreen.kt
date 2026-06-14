@@ -28,7 +28,7 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun UrusKategoriScreen(
     onBack: () -> Unit,
-    onManageYears: () -> Unit,
+    onUrusTahun: () -> Unit,
     viewModel: UrusKategoriViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -104,7 +104,7 @@ fun UrusKategoriScreen(
                     tahunList = modelList,
                     tahunAktif = selectedModel,
                     onTahunSelected = { viewModel.pilihTahun(it.id) },
-                    onUrusTahun = onManageYears
+                    onUrusTahun = onUrusTahun
                 )
             }
 

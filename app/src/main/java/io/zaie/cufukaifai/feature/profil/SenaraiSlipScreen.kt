@@ -6,20 +6,22 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.zaie.cufukaifai.feature.muatnaikSlip.BulanEnum
 import io.zaie.cufukaifai.feature.profil.components.SlipGajiCard
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FeatherFeather
 import io.zaie.cufukaifai.ui.icons.FeatherPlus
+import org.koin.androidx.compose.koinViewModel
 
-// Model ringkas untuk display — migrate ke core:model kemudian
-data class SlipGajiRingkas(
+// Model ringkas untuk display
+data class SlipGajiDisplay(
     val id: String,
     val namaMajikan: String,
     val bulan: String,
@@ -28,60 +30,36 @@ data class SlipGajiRingkas(
     val adaDokumen: Boolean,
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SenaraiSlipScreen(
     onBack: () -> Unit,
     onTambahSlip: () -> Unit,
+    viewModel: SenaraiSlipViewModel = koinViewModel()
 ) {
-    // TODO: ambil dari ViewModel / Supabase kemudian
-    val dummySlips = listOf(
-        SlipGajiRingkas(
-            "a1b2c3d4-e5f6-4789-9012-34567890abcd",
-            "Syarikat ABC Sdn Bhd",
-            "Jan",
-            2024,
-            5500.0,
-            true
-        ),
-        SlipGajiRingkas(
-            "b2c3d4e5-f6a7-4890-0123-45678901bcde",
-            "Syarikat ABC Sdn Bhd",
-            "Feb",
-            2024,
-            5500.0,
-            true
-        ),
-        SlipGajiRingkas(
-            "c3d4e5f6-a7b8-4901-1234-56789012cdef",
-            "Syarikat ABC Sdn Bhd",
-            "Mac",
-            2024,
-            5500.0,
-            false
-        ),
-        SlipGajiRingkas(
-            "d4e5f6a7-b8c9-4012-2345-67890123def0",
-            "Syarikat XYZ Sdn Bhd",
-            "Jan",
-            2023,
-            4800.0,
-            true
-        ),
-        SlipGajiRingkas(
-            "e5f6a7b8-c9d0-4123-3456-78901234ef01",
-            "Syarikat XYZ Sdn Bhd",
-            "Feb",
-            2023,
-            4800.0,
-            true
-        ),
-    )
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
 
-    val tahunList = dummySlips.map { it.tahun }.distinct().sortedDescending()
-    var tahunDipilih by rememberSaveable { mutableStateOf(tahunList.firstOrNull()) }
+    LaunchedEffect(uiState.error) {
+        uiState.error?.let {
+            snackbarHostState.showSnackbar(it)
+            viewModel.clearError()
+        }
+    }
 
-    val slipDitapis = dummySlips.filter { it.tahun == tahunDipilih }
+    val slipDisplayList = uiState.senaraiSlip.map { slip ->
+        val pekerjaan = uiState.senaraiPekerjaan.find { it.id == slip.pekerjaanId }
+        val namaBulan = BulanEnum.entries.find { it.nilai == slip.bulan }?.label ?: "Bulan"
+
+        SlipGajiDisplay(
+            id = slip.id,
+            namaMajikan = pekerjaan?.namaMajikan ?: "Majikan Tidak Diketahui",
+            bulan = namaBulan,
+            tahun = uiState.tahunDipilih?.tahun ?: 0,
+            gajiKasar = slip.gajiKasar,
+            adaDokumen = !slip.dokumenUrl.isNullOrBlank()
+        )
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -91,6 +69,7 @@ fun SenaraiSlipScreen(
                 onPressNavIcon = onBack
             )
         },
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onTambahSlip,
@@ -123,11 +102,11 @@ fun SenaraiSlipScreen(
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    tahunList.forEach { tahun ->
+                    uiState.tahunList.forEach { tahun ->
                         FilterChip(
-                            selected = tahun == tahunDipilih,
-                            onClick = { tahunDipilih = tahun },
-                            label = { Text(tahun.toString()) },
+                            selected = tahun.id == uiState.tahunDipilih?.id,
+                            onClick = { viewModel.pilihTahun(tahun) },
+                            label = { Text(tahun.tahun.toString()) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                                 selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -139,8 +118,22 @@ fun SenaraiSlipScreen(
                 Spacer(modifier = Modifier.height(4.dp))
             }
 
+            // ── Loading state ──
+            if (uiState.isLoading) {
+                item {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(48.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        LoadingIndicator()
+                    }
+                }
+            }
+
             // ── Empty state ──
-            if (slipDitapis.isEmpty()) {
+            if (!uiState.isLoading && slipDisplayList.isEmpty()) {
                 item {
                     Box(
                         modifier = Modifier
@@ -172,7 +165,7 @@ fun SenaraiSlipScreen(
 
             // ── Slip list ──
             items(
-                items = slipDitapis,
+                items = slipDisplayList,
                 key = { it.id },
             ) { slip ->
                 SlipGajiCard(slip = slip)

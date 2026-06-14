@@ -5,7 +5,7 @@ import kotlin.time.Clock
 
 fun SlipGajiDto.toDomain(): SlipGaji {
     return SlipGaji(
-        id = id,
+        id = id ?: "",
         pekerjaanId = pekerjaan_id,
         bulan = bulan,
         gajiKasar = gaji_kasar,
@@ -13,13 +13,13 @@ fun SlipGajiDto.toDomain(): SlipGaji {
         kwsp = kwsp,
         socso = socso,
         dokumenUrl = dokumen_url,
-        createdAt = created_at
+        createdAt = created_at ?: Clock.System.now()
     )
 }
 
 fun SlipGaji.toDto(): SlipGajiDto {
     return SlipGajiDto(
-        id = id,
+        id = id.ifBlank { null },
         pekerjaan_id = pekerjaanId,
         bulan = bulan,
         gaji_kasar = gajiKasar,
@@ -27,6 +27,6 @@ fun SlipGaji.toDto(): SlipGajiDto {
         kwsp = kwsp,
         socso = socso,
         dokumen_url = dokumenUrl,
-        created_at = createdAt ?: Clock.System.now()
+        created_at = null
     )
 }

@@ -6,7 +6,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
@@ -24,6 +26,14 @@ fun MuatnaikSlipPreviewScreen(
     viewModel: MuatnaikSlipViewModel,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(uiState.error) {
+        uiState.error?.let {
+            snackbarHostState.showSnackbar(it)
+            viewModel.clearError()
+        }
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -33,6 +43,7 @@ fun MuatnaikSlipPreviewScreen(
                 onPressNavIcon = onBack
             )
         },
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         bottomBar = {
             Column(
                 modifier = Modifier
@@ -110,7 +121,7 @@ fun MuatnaikSlipPreviewScreen(
 
                 // Maklumat pekerjaan
                 PreviewRow(
-                    label = "Nama Majikan",
+                    label = "Majikan",
                     value = uiState.namaMajikan.ifBlank { "-" },
                 )
                 if (uiState.noPendaftaran.isNotBlank()) {
@@ -119,6 +130,12 @@ fun MuatnaikSlipPreviewScreen(
                         value = uiState.noPendaftaran,
                     )
                 }
+
+                // Status Majikan
+                PreviewRow(
+                    label = "Status",
+                    value = if (uiState.pekerjaanDipilih != null) "Sedia ada" else "Pekerjaan Baru",
+                )
 
                 HorizontalDivider(
                     modifier = Modifier.padding(vertical = 8.dp),
@@ -158,7 +175,7 @@ fun MuatnaikSlipPreviewScreen(
 
                 PreviewRow(
                     label = "Anggaran Gaji Bersih",
-                    value = gajiBersih.toString().formatRM(),
+                    value = gajiBersih.formatRM(),
                     isHighlight = true,
                 )
 

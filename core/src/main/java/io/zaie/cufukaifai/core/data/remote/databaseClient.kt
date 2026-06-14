@@ -13,6 +13,8 @@ import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import org.koin.core.annotation.Single
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration.Companion.milliseconds
 
 
 @Single
@@ -60,7 +62,7 @@ class SupabaseClientManager(
      * Untuk menguji sambungan ke Supabase
      */
     suspend fun testConnection(): Boolean {
-        val client = withTimeout(10_000) {
+        val client = withTimeout(10_000.milliseconds) {
             client.filterNotNull().first()
         }
         client.from("tahun_taksiran").select { limit(1) }
@@ -74,7 +76,8 @@ suspend fun <T> SupabaseClientManager.safeCall(
     block: suspend (SupabaseClient) -> T
 ): Resource<T> = try {
     // Tunggu sehingga client sedia (timeout 5 saat)
-    val currentClient = withTimeoutOrNull(5000) {
+    val currentClient = withTimeoutOrNull(5000.milliseconds) {
+        if (client.value != null) return@withTimeoutOrNull client.value
         client.filterNotNull().first()
     } ?: throw IllegalStateException("Supabase client belum sedia.")
 
@@ -82,7 +85,21 @@ suspend fun <T> SupabaseClientManager.safeCall(
 } catch (e: IllegalStateException) {
     Log.e("SupabaseClientManager", "Client Not Ready: ${e.message}")
     Resource.Error(DataError.ClientNotReady)
+} catch (e: CancellationException) {
+    Log.d("SupabaseClientManager", "safeCall dibatalkan (CancellationException)")
+    throw e
 } catch (e: Exception) {
+//    if (e is CancellationException) {
+//        Log.d("SupabaseClientManager", "safeCall dibatalkan (CancellationException)")
+//        throw e
+//    }
     Log.e("SupabaseClientManager", "Ralat dalam safeCall: ${e.message}", e)
-    Resource.Error(DataError.Network(e.message ?: "Unknown error"))
+    val error = when {
+        e.message?.contains("row-level security policy", ignoreCase = true) == true -> {
+            DataError.PermissionDenied
+        }
+
+        else -> DataError.Network(e.message ?: "Unknown error")
+    }
+    Resource.Error(error)
 }

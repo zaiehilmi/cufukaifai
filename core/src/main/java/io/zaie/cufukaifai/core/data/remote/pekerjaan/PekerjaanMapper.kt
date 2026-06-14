@@ -5,24 +5,24 @@ import kotlin.time.Clock
 
 fun PekerjaanDto.toDomain(): Pekerjaan {
     return Pekerjaan(
-        id = id,
+        id = id ?: "",
         tahunId = tahun_id,
         namaMajikan = nama_majikan,
         noPendaftaran = no_pendaftaran,
         tarikhMula = tarikh_mula,
         tarikhTamat = tarikh_tamat,
-        createdAt = created_at
+        createdAt = created_at ?: Clock.System.now()
     )
 }
 
 fun Pekerjaan.toDto(): PekerjaanDto {
     return PekerjaanDto(
-        id = id,
+        id = id.ifBlank { null },
         tahun_id = tahunId,
         nama_majikan = namaMajikan,
         no_pendaftaran = noPendaftaran,
         tarikh_mula = tarikhMula,
         tarikh_tamat = tarikhTamat,
-        created_at = createdAt ?: Clock.System.now()
+        created_at = null // Let DB handle created_at on insert
     )
 }

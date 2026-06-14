@@ -10,9 +10,13 @@ import io.zaie.cufukaifai.core.domain.model.utils.FlowResource
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.model.CreateTahunRequest
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import org.koin.core.annotation.Single
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @Single
 class TahunTaksiranRepositoryImpl(
     private val dbManager: SupabaseClientManager,
@@ -22,19 +26,28 @@ class TahunTaksiranRepositoryImpl(
         private const val TABLE = "tahun_taksiran"
     }
 
-    override fun getTahunList(): FlowResource<List<TahunTaksiran>> = flow {
-        val result = dbManager.safeCall { client ->
-            client
-                .from(TABLE)
-                .select {
-                    order("tahun", order = Order.DESCENDING)
-                }
-                .decodeList<TahunTaksiranDto>()
-                .map { it.toDomain() }
-        }
+    private val refreshTrigger = MutableSharedFlow<Unit>(replay = 1).apply { tryEmit(Unit) }
 
-        emit(result)
+    private suspend fun refresh() {
+        refreshTrigger.emit(Unit)
     }
+
+    override fun getTahunList(): FlowResource<List<TahunTaksiran>> =
+        refreshTrigger.flatMapLatest {
+            flow {
+                emit(Resource.Loading())
+                val result = dbManager.safeCall { client ->
+                    client
+                        .from(TABLE)
+                        .select {
+                            order("tahun", order = Order.DESCENDING)
+                        }
+                        .decodeList<TahunTaksiranDto>()
+                        .map { it.toDomain() }
+                }
+                emit(result)
+            }
+        }
 
     override suspend fun getTahunById(id: String): Resource<TahunTaksiran?> =
         dbManager.safeCall { client ->
@@ -59,6 +72,8 @@ class TahunTaksiranRepositoryImpl(
                 }
                 .decodeSingle<TahunTaksiranDto>()
                 .toDomain()
+        }.also { res ->
+            if (res is Resource.Success) refresh()
         }
 
 
@@ -74,6 +89,8 @@ class TahunTaksiranRepositoryImpl(
                 }
                 .decodeSingle<TahunTaksiranDto>()
                 .toDomain()
+        }.also { res ->
+            if (res is Resource.Success) refresh()
         }
 
     override suspend fun deleteTahun(id: String): Resource<Unit> =
@@ -85,5 +102,8 @@ class TahunTaksiranRepositoryImpl(
                         TahunTaksiranDto::id eq id
                     }
                 }
+            Unit
+        }.also { res ->
+            if (res is Resource.Success) refresh()
         }
 }

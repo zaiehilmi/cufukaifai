@@ -34,6 +34,8 @@ fun CufukaifaiNavHost() {
     val backStack = rememberNavBackStack(Splash)
     val motionScheme = MaterialTheme.motionScheme
 
+    val muatnaikSlipVm: MuatnaikSlipViewModel = koinViewModel()
+
     NavDisplay(
         backStack = backStack,
         modifier = Modifier.background(MaterialTheme.colorScheme.background),
@@ -110,11 +112,11 @@ fun CufukaifaiNavHost() {
                     onNavigateToPreview = {
                         backStack.add(MuatnaikSlipPreview(fromOnboarding = key.fromOnboarding))
                     },
+                    viewModel = muatnaikSlipVm
                 )
             }
 
             entry<MuatnaikSlipPreview> { key ->
-                val uploadVm: MuatnaikSlipViewModel = koinViewModel()
                 MuatnaikSlipPreviewScreen(
                     onBack = { backStack.removeLastOrNull() },
                     onSaveSuccess = {
@@ -122,11 +124,11 @@ fun CufukaifaiNavHost() {
                             backStack.clear()
                             backStack.add(Login(fromOnboarding = true))
                         } else {
-                            backStack.removeLastOrNull()
-                            backStack.removeLastOrNull()
+                            backStack.removeLastOrNull() // buang Preview
+                            backStack.removeLastOrNull() // buang Muatnaik Form
                         }
                     },
-                    viewModel = uploadVm,
+                    viewModel = muatnaikSlipVm,
                 )
             }
 
@@ -220,7 +222,7 @@ fun CufukaifaiNavHost() {
             entry<UrusKategori> {
                 UrusKategoriScreen(
                     onBack = { backStack.removeLastOrNull() },
-                    onManageYears = { backStack.add(UrusTahun) },
+                    onUrusTahun = { backStack.add(UrusTahun) },
                 )
             }
         }

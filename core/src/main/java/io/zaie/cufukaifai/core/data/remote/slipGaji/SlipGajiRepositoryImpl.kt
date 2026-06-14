@@ -11,14 +11,14 @@ import io.zaie.cufukaifai.core.domain.model.utils.DataError
 import io.zaie.cufukaifai.core.domain.model.utils.FlowResource
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.SlipGajiRepository
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.*
 import org.koin.core.annotation.Single
 import java.time.Month
 import java.time.format.TextStyle
 import java.util.Locale
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @Single
 class SlipGajiRepositoryImpl(
     private val dbManager: SupabaseClientManager
@@ -29,37 +29,49 @@ class SlipGajiRepositoryImpl(
         private const val BUCKET = "slip_gaji"
     }
 
-    override fun dapatkanSemua(pekerjaanId: String): FlowResource<List<SlipGaji>> = flow {
-        val result = dbManager.safeCall { client ->
-            client
-                .from(TABLE)
-                .select {
-                    filter {
-                        SlipGajiDto::pekerjaan_id eq pekerjaanId
-                    }
-                }
-                .decodeList<SlipGajiDto>()
-                .map { it.toDomain() }
-        }
+    private val refreshTrigger = MutableSharedFlow<Unit>(replay = 1).apply { tryEmit(Unit) }
 
-        emit(result)
-
+    private suspend fun refresh() {
+        refreshTrigger.emit(Unit)
     }
 
-    override fun dapatkan(id: String): FlowResource<SlipGaji?> = flow {
-        val result = dbManager.safeCall { client ->
-            client
-                .from(TABLE)
-                .select {
-                    filter {
-                        SlipGajiDto::id eq id
-                    }
+    override fun dapatkanSemua(pekerjaanId: String): FlowResource<List<SlipGaji>> =
+        refreshTrigger.flatMapLatest {
+            flow {
+                emit(Resource.Loading())
+                val result = dbManager.safeCall { client ->
+                    client
+                        .from(TABLE)
+                        .select {
+                            filter {
+                                SlipGajiDto::pekerjaan_id eq pekerjaanId
+                            }
+                        }
+                        .decodeList<SlipGajiDto>()
+                        .map { it.toDomain() }
                 }
-                .decodeSingleOrNull<SlipGajiDto>()
-                ?.toDomain()
+
+                emit(result)
+            }
         }
 
-        emit(result)
+    override fun dapatkan(id: String): FlowResource<SlipGaji?> = refreshTrigger.flatMapLatest {
+        flow {
+            emit(Resource.Loading())
+            val result = dbManager.safeCall { client ->
+                client
+                    .from(TABLE)
+                    .select {
+                        filter {
+                            SlipGajiDto::id eq id
+                        }
+                    }
+                    .decodeSingleOrNull<SlipGajiDto>()
+                    ?.toDomain()
+            }
+
+            emit(result)
+        }
     }
 
     override suspend fun tambah(slipGaji: SlipGaji): Resource<Unit> =
@@ -67,6 +79,9 @@ class SlipGajiRepositoryImpl(
             client
                 .from(TABLE)
                 .insert(slipGaji.toDto())
+            Unit
+        }.also { res ->
+            if (res is Resource.Success) refresh()
         }
 
 
@@ -79,6 +94,9 @@ class SlipGajiRepositoryImpl(
                         SlipGajiDto::id eq slipGaji.id
                     }
                 }
+            Unit
+        }.also { res ->
+            if (res is Resource.Success) refresh()
         }
 
 
@@ -91,6 +109,9 @@ class SlipGajiRepositoryImpl(
                         SlipGajiDto::id eq id
                     }
                 }
+            Unit
+        }.also { res ->
+            if (res is Resource.Success) refresh()
         }
 
     override suspend fun muatNaikFail(

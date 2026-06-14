@@ -32,6 +32,6 @@ fun KategoriPelepasan.toDto(): KategoriPelepasanDto {
         susunan = susunan,
         deskripsi_ringkas = deskripsiRingkas,
         contoh_item = contohItem,
-        created_at = createdAt
+        created_at = null
     )
 }

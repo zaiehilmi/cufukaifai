@@ -70,7 +70,8 @@ fun BottomNavHost(
                     onTapKategori = { kategoriId ->
                         showNavBar = false
                         onNavigate(ButiranPelepasan(kategoriId))
-                    }
+                    },
+                    onUrusTahun = { onNavigate(UrusTahun) }
                 )
 
                 BottomNavTab.Pelepasan -> PelepasanScreen(

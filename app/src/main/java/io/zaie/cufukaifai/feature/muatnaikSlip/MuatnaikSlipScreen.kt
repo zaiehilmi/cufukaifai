@@ -24,6 +24,7 @@ import io.zaie.cufukaifai.ui.components.AppButton
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FeatherFeather
 import io.zaie.cufukaifai.ui.icons.FeatherFilePlus
+import io.zaie.cufukaifai.ui.icons.FeatherPlus
 import io.zaie.cufukaifai.ui.icons.FeatherTrash2
 import org.koin.androidx.compose.koinViewModel
 
@@ -36,7 +37,15 @@ fun MuatnaikSlipScreen(
     viewModel: MuatnaikSlipViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
     var showDokumenSheet by remember { mutableStateOf(false) }
+
+    LaunchedEffect(uiState.error) {
+        uiState.error?.let {
+            snackbarHostState.showSnackbar(it)
+            viewModel.clearError()
+        }
+    }
 
     // Launcher untuk gambar dari gallery
     val galleryLauncher = rememberLauncherForActivityResult(
@@ -67,6 +76,7 @@ fun MuatnaikSlipScreen(
                 onPressNavIcon = onBack
             )
         },
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         bottomBar = {
             AppButton(
                 onPress = viewModel::terusKePreview,
@@ -115,35 +125,108 @@ fun MuatnaikSlipScreen(
 
                 // ── Section 2: Maklumat Pekerjaan ──
                 SlipSection(title = "Maklumat Pekerjaan") {
-                    OutlinedTextField(
-                        value = uiState.namaMajikan,
-                        onValueChange = viewModel::setNamaMajikan,
-                        label = { Text("Nama Majikan") },
-                        placeholder = { Text("Contoh: Syarikat ABC Sdn Bhd") },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(
-                            capitalization = KeyboardCapitalization.Words,
-                            imeAction = ImeAction.Next,
-                        ),
-                        shape = MaterialTheme.shapes.medium,
-                    )
+                    // Pilihan Majikan Sedia Ada
+                    if (uiState.senaraiPekerjaan.isNotEmpty()) {
+                        Text(
+                            text = "Pilih Majikan",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            uiState.senaraiPekerjaan.forEach { pekerjaan ->
+                                FilterChip(
+                                    selected = uiState.pekerjaanDipilih?.id == pekerjaan.id,
+                                    onClick = { viewModel.pilihPekerjaan(pekerjaan) },
+                                    label = { Text(pekerjaan.namaMajikan) },
+                                    shape = MaterialTheme.shapes.medium
+                                )
+                            }
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                            // Butang Tambah Baru
+                            FilterChip(
+                                selected = uiState.isTambahPekerjaanBaru,
+                                onClick = { viewModel.pilihPekerjaan(null) },
+                                label = { Text("Lain-lain") },
+                                leadingIcon = {
+                                    Icon(
+                                        FeatherPlus,
+                                        null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                },
+                                shape = MaterialTheme.shapes.medium
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(16.dp))
+                    }
 
-                    OutlinedTextField(
-                        value = uiState.noPendaftaran,
-                        onValueChange = viewModel::setNoPendaftaran,
-                        label = { Text("No. Pendaftaran (Optional)") },
-                        placeholder = { Text("Contoh: 123456-A") },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(
-                            capitalization = KeyboardCapitalization.Characters,
-                            imeAction = ImeAction.Done,
-                        ),
-                        shape = MaterialTheme.shapes.medium,
-                    )
+                    // Input Nama Majikan (Hanya tunjuk jika tambah baru atau tiada senarai)
+                    val pekerjaanDipilih = uiState.pekerjaanDipilih
+                    if (uiState.isTambahPekerjaanBaru || uiState.senaraiPekerjaan.isEmpty()) {
+                        OutlinedTextField(
+                            value = uiState.namaMajikan,
+                            onValueChange = viewModel::setNamaMajikan,
+                            label = { Text("Nama Majikan Baru") },
+                            placeholder = { Text("Contoh: Syarikat ABC Sdn Bhd") },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(
+                                capitalization = KeyboardCapitalization.Words,
+                                imeAction = ImeAction.Next,
+                            ),
+                            shape = MaterialTheme.shapes.medium,
+                        )
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        OutlinedTextField(
+                            value = uiState.noPendaftaran,
+                            onValueChange = viewModel::setNoPendaftaran,
+                            label = { Text("No. Pendaftaran (Optional)") },
+                            placeholder = { Text("Contoh: 123456-A") },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(
+                                capitalization = KeyboardCapitalization.Characters,
+                                imeAction = ImeAction.Done,
+                            ),
+                            shape = MaterialTheme.shapes.medium,
+                        )
+                    } else if (pekerjaanDipilih != null) {
+                        // Paparan ringkas majikan yang dipilih
+                        Card(
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                            ),
+                            shape = MaterialTheme.shapes.medium
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column {
+                                    Text(
+                                        pekerjaanDipilih.namaMajikan,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                                    )
+                                    pekerjaanDipilih.noPendaftaran?.let {
+                                        Text(it, style = MaterialTheme.typography.labelSmall)
+                                    }
+                                }
+                                TextButton(onClick = { viewModel.pilihPekerjaan(null) }) {
+                                    Text("Tukar")
+                                }
+                            }
+                        }
+                    }
                 }
 
                 // ── Section 3: Bulan ──
