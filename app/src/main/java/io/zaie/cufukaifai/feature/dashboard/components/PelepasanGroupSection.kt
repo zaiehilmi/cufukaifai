@@ -10,17 +10,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.zaie.cufukaifai.feature.dashboard.ReliefGroup
@@ -149,6 +145,7 @@ fun PelepasanGroupSection(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ReliefItemRow(
     item: ReliefItem,
@@ -193,7 +190,7 @@ private fun ReliefItemRow(
 
         Spacer(modifier = Modifier.height(6.dp))
 
-        LinearProgressIndicator(
+        LinearWavyProgressIndicator(
             progress = { animatedProgress },
             modifier = Modifier
                 .fillMaxWidth()
@@ -205,7 +202,6 @@ private fun ReliefItemRow(
                 else -> MaterialTheme.colorScheme.secondary
             },
             trackColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
-            strokeCap = StrokeCap.Round,
         )
 
         Spacer(modifier = Modifier.height(4.dp))

@@ -36,10 +36,25 @@ fun UrusTahunScreen(
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
-            AppTopBar(
-                titleText = "Tahun Taksiran",
-                onPressNavIcon = onBack
-            )
+            Column {
+                AppTopBar(
+                    titleText = "Tahun Taksiran",
+                    onPressNavIcon = onBack
+                )
+                Box(
+                    modifier = Modifier
+                        .height(4.dp)
+                        .fillMaxWidth()
+                ) {
+                    if (!uiState.isLoading) return@Box
+
+                    LinearWavyProgressIndicator(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = MaterialTheme.colorScheme.primary,
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                }
+            }
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
@@ -60,7 +75,7 @@ fun UrusTahunScreen(
                 .fillMaxSize(),
         ) {
             when {
-                uiState.isLoading -> {
+                uiState.isLoading && uiState.tahunList.isEmpty() -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         LoadingIndicator()
                     }

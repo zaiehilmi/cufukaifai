@@ -1,12 +1,18 @@
 package io.zaie.cufukaifai.feature.pelepasan
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import io.zaie.cufukaifai.core.domain.model.utils.Resource
+import io.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
+import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.model.enum.PelepasanSortOption
 import io.zaie.cufukaifai.feature.dashboard.ReliefGroup
 import io.zaie.cufukaifai.feature.dashboard.ReliefItem
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
 
 data class PelepasanUiState(
@@ -40,131 +46,81 @@ data class PelepasanUiState(
 }
 
 @KoinViewModel
-class PelepasanViewModel : ViewModel() {
+class PelepasanViewModel(
+    private val tahunRepo: TahunTaksiranRepository,
+    private val kategoriRepo: KategoriPelepasanRepository
+) : ViewModel() {
 
     val uiState: StateFlow<PelepasanUiState>
         field = MutableStateFlow(PelepasanUiState())
 
     init {
-        loadDummyData()
+        observeData()
     }
 
-    private fun loadDummyData() {
-        // TODO: gantikan dengan Supabase call — ambil SEMUA kategori termasuk yang kosong
-        val groups = listOf(
-            ReliefGroup(
-                nama = "Kesihatan",
-                items = listOf(
-                    ReliefItem(
-                        "b1a2c3d4-e5f6-7890-abcd-ef1234567890",
-                        "MEDICAL",
-                        "Perubatan & Rawatan",
-                        10000.0,
-                        1200.0,
-                        "Perbelanjaan rawatan diri, suami/isteri atau anak.",
-                        listOf("Klinik swasta", "Hospital", "Ubat preskripsi")
-                    ),
-                    ReliefItem(
-                        "c2b3d4e5-f6a7-8901-bcde-f23456789012",
-                        "DENTAL",
-                        "Pergigian",
-                        1000.0,
-                        350.0,
-                        "Rawatan pergigian asas.",
-                        listOf("Scaling gigi", "Cabut gigi", "Tampalan")
-                    ),
-                    ReliefItem(
-                        "d3c4e5f6-a7b8-9012-cdef-345678901234",
-                        "GLASSES",
-                        "Cermin Mata & Lensa",
-                        1000.0,
-                        0.0,
-                        "Cermin mata atau lensa sentuh dengan preskripsi.",
-                        listOf("Cermin mata preskripsi", "Lensa sentuh")
-                    ),
-                ),
-            ),
-            ReliefGroup(
-                nama = "Pendidikan",
-                items = listOf(
-                    ReliefItem(
-                        "e4d5f6a7-b8c9-0123-def0-456789012345",
-                        "EDU_SELF",
-                        "Pendidikan Diri",
-                        7000.0,
-                        3000.0,
-                        "Kursus atau program yang diiktiraf.",
-                        listOf("Yuran universiti", "Kursus profesional")
-                    ),
-                    ReliefItem(
-                        "f5e6a7b8-c9d0-1234-ef01-567890123456",
-                        "SKILLS",
-                        "Kemahiran & Latihan",
-                        2000.0,
-                        0.0,
-                        "Kursus peningkatan kemahiran.",
-                        listOf("Kursus online", "Bengkel")
-                    ),
-                ),
-            ),
-            ReliefGroup(
-                nama = "Gaya Hidup",
-                items = listOf(
-                    ReliefItem(
-                        "a6f7b8c9-d0e1-2345-f012-678901234567",
-                        "LIFESTYLE",
-                        "Gaya Hidup",
-                        2500.0,
-                        1800.0,
-                        "Pembelian barangan gaya hidup.",
-                        listOf("Buku", "Peralatan sukan", "Kasut sukan")
-                    ),
-                    ReliefItem(
-                        "b7a8c9d0-e1f2-3456-0123-789012345678",
-                        "SPORTS",
-                        "Sukan & Rekreasi",
-                        500.0,
-                        0.0,
-                        "Peralatan sukan dan kemudahan.",
-                        listOf("Peralatan sukan", "Yuran kelab")
-                    ),
-                ),
-            ),
-            ReliefGroup(
-                nama = "Teknologi",
-                items = listOf(
-                    ReliefItem(
-                        "c8b9d0e1-f2a3-4567-1234-890123456789",
-                        "TECH",
-                        "Peralatan Teknologi",
-                        2500.0,
-                        2500.0,
-                        "Telefon, komputer dan tablet.",
-                        listOf("Smartphone", "Laptop", "Tablet")
-                    ),
-                ),
-            ),
-            ReliefGroup(
-                nama = "Keluarga",
-                items = listOf(
-                    ReliefItem(
-                        "d9c0e1f2-a3b4-5678-2345-901234567890",
-                        "SPOUSE",
-                        "Suami/Isteri",
-                        4000.0,
-                        0.0,
-                        "Pelepasan untuk suami atau isteri.",
-                        listOf("Pendapatan suami/isteri")
-                    ),
-                    ReliefItem(
-                        "e0d1f2a3-b4c5-6789-3456-012345678901", "CHILD", "Anak", 2000.0, 0.0,
-                        "Pelepasan untuk setiap anak.",
-                        listOf("Anak di bawah 18 tahun")
-                    ),
-                ),
-            ),
-        )
-        uiState.update { it.copy(allGroups = groups, isLoading = false) }
+    private fun observeData() {
+        viewModelScope.launch {
+            uiState.update { it.copy(isLoading = true) }
+            // 1. Ambil tahun pertama (paling latest biasanya)
+            tahunRepo.getTahunList().collectLatest { res ->
+                if (res is Resource.Success) {
+                    val tahunAktif = res.data.firstOrNull()
+                    if (tahunAktif != null) {
+                        muatKategori(tahunAktif.id)
+                    } else {
+                        uiState.update { it.copy(isLoading = false) }
+                    }
+                } else if (res is Resource.Error) {
+                    uiState.update { it.copy(isLoading = false) }
+                }
+            }
+        }
+    }
+
+    private fun muatKategori(tahunId: String) {
+        viewModelScope.launch {
+            kategoriRepo.dapatkanMengikutTahun(tahunId).collectLatest { res ->
+                when (res) {
+                    is Resource.Success -> {
+                        val items = res.data.map { domain ->
+                            ReliefItem(
+                                id = domain.id,
+                                kod = domain.kod,
+                                nama = domain.nama,
+                                hadMaksimum = domain.hadMaksimum,
+                                jumlahDiguna = 0.0, // TODO: Link dengan ResitRepository
+                                deskripsi = domain.deskripsiRingkas ?: "",
+                                contohItem = domain.contohItem ?: emptyList()
+                            )
+                        }
+
+                        // Buat satu group "Semua Pelepasan" buat masa ni
+                        val groups = listOf(
+                            ReliefGroup(
+                                nama = "Semua Pelepasan",
+                                items = items,
+                                isExpanded = true
+                            )
+                        )
+
+                        uiState.update {
+                            it.copy(
+                                allGroups = groups,
+                                isLoading = false
+                            )
+                        }
+                    }
+
+                    is Resource.Error -> {
+                        uiState.update { it.copy(isLoading = false) }
+                    }
+
+                    is Resource.Loading -> {
+                        uiState.update { it.copy(isLoading = true) }
+                    }
+                }
+            }
+        }
     }
 
     fun setQuery(value: String) =

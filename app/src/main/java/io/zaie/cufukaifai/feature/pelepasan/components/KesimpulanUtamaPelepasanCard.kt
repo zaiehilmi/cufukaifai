@@ -11,12 +11,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.zaie.cufukaifai.feature.dashboard.ReliefItem
 import io.zaie.cufukaifai.util.formatRM
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun KesimpulanUtamaPelepasanCard(
     item: ReliefItem,
@@ -67,7 +67,7 @@ fun KesimpulanUtamaPelepasanCard(
 
             // Progress bar — hidden kalau kosong
             if (!isEmpty) {
-                LinearProgressIndicator(
+                LinearWavyProgressIndicator(
                     progress = { item.peratusan },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -78,7 +78,6 @@ fun KesimpulanUtamaPelepasanCard(
                     else
                         MaterialTheme.colorScheme.secondary,
                     trackColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
-                    strokeCap = StrokeCap.Round,
                 )
             }
 

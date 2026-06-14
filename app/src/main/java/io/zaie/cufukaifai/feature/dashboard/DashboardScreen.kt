@@ -56,7 +56,6 @@ fun DashboardScreen(
             ) {
                 LoadingIndicator()
             }
-            return@Scaffold
         }
 
         LazyColumn(

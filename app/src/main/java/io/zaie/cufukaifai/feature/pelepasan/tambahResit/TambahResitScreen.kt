@@ -47,7 +47,7 @@ fun TambahResitScreen(
                 modifier = Modifier.fillMaxWidth(),
                 onPress = {
                     viewModel.submit(
-                        "cd92c58c-01ec-48c3-922d-d4ff344c6c83",
+                        kategoriId,
                         onSuccess = onBack
                     )
                 },

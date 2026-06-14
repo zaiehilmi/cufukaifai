@@ -74,3 +74,24 @@ CREATE TABLE public.ringkasan_tahunan (
   CONSTRAINT ringkasan_tahunan_pkey PRIMARY KEY (tahun_id),
   CONSTRAINT ringkasan_tahunan_tahun_id_fkey FOREIGN KEY (tahun_id) REFERENCES public.tahun_taksiran(id)
 );
+
+-- SETUP STORAGE
+-- Copy and run these commands in your Supabase SQL Editor
+
+-- 1. Create buckets
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('resit', 'resit', true), ('slip_gaji', 'slip_gaji', true)
+ON CONFLICT (id) DO NOTHING;
+
+-- 2. Storage Policies (Allowing anon access for personal use)
+-- Policy for 'resit' bucket
+CREATE POLICY "Allow public access to resit" ON storage.objects FOR SELECT USING (bucket_id = 'resit');
+CREATE POLICY "Allow public insert to resit" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'resit');
+CREATE POLICY "Allow public update to resit" ON storage.objects FOR UPDATE WITH CHECK (bucket_id = 'resit');
+CREATE POLICY "Allow public delete to resit" ON storage.objects FOR DELETE USING (bucket_id = 'resit');
+
+-- Policy for 'slip_gaji' bucket
+CREATE POLICY "Allow public access to slip_gaji" ON storage.objects FOR SELECT USING (bucket_id = 'slip_gaji');
+CREATE POLICY "Allow public insert to slip_gaji" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'slip_gaji');
+CREATE POLICY "Allow public update to slip_gaji" ON storage.objects FOR UPDATE WITH CHECK (bucket_id = 'slip_gaji');
+CREATE POLICY "Allow public delete to slip_gaji" ON storage.objects FOR DELETE USING (bucket_id = 'slip_gaji');

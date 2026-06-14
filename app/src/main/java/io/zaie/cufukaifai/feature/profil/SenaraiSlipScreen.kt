@@ -64,10 +64,26 @@ fun SenaraiSlipScreen(
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
-            AppTopBar(
-                titleText = "Slip Gaji",
-                onPressNavIcon = onBack
-            )
+            Column {
+                AppTopBar(
+                    titleText = "Slip Gaji",
+                    onPressNavIcon = onBack
+                )
+                Box(
+                    modifier = Modifier
+                        .height(4.dp)
+                        .fillMaxWidth()
+                ) {
+                    if (!uiState.isLoading) return@Box
+
+                    LinearWavyProgressIndicator(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = MaterialTheme.colorScheme.primary,
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
+
+                }
+            }
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         floatingActionButton = {
@@ -116,20 +132,6 @@ fun SenaraiSlipScreen(
                     }
                 }
                 Spacer(modifier = Modifier.height(4.dp))
-            }
-
-            // ── Loading state ──
-            if (uiState.isLoading) {
-                item {
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(48.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        LoadingIndicator()
-                    }
-                }
             }
 
             // ── Empty state ──

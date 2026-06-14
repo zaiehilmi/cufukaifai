@@ -10,14 +10,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.zaie.cufukaifai.feature.pelepasan.butiran.ResitItem
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptFilled
 import io.zaie.cufukaifai.ui.icons.HeroiconsCalendar
 import io.zaie.cufukaifai.util.formatRM
 
 @Composable
 fun ResitUntukPelepasanItem(
-    resit: ResitItem,
+    vendor: String,
+    tarikh: String,
+    amaun: Double,
+    nota: String? = null,
+    adaGambar: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     Card(
@@ -53,14 +56,14 @@ fun ResitUntukPelepasanItem(
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = resit.vendor,
+                    text = vendor,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (resit.nota != null) {
+                if (nota != null) {
                     Text(
-                        text = resit.nota,
+                        text = nota,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                     )
@@ -77,7 +80,7 @@ fun ResitUntukPelepasanItem(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                     )
                     Text(
-                        text = resit.tarikh,
+                        text = tarikh,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                     )
@@ -85,7 +88,7 @@ fun ResitUntukPelepasanItem(
             }
 
             Text(
-                text = resit.amaun.formatRM(),
+                text = amaun.formatRM(),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

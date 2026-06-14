@@ -66,7 +66,7 @@ class UrusTahunViewModel(
                             uiState.update { it.copy(isLoading = false, tahunList = list) }
                         },
                         onError = { error ->
-                            uiState.update { it.copy(isLoading = false, error = error.toString()) }
+                            uiState.update { it.copy(isLoading = false, error = error.asString()) }
                         }
                     )
                 }
@@ -151,7 +151,7 @@ class UrusTahunViewModel(
                     uiState.update {
                         it.copy(
                             isSubmitting = false,
-                            error = error.toString(),
+                            error = error.asString(),
                         )
                     }
                 }
@@ -179,7 +179,7 @@ class UrusTahunViewModel(
                 onSuccess = { loadTahunList() },
                 onError = { error ->
                     uiState.update {
-                        it.copy(error = error.toString())
+                        it.copy(error = error.asString())
                     }
                 }
             )
@@ -193,7 +193,7 @@ class UrusTahunViewModel(
                 onSuccess = { loadTahunList() },
                 onError = { error ->
                     uiState.update {
-                        it.copy(error = error.toString())
+                        it.copy(error = error.asString())
                     }
                 }
             )

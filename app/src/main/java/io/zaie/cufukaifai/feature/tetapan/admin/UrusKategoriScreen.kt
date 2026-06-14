@@ -44,10 +44,25 @@ fun UrusKategoriScreen(
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
-            AppTopBar(
-                titleText = "Kategori Pelepasan",
-                onPressNavIcon = onBack
-            )
+            Column {
+                AppTopBar(
+                    titleText = "Kategori Pelepasan",
+                    onPressNavIcon = onBack
+                )
+                Box(
+                    modifier = Modifier
+                        .height(4.dp)
+                        .fillMaxWidth()
+                ) {
+                    if (uiState.isLoading) return@Box
+
+                    LinearWavyProgressIndicator(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = MaterialTheme.colorScheme.primary,
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                }
+            }
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
@@ -60,7 +75,7 @@ fun UrusKategoriScreen(
         },
         contentColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
-        if (uiState.isLoading && uiState.kategoriList.isEmpty()) {
+        if (!uiState.isLoading && !uiState.kategoriList.isEmpty()) {
             Box(
                 modifier = Modifier
                     .padding(innerPadding)
@@ -71,6 +86,7 @@ fun UrusKategoriScreen(
             }
             return@Scaffold
         }
+
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()

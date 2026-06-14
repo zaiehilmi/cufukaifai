@@ -36,14 +36,29 @@ fun PelepasanScreen(
             .fillMaxSize()
             .nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            PelepasanTopBar(
-                sortOption = uiState.sortOption,
-                setSortOption = viewModel::setSortOption,
-                searchQuery = uiState.query,
-                onQueryChange = viewModel::setQuery,
-                scrollBehavior = scrollBehavior,
-                kategoriSize = uiState.flatItems.size
-            )
+            Column {
+                PelepasanTopBar(
+                    sortOption = uiState.sortOption,
+                    setSortOption = viewModel::setSortOption,
+                    searchQuery = uiState.query,
+                    onQueryChange = viewModel::setQuery,
+                    scrollBehavior = scrollBehavior,
+                    kategoriSize = uiState.flatItems.size
+                )
+                Box(
+                    modifier = Modifier
+                        .height(4.dp)
+                        .fillMaxWidth()
+                ) {
+                    if (!uiState.isLoading) return@Box
+
+                    LinearWavyProgressIndicator(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = MaterialTheme.colorScheme.primary,
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                }
+            }
         },
         floatingActionButton = {
             PelepasanUtamaFab(
@@ -62,7 +77,7 @@ fun PelepasanScreen(
             )
         }
     ) { innerPadding ->
-        if (uiState.isLoading) {
+        if (uiState.isLoading && uiState.flatItems.isEmpty()) {
             Box(
                 modifier = Modifier
                     .padding(innerPadding)

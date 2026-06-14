@@ -10,17 +10,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.zaie.cufukaifai.util.formatRM
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun KesimpulanPelepasanCard(
+    modifier: Modifier = Modifier,
     jumlahDiguna: Double,
     hadMaksimum: Double,
     peratusan: Float,
-    modifier: Modifier = Modifier,
 ) {
     val animatedProgress by animateFloatAsState(
         targetValue = peratusan,
@@ -78,7 +78,7 @@ fun KesimpulanPelepasanCard(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            LinearProgressIndicator(
+            LinearWavyProgressIndicator(
                 progress = { animatedProgress },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -86,7 +86,6 @@ fun KesimpulanPelepasanCard(
                     .clip(RoundedCornerShape(4.dp)),
                 color = MaterialTheme.colorScheme.primary,
                 trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.15f),
-                strokeCap = StrokeCap.Round,
             )
 
             Spacer(modifier = Modifier.height(12.dp))

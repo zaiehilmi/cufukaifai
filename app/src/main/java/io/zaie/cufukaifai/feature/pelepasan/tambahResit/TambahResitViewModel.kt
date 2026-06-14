@@ -92,11 +92,12 @@ class TambahResitViewModel(
                             uiState.update {
                                 it.copy(
                                     isSubmitting = false,
-                                    error = "Gagal memuat naik gambar: ${uploadResult.error}"
+                                    error = "Gagal memuat naik gambar: ${uploadResult.error.asString()}"
                                 )
                             }
                             return@launch
                         }
+
 
                         else -> {
                             Log.w("ViewModel", "Status muat naik tidak diketahui")
@@ -124,8 +125,9 @@ class TambahResitViewModel(
             if (result is Resource.Success) {
                 onSuccess()
             } else if (result is Resource.Error) {
-                uiState.update { it.copy(error = result.error.toString()) }
+                uiState.update { it.copy(error = result.error.asString()) }
             }
+
         }
     }
 }

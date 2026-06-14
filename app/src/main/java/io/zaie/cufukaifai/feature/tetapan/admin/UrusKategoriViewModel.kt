@@ -65,7 +65,7 @@ class UrusKategoriViewModel(
                         uiState.update {
                             it.copy(
                                 isLoading = false,
-                                error = result.error.toString()
+                                error = result.error.asString()
                             )
                         }
                     }
@@ -98,7 +98,7 @@ class UrusKategoriViewModel(
                         uiState.update {
                             it.copy(
                                 isLoading = false,
-                                error = result.error.toString()
+                                error = result.error.asString()
                             )
                         }
                     }
@@ -167,7 +167,7 @@ class UrusKategoriViewModel(
             if (result is Resource.Success) {
                 muatKategori(tId)
             } else if (result is Resource.Error) {
-                uiState.update { it.copy(error = result.error.toString()) }
+                uiState.update { it.copy(error = result.error.asString()) }
             }
         }
     }
@@ -188,7 +188,7 @@ class UrusKategoriViewModel(
                         uiState.update {
                             it.copy(
                                 isLoading = false,
-                                error = tambahResult.error.toString()
+                                error = tambahResult.error.asString()
                             )
                         }
                     }
@@ -203,7 +203,7 @@ class UrusKategoriViewModel(
             if (result is Resource.Success) {
                 muatKategori(kategori.tahunId)
             } else if (result is Resource.Error) {
-                uiState.update { it.copy(error = result.error.toString()) }
+                uiState.update { it.copy(error = result.error.asString()) }
             }
         }
     }
