@@ -64,7 +64,7 @@ fun UrusKategoriScreen(
         },
         contentColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
-        if (!uiState.isLoading && !uiState.kategoriList.isEmpty()) {
+        if (uiState.isLoading && uiState.kategoriList.isEmpty()) {
             Box(
                 modifier = Modifier
                     .padding(innerPadding)

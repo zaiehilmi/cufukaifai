@@ -7,8 +7,10 @@ import io.zaie.cufukaifai.core.domain.model.TahunTaksiran
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
@@ -83,9 +85,12 @@ class UrusKategoriViewModel(
         muatKategori(tahunId)
     }
 
+    private var muatKategoriJob: Job? = null
+
     fun muatKategori(tahunId: String) {
+        muatKategoriJob?.cancel()
         uiState.update { it.copy(isLoading = true) }
-        viewModelScope.launch {
+        muatKategoriJob = viewModelScope.launch {
             repository.dapatkanMengikutTahun(tahunId).collect { result ->
                 when (result) {
                     is Resource.Success -> {
@@ -176,11 +181,14 @@ class UrusKategoriViewModel(
         val keTahunId = uiState.value.selectedTahunId ?: return
         uiState.update { it.copy(isLoading = true) }
         viewModelScope.launch {
-            repository.dapatkanMengikutTahun(dariTahunId).collect { result ->
-                if (result is Resource.Success) {
-                    val senaraiBaru = result.data.map { kat ->
-                        kat.copy(id = "", tahunId = keTahunId, createdAt = Clock.System.now())
-                    }
+            val result = repository.dapatkanMengikutTahun(dariTahunId)
+                .first { it !is Resource.Loading }
+
+            if (result is Resource.Success) {
+                val senaraiBaru = result.data.map { kat ->
+                    kat.copy(id = "", tahunId = keTahunId, createdAt = Clock.System.now())
+                }
+                if (senaraiBaru.isNotEmpty()) {
                     val tambahResult = repository.tambahBanyak(senaraiBaru)
                     if (tambahResult is Resource.Success) {
                         muatKategori(keTahunId)
@@ -192,6 +200,15 @@ class UrusKategoriViewModel(
                             )
                         }
                     }
+                } else {
+                    uiState.update { it.copy(isLoading = false) }
+                }
+            } else if (result is Resource.Error) {
+                uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        error = result.error.asString()
+                    )
                 }
             }
         }
