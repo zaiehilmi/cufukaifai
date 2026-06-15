@@ -201,12 +201,15 @@ fun UrusKategoriScreen(
     }
 
     if (showTambahSheet) {
+        val kodSediaAda = uiState.sejarahKategori.keys.toList().sorted()
+
         TambahKategoriSheet(
             onDismiss = {
                 showTambahSheet = false
                 editingKategori = null
             },
             kategoriToEdit = editingKategori,
+            kodSediaAda = kodSediaAda,
             onSimpan = { nama, kod, had, deskripsi, contohItem ->
                 if (editingKategori == null) {
                     viewModel.tambahKategori(nama, kod, had, deskripsi, contohItem)

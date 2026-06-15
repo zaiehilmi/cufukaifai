@@ -1,7 +1,9 @@
 package io.zaie.cufukaifai.feature.tetapan.admin.components
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -14,14 +16,15 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-
 import io.zaie.cufukaifai.core.domain.model.KategoriPelepasan
+import io.zaie.cufukaifai.ui.icons.FeatherPlus
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun TambahKategoriSheet(
     onDismiss: () -> Unit,
     kategoriToEdit: KategoriPelepasan? = null,
+    kodSediaAda: List<String> = emptyList(),
     onSimpan: (nama: String, kod: String, had: Double, deskripsi: String, contohItem: List<String>) -> Unit
 ) {
     var formNama by rememberSaveable { mutableStateOf(kategoriToEdit?.nama ?: "") }
@@ -36,6 +39,14 @@ fun TambahKategoriSheet(
         mutableStateOf(kategoriToEdit?.contohItem?.joinToString(", ") ?: "")
     }
 
+    var isCustomKod by rememberSaveable {
+        mutableStateOf(
+            kategoriToEdit != null && (kodSediaAda.isEmpty() || !kodSediaAda.contains(
+                kategoriToEdit.kod
+            ))
+        )
+    }
+
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     ModalBottomSheet(
@@ -47,7 +58,8 @@ fun TambahKategoriSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp)
-                .padding(bottom = 32.dp),
+                .padding(bottom = 32.dp)
+                .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(
@@ -55,6 +67,69 @@ fun TambahKategoriSheet(
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
+
+            if (kodSediaAda.isNotEmpty()) {
+                Text(
+                    text = "Guna Kod Sedia Ada",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    kodSediaAda.forEach { kod ->
+                        FilterChip(
+                            selected = !isCustomKod && formKod == kod,
+                            onClick = {
+                                isCustomKod = false
+                                formKod = kod
+                            },
+                            label = {
+                                Text(
+                                    kod.lowercase()
+                                        .replace("_", " ")
+                                        .replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
+                                )
+                            },
+                            shape = MaterialTheme.shapes.medium
+                        )
+                    }
+
+                    FilterChip(
+                        selected = isCustomKod,
+                        onClick = {
+                            isCustomKod = true
+                        },
+                        label = { Text("Kod Baru") },
+                        leadingIcon = {
+                            Icon(
+                                FeatherPlus,
+                                null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        },
+                        shape = MaterialTheme.shapes.medium
+                    )
+                }
+            }
+
+            if (isCustomKod || kodSediaAda.isEmpty()) {
+                OutlinedTextField(
+                    value = formKod,
+                    onValueChange = { formKod = it.uppercase() },
+                    label = { Text("Kod Kategori *") },
+                    placeholder = { Text("Contoh: GAYA_HIDUP") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Characters,
+                        imeAction = ImeAction.Next,
+                    ),
+                    shape = MaterialTheme.shapes.medium,
+                )
+            }
 
             OutlinedTextField(
                 value = formNama,
@@ -64,20 +139,6 @@ fun TambahKategoriSheet(
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.Words,
-                    imeAction = ImeAction.Next,
-                ),
-                shape = MaterialTheme.shapes.medium,
-            )
-
-            OutlinedTextField(
-                value = formKod,
-                onValueChange = { formKod = it.uppercase() },
-                label = { Text("Kod *") },
-                placeholder = { Text("Contoh: CUSTOM_EDU") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.Characters,
                     imeAction = ImeAction.Next,
                 ),
                 shape = MaterialTheme.shapes.medium,

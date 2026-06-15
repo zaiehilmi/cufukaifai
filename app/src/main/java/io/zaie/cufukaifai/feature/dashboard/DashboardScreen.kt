@@ -16,10 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.zaie.cufukaifai.feature.dashboard.components.DashboardTopBar
-import io.zaie.cufukaifai.feature.dashboard.components.DeadlineBanner
-import io.zaie.cufukaifai.feature.dashboard.components.KesimpulanPelepasanCard
-import io.zaie.cufukaifai.feature.dashboard.components.PelepasanGroupSection
+import io.zaie.cufukaifai.feature.dashboard.components.*
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(
@@ -34,6 +31,10 @@ fun DashboardScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+
+    // Logik diletakkan di luar untuk kod yang lebih "flat" dalam LazyColumn
+    val tunjukPaparanKosong = !uiState.isLoading &&
+            (uiState.reliefGroups.isEmpty() || uiState.reliefGroups.all { it.items.isEmpty() })
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -107,18 +108,22 @@ fun DashboardScreen(
             }
 
             // ── Relief groups (expandable) ──
-            items(
-                items = uiState.reliefGroups,
-                key = { it.nama },
-            ) { group ->
-                PelepasanGroupSection(
-                    group = group,
-                    onToggle = { viewModel.toggleGroup(group.nama) },
-                    onTapItem = { item ->
-                        Log.i("DashboardScreen", "Pilih ${item.id}")
-                        onTapKategori(item.id)
-                    },
-                )
+            if (tunjukPaparanKosong) {
+                item { PaparanPelepasanKosong() }
+            } else {
+                items(
+                    items = uiState.reliefGroups,
+                    key = { it.nama },
+                ) { group ->
+                    PelepasanGroupSection(
+                        group = group,
+                        onToggle = { viewModel.toggleGroup(group.nama) },
+                        onTapItem = { item ->
+                            Log.i("DashboardScreen", "Pilih ${item.id}")
+                            onTapKategori(item.id)
+                        },
+                    )
+                }
             }
         }
     }

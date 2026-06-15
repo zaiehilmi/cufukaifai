@@ -25,6 +25,11 @@ data class ReliefItem(
     val deskripsi: String = "",
     val contohItem: List<String> = emptyList(),
 ) {
+    val kodFormat: String
+        get() = kod.lowercase()
+            .replace("_", " ")
+            .replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
+
     val baki: Double get() = (hadMaksimum - jumlahDiguna).coerceAtLeast(0.0)
     val peratusan: Float
         get() = if (hadMaksimum > 0) (jumlahDiguna / hadMaksimum).toFloat().coerceIn(0f, 1f) else 0f
@@ -127,12 +132,17 @@ class DashboardViewModel(
                             )
                         }
 
-                        // Contoh grouping ringkas (anda boleh sesuaikan mengikut keperluan)
-                        val groups = listOf(
-                            ReliefGroup(
-                                nama = "Pelepasan Aktif",
-                                items = items.filter { it.hadMaksimum > 0 }),
-                        )
+                        val groups = items
+                            .filter { it.hadMaksimum > 0 }
+                            .groupBy { it.kod }
+                            .map { (kod, groupItems) ->
+                                ReliefGroup(
+                                    nama = groupItems.first().kodFormat,
+                                    items = groupItems,
+                                    isExpanded = true
+                                )
+                            }
+                            .sortedBy { it.nama }
 
                         val jumlahDiguna = items.sumOf { it.jumlahDiguna }
                         val hadMaksimum = items.sumOf { it.hadMaksimum }

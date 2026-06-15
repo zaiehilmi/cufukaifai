@@ -62,6 +62,9 @@ visual yang unik dan interaksi yang lebih hidup.
    pengendalian ralat yang seragam.
 4. **Navigation:** Menggunakan **Navigation3**. Pastikan setiap route didefinisikan dalam
    `AppRoute`.
+5. **Flat Code & Minimal Nesting:** Utamakan penulisan kod yang "flat" dan kurangkan penggunaan "
+   nested blocks" yang dalam. Gunakan "guard clauses" atau pecahkan komponen besar kepada bahagian
+   kecil yang lebih fokus untuk meningkatkan kebolehbacaan.
 
 ## 🤖 Arahan untuk AI
 
