@@ -1,0 +1,71 @@
+# Cufukaifai - Panduan Ejen AI
+
+Dokumen ini menyediakan konteks teknikal dan hala tuju reka bentuk untuk ejen AI yang bekerja dalam
+projek Cufukaifai.
+
+## 🚀 Ringkasan Projek
+
+Cufukaifai adalah aplikasi pengurusan cukai (Tax Management) yang membolehkan pengguna menguruskan *
+*Tahun Taksiran**, **Kategori Pelepasan**, resit, dan slip gaji bagi memudahkan urusan pengiraan
+cukai pendapatan (khususnya konteks Malaysia).
+
+## 🛠️ Timbunan Teknologi (Tech Stack)
+
+- **Bahasa:** Kotlin (100%)
+- **UI Framework:** Jetpack Compose dengan **Navigation3**.
+- **Reka Bentuk:** **Material 3 Expressive**.
+- **Backend-as-a-Service:** Supabase (Postgrest, Storage, Functions).
+- **Dependency Injection:** Koin (Koin Annotations & Compose).
+- **Asynchronous:** Kotlin Coroutines & Flow.
+- **Arkitek:** Multi-module (`:app` & `:core`) dengan pendekatan MVVM/Clean Architecture.
+
+## 🎨 Hala Tuju Reka Bentuk: Material 3 Expressive
+
+Projek ini secara khusus menggunakan prinsip **Material 3 Expressive** untuk memberikan identiti
+visual yang unik dan interaksi yang lebih hidup.
+
+### Prinsip Utama:
+
+1. **Shapes yang Dramatik:**
+    - Guna `CufukaifaiShapes` yang mempunyai variasi `corner size` yang ketara (cth: `extraLarge`
+      untuk FAB dan Card utama).
+    - Elakkan bentuk yang terlalu kaku atau flat kecuali untuk elemen kecil seperti Chips.
+2. **Typography Berkarakter:**
+    - Menggunakan font yang bold dan mempunyai personaliti (disetup dalam `Type.kt`).
+    - Gunakan `MaterialTheme.typography` secara konsisten.
+3. **Motion Scheme Expressive:**
+    - Tema dihubungkan dengan `MotionScheme.expressive()`.
+    - Gunakan komponen yang menyokong gerakan dinamik seperti `LinearWavyProgressIndicator`.
+4. **Komponen Khas:**
+    - `AppLinearWavyProgressIndicator`: Gunakan ini untuk semua status loading di bahagian atas
+      skrin atau dalam card untuk kesan 'wavy'.
+    - `AppTopBar`: Komponen top bar seragam.
+    - `LoadingIndicator`: Gunakan M3.5 `LoadingIndicator` untuk keadaan *full-screen*.
+
+## 📂 Struktur Projek
+
+- **`:app`**: Mengandungi UI logic, Screen, ViewModel, dan Navigation.
+    - `feature/`: Folder mengikut modul fungsi (cth: `dashboard`, `tetapan`).
+    - `ui/theme/`: Definisi warna, bentuk, dan tipografi Expressive.
+- **`:core`**: Logik perniagaan dan data.
+    - `data/remote/`: Implementasi Supabase Client dan Repository.
+    - `domain/model/`: Data model dan Business rules.
+
+## 📝 Garis Panduan Coding
+
+1. **State Management:** Gunakan `StateFlow` dalam ViewModel dan `collectAsStateWithLifecycle()`
+   dalam Composable.
+2. **Naming Convention:** Gunakan Bahasa Melayu untuk terma perniagaan (cth: `TahunTaksiran`,
+   `KategoriPelepasan`) tetapi kekalkan Bahasa Inggeris untuk terma teknikal (cth: `repository`,
+   `viewModel`).
+3. **Supabase:** Gunakan `SupabaseClientManager.safeCall` untuk semua panggilan API bagi memastikan
+   pengendalian ralat yang seragam.
+4. **Navigation:** Menggunakan **Navigation3**. Pastikan setiap route didefinisikan dalam
+   `AppRoute`.
+
+## 🤖 Arahan untuk AI
+
+- Pastikan setiap skrin baru yang dibina mematuhi tema **Expressive**.
+- Gunakan `ExtendedFloatingActionButton` berbanding FAB biasa jika ada ruang.
+- Gunakan `Wavy` progress indicator untuk menunjukkan aktiviti rangkaian.
+- Sentiasa rujuk `:core` untuk model data sebelum membuat perubahan UI.
