@@ -21,9 +21,11 @@ fun ResitUntukPelepasanItem(
     amaun: Double,
     nota: String? = null,
     adaGambar: Boolean = false,
+    onPress: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Card(
+        onClick = onPress,
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(

@@ -94,6 +94,10 @@ fun BottomNavHost(
                         showNavBar = false
                         onNavigate(SenaraiSlip)
                     },
+                    onNavigateToSenaraiResit = {
+                        showNavBar = false
+                        onNavigate(SenaraiResit)
+                    },
                     onNavigateToTetapan = {
                         showNavBar = false
                         onNavigate(Tetapan)

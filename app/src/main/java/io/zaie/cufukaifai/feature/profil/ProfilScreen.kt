@@ -16,6 +16,7 @@ import io.zaie.cufukaifai.ui.components.AppMenuCard
 import io.zaie.cufukaifai.ui.components.AppMenuItem
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FeatherFeather
+import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptFilled
 import io.zaie.cufukaifai.ui.icons.HeroiconsCog
 import io.zaie.cufukaifai.ui.icons.HeroiconsUserOutlined
 
@@ -24,6 +25,7 @@ import io.zaie.cufukaifai.ui.icons.HeroiconsUserOutlined
 fun ProfilScreen(
     onNavigateToEditProfil: () -> Unit,
     onNavigateToSenaraiSlip: () -> Unit,
+    onNavigateToSenaraiResit: () -> Unit,
     onNavigateToTetapan: () -> Unit,
 ) {
     // TODO: ambil dari ViewModel / DataStore kemudian
@@ -61,7 +63,7 @@ fun ProfilScreen(
                     icon = HeroiconsUserOutlined,
                     title = "Maklumat Peribadi",
                     subtitle = "Status, tanggungan, OKU",
-                    onClick = onNavigateToEditProfil,
+                    onPress = onNavigateToEditProfil,
                     showDivider = false,
                 )
             }
@@ -73,7 +75,13 @@ fun ProfilScreen(
                     icon = FeatherFeather,
                     title = "Slip Gaji",
                     subtitle = "Urus slip gaji mengikut tahun",
-                    onClick = onNavigateToSenaraiSlip,
+                    onPress = onNavigateToSenaraiSlip,
+                )
+                AppMenuItem(
+                    icon = FluentuiSystemIconsReceiptFilled,
+                    title = "Arkib Resit",
+                    subtitle = "Senarai semua resit yang dimuat naik",
+                    onPress = onNavigateToSenaraiResit,
                     showDivider = false,
                 )
             }
@@ -85,7 +93,7 @@ fun ProfilScreen(
                     icon = HeroiconsCog,
                     title = "Tetapan",
                     subtitle = "Supabase, eksport rekod, admin",
-                    onClick = onNavigateToTetapan,
+                    onPress = onNavigateToTetapan,
                     showDivider = false,
                 )
             }

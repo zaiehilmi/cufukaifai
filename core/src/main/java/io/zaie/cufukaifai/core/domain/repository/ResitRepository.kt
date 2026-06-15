@@ -5,6 +5,7 @@ import io.zaie.cufukaifai.core.domain.model.utils.FlowResource
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 
 interface ResitRepository {
+    fun dapatkanSemua(): FlowResource<List<Resit>>
     fun dapatkanSemua(kategoriId: String): FlowResource<List<Resit>>
     fun dapatkan(id: String): FlowResource<Resit?>
     suspend fun tambah(resit: Resit): Resource<Unit>

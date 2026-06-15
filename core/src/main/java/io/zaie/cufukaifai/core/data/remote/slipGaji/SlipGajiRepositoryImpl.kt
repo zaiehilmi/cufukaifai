@@ -35,6 +35,22 @@ class SlipGajiRepositoryImpl(
         refreshTrigger.emit(Unit)
     }
 
+    override fun dapatkanSemua(): FlowResource<List<SlipGaji>> =
+        refreshTrigger.flatMapLatest {
+            flow {
+                emit(Resource.Loading())
+                val result = dbManager.safeCall { client ->
+                    client
+                        .from(TABLE)
+                        .select()
+                        .decodeList<SlipGajiDto>()
+                        .map { it.toDomain() }
+                }
+
+                emit(result)
+            }
+        }
+
     override fun dapatkanSemua(pekerjaanId: String): FlowResource<List<SlipGaji>> =
         refreshTrigger.flatMapLatest {
             flow {

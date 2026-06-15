@@ -48,6 +48,22 @@ data object KemaskiniProfil : CufukaifaiNavKey
 data object SenaraiSlip : CufukaifaiNavKey
 
 @Serializable
+data class ButiranSlip(val slipId: String) : CufukaifaiNavKey
+
+@Serializable
+data object SenaraiResit : CufukaifaiNavKey
+
+@Serializable
+data class ButiranResit(val resitId: String) : CufukaifaiNavKey
+
+@Serializable
+data class DokumenPreview(
+    val url: String,
+    val title: String,
+    val mimeType: String? = null
+) : CufukaifaiNavKey
+
+@Serializable
 data object Pelepasan : CufukaifaiNavKey
 
 @Serializable

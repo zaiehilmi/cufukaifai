@@ -7,16 +7,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.zaie.cufukaifai.feature.profil.SlipGajiDisplay
+import io.zaie.cufukaifai.feature.profil.senaraiSlip.SlipGajiDisplay
 import io.zaie.cufukaifai.ui.icons.FeatherFeather
 import io.zaie.cufukaifai.util.formatRM
 
 @Composable
 fun SlipGajiCard(
     slip: SlipGajiDisplay,
+    onPress: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Card(
+        onClick = onPress,
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(

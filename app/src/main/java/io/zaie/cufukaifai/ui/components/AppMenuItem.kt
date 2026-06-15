@@ -20,7 +20,7 @@ fun AppMenuItem(
     icon: ImageVector,
     title: String,
     subtitle: String,
-    onClick: () -> Unit,
+    onPress: () -> Unit,
     showDivider: Boolean = true,
 ) {
     Column {
@@ -28,7 +28,7 @@ fun AppMenuItem(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(MaterialTheme.shapes.extraLarge)
-                .clickable(onClick = onClick)
+                .clickable(onClick = onPress)
                 .padding(horizontal = 16.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),

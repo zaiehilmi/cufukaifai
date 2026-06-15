@@ -17,7 +17,9 @@ cukai pendapatan (khususnya konteks Malaysia).
 - **Backend-as-a-Service:** Supabase (Postgrest, Storage, Functions).
 - **Dependency Injection:** Koin (Koin Annotations & Compose).
 - **Asynchronous:** Kotlin Coroutines & Flow.
-- **Arkitek:** Multi-module (`:app` & `:core`) dengan pendekatan MVVM/Clean Architecture.
+- **Arkitek:** Multi-module (`:app` & `:core`) dengan pendekatan **Feature-based MVVM** (setiap
+  skrin mempunyai folder sendiri yang mengandungi Screen, ViewModel, dan sub-folder components jika
+  perlu).
 
 ## 🎨 Hala Tuju Reka Bentuk: Material 3 Expressive
 
@@ -58,16 +60,21 @@ visual yang unik dan interaksi yang lebih hidup.
 2. **Naming Convention:** Gunakan Bahasa Melayu untuk terma perniagaan (cth: `TahunTaksiran`,
    `KategoriPelepasan`) tetapi kekalkan Bahasa Inggeris untuk terma teknikal (cth: `repository`,
    `viewModel`).
-3. **Supabase:** Gunakan `SupabaseClientManager.safeCall` untuk semua panggilan API bagi memastikan
+3. **Event Callbacks:** Gunakan `onPress` berbanding `onClick` untuk semua parameter callback klik
+   dalam Composable (cth: `onPress: () -> Unit`).
+4. **Supabase:** Gunakan `SupabaseClientManager.safeCall` untuk semua panggilan API bagi memastikan
    pengendalian ralat yang seragam.
-4. **Navigation:** Menggunakan **Navigation3**. Pastikan setiap route didefinisikan dalam
+5. **Navigation:** Menggunakan **Navigation3**. Pastikan setiap route didefinisikan dalam
    `AppRoute`.
-5. **Flat Code & Minimal Nesting:** Utamakan penulisan kod yang "flat" dan kurangkan penggunaan "
+6. **Flat Code & Minimal Nesting:** Utamakan penulisan kod yang "flat" dan kurangkan penggunaan "
    nested blocks" yang dalam. Gunakan "guard clauses" atau pecahkan komponen besar kepada bahagian
    kecil yang lebih fokus untuk meningkatkan kebolehbacaan.
 
 ## 🤖 Arahan untuk AI
 
+- Gunakan struktur **Feature-based MVVM**. Setiap skrin baru mestilah berada dalam foldernya
+  sendiri (cth: `feature/profil/senaraiSlip/`) yang mengandungi `SenaraiSlipScreen.kt` dan
+  `SenaraiSlipViewModel.kt`.
 - Pastikan setiap skrin baru yang dibina mematuhi tema **Expressive**.
 - Gunakan `ExtendedFloatingActionButton` berbanding FAB biasa jika ada ruang.
 - Gunakan `Wavy` progress indicator untuk menunjukkan aktiviti rangkaian.

@@ -5,6 +5,7 @@ import io.zaie.cufukaifai.core.domain.model.utils.FlowResource
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 
 interface SlipGajiRepository {
+    fun dapatkanSemua(): FlowResource<List<SlipGaji>>
     fun dapatkanSemua(pekerjaanId: String): FlowResource<List<SlipGaji>>
     fun dapatkan(id: String): FlowResource<SlipGaji?>
     suspend fun tambah(slipGaji: SlipGaji): Resource<Unit>

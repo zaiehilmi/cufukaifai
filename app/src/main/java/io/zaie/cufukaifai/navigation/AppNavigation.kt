@@ -17,7 +17,11 @@ import io.zaie.cufukaifai.feature.muatnaikSlip.MuatnaikSlipViewModel
 import io.zaie.cufukaifai.feature.pelepasan.butiran.ButiranPelepasanScreen
 import io.zaie.cufukaifai.feature.pelepasan.tambahResit.TambahResitScreen
 import io.zaie.cufukaifai.feature.profil.KemaskiniProfilScreen
-import io.zaie.cufukaifai.feature.profil.SenaraiSlipScreen
+import io.zaie.cufukaifai.feature.profil.butiranResit.ButiranResitScreen
+import io.zaie.cufukaifai.feature.profil.butiranSlip.ButiranSlipScreen
+import io.zaie.cufukaifai.feature.profil.preview.DokumenPreviewScreen
+import io.zaie.cufukaifai.feature.profil.senaraiResit.SenaraiResitScreen
+import io.zaie.cufukaifai.feature.profil.senaraiSlip.SenaraiSlipScreen
 import io.zaie.cufukaifai.feature.startup.SplashScreen
 import io.zaie.cufukaifai.feature.suaikenal.SuaiKenalScreen
 import io.zaie.cufukaifai.feature.tetapan.EksportScreen
@@ -155,6 +159,7 @@ fun CufukaifaiNavHost() {
                     kategoriId = key.kategoriId,
                     onBack = { backStack.removeLastOrNull() },
                     onTambahResit = { kategoriId -> backStack.add(TambahResit(kategoriId)) },
+                    onNavigateToButiranResit = { resitId -> backStack.add(ButiranResit(resitId)) },
                 )
             }
 
@@ -177,6 +182,48 @@ fun CufukaifaiNavHost() {
                     onTambahSlip = {
                         backStack.add(MuatnaikSlip(fromOnboarding = false))
                     },
+                    onNavigateToButiran = { id ->
+                        backStack.add(ButiranSlip(id))
+                    }
+                )
+            }
+
+            entry<ButiranSlip> { key ->
+                ButiranSlipScreen(
+                    slipId = key.slipId,
+                    onBack = { backStack.removeLastOrNull() },
+                    onEdit = { /* TODO */ },
+                    onPreview = { url, title ->
+                        backStack.add(DokumenPreview(url, title))
+                    }
+                )
+            }
+
+            entry<SenaraiResit> {
+                SenaraiResitScreen(
+                    onBack = { backStack.removeLastOrNull() },
+                    onNavigateToButiran = { id ->
+                        backStack.add(ButiranResit(id))
+                    }
+                )
+            }
+
+            entry<ButiranResit> { key ->
+                ButiranResitScreen(
+                    resitId = key.resitId,
+                    onBack = { backStack.removeLastOrNull() },
+                    onEdit = { /* TODO */ },
+                    onPreview = { url, title ->
+                        backStack.add(DokumenPreview(url, title))
+                    }
+                )
+            }
+
+            entry<DokumenPreview> { key ->
+                DokumenPreviewScreen(
+                    url = key.url,
+                    title = key.title,
+                    onBack = { backStack.removeLastOrNull() }
                 )
             }
 

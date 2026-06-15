@@ -32,6 +32,21 @@ class ResitRepositoryImpl(
         refreshTrigger.emit(Unit)
     }
 
+    override fun dapatkanSemua(): FlowResource<List<Resit>> =
+        refreshTrigger.flatMapLatest {
+            flow {
+                emit(Resource.Loading())
+                val result = dbManager.safeCall { client ->
+                    client
+                        .from(TABLE)
+                        .select()
+                        .decodeList<ResitDto>()
+                        .map { it.toDomain() }
+                }
+                emit(result)
+            }
+        }
+
     override fun dapatkanSemua(kategoriId: String): FlowResource<List<Resit>> =
         refreshTrigger.flatMapLatest {
             flow {

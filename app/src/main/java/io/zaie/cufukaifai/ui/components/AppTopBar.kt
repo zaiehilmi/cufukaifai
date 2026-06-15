@@ -3,6 +3,7 @@ package io.zaie.cufukaifai.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,6 +38,7 @@ fun AppTopBar(
     titleText: String? = null,
     onPressNavIcon: (() -> Unit)? = null,
     titleComponent: @Composable (() -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {},
     scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
     val scrollFraction = scrollBehavior?.state?.overlappedFraction ?: 0f
@@ -87,6 +89,7 @@ fun AppTopBar(
                 }
             }
         },
+        actions = actions,
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = Color.Transparent,
             scrolledContainerColor = Color.Transparent,

@@ -32,6 +32,7 @@ fun ButiranPelepasanScreen(
     kategoriId: String,
     onBack: () -> Unit,
     onTambahResit: (String) -> Unit,
+    onNavigateToButiranResit: (String) -> Unit,
     viewModel: ButiranPelepasanViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -196,6 +197,7 @@ fun ButiranPelepasanScreen(
                     amaun = resit.amaun,
                     nota = resit.nota,
                     adaGambar = !resit.gambarUrl.isNullOrBlank(),
+                    onPress = { onNavigateToButiranResit(resit.id) },
                     modifier = Modifier.padding(horizontal = 20.dp),
                 )
                 Spacer(modifier = Modifier.height(8.dp))

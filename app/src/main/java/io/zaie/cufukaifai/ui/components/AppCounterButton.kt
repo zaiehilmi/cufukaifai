@@ -16,13 +16,13 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun AppCounterButton(
     label: String,
-    onClick: () -> Unit,
+    onPress: () -> Unit,
 ) {
     Box(
         modifier = Modifier
             .size(32.dp)
             .clip(RoundedCornerShape(8.dp))
-            .clickable(onClick = onClick),
+            .clickable(onClick = onPress),
         contentAlignment = Alignment.Center,
     ) {
         Text(
