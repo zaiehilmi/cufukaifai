@@ -51,7 +51,7 @@ fun TetapanScreen(
                     icon = HeroiconsCloud,
                     title = "Supabase",
                     subtitle = "Urus sambungan database kamu",
-                    onClick = onNavigateToSupabase,
+                    onPress = onNavigateToSupabase,
                     showDivider = false,
                 )
             }
@@ -66,7 +66,7 @@ fun TetapanScreen(
                     icon = HeroiconsArrowDownTray,
                     title = "Eksport Rekod",
                     subtitle = "Muat turun rekod pelepasan ikut tahun",
-                    onClick = onNavigateToEksport,
+                    onPress = onNavigateToEksport,
                     showDivider = false,
                 )
             }
@@ -81,7 +81,7 @@ fun TetapanScreen(
                     icon = FluentuiSystemIconsPersonShield,
                     title = "Panel Admin",
                     subtitle = "Urus tahun taksiran dan kategori pelepasan",
-                    onClick = onNavigateToAdmin,
+                    onPress = onNavigateToAdmin,
                     showDivider = false,
                 )
             }

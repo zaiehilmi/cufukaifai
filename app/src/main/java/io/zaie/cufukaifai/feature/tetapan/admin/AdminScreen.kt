@@ -55,14 +55,14 @@ fun AdminScreen(
                     icon = HeroiconsCalendar,
                     title = "Tahun Taksiran",
                     subtitle = "Tambah, finalize atau archive tahun taksiran",
-                    onClick = onNavigateToUrusTahun,
+                    onPress = onNavigateToUrusTahun,
                     showDivider = true,
                 )
                 AppMenuItem(
                     icon = HeroiconsPuzzlePieceOutlined,
                     title = "Kategori Pelepasan",
                     subtitle = "Tambah, edit dan susun kategori",
-                    onClick = onNavigateToUrusKategori,
+                    onPress = onNavigateToUrusKategori,
                     showDivider = false,
                 )
             }

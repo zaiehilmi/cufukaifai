@@ -5,16 +5,18 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
+import io.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
+import io.zaie.cufukaifai.core.domain.repository.ResitRepository
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.model.TahunTaksiranModel
 import io.zaie.cufukaifai.util.keStringTarikh
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
 
-// ── Models (sementara kat sini, migrate ke core:model kemudian) ──
 
 data class ReliefItem(
     val id: String,
@@ -63,7 +65,8 @@ data class DashboardUiState(
 @KoinViewModel
 class DashboardViewModel(
     private val tahunTaksiranRepo: TahunTaksiranRepository,
-    private val kategoriRepo: io.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
+    private val kategoriRepo: KategoriPelepasanRepository,
+    private val resitRepo: ResitRepository
 ) : ViewModel() {
 
     val uiState: StateFlow<DashboardUiState>
@@ -115,18 +118,27 @@ class DashboardViewModel(
 
     private fun muatDataPelepasan(tahunId: String) {
         viewModelScope.launch {
-            kategoriRepo.dapatkanMengikutTahun(tahunId).collect { resource ->
-                when (resource) {
-                    is Resource.Success -> {
-                        // Grouping data mengikut logik UI (contoh: Hardcoded groups untuk sekarang)
-                        // TODO: Di masa depan, field 'kumpulan' patut ada dalam DB
-                        val items = resource.data.map { domain ->
+            combine(
+                kategoriRepo.dapatkanMengikutTahun(tahunId),
+                resitRepo.dapatkanSemua()
+            ) { kategoriResource, resitResource ->
+                Pair(kategoriResource, resitResource)
+            }.collect { (kategoriResource, resitResource) ->
+                when {
+                    kategoriResource is Resource.Success && resitResource is Resource.Success -> {
+                        val senaraiResit = resitResource.data
+
+                        val items = kategoriResource.data.map { domain ->
+                            val jumlahResit = senaraiResit
+                                .filter { it.kategoriId == domain.id }
+                                .sumOf { it.amaun }
+
                             ReliefItem(
                                 id = domain.id,
                                 kod = domain.kod,
                                 nama = domain.nama,
                                 hadMaksimum = domain.hadMaksimum,
-                                jumlahDiguna = 0.0, // TODO: Link dengan ResitRepository untuk dapatkan jumlah
+                                jumlahDiguna = jumlahResit,
                                 deskripsi = domain.deskripsiRingkas ?: "",
                                 contohItem = domain.contohItem ?: emptyList()
                             )
@@ -158,12 +170,19 @@ class DashboardViewModel(
                         }
                     }
 
-                    is Resource.Error -> {
-                        Log.e("DashboardVM", "Gagal fetch kategori: ${resource.error}")
+                    kategoriResource is Resource.Error -> {
+                        Log.e("DashboardVM", "Gagal fetch kategori: ${kategoriResource.error}")
                         setLoading(false)
                     }
 
-                    is Resource.Loading -> {}
+                    resitResource is Resource.Error -> {
+                        Log.e("DashboardVM", "Gagal fetch resit: ${resitResource.error}")
+                        setLoading(false)
+                    }
+
+                    kategoriResource is Resource.Loading || resitResource is Resource.Loading -> {
+                        // Do nothing, let it be in loading state if it's the first time
+                    }
                 }
             }
         }
