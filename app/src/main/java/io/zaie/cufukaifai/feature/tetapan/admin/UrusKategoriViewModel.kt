@@ -152,6 +152,7 @@ class UrusKategoriViewModel(
         kod: String,
         had: Double,
         deskripsi: String,
+        contohItem: List<String> = emptyList(),
         tahunId: String? = null
     ) {
         val tId = tahunId ?: uiState.value.selectedTahunId ?: return
@@ -166,6 +167,7 @@ class UrusKategoriViewModel(
                 isCustom = true,
                 susunan = uiState.value.kategoriList.size + 1,
                 deskripsiRingkas = deskripsi,
+                contohItem = contohItem,
                 createdAt = Clock.System.now()
             )
             val result = repository.tambah(kategori)

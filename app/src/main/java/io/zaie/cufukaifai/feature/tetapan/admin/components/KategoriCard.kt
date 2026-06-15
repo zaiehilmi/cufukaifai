@@ -1,7 +1,6 @@
 package io.zaie.cufukaifai.feature.tetapan.admin.components
 
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -12,7 +11,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -27,6 +25,7 @@ fun KategoriCard(
     sejarahTahun: List<String> = emptyList(),
     onToggleAktif: () -> Unit,
     onDelete: () -> Unit,
+    onEdit: () -> Unit,
 ) {
     var showMenu by rememberSaveable { mutableStateOf(false) }
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
@@ -78,20 +77,6 @@ fun KategoriCard(
                         else
                             MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
                     )
-                    if (kategori.isCustom) {
-                        Box(
-                            modifier = Modifier
-                                .clip(MaterialTheme.shapes.extraLarge)
-                                .background(MaterialTheme.colorScheme.tertiaryContainer)
-                                .padding(horizontal = 6.dp, vertical = 2.dp),
-                        ) {
-                            Text(
-                                text = "Khas",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onTertiaryContainer,
-                            )
-                        }
-                    }
                     if (!kategori.aktif) {
                         Icon(
                             imageVector = HeroiconsEyeSlash,
@@ -129,37 +114,42 @@ fun KategoriCard(
                 modifier = Modifier.size(width = 48.dp, height = 28.dp),
             )
 
-            if (kategori.isCustom) {
-                Box {
-                    IconButton(
-                        onClick = { showMenu = true },
-                        modifier = Modifier.size(32.dp),
-                    ) {
-                        Icon(
-                            imageVector = HeroiconsEllipsisVertical,
-                            contentDescription = "Pilihan",
-                            modifier = Modifier.size(18.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                        )
-                    }
-                    DropdownMenu(
-                        expanded = showMenu,
-                        onDismissRequest = { showMenu = false },
-                        shape = MaterialTheme.shapes.extraLarge,
-                    ) {
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    "Padam",
-                                    color = MaterialTheme.colorScheme.error,
-                                )
-                            },
-                            onClick = {
-                                showMenu = false
-                                showDeleteDialog = true
-                            },
-                        )
-                    }
+            Box {
+                IconButton(
+                    onClick = { showMenu = true },
+                    modifier = Modifier.size(32.dp),
+                ) {
+                    Icon(
+                        imageVector = HeroiconsEllipsisVertical,
+                        contentDescription = "Pilihan",
+                        modifier = Modifier.size(18.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                    )
+                }
+                DropdownMenu(
+                    expanded = showMenu,
+                    onDismissRequest = { showMenu = false },
+                    shape = MaterialTheme.shapes.extraLarge,
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("Kemaskini") },
+                        onClick = {
+                            showMenu = false
+                            onEdit()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                "Padam",
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        },
+                        onClick = {
+                            showMenu = false
+                            showDeleteDialog = true
+                        },
+                    )
                 }
             }
         }

@@ -112,7 +112,7 @@ fun PelepasanTopBar(
                     onExpandedChange = { searchActive = it },
                     placeholder = {
                         Text(
-                            "Cari kategori pelepasan...",
+                            "Cari nama atau kod pelepasan...",
                             color = MaterialTheme.colorScheme.onSecondaryContainer
                         )
                     },

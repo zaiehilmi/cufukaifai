@@ -15,16 +15,26 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 
+import io.zaie.cufukaifai.core.domain.model.KategoriPelepasan
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TambahKategoriSheet(
     onDismiss: () -> Unit,
-    onTambah: (nama: String, kod: String, had: Double, deskripsi: String) -> Unit
+    kategoriToEdit: KategoriPelepasan? = null,
+    onSimpan: (nama: String, kod: String, had: Double, deskripsi: String, contohItem: List<String>) -> Unit
 ) {
-    var formNama by rememberSaveable { mutableStateOf("") }
-    var formKod by rememberSaveable { mutableStateOf("") }
-    var formHad by rememberSaveable { mutableStateOf("") }
-    var formDeskripsi by rememberSaveable { mutableStateOf("") }
+    var formNama by rememberSaveable { mutableStateOf(kategoriToEdit?.nama ?: "") }
+    var formKod by rememberSaveable { mutableStateOf(kategoriToEdit?.kod ?: "") }
+    var formHad by rememberSaveable {
+        mutableStateOf(
+            kategoriToEdit?.hadMaksimum?.toString() ?: ""
+        )
+    }
+    var formDeskripsi by rememberSaveable { mutableStateOf(kategoriToEdit?.deskripsiRingkas ?: "") }
+    var formContohItem by rememberSaveable {
+        mutableStateOf(kategoriToEdit?.contohItem?.joinToString(", ") ?: "")
+    }
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -41,7 +51,7 @@ fun TambahKategoriSheet(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(
-                text = "Tambah Kategori Khas",
+                text = if (kategoriToEdit == null) "Tambah Kategori" else "Kemaskini Kategori",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
@@ -90,7 +100,22 @@ fun TambahKategoriSheet(
             OutlinedTextField(
                 value = formDeskripsi,
                 onValueChange = { formDeskripsi = it },
-                label = { Text("Deskripsi (Optional)") },
+                label = { Text("Deskripsi Ringkas (Optional)") },
+                modifier = Modifier.fillMaxWidth(),
+                minLines = 2,
+                maxLines = 3,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences,
+                    imeAction = ImeAction.Next,
+                ),
+                shape = MaterialTheme.shapes.medium,
+            )
+
+            OutlinedTextField(
+                value = formContohItem,
+                onValueChange = { formContohItem = it },
+                label = { Text("Contoh Item (Optional)") },
+                placeholder = { Text("Asingkan dengan koma: Buku, Komputer, Sukan") },
                 modifier = Modifier.fillMaxWidth(),
                 minLines = 2,
                 maxLines = 3,
@@ -112,18 +137,23 @@ fun TambahKategoriSheet(
                 TextButton(
                     onClick = {
                         if (formNama.isNotBlank() && formKod.isNotBlank() && formHad.isNotBlank()) {
-                            onTambah(
+                            val listContoh = formContohItem.split(",")
+                                .map { it.trim() }
+                                .filter { it.isNotBlank() }
+
+                            onSimpan(
                                 formNama,
                                 formKod,
                                 formHad.toDoubleOrNull() ?: 0.0,
-                                formDeskripsi
+                                formDeskripsi,
+                                listContoh
                             )
                             onDismiss()
                         }
                     },
                     enabled = formNama.isNotBlank() && formKod.isNotBlank() && formHad.isNotBlank(),
                 ) {
-                    Text("Tambah")
+                    Text(if (kategoriToEdit == null) "Tambah" else "Simpan")
                 }
             }
         }

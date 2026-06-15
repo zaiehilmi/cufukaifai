@@ -82,26 +82,23 @@ class PelepasanViewModel(
             kategoriRepo.dapatkanMengikutTahun(tahunId).collectLatest { res ->
                 when (res) {
                     is Resource.Success -> {
-                        val items = res.data.map { domain ->
-                            ReliefItem(
-                                id = domain.id,
-                                kod = domain.kod,
-                                nama = domain.nama,
-                                hadMaksimum = domain.hadMaksimum,
-                                jumlahDiguna = 0.0, // TODO: Link dengan ResitRepository
-                                deskripsi = domain.deskripsiRingkas ?: "",
-                                contohItem = domain.contohItem ?: emptyList()
-                            )
-                        }
-
-                        // Buat satu group "Semua Pelepasan" buat masa ni
-                        val groups = listOf(
+                        val groups = res.data.map { domain ->
                             ReliefGroup(
-                                nama = "Semua Pelepasan",
-                                items = items,
+                                nama = domain.kod,
+                                items = listOf(
+                                    ReliefItem(
+                                        id = domain.id,
+                                        kod = domain.kod,
+                                        nama = domain.nama,
+                                        hadMaksimum = domain.hadMaksimum,
+                                        jumlahDiguna = 0.0, // TODO: Link dengan ResitRepository
+                                        deskripsi = domain.deskripsiRingkas ?: "",
+                                        contohItem = domain.contohItem ?: emptyList()
+                                    )
+                                ),
                                 isExpanded = true
                             )
-                        )
+                        }
 
                         uiState.update {
                             it.copy(

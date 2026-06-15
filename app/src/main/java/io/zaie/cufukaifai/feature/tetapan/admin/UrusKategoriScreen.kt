@@ -5,15 +5,13 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.zaie.cufukaifai.core.domain.model.KategoriPelepasan
 import io.zaie.cufukaifai.core.model.TahunTaksiranModel
 import io.zaie.cufukaifai.feature.dashboard.components.PilihTahunBar
 import io.zaie.cufukaifai.feature.tetapan.admin.components.KategoriCard
@@ -34,6 +32,7 @@ fun UrusKategoriScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showTambahSheet by rememberSaveable { mutableStateOf(false) }
+    var editingKategori by remember { mutableStateOf<KategoriPelepasan?>(null) }
     var showCopyDialog by rememberSaveable { mutableStateOf(false) }
 
     val filteredList = when (uiState.filterAktif) {
@@ -55,7 +54,10 @@ fun UrusKategoriScreen(
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                onClick = { showTambahSheet = true },
+                onClick = {
+                    editingKategori = null
+                    showTambahSheet = true
+                },
                 icon = { Icon(imageVector = FeatherPlus, contentDescription = null) },
                 text = { Text("Tambah Kategori") },
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -188,6 +190,10 @@ fun UrusKategoriScreen(
                     sejarahTahun = senaraiTahunSejarah,
                     onToggleAktif = { viewModel.toggleAktif(kategori) },
                     onDelete = { viewModel.padamKategori(kategori.id) },
+                    onEdit = {
+                        editingKategori = kategori
+                        showTambahSheet = true
+                    }
                 )
             }
         }
@@ -196,9 +202,25 @@ fun UrusKategoriScreen(
 
     if (showTambahSheet) {
         TambahKategoriSheet(
-            onDismiss = { showTambahSheet = false },
-            onTambah = { nama, kod, had, deskripsi ->
-                viewModel.tambahKategori(nama, kod, had, deskripsi)
+            onDismiss = {
+                showTambahSheet = false
+                editingKategori = null
+            },
+            kategoriToEdit = editingKategori,
+            onSimpan = { nama, kod, had, deskripsi, contohItem ->
+                if (editingKategori == null) {
+                    viewModel.tambahKategori(nama, kod, had, deskripsi, contohItem)
+                } else {
+                    viewModel.kemaskiniKategori(
+                        editingKategori!!.copy(
+                            nama = nama,
+                            kod = kod,
+                            hadMaksimum = had,
+                            deskripsiRingkas = deskripsi,
+                            contohItem = contohItem
+                        )
+                    )
+                }
             }
         )
     }
