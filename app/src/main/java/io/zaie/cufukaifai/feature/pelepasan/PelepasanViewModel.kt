@@ -6,21 +6,21 @@ import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
 import io.zaie.cufukaifai.core.domain.repository.ResitRepository
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
+import io.zaie.cufukaifai.core.model.PelepasanGroupModel
+import io.zaie.cufukaifai.core.model.PelepasanItemModel
 import io.zaie.cufukaifai.core.model.enum.PelepasanSortOption
-import io.zaie.cufukaifai.feature.dashboard.ReliefGroup
-import io.zaie.cufukaifai.feature.dashboard.ReliefItem
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
 
 data class PelepasanUiState(
     val isLoading: Boolean = true,
-    val allGroups: List<ReliefGroup> = emptyList(),
+    val allGroups: List<PelepasanGroupModel> = emptyList(),
     val query: String = "",
     val sortOption: PelepasanSortOption = PelepasanSortOption.BAKI_TERBANYAK,
 ) {
     // Flatten semua items dengan group nama sebagai metadata
-    data class FlatItem(val item: ReliefItem, val groupNama: String)
+    data class FlatItem(val item: PelepasanItemModel, val groupNama: String)
 
     val flatItems: List<FlatItem>
         get() {
@@ -60,7 +60,6 @@ class PelepasanViewModel(
     private fun observeData() {
         viewModelScope.launch {
             uiState.update { it.copy(isLoading = true) }
-            // 1. Ambil tahun pertama (paling latest biasanya)
             tahunRepo.getTahunList().collectLatest { res ->
                 if (res is Resource.Success) {
                     val tahunAktif = res.data.firstOrNull()
@@ -69,7 +68,7 @@ class PelepasanViewModel(
                     } else {
                         uiState.update { it.copy(isLoading = false) }
                     }
-                } else if (res is Resource.Error) {
+                } else {
                     uiState.update { it.copy(isLoading = false) }
                 }
             }
@@ -84,47 +83,36 @@ class PelepasanViewModel(
             ) { kategoriRes, resitRes ->
                 Pair(kategoriRes, resitRes)
             }.collectLatest { (kategoriRes, resitRes) ->
-                when {
-                    kategoriRes is Resource.Success && resitRes is Resource.Success -> {
-                        val senaraiResit = resitRes.data
+                if (kategoriRes is Resource.Success && resitRes is Resource.Success) {
+                    val groups = kategoriRes.data.map { domain ->
+                        val jumlahResit = resitRes.data
+                            .filter { it.kategoriId == domain.id }
+                            .sumOf { it.amaun }
 
-                        val groups = kategoriRes.data.map { domain ->
-                            val jumlahResit = senaraiResit
-                                .filter { it.kategoriId == domain.id }
-                                .sumOf { it.amaun }
-
-                            ReliefGroup(
-                                nama = domain.kod,
-                                items = listOf(
-                                    ReliefItem(
-                                        id = domain.id,
-                                        kod = domain.kod,
-                                        nama = domain.nama,
-                                        hadMaksimum = domain.hadMaksimum,
-                                        jumlahDiguna = jumlahResit,
-                                        deskripsi = domain.deskripsiRingkas ?: "",
-                                        contohItem = domain.contohItem ?: emptyList()
-                                    )
-                                ),
-                                isExpanded = true
+                        PelepasanGroupModel(
+                            nama = domain.kod,
+                            items = listOf(
+                                PelepasanItemModel(
+                                    id = domain.id,
+                                    kod = domain.kod,
+                                    nama = domain.nama,
+                                    hadMaksimum = domain.hadMaksimum,
+                                    jumlahDiguna = jumlahResit,
+                                    deskripsi = domain.deskripsiRingkas ?: "",
+                                    contohItem = domain.contohItem ?: emptyList()
+                                )
                             )
-                        }
-
-                        uiState.update {
-                            it.copy(
-                                allGroups = groups,
-                                isLoading = false
-                            )
-                        }
+                        )
                     }
 
-                    kategoriRes is Resource.Error || resitRes is Resource.Error -> {
-                        uiState.update { it.copy(isLoading = false) }
+                    uiState.update {
+                        it.copy(
+                            allGroups = groups,
+                            isLoading = false
+                        )
                     }
-
-                    kategoriRes is Resource.Loading || resitRes is Resource.Loading -> {
-                        // Maintain loading state if already set or ignore
-                    }
+                } else if (kategoriRes is Resource.Error || resitRes is Resource.Error) {
+                    uiState.update { it.copy(isLoading = false) }
                 }
             }
         }

@@ -12,7 +12,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.zaie.cufukaifai.util.formatRM
+import io.zaie.cufukaifai.core.util.formatPeratus
+import io.zaie.cufukaifai.core.util.formatRM
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -69,7 +70,7 @@ fun KesimpulanPelepasanCard(
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.4f),
                 )
                 Text(
-                    text = "${(peratusan * 100).toInt()}%",
+                    text = peratusan.formatPeratus(),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
@@ -100,7 +101,7 @@ fun KesimpulanPelepasanCard(
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.6f),
                 )
                 Text(
-                    text = if (peratusan >= 1f) "✓ Maksimum" else "${((1f - peratusan) * 100).toInt()}% lagi",
+                    text = if (peratusan >= 1f) "✓ Maksimum" else (1f - peratusan).formatPeratus() + " lagi",
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = if (peratusan >= 1f)

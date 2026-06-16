@@ -10,9 +10,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.zaie.cufukaifai.core.util.formatRM
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptFilled
 import io.zaie.cufukaifai.ui.icons.HeroiconsCalendar
-import io.zaie.cufukaifai.util.formatRM
 
 @Composable
 fun ResitUntukPelepasanItem(

@@ -8,11 +8,12 @@ import androidx.lifecycle.viewModelScope
 import io.zaie.cufukaifai.core.domain.model.Resit
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.ResitRepository
+import io.zaie.cufukaifai.core.util.bersihkanInputNombor
+import io.zaie.cufukaifai.core.util.keLocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.datetime.LocalDate
 import org.koin.core.annotation.KoinViewModel
 import kotlin.time.Clock
 
@@ -45,7 +46,7 @@ class TambahResitViewModel(
         uiState.update { it.copy(vendor = value) }
 
     fun setAmaun(value: String) =
-        uiState.update { it.copy(amaun = value.filter { c -> c.isDigit() || c == '.' }) }
+        uiState.update { it.copy(amaun = value.bersihkanInputNombor()) }
 
     fun setTarikh(value: String) =
         uiState.update { it.copy(tarikh = value) }
@@ -76,7 +77,7 @@ class TambahResitViewModel(
                 val bytes = getApplication<Application>().contentResolver.openInputStream(uri)
                     ?.use { it.readBytes() }
                 if (bytes != null) {
-                    val tarikhObj = parseDate(state.tarikh)
+                    val tarikhObj = state.tarikh.keLocalDate()
                     val uploadResult = repository.muatNaikFail(
                         tahun = tarikhObj.year,
                         vendor = state.vendor,
@@ -98,7 +99,6 @@ class TambahResitViewModel(
                             return@launch
                         }
 
-
                         else -> {
                             Log.w("ViewModel", "Status muat naik tidak diketahui")
                         }
@@ -108,14 +108,14 @@ class TambahResitViewModel(
 
             // 2. Insert resit
             val resit = Resit(
-                id = "", // Biar Postgres generate
+                id = "",
                 kategoriId = kategoriId,
-                tarikh = parseDate(state.tarikh),
+                tarikh = state.tarikh.keLocalDate(),
                 amaun = state.amaun.toDoubleOrNull() ?: 0.0,
                 vendor = state.vendor,
                 nota = state.nota,
                 gambarUrl = gambarUrl,
-                createdAt = Clock.System.now() // Biar Postgres generate, tapi domain perlukan value
+                createdAt = Clock.System.now()
             )
 
             val result = repository.tambah(resit)
@@ -127,32 +127,6 @@ class TambahResitViewModel(
             } else if (result is Resource.Error) {
                 uiState.update { it.copy(error = result.error.asString()) }
             }
-
         }
-    }
-}
-
-private fun parseDate(dateStr: String): LocalDate {
-    // Formatter dari TambahResitDatePicker guna "d MMM yyyy"
-    // Kita perlu convert ke LocalDate ISO "yyyy-MM-dd"
-    // Contoh: "12 Mac 2024" -> "2024-03-12"
-    // Untuk memudahkan, kita patut simpan Tarikh dalam format ISO dalam state
-    // atau buat parsing yang betul.
-
-    // Buat sementara, kita assume format d MMM yyyy dan parsing manual atau guna SimpleDateFormat
-    return try {
-        val sdf =
-            java.text.SimpleDateFormat("d MMM yyyy", java.util.Locale.forLanguageTag("ms-MY"))
-        val date = sdf.parse(dateStr)
-        val cal = java.util.Calendar.getInstance()
-        cal.time = date!!
-        LocalDate(
-            cal.get(java.util.Calendar.YEAR),
-            cal.get(java.util.Calendar.MONTH) + 1,
-            cal.get(java.util.Calendar.DAY_OF_MONTH)
-        )
-    } catch (_: Exception) {
-        val localDate = java.time.LocalDate.now()
-        LocalDate(localDate.year, localDate.monthValue, localDate.dayOfMonth)
     }
 }

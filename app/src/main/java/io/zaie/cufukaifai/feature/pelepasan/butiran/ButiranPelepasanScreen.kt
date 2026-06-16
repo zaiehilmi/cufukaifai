@@ -13,13 +13,13 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.zaie.cufukaifai.core.util.keStringTarikh
 import io.zaie.cufukaifai.feature.pelepasan.butiran.components.ButiranPelepasanSectionTitle
 import io.zaie.cufukaifai.feature.pelepasan.butiran.components.KesimpulanButiranPelepasanCard
 import io.zaie.cufukaifai.feature.pelepasan.butiran.components.ResitUntukPelepasanItem
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FeatherPlus
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptFilled
-import io.zaie.cufukaifai.util.keStringTarikh
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(

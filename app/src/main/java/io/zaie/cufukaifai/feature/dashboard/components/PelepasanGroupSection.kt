@@ -19,17 +19,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.zaie.cufukaifai.feature.dashboard.ReliefGroup
-import io.zaie.cufukaifai.feature.dashboard.ReliefItem
+import io.zaie.cufukaifai.core.model.PelepasanItemModel
+import io.zaie.cufukaifai.core.util.formatPeratus
+import io.zaie.cufukaifai.core.util.formatRM
+import io.zaie.cufukaifai.feature.dashboard.DashboardGroupUiModel
 import io.zaie.cufukaifai.ui.icons.FeatherChevronDown
-import io.zaie.cufukaifai.util.formatRM
 
 @Composable
 fun PelepasanGroupSection(
-    group: ReliefGroup,
+    group: DashboardGroupUiModel,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
-    onTapItem: (ReliefItem) -> Unit = {},
+    onTapItem: (PelepasanItemModel) -> Unit = {},
 ) {
     val rotationAngle by animateFloatAsState(
         targetValue = if (group.isExpanded) 180f else 0f,
@@ -42,7 +43,7 @@ fun PelepasanGroupSection(
             .fillMaxWidth()
             .animateContentSize(tween(300)),
     ) {
-        // Group header — boleh tap untuk expand/collapse
+        // Group header
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -60,14 +61,14 @@ fun PelepasanGroupSection(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = group.nama,
+                    text = group.model.nama,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "${group.jumlahDiguna.formatRM()} / ${group.hadMaksimum.formatRM()}",
+                    text = "${group.model.jumlahDiguna.formatRM()} / ${group.model.hadMaksimum.formatRM()}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                 )
@@ -77,7 +78,7 @@ fun PelepasanGroupSection(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                // Mini progress bar dalam header
+                // Mini progress bar
                 Box(
                     modifier = Modifier
                         .width(48.dp)
@@ -85,8 +86,9 @@ fun PelepasanGroupSection(
                         .clip(RoundedCornerShape(2.dp))
                         .background(MaterialTheme.colorScheme.outlineVariant),
                 ) {
-                    val groupPeratusan = if (group.hadMaksimum > 0)
-                        (group.jumlahDiguna / group.hadMaksimum).toFloat().coerceIn(0f, 1f)
+                    val groupPeratusan = if (group.model.hadMaksimum > 0)
+                        (group.model.jumlahDiguna / group.model.hadMaksimum).toFloat()
+                            .coerceIn(0f, 1f)
                     else 0f
 
                     Box(
@@ -125,12 +127,12 @@ fun PelepasanGroupSection(
                     )
                     .background(MaterialTheme.colorScheme.surface),
             ) {
-                group.items.forEachIndexed { index, item ->
+                group.model.items.forEachIndexed { index, item ->
                     ReliefItemRow(
                         item = item,
                         onClick = { onTapItem(item) },
                     )
-                    if (index < group.items.lastIndex) {
+                    if (index < group.model.items.lastIndex) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -148,7 +150,7 @@ fun PelepasanGroupSection(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ReliefItemRow(
-    item: ReliefItem,
+    item: PelepasanItemModel,
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {},
 ) {
@@ -177,7 +179,7 @@ private fun ReliefItemRow(
                 modifier = Modifier.weight(1f),
             )
             Text(
-                text = "${(item.peratusan * 100).toInt()}%",
+                text = item.peratusan.formatPeratus(),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
                 color = when {

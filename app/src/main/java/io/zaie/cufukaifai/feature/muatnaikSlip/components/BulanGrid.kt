@@ -11,19 +11,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.zaie.cufukaifai.feature.muatnaikSlip.BulanEnum
+import io.zaie.cufukaifai.core.model.enum.Bulan
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BulanGrid(
-    bulanDipilih: BulanEnum?,
-    onPilihBulan: (BulanEnum) -> Unit,
+    bulanDipilih: Bulan?,
+    onPilihBulan: (Bulan) -> Unit,
 ) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        BulanEnum.entries.forEach { bulan ->
+        Bulan.entries.forEach { bulan ->
             val isSelected = bulan == bulanDipilih
             Box(
                 modifier = Modifier

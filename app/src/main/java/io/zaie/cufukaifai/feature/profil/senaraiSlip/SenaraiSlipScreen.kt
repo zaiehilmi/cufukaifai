@@ -13,7 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.zaie.cufukaifai.feature.muatnaikSlip.BulanEnum
+import io.zaie.cufukaifai.core.model.enum.Bulan
 import io.zaie.cufukaifai.feature.profil.components.SlipGajiCard
 import io.zaie.cufukaifai.ui.components.AppLinearWavyProgressIndicator
 import io.zaie.cufukaifai.ui.components.AppTopBar
@@ -51,7 +51,7 @@ fun SenaraiSlipScreen(
 
     val slipDisplayList = uiState.senaraiSlip.map { slip ->
         val pekerjaan = uiState.senaraiPekerjaan.find { it.id == slip.pekerjaanId }
-        val namaBulan = BulanEnum.entries.find { it.nilai == slip.bulan }?.label ?: "Bulan"
+        val namaBulan = Bulan.entries.find { it.nilai == slip.bulan }?.label ?: "Bulan"
 
         SlipGajiDisplay(
             id = slip.id,

@@ -13,10 +13,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.zaie.cufukaifai.core.util.bersihkanKeDouble
+import io.zaie.cufukaifai.core.util.formatRM
 import io.zaie.cufukaifai.feature.muatnaikSlip.components.PreviewRow
 import io.zaie.cufukaifai.ui.components.AppButton
 import io.zaie.cufukaifai.ui.components.AppTopBar
-import io.zaie.cufukaifai.util.formatRM
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -162,10 +163,10 @@ fun MuatnaikSlipPreviewScreen(
                 )
 
                 // Gaji bersih (auto-kira)
-                val gajiKasar = uiState.gajiKasar.toDoubleOrNull() ?: 0.0
-                val kwsp = uiState.kwsp.toDoubleOrNull() ?: 0.0
-                val socso = uiState.socsoEis.toDoubleOrNull() ?: 0.0
-                val pcb = uiState.pcb.toDoubleOrNull() ?: 0.0
+                val gajiKasar = uiState.gajiKasar.bersihkanKeDouble()
+                val kwsp = uiState.kwsp.bersihkanKeDouble()
+                val socso = uiState.socsoEis.bersihkanKeDouble()
+                val pcb = uiState.pcb.bersihkanKeDouble()
                 val gajiBersih = gajiKasar - kwsp - socso - pcb
 
                 HorizontalDivider(

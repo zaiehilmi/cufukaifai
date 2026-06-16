@@ -1,6 +1,5 @@
 package io.zaie.cufukaifai.feature.muatnaikSlip
 
-
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -11,18 +10,12 @@ import io.zaie.cufukaifai.core.domain.repository.PekerjaanRepository
 import io.zaie.cufukaifai.core.domain.repository.SlipGajiRepository
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.model.TahunTaksiranModel
-import io.zaie.cufukaifai.util.keStringTarikh
+import io.zaie.cufukaifai.core.model.enum.Bulan
+import io.zaie.cufukaifai.core.util.bersihkanInputNombor
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
 import kotlin.time.Clock
-
-enum class BulanEnum(val label: String, val nilai: Int) {
-    JAN("Jan", 1), FEB("Feb", 2), MAC("Mac", 3),
-    APR("Apr", 4), MEI("Mei", 5), JUN("Jun", 6),
-    JUL("Jul", 7), OGO("Ogo", 8), SEP("Sep", 9),
-    OKT("Okt", 10), NOV("Nov", 11), DIS("Dis", 12),
-}
 
 data class UploadSlipUiState(
     // Tahun
@@ -37,7 +30,7 @@ data class UploadSlipUiState(
     val isTambahPekerjaanBaru: Boolean = false,
 
     // Bulan
-    val bulanDipilih: BulanEnum? = null,
+    val bulanDipilih: Bulan? = null,
 
     // Nilai gaji
     val gajiKasar: String = "",
@@ -78,11 +71,10 @@ class MuatnaikSlipViewModel(
 
     private fun observeData() {
         viewModelScope.launch {
-            // 1. Dengar senarai tahun
             tahunRepo.getTahunList().collectLatest { res ->
                 if (res is Resource.Success) {
-                    val mapped = res.data.map {
-                        TahunTaksiranModel(it.id, it.tahun, it.tarikhExpire.keStringTarikh(), 0)
+                    val mapped = res.data.map { domain ->
+                        TahunTaksiranModel.fromDomain(domain)
                     }
                     uiState.update {
                         it.copy(
@@ -91,7 +83,6 @@ class MuatnaikSlipViewModel(
                         )
                     }
 
-                    // 2. Bila tahun dah ada, dengar senarai pekerjaan untuk tahun itu
                     uiState.value.tahunDipilih?.let { observePekerjaan(it.id) }
                 }
             }
@@ -133,20 +124,20 @@ class MuatnaikSlipViewModel(
     fun clearError() =
         uiState.update { it.copy(error = null) }
 
-    fun pilihBulan(bulan: BulanEnum) =
+    fun pilihBulan(bulan: Bulan) =
         uiState.update { it.copy(bulanDipilih = bulan) }
 
     fun setGajiKasar(value: String) =
-        uiState.update { it.copy(gajiKasar = value.filter { c -> c.isDigit() || c == '.' }) }
+        uiState.update { it.copy(gajiKasar = value.bersihkanInputNombor()) }
 
     fun setKwsp(value: String) =
-        uiState.update { it.copy(kwsp = value.filter { c -> c.isDigit() || c == '.' }) }
+        uiState.update { it.copy(kwsp = value.bersihkanInputNombor()) }
 
     fun setSocsoEis(value: String) =
-        uiState.update { it.copy(socsoEis = value.filter { c -> c.isDigit() || c == '.' }) }
+        uiState.update { it.copy(socsoEis = value.bersihkanInputNombor()) }
 
     fun setPcb(value: String) =
-        uiState.update { it.copy(pcb = value.filter { c -> c.isDigit() || c == '.' }) }
+        uiState.update { it.copy(pcb = value.bersihkanInputNombor()) }
 
     fun setDokumen(uri: Uri?, nama: String?) =
         uiState.update { it.copy(dokumenUri = uri, dokumenNama = nama) }

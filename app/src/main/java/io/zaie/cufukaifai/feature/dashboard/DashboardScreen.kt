@@ -34,7 +34,7 @@ fun DashboardScreen(
 
     // Logik diletakkan di luar untuk kod yang lebih "flat" dalam LazyColumn
     val tunjukPaparanKosong = !uiState.isLoading &&
-            (uiState.reliefGroups.isEmpty() || uiState.reliefGroups.all { it.items.isEmpty() })
+            (uiState.reliefGroups.isEmpty() || uiState.reliefGroups.all { it.model.items.isEmpty() })
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -113,11 +113,11 @@ fun DashboardScreen(
             } else {
                 items(
                     items = uiState.reliefGroups,
-                    key = { it.nama },
+                    key = { it.model.nama },
                 ) { group ->
                     PelepasanGroupSection(
                         group = group,
-                        onToggle = { viewModel.toggleGroup(group.nama) },
+                        onToggle = { viewModel.toggleGroup(group.model.nama) },
                         onTapItem = { item ->
                             Log.i("DashboardScreen", "Pilih ${item.id}")
                             onTapKategori(item.id)

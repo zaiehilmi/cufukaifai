@@ -4,7 +4,6 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -13,13 +12,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.zaie.cufukaifai.feature.dashboard.ReliefItem
-import io.zaie.cufukaifai.util.formatRM
+import io.zaie.cufukaifai.core.model.PelepasanItemModel
+import io.zaie.cufukaifai.core.util.formatPeratus
+import io.zaie.cufukaifai.core.util.formatRM
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun KesimpulanUtamaPelepasanCard(
-    item: ReliefItem,
+    item: PelepasanItemModel,
     namaKumpulan: String,
     onPress: () -> Unit,
 ) {
@@ -71,8 +71,7 @@ fun KesimpulanUtamaPelepasanCard(
                     progress = { item.peratusan },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(5.dp)
-                        .clip(RoundedCornerShape(3.dp)),
+                        .height(5.dp),
                     color = if (isFull)
                         MaterialTheme.colorScheme.primary
                     else
@@ -161,7 +160,7 @@ private fun TopRow(
             )
 
             else -> Text(
-                text = "${(peratusan * 100).toInt()}%",
+                text = peratusan.formatPeratus(),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,

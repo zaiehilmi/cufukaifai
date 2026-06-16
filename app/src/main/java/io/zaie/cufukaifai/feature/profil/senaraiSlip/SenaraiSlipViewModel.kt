@@ -9,7 +9,6 @@ import io.zaie.cufukaifai.core.domain.repository.PekerjaanRepository
 import io.zaie.cufukaifai.core.domain.repository.SlipGajiRepository
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.model.TahunTaksiranModel
-import io.zaie.cufukaifai.util.keStringTarikh
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
@@ -30,8 +29,8 @@ class SenaraiSlipViewModel(
     private val tahunRepo: TahunTaksiranRepository,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(SenaraiSlipUiState())
-    val uiState: StateFlow<SenaraiSlipUiState> = _uiState.asStateFlow()
+    val uiState: StateFlow<SenaraiSlipUiState>
+        field = MutableStateFlow(SenaraiSlipUiState())
 
     init {
         observeTahun()
@@ -40,26 +39,20 @@ class SenaraiSlipViewModel(
     private fun observeTahun() {
         viewModelScope.launch {
             tahunRepo.getTahunList().collectLatest { res ->
-                when (res) {
-                    is Resource.Success -> {
-                        val mapped = res.data.map {
-                            TahunTaksiranModel(it.id, it.tahun, it.tarikhExpire.keStringTarikh(), 0)
-                        }
-                        _uiState.update {
-                            it.copy(
-                                tahunList = mapped,
-                                tahunDipilih = it.tahunDipilih ?: mapped.firstOrNull()
-                            )
-                        }
-
-                        _uiState.value.tahunDipilih?.let { muatData(it.id) }
+                if (res is Resource.Success) {
+                    val mapped = res.data.map { domain ->
+                        TahunTaksiranModel.fromDomain(domain)
+                    }
+                    uiState.update {
+                        it.copy(
+                            tahunList = mapped,
+                            tahunDipilih = it.tahunDipilih ?: mapped.firstOrNull()
+                        )
                     }
 
-                    is Resource.Error -> {
-                        _uiState.update { it.copy(isLoading = false, error = res.error.asString()) }
-                    }
-
-                    else -> {}
+                    uiState.value.tahunDipilih?.let { muatData(it.id) }
+                } else if (res is Resource.Error) {
+                    uiState.update { it.copy(isLoading = false, error = res.error.asString()) }
                 }
             }
         }
@@ -67,28 +60,21 @@ class SenaraiSlipViewModel(
 
     private fun muatData(tahunId: String) {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
+            uiState.update { it.copy(isLoading = true) }
 
-            // 1. Ambil semua pekerjaan untuk tahun ini
             pekerjaanRepo.dapatkanSemua(tahunId).collectLatest { resPekerjaan ->
                 when (resPekerjaan) {
                     is Resource.Success -> {
                         val senaraiPekerjaan = resPekerjaan.data
-                        _uiState.update { it.copy(senaraiPekerjaan = senaraiPekerjaan) }
+                        uiState.update { it.copy(senaraiPekerjaan = senaraiPekerjaan) }
 
-                        val allSlips = mutableListOf<SlipGaji>()
-                        senaraiPekerjaan.forEach { pekerjaan ->
-                            // Tunggu sehingga dapat Success, abaikan Loading
-                            val slips = slipRepo.dapatkanSemua(pekerjaan.id)
-                                .filter { it is Resource.Success }
-                                .first()
-
-                            if (slips is Resource.Success) {
-                                allSlips.addAll(slips.data)
-                            }
+                        val allSlips = senaraiPekerjaan.flatMap { pekerjaan ->
+                            slipRepo.dapatkanSemua(pekerjaan.id)
+                                .filterIsInstance<Resource.Success<List<SlipGaji>>>()
+                                .first().data
                         }
 
-                        _uiState.update {
+                        uiState.update {
                             it.copy(
                                 senaraiSlip = allSlips.sortedByDescending { s -> s.bulan },
                                 isLoading = false
@@ -97,7 +83,7 @@ class SenaraiSlipViewModel(
                     }
 
                     is Resource.Error -> {
-                        _uiState.update {
+                        uiState.update {
                             it.copy(
                                 isLoading = false,
                                 error = resPekerjaan.error.asString()
@@ -112,10 +98,10 @@ class SenaraiSlipViewModel(
     }
 
     fun pilihTahun(tahun: TahunTaksiranModel) {
-        _uiState.update { it.copy(tahunDipilih = tahun) }
+        uiState.update { it.copy(tahunDipilih = tahun) }
         muatData(tahun.id)
     }
 
     fun clearError() =
-        _uiState.update { it.copy(error = null) }
+        uiState.update { it.copy(error = null) }
 }
