@@ -21,7 +21,7 @@ import io.zaie.cufukaifai.ui.icons.FeatherTrash2
 import io.zaie.cufukaifai.ui.icons.HeroiconsCalendar
 import org.koin.androidx.compose.koinViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ButiranSlipScreen(
     slipId: String,
@@ -68,7 +68,7 @@ fun ButiranSlipScreen(
                     .fillMaxSize()
                     .padding(innerPadding), contentAlignment = Alignment.Center
             ) {
-                CircularProgressIndicator()
+                LoadingIndicator()
             }
         } else {
             uiState.slip?.let { slip ->
