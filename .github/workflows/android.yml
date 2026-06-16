@@ -1,10 +1,6 @@
 name: Android Build
 
 on:
-  push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
   workflow_dispatch:
     inputs:
       build_type:
@@ -50,8 +46,8 @@ jobs:
           FILE_VERSION_NAME=$(grep 'versionName =' app/build.gradle.kts | sed -E 's/.*"(.+)".*/\1/')
           FILE_VERSION_CODE=$(grep 'versionCode =' app/build.gradle.kts | sed -E 's/.*= ([0-9]+).*/\1/')
           
-          # 2. Logik Tentukan Version Name
-          if [ "${{ github.event.inputs.auto_increment }}" = "true" ] || [ "${{ github.event_name }}" = "push" ]; then
+          # 2. Logik Tentukan Version Name & Code
+          if [ "${{ github.event.inputs.auto_increment }}" = "true" ]; then
             # Auto Increment Patch (cth: 1.0.0 -> 1.0.1)
             IFS='.' read -ra ADDR <<< "$FILE_VERSION_NAME"
             MAJOR=${ADDR[0]}
@@ -88,7 +84,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          # Tentukan task berdasarkan input (default assembleRelease untuk push/auto)
+          # Tentukan task berdasarkan input
           if [ "${{ github.event.inputs.build_type }}" = "aab" ]; then
             TASK="bundleRelease"
             ARTIFACT_PATH="app/build/outputs/bundle/release/*.aab"
