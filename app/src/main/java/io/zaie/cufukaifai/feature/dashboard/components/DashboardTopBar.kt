@@ -63,18 +63,16 @@ fun DashboardTopBar(
                 )
             )
 
-            tahunAktif?.let {
-                PilihTahunBar(
-                    tahunList = senaraiTahun,
-                    tahunAktif = tahunAktif,
-                    onTahunSelected = onTahunSelected,
-                    onUrusTahun = onUrusTahun,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp)
-                        .padding(bottom = 12.dp)
-                )
-            }
+            PilihTahunBar(
+                tahunList = senaraiTahun,
+                tahunAktif = tahunAktif,
+                onTahunSelected = onTahunSelected,
+                onUrusTahun = onUrusTahun,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 12.dp)
+            )
         }
     }
 }
