@@ -10,10 +10,8 @@ import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.model.PelepasanGroupModel
 import io.zaie.cufukaifai.core.model.PelepasanItemModel
 import io.zaie.cufukaifai.core.model.TahunTaksiranModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
 
@@ -44,8 +42,10 @@ class DashboardViewModel(
     private val resitRepo: ResitRepository
 ) : ViewModel() {
 
-    val uiState: StateFlow<DashboardUiState>
-        field = MutableStateFlow(DashboardUiState())
+    private val _uiState = MutableStateFlow(DashboardUiState())
+    val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
+
+    private var muatDataJob: Job? = null
 
     init {
         observeTahun()
@@ -53,24 +53,32 @@ class DashboardViewModel(
 
     private fun observeTahun() {
         viewModelScope.launch {
-            setLoading(true)
             tahunTaksiranRepo.getTahunList().collect { resource ->
                 when (resource) {
                     is Resource.Success -> {
+                        Log.d("DashboardVM", "Tahun Success: ${resource.data.size} items")
                         val mappedTahun = resource.data.map { domain ->
                             TahunTaksiranModel.fromDomain(domain)
                         }
 
-                        val tahunAktifBaru = uiState.value.tahunAktif ?: mappedTahun.firstOrNull()
+                        val tahunAktifBaru = _uiState.value.tahunAktif ?: mappedTahun.firstOrNull()
 
-                        uiState.update {
+                        _uiState.update {
                             it.copy(
                                 tahunList = mappedTahun,
                                 tahunAktif = tahunAktifBaru,
+                                // Tutup loading jika tiada tahun untuk diproses
+                                isLoading = tahunAktifBaru != null,
+                                reliefGroups = if (tahunAktifBaru == null) emptyList() else it.reliefGroups,
+                                jumlahDigunaKeseluruhan = if (tahunAktifBaru == null) 0.0 else it.jumlahDigunaKeseluruhan,
+                                hadMaksimumKeseluruhan = if (tahunAktifBaru == null) 0.0 else it.hadMaksimumKeseluruhan,
                             )
                         }
+                        Log.d("DashboardVM", "Updated isLoading: ${_uiState.value.isLoading}")
 
-                        tahunAktifBaru?.let { muatDataPelepasan(it.id) }
+                        tahunAktifBaru?.let { muatDataPelepasan(it.id) } ?: run {
+                            muatDataJob?.cancel()
+                        }
                     }
 
                     is Resource.Error -> {
@@ -78,14 +86,21 @@ class DashboardViewModel(
                         setLoading(false)
                     }
 
-                    is Resource.Loading -> setLoading(true)
+                    is Resource.Loading -> {
+                        Log.d("DashboardVM", "Tahun Loading...")
+                        // Hanya set loading jika kita belum ada data atau memang sedang loading
+                        if (_uiState.value.tahunList.isEmpty()) {
+                            setLoading(true)
+                        }
+                    }
                 }
             }
         }
     }
 
     private fun muatDataPelepasan(tahunId: String) {
-        viewModelScope.launch {
+        muatDataJob?.cancel()
+        muatDataJob = viewModelScope.launch {
             combine(
                 kategoriRepo.dapatkanMengikutTahun(tahunId),
                 resitRepo.dapatkanSemua()
@@ -94,6 +109,7 @@ class DashboardViewModel(
             }.collect { (kategoriResource, resitResource) ->
                 when {
                     kategoriResource is Resource.Success && resitResource is Resource.Success -> {
+                        Log.d("DashboardVM", "Pelepasan & Resit Success")
                         val items = kategoriResource.data.map { domain ->
                             val jumlahResit = resitResource.data
                                 .filter { it.kategoriId == domain.id }
@@ -124,7 +140,7 @@ class DashboardViewModel(
                             }
                             .sortedBy { it.model.nama }
 
-                        uiState.update {
+                        _uiState.update {
                             it.copy(
                                 isLoading = false,
                                 reliefGroups = groups,
@@ -136,22 +152,26 @@ class DashboardViewModel(
                     }
 
                     kategoriResource is Resource.Error || resitResource is Resource.Error -> {
+                        Log.e("DashboardVM", "Gagal muat data pelepasan/resit")
                         setLoading(false)
                     }
 
-                    else -> {}
+                    kategoriResource is Resource.Loading || resitResource is Resource.Loading -> {
+                        Log.d("DashboardVM", "Pelepasan/Resit Loading...")
+                        setLoading(true)
+                    }
                 }
             }
         }
     }
 
     fun pilihTahun(tahun: TahunTaksiranModel) {
-        uiState.update { it.copy(tahunAktif = tahun, isLoading = true) }
+        _uiState.update { it.copy(tahunAktif = tahun, isLoading = true) }
         muatDataPelepasan(tahun.id)
     }
 
     fun toggleGroup(groupNama: String) {
-        uiState.update { state ->
+        _uiState.update { state ->
             state.copy(
                 reliefGroups = state.reliefGroups.map { group ->
                     if (group.model.nama == groupNama) group.copy(isExpanded = !group.isExpanded)
@@ -162,10 +182,10 @@ class DashboardViewModel(
     }
 
     fun dismissBanner() {
-        uiState.update { it.copy(showDeadlineBanner = false) }
+        _uiState.update { it.copy(showDeadlineBanner = false) }
     }
 
     private fun setLoading(loading: Boolean) {
-        uiState.update { it.copy(isLoading = loading) }
+        _uiState.update { it.copy(isLoading = loading) }
     }
 }
