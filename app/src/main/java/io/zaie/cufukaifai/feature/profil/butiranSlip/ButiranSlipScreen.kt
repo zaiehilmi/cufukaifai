@@ -1,7 +1,5 @@
 package io.zaie.cufukaifai.feature.profil.butiranSlip
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -11,14 +9,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
 import io.zaie.cufukaifai.core.model.enum.Bulan
 import io.zaie.cufukaifai.core.util.formatRM
 import io.zaie.cufukaifai.ui.components.AppTopBar
+import io.zaie.cufukaifai.ui.components.PratontonImej
 import io.zaie.cufukaifai.ui.icons.FeatherEdit2
 import io.zaie.cufukaifai.ui.icons.FeatherTrash2
 import io.zaie.cufukaifai.ui.icons.HeroiconsCalendar
@@ -87,48 +84,13 @@ fun ButiranSlipScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     // Gambar Preview Card
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(240.dp)
-                            .clickable {
-                                slip.dokumenUrl?.let { onPreview(it, "Slip Gaji $namaBulan") }
-                            },
-                        shape = MaterialTheme.shapes.extraLarge,
-                    ) {
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier.fillMaxSize()
-                        ) {
-                            if (!slip.dokumenUrl.isNullOrBlank()) {
-                                AsyncImage(
-                                    model = slip.dokumenUrl,
-                                    contentDescription = null,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                                Box(
-                                    modifier = Modifier
-                                        .align(Alignment.BottomCenter)
-                                        .fillMaxWidth()
-                                        .background(
-                                            MaterialTheme.colorScheme.surfaceVariant.copy(
-                                                alpha = 0.7f
-                                            )
-                                        )
-                                        .padding(8.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(
-                                        "Tekan untuk besarkan",
-                                        style = MaterialTheme.typography.labelSmall
-                                    )
-                                }
-                            } else {
-                                Text("Tiada Gambar", style = MaterialTheme.typography.bodyMedium)
-                            }
+                    PratontonImej(
+                        gambar = slip.dokumenUrl,
+                        keteranganTiadaGambar = "Tiada gambar slip gaji",
+                        onPress = {
+                            slip.dokumenUrl?.let { onPreview(it, "Slip Gaji $namaBulan") }
                         }
-                    }
+                    )
 
                     // Maklumat
                     Text(
