@@ -28,7 +28,11 @@ import io.zaie.cufukaifai.ui.icons.FeatherPlus
 import io.zaie.cufukaifai.ui.icons.FeatherTrash2
 import org.koin.androidx.compose.koinViewModel
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(
+    ExperimentalMaterial3Api::class,
+    ExperimentalLayoutApi::class,
+    ExperimentalMaterial3ExpressiveApi::class
+)
 @Composable
 fun MuatnaikSlipScreen(
     fromOnboarding: Boolean,
@@ -73,7 +77,8 @@ fun MuatnaikSlipScreen(
         topBar = {
             AppTopBar(
                 titleText = "Slip Gaji",
-                onPressNavIcon = onBack
+                onPressNavIcon = onBack,
+                isLoading = uiState.isLoading
             )
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
@@ -91,6 +96,18 @@ fun MuatnaikSlipScreen(
             }
         }
     ) { innerPadding ->
+        if (uiState.isLoading && uiState.tahunList.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .padding(innerPadding)
+                    .fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                LoadingIndicator()
+            }
+            return@Scaffold
+        }
+
         Column(
             modifier = Modifier
                 .padding(innerPadding)

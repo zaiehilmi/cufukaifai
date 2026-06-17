@@ -2,10 +2,7 @@ package io.zaie.cufukaifai.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -25,7 +22,7 @@ import io.zaie.cufukaifai.ui.icons.FeatherChevronLeft
 private fun PreviewComponent() {
     AppTopBar(
         titleText = "meowy",
-        onPressNavIcon = {}
+        onPressNavIcon = {}, isLoading = false
     )
 }
 
@@ -40,6 +37,7 @@ fun AppTopBar(
     titleComponent: @Composable (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
     scrollBehavior: TopAppBarScrollBehavior? = null,
+    isLoading: Boolean = false,
 ) {
     val scrollFraction = scrollBehavior?.state?.overlappedFraction ?: 0f
 
@@ -50,50 +48,54 @@ fun AppTopBar(
         fraction = scrollFraction
     )
 
-    TopAppBar(
-        scrollBehavior = scrollBehavior,
-        navigationIcon = {
-            if (onPressNavIcon != null) {
+    Column {
+        TopAppBar(
+            scrollBehavior = scrollBehavior,
+            navigationIcon = {
+                if (onPressNavIcon != null) {
+                    Box(
+                        modifier = Modifier
+                            .padding(start = 16.dp)
+                            .background(
+                                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = scrollFraction),
+                                shape = RoundedCornerShape(12.dp)
+                            )
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable(onClick = onPressNavIcon)
+                            .size(40.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = FeatherChevronLeft,
+                            contentDescription = "Kembali",
+                            tint = iconTint,
+                            modifier = Modifier.size(28.dp)
+                        )
+                    }
+                }
+            },
+            title = {
                 Box(
                     modifier = Modifier
-                        .padding(start = 16.dp)
-                        .background(
-                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = scrollFraction),
-                            shape = RoundedCornerShape(12.dp)
-                        )
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable(onClick = onPressNavIcon)
-                        .size(40.dp),
-                    contentAlignment = Alignment.Center
+                        .alpha(1f - scrollFraction)
+                        // Jika tiada icon, tambah 4dp supaya selaras dengan gutter 20dp (16dp internal + 4dp)
+                        .padding(start = if (onPressNavIcon == null) 4.dp else 0.dp)
                 ) {
-                    Icon(
-                        imageVector = FeatherChevronLeft,
-                        contentDescription = "Kembali",
-                        tint = iconTint,
-                        modifier = Modifier.size(28.dp)
-                    )
+                    if (titleComponent != null) titleComponent()
+                    else titleText?.let {
+                        Text(
+                            text = it,
+                        )
+                    }
                 }
-            }
-        },
-        title = {
-            Box(
-                modifier = Modifier
-                    .alpha(1f - scrollFraction)
-                    // Jika tiada icon, tambah 4dp supaya selaras dengan gutter 20dp (16dp internal + 4dp)
-                    .padding(start = if (onPressNavIcon == null) 4.dp else 0.dp)
-            ) {
-                if (titleComponent != null) titleComponent()
-                else titleText?.let {
-                    Text(
-                        text = it,
-                    )
-                }
-            }
-        },
-        actions = actions,
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = Color.Transparent,
-            scrolledContainerColor = Color.Transparent,
-        ),
-    )
+            },
+            actions = actions,
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = Color.Transparent,
+                scrolledContainerColor = Color.Transparent,
+            ),
+        )
+
+        AppLinearWavyProgressIndicator(isLoading = isLoading)
+    }
 }

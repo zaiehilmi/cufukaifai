@@ -16,7 +16,6 @@ import io.zaie.cufukaifai.feature.pelepasan.components.FabItem
 import io.zaie.cufukaifai.feature.pelepasan.components.KesimpulanUtamaPelepasanCard
 import io.zaie.cufukaifai.feature.pelepasan.components.PelepasanTopBar
 import io.zaie.cufukaifai.feature.pelepasan.components.PelepasanUtamaFab
-import io.zaie.cufukaifai.ui.components.AppLinearWavyProgressIndicator
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptFilled
 import io.zaie.cufukaifai.ui.icons.HeroiconsPuzzlePieceFilled
 import org.koin.androidx.compose.koinViewModel
@@ -37,17 +36,15 @@ fun PelepasanScreen(
             .fillMaxSize()
             .nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            Column {
-                PelepasanTopBar(
-                    sortOption = uiState.sortOption,
-                    setSortOption = viewModel::setSortOption,
-                    searchQuery = uiState.query,
-                    onQueryChange = viewModel::setQuery,
-                    scrollBehavior = scrollBehavior,
-                    kategoriSize = uiState.flatItems.size
-                )
-                AppLinearWavyProgressIndicator(isLoading = uiState.isLoading)
-            }
+            PelepasanTopBar(
+                sortOption = uiState.sortOption,
+                setSortOption = viewModel::setSortOption,
+                searchQuery = uiState.query,
+                onQueryChange = viewModel::setQuery,
+                scrollBehavior = scrollBehavior,
+                kategoriSize = uiState.flatItems.size,
+                isLoading = uiState.isLoading
+            )
         },
         floatingActionButton = {
             PelepasanUtamaFab(

@@ -1,9 +1,7 @@
 package io.zaie.cufukaifai.ui.components
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -14,12 +12,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
+@Preview(showSystemUi = true)
+@Composable
+private fun PreviewComponent() {
+    AppLinearWavyProgressIndicator(isLoading = true)
+}
+
 /**
- * Komponen progress indicator global untuk mengekalkan konsistensi ketinggian
- * supaya tidak berlaku 'layout jump' apabila loading aktif atau tamat.
- * Ketinggian ditetapkan kepada 10.dp supaya kesan 'wavy' nampak jelas.
+ * Komponen progress indicator global dengan animasi transisi.
+ * Menggunakan expand/shrink vertically supaya tidak meninggalkan jarak kosong
+ * apabila tidak loading, tetapi mengekalkan ketinggian 10.dp untuk kesan 'wavy'.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -29,16 +34,16 @@ fun AppLinearWavyProgressIndicator(
     color: Color = MaterialTheme.colorScheme.primary,
     trackColor: Color = Color.Transparent,
 ) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(10.dp), // Ketinggian optimum untuk nampak wavy (M3 Expressive)
-        contentAlignment = Alignment.Center
+    AnimatedVisibility(
+        visible = isLoading,
+        enter = expandVertically(animationSpec = tween(400)) + fadeIn(animationSpec = tween(400)),
+        exit = shrinkVertically(animationSpec = tween(400)) + fadeOut(animationSpec = tween(400))
     ) {
-        AnimatedVisibility(
-            visible = isLoading,
-            enter = fadeIn(animationSpec = tween(300)),
-            exit = fadeOut(animationSpec = tween(300))
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .height(10.dp), // Ketinggian optimum untuk nampak wavy
+            contentAlignment = Alignment.Center
         ) {
             LinearWavyProgressIndicator(
                 modifier = Modifier.fillMaxWidth(),

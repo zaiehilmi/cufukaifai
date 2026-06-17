@@ -14,6 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.zaie.cufukaifai.core.model.enum.PelepasanSortOption
+import io.zaie.cufukaifai.ui.components.AppLinearWavyProgressIndicator
 import io.zaie.cufukaifai.ui.icons.HeroiconsAdjustmentsHorizontal
 import io.zaie.cufukaifai.ui.icons.HeroiconsMagnifyingGlass
 
@@ -36,6 +37,7 @@ fun PelepasanTopBar(
     onQueryChange: (String) -> Unit = {},
     scrollBehavior: TopAppBarScrollBehavior? = null,
     kategoriSize: Int = 0,
+    isLoading: Boolean = false,
 ) {
     var showSortMenu by rememberSaveable { mutableStateOf(false) }
     var searchActive by rememberSaveable { mutableStateOf(false) }
@@ -152,5 +154,7 @@ fun PelepasanTopBar(
                 color = MaterialTheme.colorScheme.primary,
             )
         }
+
+        AppLinearWavyProgressIndicator(isLoading = isLoading)
     }
 }

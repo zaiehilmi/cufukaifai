@@ -12,7 +12,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.feature.tetapan.admin.components.TahunCard
-import io.zaie.cufukaifai.ui.components.AppLinearWavyProgressIndicator
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FeatherPlus
 import org.koin.androidx.compose.koinViewModel
@@ -37,13 +36,11 @@ fun UrusTahunScreen(
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
-            Column {
-                AppTopBar(
-                    titleText = "Tahun Taksiran",
-                    onPressNavIcon = onBack
-                )
-                AppLinearWavyProgressIndicator(isLoading = uiState.isLoading)
-            }
+            AppTopBar(
+                titleText = "Tahun Taksiran",
+                onPressNavIcon = onBack,
+                isLoading = uiState.isLoading
+            )
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(

@@ -11,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.feature.pelepasan.components.ResitCard
-import io.zaie.cufukaifai.ui.components.AppLinearWavyProgressIndicator
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptFilled
 import org.koin.androidx.compose.koinViewModel
@@ -28,13 +27,11 @@ fun SenaraiResitScreen(
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
-            Column {
-                AppTopBar(
-                    titleText = "Senarai Resit",
-                    onPressNavIcon = onBack
-                )
-                AppLinearWavyProgressIndicator(isLoading = uiState.isLoading)
-            }
+            AppTopBar(
+                titleText = "Senarai Resit",
+                onPressNavIcon = onBack,
+                isLoading = uiState.isLoading
+            )
         }
     ) { innerPadding ->
         LazyColumn(

@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
@@ -44,20 +43,21 @@ fun DashboardScreen(
                 senaraiTahun = uiState.tahunList,
                 tahunAktif = uiState.tahunAktif,
                 onTahunSelected = viewModel::pilihTahun,
-                onUrusTahun = onUrusTahun
+                onUrusTahun = onUrusTahun,
+                isLoading = uiState.isLoading
             )
         }
     ) { innerPadding ->
-        if (uiState.isLoading) {
-            Box(
-                modifier = Modifier
-                    .padding(innerPadding)
-                    .fillMaxSize(),
-                contentAlignment = Alignment.Center,
-            ) {
-                LoadingIndicator()
-            }
-        }
+//        if (uiState.isLoading) {
+//            Box(
+//                modifier = Modifier
+//                    .padding(innerPadding)
+//                    .fillMaxSize(),
+//                contentAlignment = Alignment.Center,
+//            ) {
+//                LoadingIndicator()
+//            }
+//        }
 
         LazyColumn(
             modifier = Modifier

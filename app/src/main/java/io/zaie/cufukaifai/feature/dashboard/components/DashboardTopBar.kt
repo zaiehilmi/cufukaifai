@@ -14,6 +14,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.zaie.cufukaifai.R
 import io.zaie.cufukaifai.core.model.TahunTaksiranModel
+import io.zaie.cufukaifai.ui.components.AppLinearWavyProgressIndicator
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -27,7 +28,8 @@ private fun PreviewComponent() {
         ),
         tahunAktif = TahunTaksiranModel("2", 2026, "31 Disember 2025", 5),
         onTahunSelected = {},
-        onUrusTahun = {}
+        onUrusTahun = {},
+        isLoading = true
     )
 }
 
@@ -38,7 +40,8 @@ fun DashboardTopBar(
     senaraiTahun: List<TahunTaksiranModel>,
     tahunAktif: TahunTaksiranModel?,
     onTahunSelected: (TahunTaksiranModel) -> Unit,
-    onUrusTahun: () -> Unit
+    onUrusTahun: () -> Unit,
+    isLoading: Boolean = false,
 ) {
     Surface(
         color = MaterialTheme.colorScheme.background,
@@ -73,6 +76,8 @@ fun DashboardTopBar(
                     .padding(horizontal = 20.dp)
                     .padding(bottom = 12.dp)
             )
+
+            AppLinearWavyProgressIndicator(isLoading = isLoading)
         }
     }
 }

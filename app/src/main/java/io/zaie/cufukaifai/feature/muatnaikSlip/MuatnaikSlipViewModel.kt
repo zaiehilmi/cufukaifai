@@ -43,6 +43,7 @@ data class UploadSlipUiState(
     val dokumenNama: String? = null,
 
     // State
+    val isLoading: Boolean = false,
     val isSubmitting: Boolean = false,
     val isReadyToPreview: Boolean = false,
     val error: String? = null,
@@ -70,30 +71,63 @@ class MuatnaikSlipViewModel(
     }
 
     private fun observeData() {
+        uiState.update { it.copy(isLoading = true) }
         viewModelScope.launch {
             tahunRepo.getTahunList().collectLatest { res ->
-                if (res is Resource.Success) {
-                    val mapped = res.data.map { domain ->
-                        TahunTaksiranModel.fromDomain(domain)
-                    }
-                    uiState.update {
-                        it.copy(
-                            tahunList = mapped,
-                            tahunDipilih = it.tahunDipilih ?: mapped.firstOrNull()
-                        )
+                when (res) {
+                    is Resource.Success -> {
+                        val mapped = res.data.map { domain ->
+                            TahunTaksiranModel.fromDomain(domain)
+                        }
+                        uiState.update {
+                            it.copy(
+                                tahunList = mapped,
+                                tahunDipilih = it.tahunDipilih ?: mapped.firstOrNull(),
+                                isLoading = mapped.isNotEmpty() // Tetap loading jika ada tahun untuk fetch pekerjaan
+                            )
+                        }
+
+                        val selectedTahunId = uiState.value.tahunDipilih?.id
+                        if (selectedTahunId != null) {
+                            observePekerjaan(selectedTahunId)
+                        } else {
+                            uiState.update { it.copy(isLoading = false) }
+                        }
                     }
 
-                    uiState.value.tahunDipilih?.let { observePekerjaan(it.id) }
+                    is Resource.Error -> {
+                        uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                error = res.error.asString()
+                            )
+                        }
+                    }
+
+                    is Resource.Loading -> {
+                        uiState.update { it.copy(isLoading = true) }
+                    }
                 }
             }
         }
     }
 
     private fun observePekerjaan(tahunId: String) {
+        uiState.update { it.copy(isLoading = true) }
         viewModelScope.launch {
             pekerjaanRepo.dapatkanSemua(tahunId).collectLatest { res ->
-                if (res is Resource.Success) {
-                    uiState.update { it.copy(senaraiPekerjaan = res.data) }
+                when (res) {
+                    is Resource.Success -> {
+                        uiState.update { it.copy(senaraiPekerjaan = res.data, isLoading = false) }
+                    }
+
+                    is Resource.Error -> {
+                        uiState.update { it.copy(isLoading = false, error = res.error.asString()) }
+                    }
+
+                    is Resource.Loading -> {
+                        uiState.update { it.copy(isLoading = true) }
+                    }
                 }
             }
         }
