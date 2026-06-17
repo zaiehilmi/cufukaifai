@@ -21,22 +21,22 @@ class ButiranResitViewModel(
     private val resitRepository: ResitRepository
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(ButiranResitUiState())
-    val uiState = _uiState.asStateFlow()
+    val uiState: StateFlow<ButiranResitUiState>
+        field = MutableStateFlow(ButiranResitUiState())
 
     fun loadResit(id: String) {
         resitRepository.dapatkan(id)
             .onEach { resource ->
                 when (resource) {
-                    is Resource.Loading -> _uiState.update { it.copy(isLoading = true) }
-                    is Resource.Success -> _uiState.update {
+                    is Resource.Loading -> uiState.update { it.copy(isLoading = true) }
+                    is Resource.Success -> uiState.update {
                         it.copy(
                             isLoading = false,
                             resit = resource.data
                         )
                     }
 
-                    is Resource.Error -> _uiState.update {
+                    is Resource.Error -> uiState.update {
                         it.copy(
                             isLoading = false,
                             error = resource.error.asString()
@@ -49,16 +49,16 @@ class ButiranResitViewModel(
     fun padamResit() {
         val id = uiState.value.resit?.id ?: return
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
+            uiState.update { it.copy(isLoading = true) }
             when (val result = resitRepository.padam(id)) {
-                is Resource.Success -> _uiState.update {
+                is Resource.Success -> uiState.update {
                     it.copy(
                         isLoading = false,
                         isDeleted = true
                     )
                 }
 
-                is Resource.Error -> _uiState.update {
+                is Resource.Error -> uiState.update {
                     it.copy(
                         isLoading = false,
                         error = result.error.asString()

@@ -19,8 +19,8 @@ class SenaraiResitViewModel(
     private val resitRepository: ResitRepository
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(SenaraiResitUiState())
-    val uiState = _uiState.asStateFlow()
+    val uiState: StateFlow<SenaraiResitUiState>
+        field = MutableStateFlow(SenaraiResitUiState())
 
     init {
         loadResit()
@@ -30,15 +30,15 @@ class SenaraiResitViewModel(
         resitRepository.dapatkanSemua()
             .onEach { resource ->
                 when (resource) {
-                    is Resource.Loading -> _uiState.update { it.copy(isLoading = true) }
-                    is Resource.Success -> _uiState.update {
+                    is Resource.Loading -> uiState.update { it.copy(isLoading = true) }
+                    is Resource.Success -> uiState.update {
                         it.copy(
                             isLoading = false,
                             senaraiResit = resource.data
                         )
                     }
 
-                    is Resource.Error -> _uiState.update {
+                    is Resource.Error -> uiState.update {
                         it.copy(
                             isLoading = false,
                             error = resource.error.asString()

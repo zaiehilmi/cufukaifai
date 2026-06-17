@@ -76,8 +76,13 @@ Anda boleh menggunakan skrip `tag.sh` yang disediakan:
 
 Skrip ini akan secara automatik membuat tag dan melakukan `git push` untuk anda.
 
-1. **State Management:** Gunakan `StateFlow` dalam ViewModel dan `collectAsStateWithLifecycle()`
-   dalam Composable.
+1. **State Management:** Gunakan `StateFlow` dalam ViewModel dengan **explicit backing field** (
+   `-Xexplicit-backing-fields`) dan `collectAsStateWithLifecycle()` dalam Composable.
+   Contoh:
+   ```kotlin
+   val uiState: StateFlow<MyUiState>
+       field = MutableStateFlow(MyUiState())
+   ```
 2. **Naming Convention:** Gunakan Bahasa Melayu untuk terma perniagaan (cth: `TahunTaksiran`,
    `KategoriPelepasan`) tetapi kekalkan Bahasa Inggeris untuk terma teknikal (cth: `repository`,
    `viewModel`).

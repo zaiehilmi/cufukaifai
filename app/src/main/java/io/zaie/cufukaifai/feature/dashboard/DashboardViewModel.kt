@@ -11,7 +11,10 @@ import io.zaie.cufukaifai.core.model.PelepasanGroupModel
 import io.zaie.cufukaifai.core.model.PelepasanItemModel
 import io.zaie.cufukaifai.core.model.TahunTaksiranModel
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
 
@@ -42,8 +45,8 @@ class DashboardViewModel(
     private val resitRepo: ResitRepository
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(DashboardUiState())
-    val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
+    val uiState: StateFlow<DashboardUiState>
+        field = MutableStateFlow(DashboardUiState())
 
     private var muatDataJob: Job? = null
 
@@ -61,9 +64,9 @@ class DashboardViewModel(
                             TahunTaksiranModel.fromDomain(domain)
                         }
 
-                        val tahunAktifBaru = _uiState.value.tahunAktif ?: mappedTahun.firstOrNull()
+                        val tahunAktifBaru = uiState.value.tahunAktif ?: mappedTahun.firstOrNull()
 
-                        _uiState.update {
+                        uiState.update {
                             it.copy(
                                 tahunList = mappedTahun,
                                 tahunAktif = tahunAktifBaru,
@@ -74,7 +77,7 @@ class DashboardViewModel(
                                 hadMaksimumKeseluruhan = if (tahunAktifBaru == null) 0.0 else it.hadMaksimumKeseluruhan,
                             )
                         }
-                        Log.d("DashboardVM", "Updated isLoading: ${_uiState.value.isLoading}")
+                        Log.d("DashboardVM", "Updated isLoading: ${uiState.value.isLoading}")
 
                         tahunAktifBaru?.let { muatDataPelepasan(it.id) } ?: run {
                             muatDataJob?.cancel()
@@ -89,7 +92,7 @@ class DashboardViewModel(
                     is Resource.Loading -> {
                         Log.d("DashboardVM", "Tahun Loading...")
                         // Hanya set loading jika kita belum ada data atau memang sedang loading
-                        if (_uiState.value.tahunList.isEmpty()) {
+                        if (uiState.value.tahunList.isEmpty()) {
                             setLoading(true)
                         }
                     }
@@ -140,7 +143,7 @@ class DashboardViewModel(
                             }
                             .sortedBy { it.model.nama }
 
-                        _uiState.update {
+                        uiState.update {
                             it.copy(
                                 isLoading = false,
                                 reliefGroups = groups,
@@ -166,12 +169,12 @@ class DashboardViewModel(
     }
 
     fun pilihTahun(tahun: TahunTaksiranModel) {
-        _uiState.update { it.copy(tahunAktif = tahun, isLoading = true) }
+        uiState.update { it.copy(tahunAktif = tahun, isLoading = true) }
         muatDataPelepasan(tahun.id)
     }
 
     fun toggleGroup(groupNama: String) {
-        _uiState.update { state ->
+        uiState.update { state ->
             state.copy(
                 reliefGroups = state.reliefGroups.map { group ->
                     if (group.model.nama == groupNama) group.copy(isExpanded = !group.isExpanded)
@@ -182,10 +185,10 @@ class DashboardViewModel(
     }
 
     fun dismissBanner() {
-        _uiState.update { it.copy(showDeadlineBanner = false) }
+        uiState.update { it.copy(showDeadlineBanner = false) }
     }
 
     private fun setLoading(loading: Boolean) {
-        _uiState.update { it.copy(isLoading = loading) }
+        uiState.update { it.copy(isLoading = loading) }
     }
 }
