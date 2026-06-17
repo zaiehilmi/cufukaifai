@@ -63,18 +63,6 @@ fun UrusKategoriScreen(
         },
         contentColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
-        if (uiState.isLoading && uiState.kategoriList.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .padding(innerPadding)
-                    .fillMaxSize(),
-                contentAlignment = Alignment.Center,
-            ) {
-                LoadingIndicator()
-            }
-            return@Scaffold
-        }
-
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()

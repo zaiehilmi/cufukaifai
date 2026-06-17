@@ -167,10 +167,10 @@ fun TambahKategoriSheet(
                 label = { Text("Deskripsi Ringkas (Optional)") },
                 modifier = Modifier.fillMaxWidth(),
                 minLines = 2,
-                maxLines = 3,
+                maxLines = 5,
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.Sentences,
-                    imeAction = ImeAction.Next,
+                    imeAction = ImeAction.Default,
                 ),
                 shape = MaterialTheme.shapes.medium,
             )
