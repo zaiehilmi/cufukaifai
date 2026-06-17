@@ -83,7 +83,7 @@ class MuatnaikSlipViewModel(
                             it.copy(
                                 tahunList = mapped,
                                 tahunDipilih = it.tahunDipilih ?: mapped.firstOrNull(),
-                                isLoading = mapped.isNotEmpty() // Tetap loading jika ada tahun untuk fetch pekerjaan
+                                isLoading = mapped.isNotEmpty()
                             )
                         }
 
