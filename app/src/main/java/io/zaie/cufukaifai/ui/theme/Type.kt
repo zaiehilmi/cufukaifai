@@ -2,160 +2,140 @@ package io.zaie.cufukaifai.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import io.zaie.cufukaifai.R
 
 // ─────────────────────────────────────────────
-// Typography — Cufukaifai
+// Typography — Cufukaifai (DuckDuckGo Edition)
 //
-// Display/Headline → Nunito (bulat, mesra, expressive)
-// Body/Label       → DM Sans (bersih, mudah baca)
-//
-// Letak font files dalam:
-//   res/font/nunito_regular.ttf
-//   res/font/nunito_semibold.ttf
-//   res/font/nunito_bold.ttf
-//   res/font/nunito_extrabold.ttf
-//   res/font/dm_sans_regular.ttf
-//   res/font/dm_sans_medium.ttf
-//   res/font/dm_sans_semibold.ttf
-//
-// Atau guna Google Fonts Compose:
-//   implementation("androidx.compose.ui:ui-text-google-fonts")
+// Duck Sans Display: Headlines & Display
+// Duck Sans Product: Body, Title & Label
 // ─────────────────────────────────────────────
 
-// Uncomment ini bila dah ada font files:
-//
-// val NunitoFamily = FontFamily(
-//     Font(R.font.nunito_regular, FontWeight.Normal),
-//     Font(R.font.nunito_semibold, FontWeight.SemiBold),
-//     Font(R.font.nunito_bold, FontWeight.Bold),
-//     Font(R.font.nunito_extrabold, FontWeight.ExtraBold),
-// )
-//
-// val DmSansFamily = FontFamily(
-//     Font(R.font.dm_sans_regular, FontWeight.Normal),
-//     Font(R.font.dm_sans_medium, FontWeight.Medium),
-//     Font(R.font.dm_sans_semibold, FontWeight.SemiBold),
-// )
+val DuckSansDisplayFamily = FontFamily(
+    Font(R.font.duck_sans_display_bold, FontWeight.Bold),
+)
 
-// Sementara tu guna default — structure dah betul,
-// swap FontFamily je bila font dah ready.
-val NunitoFamily = FontFamily.Default
-val DmSansFamily = FontFamily.Default
+val DuckSansProductFamily = FontFamily(
+    Font(R.font.duck_sans_product_regular, FontWeight.Normal),
+    Font(R.font.duck_sans_product_medium, FontWeight.Medium),
+    Font(R.font.duck_sans_product_bold, FontWeight.Bold),
+)
 
 val CufukaifaiTypography = Typography(
 
-    // ── Display ── (jarang guna, tapi ada untuk hero text)
+    // ── Display (Guna Display Bold) ──
     displayLarge = TextStyle(
-        fontFamily = NunitoFamily,
-        fontWeight = FontWeight.ExtraBold,
+        fontFamily = DuckSansDisplayFamily,
+        fontWeight = FontWeight.Bold,
         fontSize = 57.sp,
         lineHeight = 64.sp,
         letterSpacing = (-0.25).sp,
     ),
     displayMedium = TextStyle(
-        fontFamily = NunitoFamily,
+        fontFamily = DuckSansDisplayFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 45.sp,
         lineHeight = 52.sp,
         letterSpacing = 0.sp,
     ),
     displaySmall = TextStyle(
-        fontFamily = NunitoFamily,
+        fontFamily = DuckSansDisplayFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 36.sp,
         lineHeight = 44.sp,
         letterSpacing = 0.sp,
     ),
 
-    // ── Headline ── (section headers, angka besar dashboard)
+    // ── Headline (Guna Display Bold) ──
     headlineLarge = TextStyle(
-        fontFamily = NunitoFamily,
-        fontWeight = FontWeight.ExtraBold,
+        fontFamily = DuckSansDisplayFamily,
+        fontWeight = FontWeight.Bold,
         fontSize = 32.sp,
         lineHeight = 40.sp,
         letterSpacing = 0.sp,
     ),
     headlineMedium = TextStyle(
-        fontFamily = NunitoFamily,
+        fontFamily = DuckSansDisplayFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 28.sp,
         lineHeight = 36.sp,
         letterSpacing = 0.sp,
     ),
     headlineSmall = TextStyle(
-        fontFamily = NunitoFamily,
+        fontFamily = DuckSansDisplayFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 24.sp,
         lineHeight = 32.sp,
         letterSpacing = 0.sp,
     ),
 
-    // ── Title ── (card titles, screen titles)
+    // ── Title (Guna Product Medium/Bold) ──
     titleLarge = TextStyle(
-        fontFamily = NunitoFamily,
-        fontWeight = FontWeight.SemiBold,
+        fontFamily = DuckSansProductFamily,
+        fontWeight = FontWeight.Medium,
         fontSize = 22.sp,
         lineHeight = 28.sp,
         letterSpacing = 0.sp,
     ),
     titleMedium = TextStyle(
-        fontFamily = DmSansFamily,
-        fontWeight = FontWeight.SemiBold,
+        fontFamily = DuckSansProductFamily,
+        fontWeight = FontWeight.Medium,
         fontSize = 16.sp,
         lineHeight = 24.sp,
         letterSpacing = 0.15.sp,
     ),
     titleSmall = TextStyle(
-        fontFamily = DmSansFamily,
+        fontFamily = DuckSansProductFamily,
         fontWeight = FontWeight.Medium,
         fontSize = 14.sp,
         lineHeight = 20.sp,
         letterSpacing = 0.1.sp,
     ),
 
-    // ── Body ── (content utama, senarai pelepasan, nota)
+    // ── Body (Guna Product Regular) ──
     bodyLarge = TextStyle(
-        fontFamily = DmSansFamily,
+        fontFamily = DuckSansProductFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 16.sp,
         lineHeight = 24.sp,
         letterSpacing = 0.5.sp,
     ),
     bodyMedium = TextStyle(
-        fontFamily = DmSansFamily,
+        fontFamily = DuckSansProductFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 14.sp,
         lineHeight = 20.sp,
         letterSpacing = 0.25.sp,
     ),
     bodySmall = TextStyle(
-        fontFamily = DmSansFamily,
+        fontFamily = DuckSansProductFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 12.sp,
         lineHeight = 16.sp,
         letterSpacing = 0.4.sp,
     ),
 
-    // ── Label ── (chip, badge, button text, tag kategori)
+    // ── Label (Guna Product Medium) ──
     labelLarge = TextStyle(
-        fontFamily = DmSansFamily,
-        fontWeight = FontWeight.SemiBold,
+        fontFamily = DuckSansProductFamily,
+        fontWeight = FontWeight.Medium,
         fontSize = 14.sp,
         lineHeight = 20.sp,
         letterSpacing = 0.1.sp,
     ),
     labelMedium = TextStyle(
-        fontFamily = DmSansFamily,
+        fontFamily = DuckSansProductFamily,
         fontWeight = FontWeight.Medium,
         fontSize = 12.sp,
         lineHeight = 16.sp,
         letterSpacing = 0.5.sp,
     ),
     labelSmall = TextStyle(
-        fontFamily = DmSansFamily,
+        fontFamily = DuckSansProductFamily,
         fontWeight = FontWeight.Medium,
         fontSize = 11.sp,
         lineHeight = 16.sp,

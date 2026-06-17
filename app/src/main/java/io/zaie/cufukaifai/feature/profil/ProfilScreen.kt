@@ -38,9 +38,7 @@ fun ProfilScreen(
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
-            AppTopBar(
-                titleText = "Profil",
-            )
+            AppTopBar()
         }
     ) { innerPadding ->
         Column(
