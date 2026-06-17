@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
 import io.zaie.cufukaifai.ui.icons.FeatherChevronLeft
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -39,7 +40,7 @@ fun AppTopBar(
     scrollBehavior: TopAppBarScrollBehavior? = null,
     isLoading: Boolean = false,
 ) {
-    val scrollFraction = scrollBehavior?.state?.overlappedFraction ?: 0f
+    val scrollFraction = scrollBehavior?.state?.overlappedFraction?.coerceIn(0f, 1f) ?: 0f
 
     // Transition warna ikon untuk rupa Expressive
     val iconTint = lerp(
@@ -48,6 +49,10 @@ fun AppTopBar(
         fraction = scrollFraction
     )
 
+    // Kedudukan horizontal icon navigation
+    // 8.dp (rapat ke kiri) -> 16.dp (kedudukan standard bila ada box)
+    val navIconPaddingStart = lerp(8.dp, 16.dp, scrollFraction)
+
     Column {
         TopAppBar(
             scrollBehavior = scrollBehavior,
@@ -55,7 +60,7 @@ fun AppTopBar(
                 if (onPressNavIcon != null) {
                     Box(
                         modifier = Modifier
-                            .padding(start = 16.dp)
+                            .padding(start = navIconPaddingStart)
                             .background(
                                 color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = scrollFraction),
                                 shape = RoundedCornerShape(12.dp)
