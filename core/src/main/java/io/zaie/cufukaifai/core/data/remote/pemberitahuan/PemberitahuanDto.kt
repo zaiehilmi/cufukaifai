@@ -13,5 +13,6 @@ data class PemberitahuanDto(
     val tarikh_mula: LocalDate,
     val tarikh_akhir: LocalDate,
     val jenis: String,
+    val hantar_notifikasi_sistem: Boolean = false,
     val created_at: Instant? = null
 )

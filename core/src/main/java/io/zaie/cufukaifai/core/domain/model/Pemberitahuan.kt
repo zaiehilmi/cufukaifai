@@ -1,7 +1,7 @@
 package io.zaie.cufukaifai.core.domain.model
 
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
+import kotlin.time.Instant
 
 data class Pemberitahuan(
     val id: String,
@@ -11,6 +11,7 @@ data class Pemberitahuan(
     val tarikhMula: LocalDate,
     val tarikhAkhir: LocalDate,
     val jenis: JenisPemberitahuan,
+    val hantarNotifikasiSistem: Boolean = false,
     val createdAt: Instant
 )
 

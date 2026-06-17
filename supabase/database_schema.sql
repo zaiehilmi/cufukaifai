@@ -74,7 +74,18 @@ CREATE TABLE public.ringkasan_tahunan (
   CONSTRAINT ringkasan_tahunan_pkey PRIMARY KEY (tahun_id),
   CONSTRAINT ringkasan_tahunan_tahun_id_fkey FOREIGN KEY (tahun_id) REFERENCES public.tahun_taksiran(id)
 );
-
+CREATE TABLE public.pemberitahuan (
+  tajuk text NOT NULL,
+  sub_tajuk text,
+  kandungan text NOT NULL,
+  tarikh_mula date NOT NULL,
+  tarikh_akhir date NOT NULL,
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  jenis USER-DEFINED NOT NULL DEFAULT 'PENGUMUMAN'::jenis_pemberitahuan,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  hantar_notifikasi_sistem boolean NOT NULL DEFAULT false,
+  CONSTRAINT pemberitahuan_pkey PRIMARY KEY (id)
+);
 -- SETUP STORAGE
 -- Copy and run these commands in your Supabase SQL Editor
 

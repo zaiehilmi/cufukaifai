@@ -227,6 +227,31 @@ fun TambahPemberitahuanScreen(
                     )
                 }
 
+                Spacer(modifier = Modifier.height(24.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Notifikasi Sistem",
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "Hantar notifikasi ke panel notifikasi peranti",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = uiState.hantarNotifikasiSistem,
+                        onCheckedChange = viewModel::onHantarNotifikasiSistemChange
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(32.dp))
             }
         }

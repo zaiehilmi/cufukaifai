@@ -89,3 +89,19 @@
 | `cukai_kena_bayar`  | `numeric`     | Nullable    |
 | `lebihan_bayaran`   | `numeric`     | Nullable    |
 | `dikira_pada`       | `timestamptz` | Nullable    |
+
+## Table `pemberitahuan`
+
+### Columns
+
+| Name                       | Type                  | Constraints |
+|----------------------------|-----------------------|-------------|
+| `tajuk`                    | `text`                |             |
+| `sub_tajuk`                | `text`                | Nullable    |
+| `kandungan`                | `text`                |             |
+| `tarikh_mula`              | `date`                |             |
+| `tarikh_akhir`             | `date`                |             |
+| `id`                       | `uuid`                | Primary     |
+| `jenis`                    | `jenis_pemberitahuan` |             |
+| `created_at`               | `timestamptz`         |             |
+| `hantar_notifikasi_sistem` | `bool`                |             |

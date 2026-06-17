@@ -2,7 +2,7 @@ package io.zaie.cufukaifai.core.data.remote.pemberitahuan
 
 import io.zaie.cufukaifai.core.domain.model.JenisPemberitahuan
 import io.zaie.cufukaifai.core.domain.model.Pemberitahuan
-import kotlin.time.Instant
+import kotlinx.datetime.Instant
 
 fun PemberitahuanDto.toDomain(): Pemberitahuan {
     return Pemberitahuan(
@@ -17,6 +17,7 @@ fun PemberitahuanDto.toDomain(): Pemberitahuan {
         } catch (e: Exception) {
             JenisPemberitahuan.PENGUMUMAN
         },
+        hantarNotifikasiSistem = hantar_notifikasi_sistem,
         createdAt = created_at ?: Instant.fromEpochMilliseconds(0)
     )
 }

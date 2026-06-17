@@ -59,6 +59,17 @@ class PemberitahuanRepositoryImpl(
         localDataStore.markAsRead(id)
     }
 
+    override suspend fun markAsNotified(id: String) {
+        localDataStore.markAsNotified(id)
+    }
+
+    override suspend fun bersihkanIdLama(activeIds: List<String>) {
+        localDataStore.bersihkanIdLama(activeIds)
+    }
+
     override fun getReadPemberitahuanIds(): FlowResource<Set<String>> =
         localDataStore.readIds.map { Resource.Success(it) }
+
+    override fun getNotifiedPemberitahuanIds(): FlowResource<Set<String>> =
+        localDataStore.notifiedIds.map { Resource.Success(it) }
 }

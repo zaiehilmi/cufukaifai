@@ -1,5 +1,6 @@
 package io.zaie.cufukaifai.feature.dashboard
 
+import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -12,6 +13,7 @@ import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.model.PelepasanGroupModel
 import io.zaie.cufukaifai.core.model.PelepasanItemModel
 import io.zaie.cufukaifai.core.model.TahunTaksiranModel
+import io.zaie.cufukaifai.util.SystemNotificationHelper
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -35,6 +37,7 @@ data class DashboardUiState(
     val showDeadlineBanner: Boolean = false,
     val pemberitahuanAktif: List<Pemberitahuan> = emptyList(),
     val readPemberitahuanIds: Set<String> = emptySet(),
+    val notifiedPemberitahuanIds: Set<String> = emptySet(),
 ) {
     val unreadPemberitahuan: Pemberitahuan?
         get() = pemberitahuanAktif.firstOrNull { it.id !in readPemberitahuanIds }
@@ -47,6 +50,7 @@ data class DashboardUiState(
 
 @KoinViewModel
 class DashboardViewModel(
+    private val context: Context,
     private val tahunTaksiranRepo: TahunTaksiranRepository,
     private val kategoriRepo: KategoriPelepasanRepository,
     private val resitRepo: ResitRepository,
@@ -67,15 +71,40 @@ class DashboardViewModel(
         viewModelScope.launch {
             combine(
                 pemberitahuanRepo.getPemberitahuanAktif(),
-                pemberitahuanRepo.getReadPemberitahuanIds()
-            ) { active, readIds ->
-                Pair(active, readIds)
-            }.collect { (active, readIds) ->
-                if (active is Resource.Success && readIds is Resource.Success) {
+                pemberitahuanRepo.getReadPemberitahuanIds(),
+                pemberitahuanRepo.getNotifiedPemberitahuanIds()
+            ) { active, readIds, notifiedIds ->
+                Triple(active, readIds, notifiedIds)
+            }.collect { (active, readIds, notifiedIds) ->
+                if (active is Resource.Success && readIds is Resource.Success && notifiedIds is Resource.Success) {
+                    val activeIds = active.data.map { it.id }
+                    viewModelScope.launch {
+                        pemberitahuanRepo.bersihkanIdLama(activeIds)
+                    }
+
+                    // Logik Trigger Notifikasi Sistem Local
+                    active.data.forEach { p ->
+                        if (p.hantarNotifikasiSistem &&
+                            p.id !in notifiedIds.data &&
+                            p.id !in readIds.data
+                        ) {
+                            SystemNotificationHelper.showNotification(
+                                context = context,
+                                id = p.id,
+                                tajuk = p.tajuk,
+                                kandungan = p.subTajuk ?: p.kandungan
+                            )
+                            viewModelScope.launch {
+                                pemberitahuanRepo.markAsNotified(p.id)
+                            }
+                        }
+                    }
+
                     uiState.update {
                         it.copy(
                             pemberitahuanAktif = active.data,
-                            readPemberitahuanIds = readIds.data
+                            readPemberitahuanIds = readIds.data,
+                            notifiedPemberitahuanIds = notifiedIds.data
                         )
                     }
                 }

@@ -9,5 +9,8 @@ interface PemberitahuanRepository {
     fun getPemberitahuanAktif(): FlowResource<List<Pemberitahuan>>
     suspend fun tambahPemberitahuan(pemberitahuan: PemberitahuanDto): Resource<Pemberitahuan>
     suspend fun markAsRead(id: String)
+    suspend fun markAsNotified(id: String)
+    suspend fun bersihkanIdLama(activeIds: List<String>)
     fun getReadPemberitahuanIds(): FlowResource<Set<String>>
+    fun getNotifiedPemberitahuanIds(): FlowResource<Set<String>>
 }

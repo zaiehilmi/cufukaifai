@@ -22,6 +22,7 @@ data class TambahPemberitahuanUiState(
     val tarikhMula: LocalDate,
     val tarikhAkhir: LocalDate,
     val jenis: String = "PENGUMUMAN",
+    val hantarNotifikasiSistem: Boolean = false,
     val isLoading: Boolean = false,
     val isSuccess: Boolean = false,
     val error: String? = null
@@ -47,6 +48,8 @@ class TambahPemberitahuanViewModel(
     fun onKandunganChange(value: String) = uiState.update { it.copy(kandungan = value) }
     fun onTarikhMulaChange(value: LocalDate) = uiState.update { it.copy(tarikhMula = value) }
     fun onTarikhAkhirChange(value: LocalDate) = uiState.update { it.copy(tarikhAkhir = value) }
+    fun onHantarNotifikasiSistemChange(value: Boolean) =
+        uiState.update { it.copy(hantarNotifikasiSistem = value) }
 
     fun simpan() {
         val state = uiState.value
@@ -63,7 +66,8 @@ class TambahPemberitahuanViewModel(
                 kandungan = state.kandungan,
                 tarikh_mula = state.tarikhMula,
                 tarikh_akhir = state.tarikhAkhir,
-                jenis = state.jenis
+                jenis = state.jenis,
+                hantar_notifikasi_sistem = state.hantarNotifikasiSistem
             )
 
             when (val res = repo.tambahPemberitahuan(dto)) {
