@@ -1,76 +1,70 @@
-name: Android Build
+name: Binaan Android
 
 on:
+  push:
+    tags:
+      - 'v*' # Trigger bila anda push tag bermula dengan 'v'
   workflow_dispatch:
     inputs:
       build_type:
         type: choice
-        description: 'Jenis Build (APK atau AAB)'
+        description: 'Jenis Binaan (APK atau AAB)'
         required: true
         default: 'apk'
         options:
           - apk
           - aab
-      auto_increment:
-        type: boolean
-        description: 'Auto-increment version? (Tanda untuk 1.0.0 -> 1.0.1)'
-        default: true
-      manual_version_name:
-        description: 'Manual Version Name (Hanya jika auto-increment tidak ditanda)'
-        required: false
-        default: ''
-      manual_version_code:
-        description: 'Manual Version Code (Hanya jika auto-increment tidak ditanda)'
-        required: false
-        default: ''
 
 jobs:
   build:
+    name: Proses Binaan
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Project
+      - name: Checkout Projek
         uses: actions/checkout@v4
 
-      - name: Set up JDK 21
+      - name: Sediakan JDK 21
         uses: actions/setup-java@v4
         with:
           java-version: '21'
           distribution: 'temurin'
           cache: gradle
 
-      - name: Determine Version
+      - name: Tentukan Versi daripada Tag atau Fail
         id: versioning
         run: |
-          # 1. Ambil data asal dari fail build.gradle.kts
+          # 1. Ambil data asal dari fail build.gradle.kts sebagai default
           FILE_VERSION_NAME=$(grep 'versionName =' app/build.gradle.kts | sed -E 's/.*"(.+)".*/\1/')
-          FILE_VERSION_CODE=$(grep 'versionCode =' app/build.gradle.kts | sed -E 's/.*= ([0-9]+).*/\1/')
+          FILE_VERSION_CODE=$(grep 'versionCode =' app/build.gradle.kts | grep -oE '[0-9]+' | head -n 1)
           
-          # 2. Logik Tentukan Version Name & Code
-          if [ "${{ github.event.inputs.auto_increment }}" = "true" ]; then
-            # Auto Increment Patch (cth: 1.0.0 -> 1.0.1)
-            IFS='.' read -ra ADDR <<< "$FILE_VERSION_NAME"
-            MAJOR=${ADDR[0]}
-            MINOR=${ADDR[1]}
-            PATCH=${ADDR[2]:-0}
-            FINAL_VERSION_NAME="$MAJOR.$MINOR.$((PATCH + 1))"
+          # 2. Semak jika trigger datang dari Tag
+          if [[ $GITHUB_REF == refs/tags/v* ]]; then
+            TAG_NAME=${GITHUB_REF#refs/tags/}
+            echo "Triggered by tag: $TAG_NAME"
           
-            # Auto Version Code guna run_number (sentiasa unik & menaik)
-            FINAL_VERSION_CODE=${{ github.run_number }}
+            # Extract versionName (buang 'v' dan bahagian dalam kurungan)
+            # Cth: v1.0.43(1) -> 1.0.43
+            FINAL_VERSION_NAME=$(echo $TAG_NAME | sed -E 's/v([^ (]+).*/\1/')
+          
+            # Extract versionCode (ambil nombor dalam kurungan)
+            # Cth: v1.0.43(5) -> 5
+            if [[ $TAG_NAME =~ \( ([0-9]+) \) ]]; then
+               FINAL_VERSION_CODE="${BASH_REMATCH[1]}"
+            else
+               FINAL_VERSION_CODE=$FILE_VERSION_CODE
+            fi
           else
-            # Guna input manual jika ada, kalau kosong guna nilai dalam fail
-            FINAL_VERSION_NAME="${{ github.event.inputs.manual_version_name }}"
-            if [ -z "$FINAL_VERSION_NAME" ]; then FINAL_VERSION_NAME=$FILE_VERSION_NAME; fi
-          
-            FINAL_VERSION_CODE="${{ github.event.inputs.manual_version_code }}"
-            if [ -z "$FINAL_VERSION_CODE" ]; then FINAL_VERSION_CODE=$FILE_VERSION_CODE; fi
+            # Jika bukan tag (manual trigger), guna nilai dalam fail
+            FINAL_VERSION_NAME=$FILE_VERSION_NAME
+            FINAL_VERSION_CODE=$FILE_VERSION_CODE
           fi
           
           echo "FINAL_VERSION_NAME=$FINAL_VERSION_NAME" >> $GITHUB_ENV
           echo "FINAL_VERSION_CODE=$FINAL_VERSION_CODE" >> $GITHUB_ENV
-          echo "Build Version: $FINAL_VERSION_NAME ($FINAL_VERSION_CODE)"
+          echo "Versi Binaan: $FINAL_VERSION_NAME ($FINAL_VERSION_CODE)"
 
-      - name: Grant execute permission for gradlew
+      - name: Beri kebenaran laksana (execute) untuk gradlew
         run: chmod +x gradlew
 
       - name: Decode Keystore
@@ -79,22 +73,23 @@ jobs:
         run: |
           echo "$KEYSTORE_BASE64" | base64 --decode > app/release.jks
 
-      - name: Build with Gradle
+      - name: Bina dengan Gradle
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          # Tentukan task berdasarkan input
+          # 1. Tentukan Task dan Extension
           if [ "${{ github.event.inputs.build_type }}" = "aab" ]; then
             TASK="bundleRelease"
-            ARTIFACT_PATH="app/build/outputs/bundle/release/*.aab"
+            EXT="aab"
+            SEARCH_DIR="app/build/outputs/bundle/release"
           else
             TASK="assembleRelease"
-            ARTIFACT_PATH="app/build/outputs/apk/release/*.apk"
+            EXT="apk"
+            SEARCH_DIR="app/build/outputs/apk/release"
           fi
           
-          echo "ARTIFACT_PATH=$ARTIFACT_PATH" >> $GITHUB_ENV
-          
+          # 2. Jalankan Build
           ./gradlew $TASK \
             -PversionName=$FINAL_VERSION_NAME \
             -PversionCode=$FINAL_VERSION_CODE \
@@ -102,13 +97,23 @@ jobs:
             -Pandroid.injected.signing.store.password=$KEYSTORE_PASSWORD \
             -Pandroid.injected.signing.key.alias=$KEY_ALIAS \
             -Pandroid.injected.signing.key.password=$KEYSTORE_PASSWORD
+          
+          # 3. Cari fail asal dan tukar nama (Rename)
+          ORIGINAL_FILE=$(ls $SEARCH_DIR/*.$EXT | head -n 1)
+          NEW_FILE_NAME="cufukaifai_v${FINAL_VERSION_NAME}(${FINAL_VERSION_CODE}).${EXT}"
+          
+          mv "$ORIGINAL_FILE" "$SEARCH_DIR/$NEW_FILE_NAME"
+          
+          # 4. Simpan path baru untuk step Upload
+          echo "ARTIFACT_PATH=$SEARCH_DIR/$NEW_FILE_NAME" >> $GITHUB_ENV
+          echo "NEW_FILE_NAME=$NEW_FILE_NAME" >> $GITHUB_ENV
 
-      - name: Upload Artifact
+      - name: Muat Naik Artifak
         uses: actions/upload-artifact@v4
         with:
-          name: cufukaifai-v${{ env.FINAL_VERSION_NAME }}-${{ github.event.inputs.build_type || 'apk' }}
+          name: ${{ env.NEW_FILE_NAME }}
           path: ${{ env.ARTIFACT_PATH }}
 
-      - name: Clean up Keystore
+      - name: Bersihkan Keystore
         if: always()
         run: rm -f app/release.jks
