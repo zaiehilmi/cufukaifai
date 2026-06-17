@@ -55,6 +55,33 @@ class PemberitahuanRepositoryImpl(
                 .toDomain()
         }
 
+    override suspend fun kemaskiniPemberitahuan(
+        id: String,
+        pemberitahuan: PemberitahuanDto
+    ): Resource<Pemberitahuan> = dbManager.safeCall { client ->
+        client
+            .from(TABLE)
+            .update(pemberitahuan) {
+                filter {
+                    PemberitahuanDto::id eq id
+                }
+                select()
+            }
+            .decodeSingle<PemberitahuanDto>()
+            .toDomain()
+    }
+
+    override suspend fun padamPemberitahuan(id: String): Resource<Unit> =
+        dbManager.safeCall { client ->
+            client
+                .from(TABLE)
+                .delete {
+                    filter {
+                        PemberitahuanDto::id eq id
+                    }
+                }
+        }
+
     override suspend fun markAsRead(id: String) {
         localDataStore.markAsRead(id)
     }

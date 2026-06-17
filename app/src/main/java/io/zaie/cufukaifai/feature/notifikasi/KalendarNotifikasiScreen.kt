@@ -6,8 +6,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -16,8 +15,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.core.domain.model.Pemberitahuan
 import io.zaie.cufukaifai.core.domain.model.Resit
+import io.zaie.cufukaifai.feature.notifikasi.components.MonthCalendar
 import io.zaie.cufukaifai.ui.components.AppTopBar
-import io.zaie.cufukaifai.ui.icons.FeatherPlus
+import io.zaie.cufukaifai.ui.icons.*
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -34,7 +34,6 @@ fun KalendarNotifikasiScreen(
     Scaffold(
         topBar = {
             AppTopBar(
-                titleText = "Kalendar & Notifikasi",
                 onPressNavIcon = onBack,
                 isLoading = uiState.isLoading
             )
@@ -59,43 +58,47 @@ fun KalendarNotifikasiScreen(
                 .padding(innerPadding)
                 .fillMaxSize()
         ) {
-            // Placeholder for a Calendar component
-            // For now, let's just show the selected date and a simple date switcher
-            Card(
-                modifier = Modifier
-                    .padding(16.dp)
-                    .fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-                )
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = uiState.selectedDate.toString(),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = "Kalendar akan dipaparkan di sini",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
-            Text(
-                text = "ACARA & NOTIFIKASI",
-                style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+            MonthCalendar(
+                selectedDate = uiState.selectedDate,
+                onDateSelected = viewModel::pilihTarikh,
+                events = uiState.eventDots,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)
             )
+
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = 8.dp),
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = "${uiState.selectedDate.day} ${
+                        uiState.selectedDate.month.name.take(3)
+                    }".uppercase(),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.ExtraBold
+                )
+
+                Text(
+                    text = "ACARA & NOTIFIKASI",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                )
+            }
 
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
+                contentPadding = PaddingValues(
+                    start = 20.dp,
+                    end = 20.dp,
+                    bottom = 100.dp
+                ),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 if (uiState.itemsForSelectedDate.isEmpty()) {
@@ -118,7 +121,9 @@ fun KalendarNotifikasiScreen(
                         when (item) {
                             is Pemberitahuan -> NotificationItem(
                                 pemberitahuan = item,
-                                onClick = { onNavigateToButiran(item.id) }
+                                onClick = { onNavigateToButiran(item.id) },
+                                onDelete = { viewModel.padamPemberitahuan(item.id) },
+                                onEdit = { /* Navigate to edit screen */ }
                             )
 
                             is Resit -> ReceiptItem(
@@ -136,11 +141,18 @@ fun KalendarNotifikasiScreen(
 @Composable
 fun NotificationItem(
     pemberitahuan: Pemberitahuan,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onDelete: () -> Unit,
+    onEdit: () -> Unit,
 ) {
+    var showMenu by remember { mutableStateOf(false) }
+
     Card(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceColorAtElevation(2.dp)
+        )
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -148,20 +160,78 @@ fun NotificationItem(
         ) {
             Box(
                 modifier = Modifier
-                    .size(8.dp)
+                    .size(10.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary)
+                    .background(
+                        if (pemberitahuan.jenis.name == "DEADLINE") MaterialTheme.colorScheme.error
+                        else MaterialTheme.colorScheme.primary
+                    )
             )
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(16.dp))
 
-            Column {
-                Text(text = pemberitahuan.tajuk, style = MaterialTheme.typography.titleSmall)
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = pemberitahuan.subTajuk ?: (pemberitahuan.kandungan.take(50) + "..."),
+                    text = pemberitahuan.tajuk,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = pemberitahuan.subTajuk ?: pemberitahuan.kandungan,
                     style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1
                 )
+            }
+
+            IconButton(onClick = { showMenu = true }) {
+                Icon(
+                    imageVector = HeroiconsEllipsisVertical,
+                    contentDescription = "Opsyen",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                DropdownMenu(
+                    expanded = showMenu,
+                    onDismissRequest = { showMenu = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("Edit") },
+                        onClick = {
+                            showMenu = false
+                            onEdit()
+                        },
+                        leadingIcon = { Icon(FeatherEdit2, contentDescription = null) }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Ingatkan Lagi") },
+                        onClick = {
+                            showMenu = false
+                            // Logik untuk remind semula
+                        },
+                        leadingIcon = { Icon(HeroiconsBell, contentDescription = null) }
+                    )
+                    HorizontalDivider()
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                "Padam",
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        },
+                        onClick = {
+                            showMenu = false
+                            onDelete()
+                        },
+                        leadingIcon = {
+                            Icon(
+                                FeatherTrash2,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    )
+                }
             }
         }
     }
