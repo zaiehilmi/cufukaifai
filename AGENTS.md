@@ -53,7 +53,28 @@ visual yang unik dan interaksi yang lebih hidup.
     - `data/remote/`: Implementasi Supabase Client dan Repository.
     - `domain/model/`: Data model dan Business rules.
 
-## 📝 Garis Panduan Coding
+## 🏷️ Tatacara Pengurusan Versi (Tagging)
+
+Projek ini menggunakan Git Tags untuk mencetuskan binaan (build) automatik di GitHub Actions.
+
+### Format Tag:
+
+`v[versionName]([versionCode])`
+
+### Contoh:
+
+- `v1.0.0(1)`
+- `v1.2.43(15)`
+
+### Cara Pantas (Gunakan Skrip):
+
+Anda boleh menggunakan skrip `tag.sh` yang disediakan:
+
+```bash
+./tag.sh 1.0.43 1
+```
+
+Skrip ini akan secara automatik membuat tag dan melakukan `git push` untuk anda.
 
 1. **State Management:** Gunakan `StateFlow` dalam ViewModel dan `collectAsStateWithLifecycle()`
    dalam Composable.
