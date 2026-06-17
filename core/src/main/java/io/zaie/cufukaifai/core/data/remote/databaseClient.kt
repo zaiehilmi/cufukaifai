@@ -15,8 +15,11 @@ import io.ktor.client.plugins.logging.Logging
 import io.zaie.cufukaifai.core.data.local.CredentialDataStore
 import io.zaie.cufukaifai.core.domain.model.utils.DataError
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.core.annotation.Single
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.milliseconds
@@ -132,13 +135,11 @@ class SupabaseClientManager(
      * Untuk menguji sambungan ke Supabase
      */
     suspend fun testConnection(): Boolean {
-        val client = withTimeout(10_000.milliseconds) {
-            client.filterNotNull().first()
-        }
-        client.from("tahun_taksiran").select { limit(1) }
-
-        Log.i(tag, "Sambungan dihubungkan!")
-        return true
+        return safeCall {
+            it.from("tahun_taksiran").select {
+                limit(1)
+            }
+        } is Resource.Success
     }
 }
 

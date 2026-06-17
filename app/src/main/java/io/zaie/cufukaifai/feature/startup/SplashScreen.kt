@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import org.koin.androidx.compose.koinViewModel
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun SplashScreen(
@@ -57,12 +58,12 @@ fun SplashScreen(
             StartupDestination.Loading -> Unit
             StartupDestination.Welcome -> {
                 // Minimum splash time supaya tak flash
-                delay(600)
+                delay(600.milliseconds)
                 onNavigateToWelcome()
             }
 
             StartupDestination.Dashboard -> {
-                delay(600)
+                delay(600.milliseconds)
                 onNavigateToDashboard()
             }
         }

@@ -20,7 +20,7 @@ import io.zaie.cufukaifai.core.model.TahunTaksiranModel
 @Preview
 private fun PreviewComponent() {
     DashboardTopBar(
-        senaraiTahun = listOf<TahunTaksiranModel>(
+        senaraiTahun = listOf(
             TahunTaksiranModel("1", 2025, "31 Disember 2025", 5),
             TahunTaksiranModel("2", 2026, "31 Disember 2025", 5),
             TahunTaksiranModel("3", 2027, "31 Disember 2025", 5)

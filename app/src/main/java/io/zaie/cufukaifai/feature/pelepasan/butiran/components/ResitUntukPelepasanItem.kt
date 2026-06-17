@@ -16,13 +16,13 @@ import io.zaie.cufukaifai.ui.icons.HeroiconsCalendar
 
 @Composable
 fun ResitUntukPelepasanItem(
+    modifier: Modifier = Modifier,
     vendor: String,
     tarikh: String,
     amaun: Double,
     nota: String? = null,
     adaGambar: Boolean = false,
     onPress: () -> Unit = {},
-    modifier: Modifier = Modifier,
 ) {
     Card(
         onClick = onPress,
