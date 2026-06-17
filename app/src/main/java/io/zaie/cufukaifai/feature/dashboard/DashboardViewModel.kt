@@ -3,8 +3,10 @@ package io.zaie.cufukaifai.feature.dashboard
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.zaie.cufukaifai.core.domain.model.Pemberitahuan
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
+import io.zaie.cufukaifai.core.domain.repository.PemberitahuanRepository
 import io.zaie.cufukaifai.core.domain.repository.ResitRepository
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.model.PelepasanGroupModel
@@ -31,7 +33,12 @@ data class DashboardUiState(
     val jumlahDigunaKeseluruhan: Double = 0.0,
     val hadMaksimumKeseluruhan: Double = 0.0,
     val showDeadlineBanner: Boolean = false,
+    val pemberitahuanAktif: List<Pemberitahuan> = emptyList(),
+    val readPemberitahuanIds: Set<String> = emptySet(),
 ) {
+    val unreadPemberitahuan: Pemberitahuan?
+        get() = pemberitahuanAktif.firstOrNull { it.id !in readPemberitahuanIds }
+
     val peratusanKeseluruhan: Float
         get() = if (hadMaksimumKeseluruhan > 0)
             (jumlahDigunaKeseluruhan / hadMaksimumKeseluruhan).toFloat().coerceIn(0f, 1f)
@@ -42,7 +49,8 @@ data class DashboardUiState(
 class DashboardViewModel(
     private val tahunTaksiranRepo: TahunTaksiranRepository,
     private val kategoriRepo: KategoriPelepasanRepository,
-    private val resitRepo: ResitRepository
+    private val resitRepo: ResitRepository,
+    private val pemberitahuanRepo: PemberitahuanRepository
 ) : ViewModel() {
 
     val uiState: StateFlow<DashboardUiState>
@@ -52,6 +60,27 @@ class DashboardViewModel(
 
     init {
         observeTahun()
+        observePemberitahuan()
+    }
+
+    private fun observePemberitahuan() {
+        viewModelScope.launch {
+            combine(
+                pemberitahuanRepo.getPemberitahuanAktif(),
+                pemberitahuanRepo.getReadPemberitahuanIds()
+            ) { active, readIds ->
+                Pair(active, readIds)
+            }.collect { (active, readIds) ->
+                if (active is Resource.Success && readIds is Resource.Success) {
+                    uiState.update {
+                        it.copy(
+                            pemberitahuanAktif = active.data,
+                            readPemberitahuanIds = readIds.data
+                        )
+                    }
+                }
+            }
+        }
     }
 
     private fun observeTahun() {
@@ -185,6 +214,11 @@ class DashboardViewModel(
     }
 
     fun dismissBanner() {
+        uiState.value.unreadPemberitahuan?.let {
+            viewModelScope.launch {
+                pemberitahuanRepo.markAsRead(it.id)
+            }
+        }
         uiState.update { it.copy(showDeadlineBanner = false) }
     }
 

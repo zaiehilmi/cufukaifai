@@ -1,0 +1,64 @@
+package io.zaie.cufukaifai.core.data.remote.pemberitahuan
+
+import io.github.jan.supabase.postgrest.from
+import io.zaie.cufukaifai.core.data.local.pemberitahuan.PemberitahuanDataStore
+import io.zaie.cufukaifai.core.data.remote.SupabaseClientManager
+import io.zaie.cufukaifai.core.data.remote.safeCall
+import io.zaie.cufukaifai.core.domain.model.Pemberitahuan
+import io.zaie.cufukaifai.core.domain.model.utils.FlowResource
+import io.zaie.cufukaifai.core.domain.model.utils.Resource
+import io.zaie.cufukaifai.core.domain.repository.PemberitahuanRepository
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import org.koin.core.annotation.Single
+import kotlin.time.Clock
+
+@Single
+class PemberitahuanRepositoryImpl(
+    private val dbManager: SupabaseClientManager,
+    private val localDataStore: PemberitahuanDataStore,
+) : PemberitahuanRepository {
+
+    companion object {
+        private const val TABLE = "pemberitahuan"
+    }
+
+    override fun getPemberitahuanAktif(): FlowResource<List<Pemberitahuan>> = flow {
+        emit(Resource.Loading())
+        val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+
+        val result = dbManager.safeCall { client ->
+            client
+                .from(TABLE)
+                .select {
+                    filter {
+                        PemberitahuanDto::tarikh_mula lte today
+                        PemberitahuanDto::tarikh_akhir gte today
+                    }
+                }
+                .decodeList<PemberitahuanDto>()
+                .map { it.toDomain() }
+        }
+        emit(result)
+    }
+
+    override suspend fun tambahPemberitahuan(pemberitahuan: PemberitahuanDto): Resource<Pemberitahuan> =
+        dbManager.safeCall { client ->
+            client
+                .from(TABLE)
+                .insert(pemberitahuan) {
+                    select()
+                }
+                .decodeSingle<PemberitahuanDto>()
+                .toDomain()
+        }
+
+    override suspend fun markAsRead(id: String) {
+        localDataStore.markAsRead(id)
+    }
+
+    override fun getReadPemberitahuanIds(): FlowResource<Set<String>> =
+        localDataStore.readIds.map { Resource.Success(it) }
+}

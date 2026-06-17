@@ -14,6 +14,9 @@ import io.zaie.cufukaifai.feature.auth.LoginScreen
 import io.zaie.cufukaifai.feature.muatnaikSlip.MuatnaikSlipPreviewScreen
 import io.zaie.cufukaifai.feature.muatnaikSlip.MuatnaikSlipScreen
 import io.zaie.cufukaifai.feature.muatnaikSlip.MuatnaikSlipViewModel
+import io.zaie.cufukaifai.feature.notifikasi.butiran.ButiranNotifikasiScreen
+import io.zaie.cufukaifai.feature.notifikasi.senarai.KalendarNotifikasiScreen
+import io.zaie.cufukaifai.feature.notifikasi.tambah.TambahPemberitahuanScreen
 import io.zaie.cufukaifai.feature.pelepasan.butiran.ButiranPelepasanScreen
 import io.zaie.cufukaifai.feature.pelepasan.tambahResit.TambahResitScreen
 import io.zaie.cufukaifai.feature.profil.KemaskiniProfilScreen
@@ -216,6 +219,28 @@ fun CufukaifaiNavHost() {
                     onPreview = { url, title ->
                         backStack.add(DokumenPreview(url, title))
                     }
+                )
+            }
+
+            entry<SenaraiNotifikasi> {
+                KalendarNotifikasiScreen(
+                    onBack = { backStack.removeLastOrNull() },
+                    onNavigateToButiran = { id -> backStack.add(ButiranNotifikasi(id)) },
+                    onNavigateToButiranResit = { id -> backStack.add(ButiranResit(id)) },
+                    onTambahNotifikasi = { backStack.add(TambahNotifikasi) }
+                )
+            }
+
+            entry<ButiranNotifikasi> { key ->
+                ButiranNotifikasiScreen(
+                    notifikasiId = key.notifikasiId,
+                    onBack = { backStack.removeLastOrNull() }
+                )
+            }
+
+            entry<TambahNotifikasi> {
+                TambahPemberitahuanScreen(
+                    onBack = { backStack.removeLastOrNull() }
                 )
             }
 

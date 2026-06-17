@@ -1,0 +1,13 @@
+package io.zaie.cufukaifai.core.domain.repository
+
+import io.zaie.cufukaifai.core.data.remote.pemberitahuan.PemberitahuanDto
+import io.zaie.cufukaifai.core.domain.model.Pemberitahuan
+import io.zaie.cufukaifai.core.domain.model.utils.FlowResource
+import io.zaie.cufukaifai.core.domain.model.utils.Resource
+
+interface PemberitahuanRepository {
+    fun getPemberitahuanAktif(): FlowResource<List<Pemberitahuan>>
+    suspend fun tambahPemberitahuan(pemberitahuan: PemberitahuanDto): Resource<Pemberitahuan>
+    suspend fun markAsRead(id: String)
+    fun getReadPemberitahuanIds(): FlowResource<Set<String>>
+}

@@ -89,3 +89,12 @@ data object UrusTahun : CufukaifaiNavKey
 
 @Serializable
 data object UrusKategori : CufukaifaiNavKey
+
+@Serializable
+data object SenaraiNotifikasi : CufukaifaiNavKey
+
+@Serializable
+data class ButiranNotifikasi(val notifikasiId: String) : CufukaifaiNavKey
+
+@Serializable
+data object TambahNotifikasi : CufukaifaiNavKey

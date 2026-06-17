@@ -26,12 +26,13 @@ import org.koin.androidx.compose.koinViewModel
 fun DashboardScreen(
     onTapKategori: (String) -> Unit = {},
     onUrusTahun: () -> Unit = {},
+    onNavigateToNotifikasi: (String) -> Unit = {},
+    onNavigateToKalendar: () -> Unit = {},
     viewModel: DashboardViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
 
-    // Logik diletakkan di luar untuk kod yang lebih "flat" dalam LazyColumn
     val tunjukPaparanKosong = !uiState.isLoading &&
             (uiState.reliefGroups.isEmpty() || uiState.reliefGroups.all { it.model.items.isEmpty() })
 
@@ -44,21 +45,11 @@ fun DashboardScreen(
                 tahunAktif = uiState.tahunAktif,
                 onTahunSelected = viewModel::pilihTahun,
                 onUrusTahun = onUrusTahun,
+                onNavigateToKalendar = onNavigateToKalendar,
                 isLoading = uiState.isLoading
             )
         }
     ) { innerPadding ->
-//        if (uiState.isLoading) {
-//            Box(
-//                modifier = Modifier
-//                    .padding(innerPadding)
-//                    .fillMaxSize(),
-//                contentAlignment = Alignment.Center,
-//            ) {
-//                LoadingIndicator()
-//            }
-//        }
-
         LazyColumn(
             modifier = Modifier
                 .padding(innerPadding)
@@ -70,17 +61,22 @@ fun DashboardScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            // ── Deadline banner ──
+            // ── Pemberitahuan banner ──
             item {
                 AnimatedVisibility(
-                    visible = uiState.showDeadlineBanner,
+                    visible = uiState.unreadPemberitahuan != null,
                     enter = fadeIn() + slideInVertically(),
                     exit = fadeOut(),
                 ) {
-                    uiState.tahunAktif?.let { tahun ->
-                        DeadlineBanner(
-                            tarikhDeadline = tahun.tarikhExpire,
-                            hariSebelumDeadline = tahun.hariSebelumDeadline,
+                    uiState.unreadPemberitahuan?.let { notif ->
+                        PemberitahuanBanner(
+                            title = notif.tajuk,
+                            subTitle = notif.subTajuk
+                                ?: (notif.kandungan.take(60) + if (notif.kandungan.length > 60) "..." else ""),
+                            onPress = {
+                                Log.i("DashboardScreen", "Buka pemberitahuan ${notif.id}")
+                                onNavigateToNotifikasi(notif.id)
+                            },
                             onDismiss = viewModel::dismissBanner,
                         )
                     }

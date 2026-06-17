@@ -71,7 +71,15 @@ fun BottomNavHost(
                         showNavBar = false
                         onNavigate(ButiranPelepasan(kategoriId))
                     },
-                    onUrusTahun = { onNavigate(UrusTahun) }
+                    onUrusTahun = { onNavigate(UrusTahun) },
+                    onNavigateToNotifikasi = { notifikasiId ->
+                        showNavBar = false
+                        onNavigate(ButiranNotifikasi(notifikasiId))
+                    },
+                    onNavigateToKalendar = {
+                        showNavBar = false
+                        onNavigate(SenaraiNotifikasi)
+                    }
                 )
 
                 BottomNavTab.Pelepasan -> PelepasanScreen(

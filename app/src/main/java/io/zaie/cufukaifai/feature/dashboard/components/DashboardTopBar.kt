@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import io.zaie.cufukaifai.R
 import io.zaie.cufukaifai.core.model.TahunTaksiranModel
 import io.zaie.cufukaifai.ui.components.AppLinearWavyProgressIndicator
+import io.zaie.cufukaifai.ui.icons.HeroiconsBell
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -29,6 +30,7 @@ private fun PreviewComponent() {
         tahunAktif = TahunTaksiranModel("2", 2026, "31 Disember 2025", 5),
         onTahunSelected = {},
         onUrusTahun = {},
+        onNavigateToKalendar = {},
         isLoading = true
     )
 }
@@ -41,6 +43,7 @@ fun DashboardTopBar(
     tahunAktif: TahunTaksiranModel?,
     onTahunSelected: (TahunTaksiranModel) -> Unit,
     onUrusTahun: () -> Unit,
+    onNavigateToKalendar: () -> Unit,
     isLoading: Boolean = false,
 ) {
     Surface(
@@ -58,6 +61,15 @@ fun DashboardTopBar(
                         fontWeight = FontWeight.ExtraBold,
                         color = MaterialTheme.colorScheme.primary,
                     )
+                },
+                actions = {
+                    IconButton(onClick = onNavigateToKalendar) {
+                        Icon(
+                            imageVector = HeroiconsBell,
+                            contentDescription = "Kalendar & Notifikasi",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 },
                 scrollBehavior = scrollBehavior,
                 colors = TopAppBarDefaults.topAppBarColors(
