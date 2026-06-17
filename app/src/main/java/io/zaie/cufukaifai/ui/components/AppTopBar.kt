@@ -70,6 +70,7 @@ fun AppTopBar(
                         imageVector = FeatherChevronLeft,
                         contentDescription = "Kembali",
                         tint = iconTint,
+                        modifier = Modifier.size(28.dp)
                     )
                 }
             }
