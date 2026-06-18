@@ -53,7 +53,7 @@ fun PelepasanGroupSection(
                         bottomStart = 0.dp, bottomEnd = 0.dp
                     ) else MaterialTheme.shapes.large
                 )
-                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .background(MaterialTheme.colorScheme.surfaceContainer)
                 .clickable(onClick = onToggle)
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -64,7 +64,7 @@ fun PelepasanGroupSection(
                     text = group.model.nama,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(

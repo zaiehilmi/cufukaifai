@@ -75,10 +75,11 @@ fun KesimpulanUtamaPelepasanCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(5.dp),
-                    color = if (isFull)
-                        MaterialTheme.colorScheme.primary
-                    else
-                        MaterialTheme.colorScheme.secondary,
+                    color = when {
+                        isFull -> MaterialTheme.colorScheme.primary
+                        item.peratusan >= 0.8f -> MaterialTheme.colorScheme.tertiary
+                        else -> MaterialTheme.colorScheme.secondary
+                    },
                     trackColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
                 )
             }
@@ -118,7 +119,7 @@ private fun TopRow(
                 color = if (isFull)
                     MaterialTheme.colorScheme.onPrimaryContainer
                 else
-                    MaterialTheme.colorScheme.onSurfaceVariant,
+                    MaterialTheme.colorScheme.onSurface,
             )
 
             Spacer(modifier = Modifier.height(6.dp))
@@ -188,7 +189,10 @@ private fun TopRow(
                     text = peratusan.formatPeratus(),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = if (peratusan >= 0.8f)
+                        MaterialTheme.colorScheme.tertiary
+                    else
+                        MaterialTheme.colorScheme.primary,
                 )
             }
         }

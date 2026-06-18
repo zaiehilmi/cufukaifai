@@ -22,6 +22,7 @@ import io.zaie.cufukaifai.ui.icons.HeroiconsCalendarDateRangeOutlined
 import kotlinx.datetime.*
 import org.koin.androidx.compose.koinViewModel
 import java.util.Locale
+import kotlin.time.Instant
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -142,7 +143,7 @@ fun TambahPemberitahuanScreen(
                 Surface(
                     onClick = { showDatePicker = true },
                     shape = MaterialTheme.shapes.extraLarge,
-                    color = MaterialTheme.colorScheme.surfaceColorAtElevation(2.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainer,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(

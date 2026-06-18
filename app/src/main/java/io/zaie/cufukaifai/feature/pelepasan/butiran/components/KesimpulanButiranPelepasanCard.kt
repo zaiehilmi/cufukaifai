@@ -56,7 +56,10 @@ fun KesimpulanButiranPelepasanCard(
             text = "${(peratusan * 100).toInt()}%",
             fontSize = 56.sp,
             fontWeight = FontWeight.ExtraBold,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            color = if (peratusan >= 0.8f)
+                MaterialTheme.colorScheme.tertiary
+            else
+                MaterialTheme.colorScheme.onPrimaryContainer,
             lineHeight = 56.sp,
         )
 
@@ -83,7 +86,10 @@ fun KesimpulanButiranPelepasanCard(
                     .fillMaxWidth(animatedProgress)
                     .height(12.dp)
                     .clip(RoundedCornerShape(6.dp))
-                    .background(MaterialTheme.colorScheme.primary),
+                    .background(
+                        if (peratusan >= 0.8f) MaterialTheme.colorScheme.tertiary
+                        else MaterialTheme.colorScheme.primary
+                    ),
             )
         }
 

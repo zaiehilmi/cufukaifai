@@ -50,6 +50,13 @@ val CufInversePrimary = Color(0xFF80D5D7)
 val CufSurfaceTint = CufPrimary
 val CufScrim = Color(0xFF000000)
 
+// ── Surface Containers (M3.5) ──
+val CufSurfaceContainerLowest = Color(0xFFFFFFFF)
+val CufSurfaceContainerLow = Color(0xFFEEF4F4)
+val CufSurfaceContainer = Color(0xFFE8EEEE)
+val CufSurfaceContainerHigh = Color(0xFFE2E8E8)
+val CufSurfaceContainerHighest = Color(0xFFDFE5E5)
+
 // ── Dark Surfaces ──
 val CufDarkPrimary = Color(0xFF80D5D7)
 val CufDarkOnPrimary = Color(0xFF003738)
@@ -80,3 +87,10 @@ val CufDarkInverseOnSurface = Color(0xFF2B3232)
 val CufDarkInversePrimary = Color(0xFF00696B)
 val CufDarkSurfaceTint = CufDarkPrimary
 val CufDarkScrim = Color(0xFF000000)
+
+// ── Dark Surface Containers (M3.5) ──
+val CufDarkSurfaceContainerLowest = Color(0xFF080F0F)
+val CufDarkSurfaceContainerLow = Color(0xFF141C1C)
+val CufDarkSurfaceContainer = Color(0xFF1A2222)
+val CufDarkSurfaceContainerHigh = Color(0xFF222B2B)
+val CufDarkSurfaceContainerHighest = Color(0xFF2D3636)

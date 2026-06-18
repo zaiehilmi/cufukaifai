@@ -73,7 +73,10 @@ fun KesimpulanPelepasanCard(
                     text = peratusan.formatPeratus(),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = if (peratusan >= 0.8f)
+                        MaterialTheme.colorScheme.tertiary
+                    else
+                        MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
 
@@ -85,7 +88,10 @@ fun KesimpulanPelepasanCard(
                     .fillMaxWidth()
                     .height(8.dp)
                     .clip(RoundedCornerShape(4.dp)),
-                color = MaterialTheme.colorScheme.primary,
+                color = if (peratusan >= 0.8f)
+                    MaterialTheme.colorScheme.tertiary
+                else
+                    MaterialTheme.colorScheme.primary,
                 trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.15f),
             )
 
@@ -104,10 +110,11 @@ fun KesimpulanPelepasanCard(
                     text = if (peratusan >= 1f) "✓ Maksimum" else (1f - peratusan).formatPeratus() + " lagi",
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = if (peratusan >= 1f)
-                        MaterialTheme.colorScheme.primary
-                    else
-                        MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.6f),
+                    color = when {
+                        peratusan >= 1f -> MaterialTheme.colorScheme.onPrimaryContainer
+                        peratusan >= 0.8f -> MaterialTheme.colorScheme.tertiary
+                        else -> MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.6f)
+                    },
                 )
             }
         }

@@ -56,6 +56,11 @@ private val LightColorScheme = lightColorScheme(
     inversePrimary = CufInversePrimary,
     surfaceTint = CufSurfaceTint,
     scrim = CufScrim,
+    surfaceContainerLowest = CufSurfaceContainerLowest,
+    surfaceContainerLow = CufSurfaceContainerLow,
+    surfaceContainer = CufSurfaceContainer,
+    surfaceContainerHigh = CufSurfaceContainerHigh,
+    surfaceContainerHighest = CufSurfaceContainerHighest,
 )
 
 private val DarkColorScheme = darkColorScheme(
@@ -88,6 +93,11 @@ private val DarkColorScheme = darkColorScheme(
     inversePrimary = CufDarkInversePrimary,
     surfaceTint = CufDarkSurfaceTint,
     scrim = CufDarkScrim,
+    surfaceContainerLowest = CufDarkSurfaceContainerLowest,
+    surfaceContainerLow = CufDarkSurfaceContainerLow,
+    surfaceContainer = CufDarkSurfaceContainer,
+    surfaceContainerHigh = CufDarkSurfaceContainerHigh,
+    surfaceContainerHighest = CufDarkSurfaceContainerHighest,
 )
 
 // ── Expressive Shapes ──
