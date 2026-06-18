@@ -1,7 +1,7 @@
 package io.zaie.cufukaifai.core.data.remote.pekerjaan
 
 import io.zaie.cufukaifai.core.domain.model.Pekerjaan
-import kotlin.time.Clock
+import io.zaie.cufukaifai.core.util.sekarang
 
 fun PekerjaanDto.toDomain(): Pekerjaan {
     return Pekerjaan(
@@ -11,7 +11,7 @@ fun PekerjaanDto.toDomain(): Pekerjaan {
         noPendaftaran = no_pendaftaran,
         tarikhMula = tarikh_mula,
         tarikhTamat = tarikh_tamat,
-        createdAt = created_at ?: Clock.System.now()
+        createdAt = created_at ?: sekarang()
     )
 }
 

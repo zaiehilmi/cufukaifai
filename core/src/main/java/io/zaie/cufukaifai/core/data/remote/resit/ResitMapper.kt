@@ -1,7 +1,7 @@
 package io.zaie.cufukaifai.core.data.remote.resit
 
 import io.zaie.cufukaifai.core.domain.model.Resit
-import kotlin.time.Clock
+import io.zaie.cufukaifai.core.util.sekarang
 
 fun ResitDto.toDomain(): Resit {
     return Resit(
@@ -12,7 +12,7 @@ fun ResitDto.toDomain(): Resit {
         vendor = vendor,
         nota = nota,
         gambarUrl = gambar_url,
-        createdAt = created_at ?: Clock.System.now()
+        createdAt = created_at ?: sekarang()
     )
 }
 

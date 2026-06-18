@@ -7,6 +7,7 @@ import io.zaie.cufukaifai.core.domain.model.Resit
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.PemberitahuanRepository
 import io.zaie.cufukaifai.core.domain.repository.ResitRepository
+import io.zaie.cufukaifai.core.util.sekarang
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -14,7 +15,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.*
 import org.koin.core.annotation.KoinViewModel
-import kotlin.time.Clock
 
 data class CalendarUiState(
     val selectedDate: LocalDate,
@@ -70,7 +70,7 @@ class NotifikasiCalendarViewModel(
     val uiState: StateFlow<CalendarUiState>
         field = MutableStateFlow(
             CalendarUiState(
-                selectedDate = Clock.System.now()
+                selectedDate = sekarang()
                     .toLocalDateTime(TimeZone.currentSystemDefault()).date
             )
         )

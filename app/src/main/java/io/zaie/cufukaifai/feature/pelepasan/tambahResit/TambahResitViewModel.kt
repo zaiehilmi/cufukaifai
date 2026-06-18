@@ -10,12 +10,12 @@ import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.ResitRepository
 import io.zaie.cufukaifai.core.util.bersihkanInputNombor
 import io.zaie.cufukaifai.core.util.keLocalDate
+import io.zaie.cufukaifai.core.util.sekarang
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
-import kotlin.time.Clock
 
 data class TambahResitUiState(
     val vendor: String = "",
@@ -115,7 +115,7 @@ class TambahResitViewModel(
                 vendor = state.vendor,
                 nota = state.nota,
                 gambarUrl = gambarUrl,
-                createdAt = Clock.System.now()
+                createdAt = sekarang()
             )
 
             val result = repository.tambah(resit)

@@ -16,6 +16,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.feature.dashboard.components.*
+import io.zaie.cufukaifai.util.RequestNotificationPermission
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(
@@ -32,6 +33,8 @@ fun DashboardScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+
+    RequestNotificationPermission()
 
     val tunjukPaparanKosong = !uiState.isLoading &&
             (uiState.reliefGroups.isEmpty() || uiState.reliefGroups.all { it.model.items.isEmpty() })

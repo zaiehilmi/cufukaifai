@@ -12,34 +12,38 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.zaie.cufukaifai.core.util.sekarang
 import io.zaie.cufukaifai.ui.icons.FeatherChevronLeft
 import io.zaie.cufukaifai.ui.icons.FeatherChevronRight
 import kotlinx.datetime.*
-import kotlin.time.Clock
+import java.time.format.TextStyle
+import java.util.Locale
 
 @Preview(showBackground = true)
 @Composable
 private fun PreviewComponent() {
-    MonthCalendar(
-        selectedDate = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date,
+    KalendarBulanan(
+        selectedDate = sekarang().toLocalDateTime(TimeZone.currentSystemDefault()).date,
         onDateSelected = {},
         events = mapOf()
     )
 }
 
 @Composable
-fun MonthCalendar(
+fun KalendarBulanan(
     selectedDate: LocalDate,
     onDateSelected: (LocalDate) -> Unit,
     events: Map<LocalDate, Int>,
     modifier: Modifier = Modifier
 ) {
     var currentMonth by remember { mutableStateOf(selectedDate.month) }
-    var currentYear by remember { mutableStateOf(selectedDate.year) }
+    var currentYear by remember { mutableIntStateOf(selectedDate.year) }
+    val locale = LocalConfiguration.current.locales[0]
 
     val daysInMonth = getDaysInMonth(currentMonth, currentYear)
     val firstDayOfMonth = LocalDate(currentYear, currentMonth, 1)
@@ -65,7 +69,7 @@ fun MonthCalendar(
             }
 
             Text(
-                text = "${getMonthName(currentMonth)} $currentYear".uppercase(),
+                text = "${getMonthName(currentMonth, locale)} $currentYear".uppercase(),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -87,14 +91,17 @@ fun MonthCalendar(
 
         // Days Header
         Row(modifier = Modifier.fillMaxWidth()) {
-            val days = listOf("ISN", "SEL", "RAB", "KHA", "JUM", "SAB", "AHA")
-            days.forEach { day ->
+            DayOfWeek.entries.forEach { dayOfWeek ->
+                val dayName = java.time.DayOfWeek.of(dayOfWeek.isoDayNumber)
+                    .getDisplayName(TextStyle.SHORT, locale)
+                    .uppercase()
+
                 Text(
-                    text = day,
+                    text = dayName,
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (day == "AHA") MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                    color = if (dayOfWeek == DayOfWeek.SUNDAY) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -116,7 +123,7 @@ fun MonthCalendar(
                     val date = LocalDate(currentYear, currentMonth, dayNumber)
                     val isSelected = date == selectedDate
                     val today =
-                        Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+                        sekarang().toLocalDateTime(TimeZone.currentSystemDefault()).date
                     val isToday = date == today
                     val eventCount = events[date] ?: 0
 
@@ -195,22 +202,9 @@ fun DayCell(
     }
 }
 
-private fun getMonthName(month: Month): String {
-    return when (month) {
-        Month.JANUARY -> "Januari"
-        Month.FEBRUARY -> "Februari"
-        Month.MARCH -> "Mac"
-        Month.APRIL -> "April"
-        Month.MAY -> "Mei"
-        Month.JUNE -> "Jun"
-        Month.JULY -> "Julai"
-        Month.AUGUST -> "Ogos"
-        Month.SEPTEMBER -> "September"
-        Month.OCTOBER -> "Oktober"
-        Month.NOVEMBER -> "November"
-        Month.DECEMBER -> "Disember"
-        else -> month.name
-    }
+private fun getMonthName(month: Month, locale: Locale): String {
+    return java.time.Month.of(month.number)
+        .getDisplayName(TextStyle.FULL, locale)
 }
 
 private fun getDaysInMonth(month: Month, year: Int): Int {

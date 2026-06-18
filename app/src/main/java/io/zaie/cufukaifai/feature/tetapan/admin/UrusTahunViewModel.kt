@@ -6,12 +6,12 @@ import io.zaie.cufukaifai.core.data.remote.enum.TahunStatus
 import io.zaie.cufukaifai.core.domain.model.TahunTaksiran
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.model.CreateTahunRequest
+import io.zaie.cufukaifai.core.util.sekarang
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.koin.core.annotation.KoinViewModel
-import kotlin.time.Clock
 
 data class UrusTahunUiState(
     val isLoading: Boolean = false,
@@ -44,7 +44,7 @@ class UrusTahunViewModel(
     }
 
     private fun calculateAvailableYears() {
-        val currentYear = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).year
+        val currentYear = sekarang().toLocalDateTime(TimeZone.currentSystemDefault()).year
         val years = ((currentYear - 7)..currentYear).toList().reversed()
         uiState.update { it.copy(availableYears = years) }
     }

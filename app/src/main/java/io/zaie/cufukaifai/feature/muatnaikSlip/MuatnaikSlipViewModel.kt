@@ -12,10 +12,10 @@ import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.model.TahunTaksiranModel
 import io.zaie.cufukaifai.core.model.enum.Bulan
 import io.zaie.cufukaifai.core.util.bersihkanInputNombor
+import io.zaie.cufukaifai.core.util.sekarang
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
-import kotlin.time.Clock
 
 data class UploadSlipUiState(
     // Tahun
@@ -203,7 +203,7 @@ class MuatnaikSlipViewModel(
                     tahunId = state.tahunDipilih!!.id,
                     namaMajikan = state.namaMajikan,
                     noPendaftaran = state.noPendaftaran.ifBlank { null },
-                    createdAt = Clock.System.now()
+                    createdAt = sekarang()
                 )
                 val resPekerjaan = pekerjaanRepo.tambah(pekerjaanBaru)
                 if (resPekerjaan is Resource.Error) {
@@ -265,7 +265,7 @@ class MuatnaikSlipViewModel(
                 kwsp = state.kwsp.toDoubleOrNull() ?: 0.0,
                 socso = state.socsoEis.toDoubleOrNull() ?: 0.0,
                 dokumenUrl = dokumenUrl,
-                createdAt = Clock.System.now()
+                createdAt = sekarang()
             )
 
             val result = slipRepo.tambah(slipGaji)

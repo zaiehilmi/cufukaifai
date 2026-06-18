@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import io.zaie.cufukaifai.core.data.remote.pemberitahuan.PemberitahuanDto
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.PemberitahuanRepository
+import io.zaie.cufukaifai.core.util.sekarang
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -13,7 +14,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.koin.core.annotation.KoinViewModel
-import kotlin.time.Clock
 
 data class TambahPemberitahuanUiState(
     val tajuk: String = "",
@@ -36,9 +36,9 @@ class TambahPemberitahuanViewModel(
     val uiState: StateFlow<TambahPemberitahuanUiState>
         field = MutableStateFlow(
             TambahPemberitahuanUiState(
-                tarikhMula = Clock.System.now()
+                tarikhMula = sekarang()
                     .toLocalDateTime(TimeZone.currentSystemDefault()).date,
-                tarikhAkhir = Clock.System.now()
+                tarikhAkhir = sekarang()
                     .toLocalDateTime(TimeZone.currentSystemDefault()).date
             )
         )

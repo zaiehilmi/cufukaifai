@@ -95,7 +95,8 @@ Skrip ini akan secara automatik membuat tag dan melakukan `git push` untuk anda.
 6. **Flat Code & Minimal Nesting:** Utamakan penulisan kod yang "flat" dan kurangkan penggunaan "
    nested blocks" yang dalam. Gunakan "guard clauses" atau pecahkan komponen besar kepada bahagian
    kecil yang lebih fokus untuk meningkatkan kebolehbacaan.
-7. **Clock:** Gunakan dari `kotlin.time.Clock` bila nak panggil `Clock.System.now()`
+7. **Clock:** Gunakan dari `kotlin.time.Clock` bila nak panggil `Clock.System.now()` tapi gunakan
+   `sekarang()`
 
 ## 🤖 Arahan untuk AI
 

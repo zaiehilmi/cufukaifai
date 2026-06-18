@@ -6,6 +6,7 @@ import kotlinx.datetime.toJavaLocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
+import kotlin.time.Clock
 
 /**
  * Tukar string tarikh (format: d MMM yyyy) kepada [LocalDate].
@@ -54,3 +55,5 @@ fun LocalDate.bakiHari(): Int {
  * Semak jika tarikh sudah berlalu.
  */
 fun LocalDate.sudahTamat(): Boolean = bakiHari() < 0
+
+fun sekarang() = Clock.System.now()

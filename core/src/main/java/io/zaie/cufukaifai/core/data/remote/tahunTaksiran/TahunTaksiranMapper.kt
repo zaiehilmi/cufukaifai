@@ -3,8 +3,7 @@ package io.zaie.cufukaifai.core.data.remote.tahunTaksiran
 import io.zaie.cufukaifai.core.data.remote.enum.TahunStatus
 import io.zaie.cufukaifai.core.data.remote.enum.TahunStatusDto
 import io.zaie.cufukaifai.core.domain.model.TahunTaksiran
-
-import kotlin.time.Clock
+import io.zaie.cufukaifai.core.util.sekarang
 
 fun TahunTaksiranDto.toDomain(): TahunTaksiran {
     return TahunTaksiran(
@@ -15,7 +14,7 @@ fun TahunTaksiranDto.toDomain(): TahunTaksiran {
         tarikhExpire = tarikh_expire,
         tarikhAkhirTuntutan = tarikh_akhir_tuntutan,
         status = status.toDomain(),
-        createdAt = created_at ?: Clock.System.now()
+        createdAt = created_at ?: sekarang()
     )
 }
 

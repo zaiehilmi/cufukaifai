@@ -7,6 +7,7 @@ import io.zaie.cufukaifai.core.domain.model.TahunTaksiran
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
+import io.zaie.cufukaifai.core.util.sekarang
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,7 +15,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
-import kotlin.time.Clock
 
 data class UrusKategoriUiState(
     val isLoading: Boolean = true,
@@ -168,7 +168,7 @@ class UrusKategoriViewModel(
                 susunan = uiState.value.kategoriList.size + 1,
                 deskripsiRingkas = deskripsi,
                 contohItem = contohItem,
-                createdAt = Clock.System.now()
+                createdAt = sekarang()
             )
             val result = repository.tambah(kategori)
             if (result is Resource.Success) {
@@ -188,7 +188,7 @@ class UrusKategoriViewModel(
 
             if (result is Resource.Success) {
                 val senaraiBaru = result.data.map { kat ->
-                    kat.copy(id = "", tahunId = keTahunId, createdAt = Clock.System.now())
+                    kat.copy(id = "", tahunId = keTahunId, createdAt = sekarang())
                 }
                 if (senaraiBaru.isNotEmpty()) {
                     val tambahResult = repository.tambahBanyak(senaraiBaru)

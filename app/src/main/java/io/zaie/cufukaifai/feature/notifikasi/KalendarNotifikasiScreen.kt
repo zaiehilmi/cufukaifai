@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.core.domain.model.Pemberitahuan
 import io.zaie.cufukaifai.core.domain.model.Resit
-import io.zaie.cufukaifai.feature.notifikasi.components.MonthCalendar
+import io.zaie.cufukaifai.feature.notifikasi.components.KalendarBulanan
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.*
 import org.koin.androidx.compose.koinViewModel
@@ -58,7 +58,7 @@ fun KalendarNotifikasiScreen(
                 .padding(innerPadding)
                 .fillMaxSize()
         ) {
-            MonthCalendar(
+            KalendarBulanan(
                 selectedDate = uiState.selectedDate,
                 onDateSelected = viewModel::pilihTarikh,
                 events = uiState.eventDots,

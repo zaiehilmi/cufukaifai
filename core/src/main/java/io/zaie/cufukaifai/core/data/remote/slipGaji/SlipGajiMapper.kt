@@ -1,7 +1,7 @@
 package io.zaie.cufukaifai.core.data.remote.slipGaji
 
 import io.zaie.cufukaifai.core.domain.model.SlipGaji
-import kotlin.time.Clock
+import io.zaie.cufukaifai.core.util.sekarang
 
 fun SlipGajiDto.toDomain(): SlipGaji {
     return SlipGaji(
@@ -13,7 +13,7 @@ fun SlipGajiDto.toDomain(): SlipGaji {
         kwsp = kwsp,
         socso = socso,
         dokumenUrl = dokumen_url,
-        createdAt = created_at ?: Clock.System.now()
+        createdAt = created_at ?: sekarang()
     )
 }
 
