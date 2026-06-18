@@ -3,13 +3,13 @@ name: Binaan Android
 on:
   push:
     tags:
-      - 'v*' # Trigger bila anda push tag bermula dengan 'v'
+      - 'v*' # Trigger bila anda push tag bermula dengan 'v' (Cth: v1.0.0(1))
   workflow_dispatch:
     inputs:
       build_type:
-        type: choice
-        description: 'Jenis Binaan (APK atau AAB)'
+        description: 'Jenis Binaan (apk atau aab)'
         required: true
+        type: choice
         default: 'apk'
         options:
           - apk
@@ -31,38 +31,41 @@ jobs:
           distribution: 'temurin'
           cache: gradle
 
-      - name: Tentukan Versi daripada Tag atau Fail
+      - name: Tentukan Versi
         id: versioning
         run: |
           # 1. Ambil data asal dari fail build.gradle.kts sebagai default
-          FILE_VERSION_NAME=$(grep 'versionName =' app/build.gradle.kts | sed -E 's/.*"(.+)".*/\1/')
-          FILE_VERSION_CODE=$(grep 'versionCode =' app/build.gradle.kts | grep -oE '[0-9]+' | head -n 1)
+          # Cari versionName dalam petikan
+          FILE_VN=$(grep "versionName =" app/build.gradle.kts | sed -E 's/.*"([^"]+)".*/\1/' | head -n 1)
+          # Cari versionCode (nombor terakhir di baris tersebut)
+          FILE_VC=$(grep "versionCode =" app/build.gradle.kts | grep -oE '[0-9]+' | tail -n 1)
           
-          # 2. Semak jika trigger datang dari Tag
+          # Set fallback jika gagal extract
+          FINAL_VN=${FILE_VN:-"1.0.0"}
+          FINAL_VC=${FILE_VC:-"1"}
+          
+          # 2. Semak jika trigger datang dari Tag (Override default)
           if [[ $GITHUB_REF == refs/tags/v* ]]; then
             TAG_NAME=${GITHUB_REF#refs/tags/}
             echo "Triggered by tag: $TAG_NAME"
           
             # Extract versionName (buang 'v' dan bahagian dalam kurungan)
-            # Cth: v1.0.43(1) -> 1.0.43
-            FINAL_VERSION_NAME=$(echo $TAG_NAME | sed -E 's/v([^ (]+).*/\1/')
+            # v1.0.43(1) -> 1.0.43
+            TAG_VN=$(echo "$TAG_NAME" | sed -E 's/v([^ (]+).*/\1/')
+            if [[ ! -z "$TAG_VN" ]]; then
+              FINAL_VN=$TAG_VN
+            fi
           
             # Extract versionCode (ambil nombor dalam kurungan)
-            # Cth: v1.0.43(5) -> 5
-            if [[ $TAG_NAME =~ \( ([0-9]+) \) ]]; then
-               FINAL_VERSION_CODE="${BASH_REMATCH[1]}"
-            else
-               FINAL_VERSION_CODE=$FILE_VERSION_CODE
+            # v1.0.43(5) -> 5
+            if [[ "$TAG_NAME" =~ \(([0-9]+)\) ]]; then
+               FINAL_VC="${BASH_REMATCH[1]}"
             fi
-          else
-            # Jika bukan tag (manual trigger), guna nilai dalam fail
-            FINAL_VERSION_NAME=$FILE_VERSION_NAME
-            FINAL_VERSION_CODE=$FILE_VERSION_CODE
           fi
           
-          echo "FINAL_VERSION_NAME=$FINAL_VERSION_NAME" >> $GITHUB_ENV
-          echo "FINAL_VERSION_CODE=$FINAL_VERSION_CODE" >> $GITHUB_ENV
-          echo "Versi Binaan: $FINAL_VERSION_NAME ($FINAL_VERSION_CODE)"
+          echo "FINAL_VERSION_NAME=$FINAL_VN" >> $GITHUB_ENV
+          echo "FINAL_VERSION_CODE=$FINAL_VC" >> $GITHUB_ENV
+          echo "Versi Binaan: $FINAL_VN ($FINAL_VC)"
 
       - name: Beri kebenaran laksana (execute) untuk gradlew
         run: chmod +x gradlew
@@ -71,15 +74,21 @@ jobs:
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "RALAT: Secret KEYSTORE_BASE64 tidak dijumpai!"
+            exit 1
+          fi
           echo "$KEYSTORE_BASE64" | base64 --decode > app/release.jks
 
       - name: Bina dengan Gradle
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          # Ambil input dari workflow_dispatch atau default 'apk' untuk tag
+          B_TYPE: ${{ github.event.inputs.build_type || 'apk' }}
         run: |
           # 1. Tentukan Task dan Extension
-          if [ "${{ github.event.inputs.build_type }}" = "aab" ]; then
+          if [ "$B_TYPE" = "aab" ]; then
             TASK="bundleRelease"
             EXT="aab"
             SEARCH_DIR="app/build/outputs/bundle/release"
@@ -88,6 +97,8 @@ jobs:
             EXT="apk"
             SEARCH_DIR="app/build/outputs/apk/release"
           fi
+          
+          echo "Memulakan binaan $TASK untuk versi $FINAL_VERSION_NAME ($FINAL_VERSION_CODE)..."
           
           # 2. Jalankan Build
           ./gradlew $TASK \
@@ -99,9 +110,15 @@ jobs:
             -Pandroid.injected.signing.key.password=$KEYSTORE_PASSWORD
           
           # 3. Cari fail asal dan tukar nama (Rename)
-          ORIGINAL_FILE=$(ls $SEARCH_DIR/*.$EXT | head -n 1)
-          NEW_FILE_NAME="cufukaifai_v${FINAL_VERSION_NAME}(${FINAL_VERSION_CODE}).${EXT}"
+          # Gunakan find untuk lebih robust
+          ORIGINAL_FILE=$(find $SEARCH_DIR -name "*.$EXT" | head -n 1)
           
+          if [ -z "$ORIGINAL_FILE" ]; then
+            echo "RALAT: Fail artifak tidak dijumpai di $SEARCH_DIR"
+            exit 1
+          fi
+          
+          NEW_FILE_NAME="cufukaifai_v${FINAL_VERSION_NAME}(${FINAL_VERSION_CODE}).${EXT}"
           mv "$ORIGINAL_FILE" "$SEARCH_DIR/$NEW_FILE_NAME"
           
           # 4. Simpan path baru untuk step Upload
