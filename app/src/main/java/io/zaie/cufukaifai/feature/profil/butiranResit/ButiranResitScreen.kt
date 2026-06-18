@@ -4,9 +4,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -31,6 +30,7 @@ fun ButiranResitScreen(
     viewModel: ButiranResitViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(resitId) {
         viewModel.loadResit(resitId)
@@ -51,7 +51,7 @@ fun ButiranResitScreen(
                     IconButton(onClick = { onEdit(resitId) }) {
                         Icon(FeatherEdit2, contentDescription = "Edit")
                     }
-                    IconButton(onClick = viewModel::padamResit) {
+                    IconButton(onClick = { showDeleteDialog = true }) {
                         Icon(
                             FeatherTrash2,
                             contentDescription = "Padam",
@@ -62,6 +62,40 @@ fun ButiranResitScreen(
             )
         }
     ) { innerPadding ->
+        if (showDeleteDialog) {
+            AlertDialog(
+                onDismissRequest = { showDeleteDialog = false },
+                shape = MaterialTheme.shapes.extraLarge,
+                title = {
+                    Text(
+                        text = "Padam Resit?",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                },
+                text = {
+                    Text(
+                        text = "Rekod resit ini akan dipadamkan secara kekal.",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            showDeleteDialog = false
+                            viewModel.padamResit()
+                        },
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = MaterialTheme.colorScheme.error,
+                        ),
+                    ) { Text("Padam") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showDeleteDialog = false }) { Text("Batal") }
+                },
+            )
+        }
+
         if (uiState.isLoading && uiState.resit == null) {
             Box(
                 Modifier

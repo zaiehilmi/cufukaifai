@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,6 +31,7 @@ fun KalendarNotifikasiScreen(
     viewModel: NotifikasiCalendarViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var notificationIdToDelete by rememberSaveable { mutableStateOf<String?>(null) }
 
     Scaffold(
         topBar = {
@@ -122,7 +124,7 @@ fun KalendarNotifikasiScreen(
                             is Pemberitahuan -> NotificationItem(
                                 pemberitahuan = item,
                                 onClick = { onNavigateToButiran(item.id) },
-                                onDelete = { viewModel.padamPemberitahuan(item.id) },
+                                onDelete = { notificationIdToDelete = item.id },
                                 onEdit = { /* Navigate to edit screen */ }
                             )
 
@@ -135,6 +137,42 @@ fun KalendarNotifikasiScreen(
                 }
             }
         }
+    }
+
+    if (notificationIdToDelete != null) {
+        AlertDialog(
+            onDismissRequest = { notificationIdToDelete = null },
+            shape = MaterialTheme.shapes.extraLarge,
+            title = {
+                Text(
+                    text = "Padam Notifikasi?",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+            },
+            text = {
+                val tajuk = uiState.notifications.find { it.id == notificationIdToDelete }?.tajuk
+                    ?: "Notifikasi ini"
+                Text(
+                    text = "\"$tajuk\" akan dipadamkan.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        notificationIdToDelete?.let { viewModel.padamPemberitahuan(it) }
+                        notificationIdToDelete = null
+                    },
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error,
+                    ),
+                ) { Text("Padam") }
+            },
+            dismissButton = {
+                TextButton(onClick = { notificationIdToDelete = null }) { Text("Batal") }
+            },
+        )
     }
 }
 

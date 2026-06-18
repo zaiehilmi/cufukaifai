@@ -3,11 +3,8 @@ package io.zaie.cufukaifai.feature.tetapan.admin.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,7 +26,7 @@ fun TahunCard(
     onDelete: () -> Unit,
 ) {
     var showMenu by rememberSaveable { mutableStateOf(false) }
-    var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
+    var deleteStep by rememberSaveable { mutableIntStateOf(0) }
     var showFinalizeDialog by rememberSaveable { mutableStateOf(false) }
 
     val statusColor = when (tahun.status) {
@@ -132,7 +129,7 @@ fun TahunCard(
                                     "Padam",
                                     color = MaterialTheme.colorScheme.error
                                 )
-                            }, onClick = { showMenu = false; showDeleteDialog = true })
+                            }, onClick = { showMenu = false; deleteStep = 1 })
                         }
 
                         TahunStatus.FINALIZED -> {
@@ -159,10 +156,38 @@ fun TahunCard(
         AlertDialog(
             onDismissRequest = { showFinalizeDialog = false },
             shape = MaterialTheme.shapes.extraLarge,
-            title = { Text("Finalisasikan Tahun ${tahun.tahun}?", fontWeight = FontWeight.Bold) },
-            text = { Text("Tahun ${tahun.tahun} akan ditandakan sebagai finalisasi. Kategori pelepasan tidak boleh diubah selepas ini.") },
+            title = {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        FluentuiSystemIconsDocumentLock,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                    Text("Finalisasikan Tahun ${tahun.tahun}?", fontWeight = FontWeight.Bold)
+                }
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Tahun ${tahun.tahun} akan ditandakan sebagai finalisasi.")
+                    Surface(
+                        color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f),
+                        shape = MaterialTheme.shapes.medium
+                    ) {
+                        Text(
+                            "AMARAN: Kategori pelepasan tidak boleh diubah atau dipadam selepas ini.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.padding(12.dp),
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            },
             confirmButton = {
-                TextButton(onClick = {
+                Button(onClick = {
                     showFinalizeDialog = false; onFinalize()
                 }) { Text("Finalisasi") }
             },
@@ -174,21 +199,50 @@ fun TahunCard(
         )
     }
 
-    if (showDeleteDialog) {
+    if (deleteStep == 1) {
         AlertDialog(
-            onDismissRequest = { showDeleteDialog = false },
+            onDismissRequest = { deleteStep = 0 },
             shape = MaterialTheme.shapes.extraLarge,
             title = { Text("Padam Tahun ${tahun.tahun}?", fontWeight = FontWeight.Bold) },
-            text = { Text("Semua data berkaitan tahun ${tahun.tahun} termasuk kategori dan resit akan turut dipadam.") },
+            text = { Text("Semua data berkaitan tahun ${tahun.tahun} termasuk kategori dan resit akan turut dipadam. Tindakan ini tidak boleh diundur.") },
             confirmButton = {
                 TextButton(
-                    onClick = { showDeleteDialog = false; onDelete() },
+                    onClick = { deleteStep = 2 },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) { Text("Padam") }
+                ) { Text("Teruskan") }
             },
             dismissButton = {
                 TextButton(onClick = {
-                    showDeleteDialog = false
+                    deleteStep = 0
+                }) { Text("Batal") }
+            },
+        )
+    }
+
+    if (deleteStep == 2) {
+        AlertDialog(
+            onDismissRequest = { deleteStep = 0 },
+            shape = MaterialTheme.shapes.extraLarge,
+            title = {
+                Text(
+                    "Pengesahan Terakhir",
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.error
+                )
+            },
+            text = { Text("Adakah anda benar-benar pasti ingin memadam Tahun ${tahun.tahun}? Semua rekod akan hilang selama-lamanya.") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        deleteStep = 0
+                        onDelete()
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                ) { Text("Ya, Padam Sekarang") }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    deleteStep = 0
                 }) { Text("Batal") }
             },
         )

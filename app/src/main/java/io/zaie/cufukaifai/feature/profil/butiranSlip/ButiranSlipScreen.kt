@@ -4,9 +4,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -31,6 +30,7 @@ fun ButiranSlipScreen(
     viewModel: ButiranSlipViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(slipId) {
         viewModel.loadSlip(slipId)
@@ -51,7 +51,7 @@ fun ButiranSlipScreen(
                     IconButton(onClick = { onEdit(slipId) }) {
                         Icon(FeatherEdit2, contentDescription = "Edit")
                     }
-                    IconButton(onClick = viewModel::padamSlip) {
+                    IconButton(onClick = { showDeleteDialog = true }) {
                         Icon(
                             FeatherTrash2,
                             contentDescription = "Padam",
@@ -62,6 +62,40 @@ fun ButiranSlipScreen(
             )
         }
     ) { innerPadding ->
+        if (showDeleteDialog) {
+            AlertDialog(
+                onDismissRequest = { showDeleteDialog = false },
+                shape = MaterialTheme.shapes.extraLarge,
+                title = {
+                    Text(
+                        text = "Padam Slip Gaji?",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                },
+                text = {
+                    Text(
+                        text = "Rekod slip gaji ini akan dipadamkan secara kekal.",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            showDeleteDialog = false
+                            viewModel.padamSlip()
+                        },
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = MaterialTheme.colorScheme.error,
+                        ),
+                    ) { Text("Padam") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showDeleteDialog = false }) { Text("Batal") }
+                },
+            )
+        }
+
         if (uiState.isLoading && uiState.slip == null) {
             Box(
                 Modifier
