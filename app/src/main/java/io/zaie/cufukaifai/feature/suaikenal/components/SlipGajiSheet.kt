@@ -39,7 +39,7 @@ fun SlipGajiSheet(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Slip gaji membantu AI mengira anggaran cukai kamu dengan lebih tepat. Kamu boleh muat naik kemudian jika mahu.",
+                text = "Slip gaji membantu AI mengira anggaran cukai anda dengan lebih tepat. Anda boleh muat naik kemudian jika mahu. (akan datang)",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

@@ -92,7 +92,7 @@ fun TetapanSupabaseScreen(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = "Kemaskini sambungan Supabase kamu.",
+                text = "Kemaskini sambungan Supabase anda.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -113,8 +113,8 @@ fun TetapanSupabaseScreen(
             OutlinedTextField(
                 value = anonKey,
                 onValueChange = { anonKey = it },
-                label = { Text("Anon Key") },
-                placeholder = { Text("eyJhbGciOiJIUzI1NiIs...") },
+                label = { Text("Publishable Key") },
+                placeholder = { Text("sb_publishable_xxxx") },
                 modifier = Modifier.fillMaxWidth(),
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(

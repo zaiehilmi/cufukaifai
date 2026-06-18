@@ -50,7 +50,7 @@ fun TetapanScreen(
                 AppMenuItem(
                     icon = HeroiconsCloud,
                     title = "Supabase",
-                    subtitle = "Urus sambungan database kamu",
+                    subtitle = "Urus sambungan database anda",
                     onPress = onNavigateToSupabase,
                     showDivider = false,
                 )

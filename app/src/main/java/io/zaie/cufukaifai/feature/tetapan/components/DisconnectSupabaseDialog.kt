@@ -21,7 +21,7 @@ fun DisconnectSupabaseDialog(
         },
         text = {
             Text(
-                text = "Semua data tempatan akan dipadam. Kamu perlu sambung semula dengan Supabase URL yang sama untuk akses data.",
+                text = "Semua data tempatan akan dipadam. Anda perlu sambung semula dengan Supabase URL yang sama untuk akses data.",
                 style = MaterialTheme.typography.bodyMedium,
             )
         },

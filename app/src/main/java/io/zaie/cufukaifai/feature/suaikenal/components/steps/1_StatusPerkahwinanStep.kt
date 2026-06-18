@@ -15,8 +15,8 @@ fun StatusPerkahwinanStep(
     onSelect: (MaritalStatus) -> Unit,
 ) {
     SuaiKenalStepContent(
-        title = "Apa status perkahwinan kamu?",
-        subtitle = "Ini menentukan pelepasan cukai yang layak untuk kamu.",
+        title = "Apa status perkahwinan anda?",
+        subtitle = "Ini menentukan pelepasan cukai yang layak untuk anda.",
     ) {
         SuaiKenalOption(
             label = "Bujang",

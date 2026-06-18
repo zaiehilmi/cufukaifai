@@ -14,7 +14,7 @@ fun OkuStep(
     onSelect: (Boolean) -> Unit,
 ) {
     SuaiKenalStepContent(
-        title = "Adakah kamu seorang OKU?",
+        title = "Adakah anda seorang OKU?",
         subtitle = "OKU layak mendapat pelepasan tambahan sehingga RM6,000.",
     ) {
         SuaiKenalOption(

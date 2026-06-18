@@ -73,7 +73,7 @@ fun EksportScreen(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = "Muat turun rekod pelepasan dan resit kamu dalam format pilihan.",
+                text = "Muat turun rekod pelepasan dan resit anda dalam format pilihan.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
