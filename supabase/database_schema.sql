@@ -37,6 +37,7 @@ CREATE TABLE public.slip_gaji (
   CONSTRAINT slip_gaji_pekerjaan_id_fkey FOREIGN KEY (pekerjaan_id) REFERENCES public.pekerjaan(id)
 );
 CREATE TABLE public.kategori_pelepasan (
+  is_auto_claim boolean NOT NULL DEFAULT false,
   tahun_id uuid NOT NULL,
   kod text NOT NULL,
   nama text NOT NULL,

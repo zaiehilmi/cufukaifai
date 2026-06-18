@@ -12,6 +12,7 @@ data class KategoriPelepasanDto(
     val had_maksimum: Double = 0.00,
     val aktif: Boolean = true,
     val is_custom: Boolean = false,
+    val is_auto_claim: Boolean = false,
     val susunan: Int = 0,
     val deskripsi_ringkas: String? = null,
     val contoh_item: List<String>? = null,

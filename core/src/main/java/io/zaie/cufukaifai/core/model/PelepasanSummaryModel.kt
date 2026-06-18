@@ -8,6 +8,7 @@ data class PelepasanItemModel(
     val nama: String,
     val hadMaksimum: Double,
     val jumlahDiguna: Double,
+    val isAutoClaim: Boolean = false,
     val deskripsi: String = "",
     val contohItem: List<String> = emptyList(),
 ) {

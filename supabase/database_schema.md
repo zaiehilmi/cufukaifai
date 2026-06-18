@@ -49,6 +49,7 @@
 
 | Name                | Type          | Constraints |
 |---------------------|---------------|-------------|
+| `is_auto_claim`     | `bool`        |             |
 | `tahun_id`          | `uuid`        |             |
 | `kod`               | `text`        |             |
 | `nama`              | `text`        |             |

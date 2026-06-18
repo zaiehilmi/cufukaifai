@@ -4,6 +4,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -16,7 +17,7 @@ import io.zaie.cufukaifai.core.model.PelepasanItemModel
 import io.zaie.cufukaifai.core.util.formatPeratus
 import io.zaie.cufukaifai.core.util.formatRM
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun KesimpulanUtamaPelepasanCard(
     item: PelepasanItemModel,
@@ -61,6 +62,7 @@ fun KesimpulanUtamaPelepasanCard(
                 nama = item.nama,
                 isEmpty = isEmpty,
                 isFull = isFull,
+                isAutoClaim = item.isAutoClaim,
                 kumpulan = namaKumpulan,
                 peratusan = item.peratusan
             )
@@ -98,6 +100,7 @@ private fun TopRow(
     nama: String,
     isFull: Boolean,
     isEmpty: Boolean,
+    isAutoClaim: Boolean = false,
     kumpulan: String,
     peratusan: Float = 0.0f
 ) {
@@ -107,15 +110,40 @@ private fun TopRow(
         verticalAlignment = Alignment.Top,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = nama,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = if (isFull)
-                    MaterialTheme.colorScheme.onPrimaryContainer
-                else
-                    MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = nama,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (isFull)
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    else
+                        MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+
+                if (isAutoClaim) {
+                    Surface(
+                        color = if (isFull)
+                            MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.1f)
+                        else
+                            MaterialTheme.colorScheme.primaryContainer,
+                        shape = RoundedCornerShape(4.dp),
+                    ) {
+                        Text(
+                            text = "✨ Auto",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            softWrap = false
+                        )
+                    }
+                }
+            }
 
             Spacer(modifier = Modifier.height(4.dp))
 

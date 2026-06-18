@@ -9,6 +9,7 @@
 /.idea/assetWizardSettings.xml
 /.idea/deploymentTargetSelector.xml
 /.idea/planningMode.xml
+/.idea/dataSources
 .DS_Store
 /build
 /captures

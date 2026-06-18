@@ -195,9 +195,9 @@ fun UrusKategoriScreen(
             },
             kategoriToEdit = editingKategori,
             kodSediaAda = kodSediaAda,
-            onSimpan = { nama, kod, had, deskripsi, contohItem ->
+            onSimpan = { nama, kod, had, deskripsi, contohItem, isAutoClaim ->
                 if (editingKategori == null) {
-                    viewModel.tambahKategori(nama, kod, had, deskripsi, contohItem)
+                    viewModel.tambahKategori(nama, kod, had, deskripsi, contohItem, isAutoClaim)
                 } else {
                     viewModel.kemaskiniKategori(
                         editingKategori!!.copy(
@@ -205,7 +205,8 @@ fun UrusKategoriScreen(
                             kod = kod,
                             hadMaksimum = had,
                             deskripsiRingkas = deskripsi,
-                            contohItem = contohItem
+                            contohItem = contohItem,
+                            isAutoClaim = isAutoClaim
                         )
                     )
                 }

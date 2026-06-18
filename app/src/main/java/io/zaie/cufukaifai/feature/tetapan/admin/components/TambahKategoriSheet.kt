@@ -25,7 +25,7 @@ fun TambahKategoriSheet(
     onDismiss: () -> Unit,
     kategoriToEdit: KategoriPelepasan? = null,
     kodSediaAda: List<String> = emptyList(),
-    onSimpan: (nama: String, kod: String, had: Double, deskripsi: String, contohItem: List<String>) -> Unit
+    onSimpan: (nama: String, kod: String, had: Double, deskripsi: String, contohItem: List<String>, isAutoClaim: Boolean) -> Unit
 ) {
     var formNama by rememberSaveable { mutableStateOf(kategoriToEdit?.nama ?: "") }
     var formKod by rememberSaveable { mutableStateOf(kategoriToEdit?.kod ?: "") }
@@ -38,6 +38,7 @@ fun TambahKategoriSheet(
     var formContohItem by rememberSaveable {
         mutableStateOf(kategoriToEdit?.contohItem?.joinToString(", ") ?: "")
     }
+    var formIsAutoClaim by rememberSaveable { mutableStateOf(kategoriToEdit?.isAutoClaim ?: false) }
 
     var isCustomKod by rememberSaveable {
         mutableStateOf(
@@ -190,6 +191,19 @@ fun TambahKategoriSheet(
                 shape = MaterialTheme.shapes.medium,
             )
 
+            ListItem(
+                headlineContent = { Text("Auto-claim") },
+                supportingContent = { Text("Tanda jika item ini dikira secara automatik (cth: Individu RM9,000)") },
+                trailingContent = {
+                    Switch(
+                        checked = formIsAutoClaim,
+                        onCheckedChange = { formIsAutoClaim = it }
+                    )
+                },
+                colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                modifier = Modifier.padding(horizontal = 0.dp)
+            )
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End,
@@ -210,7 +224,8 @@ fun TambahKategoriSheet(
                                 formKod,
                                 formHad.toDoubleOrNull() ?: 0.0,
                                 formDeskripsi,
-                                listContoh
+                                listContoh,
+                                formIsAutoClaim
                             )
                             onDismiss()
                         }

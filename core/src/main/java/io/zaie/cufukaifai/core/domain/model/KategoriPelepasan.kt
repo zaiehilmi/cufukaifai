@@ -10,6 +10,7 @@ data class KategoriPelepasan(
     val hadMaksimum: Double,
     val aktif: Boolean,
     val isCustom: Boolean,
+    val isAutoClaim: Boolean = false,
     val susunan: Int,
     val deskripsiRingkas: String? = null,
     val contohItem: List<String>? = null,

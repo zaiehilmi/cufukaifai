@@ -153,6 +153,7 @@ class UrusKategoriViewModel(
         had: Double,
         deskripsi: String,
         contohItem: List<String> = emptyList(),
+        isAutoClaim: Boolean = false,
         tahunId: String? = null
     ) {
         val tId = tahunId ?: uiState.value.selectedTahunId ?: return
@@ -165,6 +166,7 @@ class UrusKategoriViewModel(
                 hadMaksimum = had,
                 aktif = true,
                 isCustom = true,
+                isAutoClaim = isAutoClaim,
                 susunan = uiState.value.kategoriList.size + 1,
                 deskripsiRingkas = deskripsi,
                 contohItem = contohItem,

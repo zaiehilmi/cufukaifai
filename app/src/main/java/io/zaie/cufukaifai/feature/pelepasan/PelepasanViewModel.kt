@@ -97,7 +97,8 @@ class PelepasanViewModel(
                                     kod = domain.kod,
                                     nama = domain.nama,
                                     hadMaksimum = domain.hadMaksimum,
-                                    jumlahDiguna = jumlahResit,
+                                    jumlahDiguna = if (domain.isAutoClaim) domain.hadMaksimum else jumlahResit,
+                                    isAutoClaim = domain.isAutoClaim,
                                     deskripsi = domain.deskripsiRingkas ?: "",
                                     contohItem = domain.contohItem ?: emptyList()
                                 )
