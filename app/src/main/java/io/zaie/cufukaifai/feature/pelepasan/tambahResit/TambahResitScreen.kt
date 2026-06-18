@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.feature.pelepasan.tambahResit.components.GambarResitSection
+import io.zaie.cufukaifai.feature.pelepasan.tambahResit.components.KategoriResitPicker
 import io.zaie.cufukaifai.feature.pelepasan.tambahResit.components.TambahResitDatePicker
 import io.zaie.cufukaifai.feature.pelepasan.tambahResit.components.TambahResitForm
 import io.zaie.cufukaifai.ui.components.AppButton
@@ -19,13 +20,18 @@ import org.koin.androidx.compose.koinViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TambahResitScreen(
-    kategoriId: String,
+    kategoriId: String?,
     onBack: () -> Unit,
+    onNavigateToTambahKategori: () -> Unit,
     viewModel: TambahResitViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     var showDatePicker by remember { mutableStateOf(false) }
+
+    LaunchedEffect(kategoriId) {
+        viewModel.setInitialKategori(kategoriId)
+    }
 
     LaunchedEffect(uiState.error) {
         uiState.error?.let {
@@ -47,7 +53,6 @@ fun TambahResitScreen(
                 modifier = Modifier.fillMaxWidth(),
                 onPress = {
                     viewModel.submit(
-                        kategoriId,
                         onSuccess = onBack
                     )
                 },
@@ -74,6 +79,15 @@ fun TambahResitScreen(
                     .padding(horizontal = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
+                KategoriResitPicker(
+                    selectedKategoriId = uiState.selectedKategoriId,
+                    senaraiKategori = uiState.senaraiKategori,
+                    onKategoriSelected = viewModel::setKategori,
+                    onTambahKategori = onNavigateToTambahKategori,
+                    isLoading = uiState.isLoadingKategori,
+                    isFixed = !kategoriId.isNullOrBlank()
+                )
+
                 TambahResitForm(
                     vendor = uiState.vendor,
                     onVendorChange = viewModel::setVendor,

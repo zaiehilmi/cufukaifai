@@ -5,15 +5,17 @@ import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import io.zaie.cufukaifai.core.domain.model.KategoriPelepasan
 import io.zaie.cufukaifai.core.domain.model.Resit
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
+import io.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
 import io.zaie.cufukaifai.core.domain.repository.ResitRepository
+import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.util.bersihkanInputNombor
 import io.zaie.cufukaifai.core.util.keLocalDate
 import io.zaie.cufukaifai.core.util.sekarang
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
 
@@ -26,21 +28,80 @@ data class TambahResitUiState(
     val gambarNama: String? = null,
     val isSubmitting: Boolean = false,
     val error: String? = null,
+    val selectedKategoriId: String? = null,
+    val senaraiKategori: List<KategoriPelepasan> = emptyList(),
+    val isLoadingKategori: Boolean = false,
 ) {
     val isFormValid: Boolean
         get() = vendor.isNotBlank() &&
                 amaun.isNotBlank() &&
-                tarikh.isNotBlank()
+                tarikh.isNotBlank() &&
+                selectedKategoriId != null
 }
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @KoinViewModel
 class TambahResitViewModel(
     private val repository: ResitRepository,
+    private val kategoriRepo: KategoriPelepasanRepository,
+    private val tahunTaksiranRepo: TahunTaksiranRepository,
     application: Application
 ) : AndroidViewModel(application) {
 
     val uiState: StateFlow<TambahResitUiState>
         field = MutableStateFlow(TambahResitUiState())
+
+    init {
+        muatKategori()
+    }
+
+    private fun muatKategori() {
+        viewModelScope.launch {
+            uiState.update { it.copy(isLoadingKategori = true) }
+
+            tahunTaksiranRepo.getTahunList().flatMapLatest { resTahun ->
+                val tahunAktifId = (resTahun as? Resource.Success)?.data?.firstOrNull()?.id
+                if (tahunAktifId != null) {
+                    kategoriRepo.dapatkanMengikutTahun(tahunAktifId)
+                } else {
+                    flow { emit(Resource.Success(emptyList<KategoriPelepasan>())) }
+                }
+            }.collect { katResource ->
+                when (katResource) {
+                    is Resource.Success -> {
+                        uiState.update {
+                            it.copy(
+                                senaraiKategori = katResource.data.filter { k -> k.aktif },
+                                isLoadingKategori = false
+                            )
+                        }
+                    }
+
+                    is Resource.Error -> {
+                        uiState.update {
+                            it.copy(
+                                isLoadingKategori = false,
+                                error = katResource.error.asString()
+                            )
+                        }
+                    }
+
+                    is Resource.Loading -> {
+                        uiState.update { it.copy(isLoadingKategori = true) }
+                    }
+                }
+            }
+        }
+    }
+
+    fun setInitialKategori(kategoriId: String?) {
+        if (!kategoriId.isNullOrBlank() && uiState.value.selectedKategoriId == null) {
+            uiState.update { it.copy(selectedKategoriId = kategoriId) }
+        }
+    }
+
+    fun setKategori(kategoriId: String) =
+        uiState.update { it.copy(selectedKategoriId = kategoriId) }
 
     fun setVendor(value: String) =
         uiState.update { it.copy(vendor = value) }
@@ -63,8 +124,9 @@ class TambahResitViewModel(
     fun clearError() =
         uiState.update { it.copy(error = null) }
 
-    fun submit(kategoriId: String, onSuccess: () -> Unit) {
+    fun submit(onSuccess: () -> Unit) {
         val state = uiState.value
+        val kategoriId = state.selectedKategoriId ?: return
         if (!state.isFormValid) return
 
         uiState.update { it.copy(isSubmitting = true) }

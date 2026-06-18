@@ -25,6 +25,7 @@ import org.koin.androidx.compose.koinViewModel
 fun PelepasanScreen(
     onTapKategori: (String) -> Unit,
     onNavigateToUrusKategori: () -> Unit,
+    onTambahResit: (String?) -> Unit,
     viewModel: PelepasanViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -57,7 +58,7 @@ fun PelepasanScreen(
                     FabItem(
                         icon = FluentuiSystemIconsReceiptFilled,
                         text = "Tambah Resit",
-                        onPress = {})
+                        onPress = { onTambahResit(null) })
                 ),
                 listState = listState
             )

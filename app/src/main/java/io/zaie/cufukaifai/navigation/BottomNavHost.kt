@@ -90,6 +90,10 @@ fun BottomNavHost(
                     onNavigateToUrusKategori = {
                         showNavBar = false
                         onNavigate(UrusKategori)
+                    },
+                    onTambahResit = { kategoriId ->
+                        showNavBar = false
+                        onNavigate(TambahResit(kategoriId))
                     }
                 )
 

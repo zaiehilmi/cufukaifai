@@ -70,7 +70,7 @@ data object Pelepasan : CufukaifaiNavKey
 data class ButiranPelepasan(val kategoriId: String) : CufukaifaiNavKey
 
 @Serializable
-data class TambahResit(val kategoriId: String) : CufukaifaiNavKey
+data class TambahResit(val kategoriId: String? = null) : CufukaifaiNavKey
 
 @Serializable
 data object Tetapan : CufukaifaiNavKey

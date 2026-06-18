@@ -4,7 +4,6 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -12,10 +11,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.zaie.cufukaifai.core.model.PelepasanItemModel
 import io.zaie.cufukaifai.core.util.formatPeratus
 import io.zaie.cufukaifai.core.util.formatRM
+import io.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
 @Composable
@@ -110,20 +111,40 @@ private fun TopRow(
         verticalAlignment = Alignment.Top,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+            Text(
+                text = nama,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = if (isFull)
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                else
+                    MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = nama,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
+                // Group indicator badge
+                Surface(
                     color = if (isFull)
-                        MaterialTheme.colorScheme.onPrimaryContainer
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
                     else
-                        MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                        MaterialTheme.colorScheme.secondaryContainer,
+                    shape = MaterialTheme.shapes.extraLarge,
+                ) {
+                    Text(
+                        text = kumpulan,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (isFull)
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        else
+                            MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
 
                 if (isAutoClaim) {
                     Surface(
@@ -131,68 +152,45 @@ private fun TopRow(
                             MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.1f)
                         else
                             MaterialTheme.colorScheme.primaryContainer,
-                        shape = RoundedCornerShape(4.dp),
+                        shape = MaterialTheme.shapes.extraLarge,
                     ) {
                         Text(
                             text = "✨ Auto",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             softWrap = false
                         )
                     }
                 }
             }
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            // Group indicator badge
-            SuggestionChip(
-                onClick = {},
-                label = {
-                    Text(
-                        text = kumpulan,
-                        style = MaterialTheme.typography.labelSmall,
-                    )
-                },
-                shape = MaterialTheme.shapes.extraLarge,
-                colors = SuggestionChipDefaults.suggestionChipColors(
-                    containerColor = if (isFull)
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
-                    else
-                        MaterialTheme.colorScheme.secondaryContainer,
-                    labelColor = if (isFull)
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    else
-                        MaterialTheme.colorScheme.onSecondaryContainer,
-                ),
-                border = null,
-            )
         }
 
         Spacer(modifier = Modifier.width(8.dp))
 
-        // Status indicator
-        when {
-            isFull -> StatusBadge(
-                text = "✓ Penuh",
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-            )
+        Column(horizontalAlignment = Alignment.End) {
+            // Status indicator
+            when {
+                isFull -> StatusBadge(
+                    text = "✓ Penuh",
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                )
 
-            isEmpty -> StatusBadge(
-                text = "Kosong",
-                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-            )
+                isEmpty -> StatusBadge(
+                    text = "Kosong",
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                )
 
-            else -> Text(
-                text = peratusan.formatPeratus(),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-            )
+                else -> Text(
+                    text = peratusan.formatPeratus(),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
         }
     }
 }
@@ -254,6 +252,56 @@ private fun BottomRow(
                     MaterialTheme.colorScheme.onPrimaryContainer
                 else
                     MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun PreviewComponent() {
+    CufukaifaiTheme {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            KesimpulanUtamaPelepasanCard(
+                item = PelepasanItemModel(
+                    id = "1",
+                    kod = "GAYA_HIDUP",
+                    nama = "Gaya Hidup, Sukan & Pembacaan",
+                    hadMaksimum = 2500.0,
+                    jumlahDiguna = 1250.0,
+                    isAutoClaim = false
+                ),
+                namaKumpulan = "Gaya Hidup",
+                onPress = {}
+            )
+
+            KesimpulanUtamaPelepasanCard(
+                item = PelepasanItemModel(
+                    id = "2",
+                    kod = "INDIVIDU",
+                    nama = "Individu & Saudara Tanggungan",
+                    hadMaksimum = 9000.0,
+                    jumlahDiguna = 9000.0,
+                    isAutoClaim = true
+                ),
+                namaKumpulan = "Individu",
+                onPress = {}
+            )
+
+            KesimpulanUtamaPelepasanCard(
+                item = PelepasanItemModel(
+                    id = "3",
+                    kod = "YURAN_BELAJAR",
+                    nama = "Yuran Belajar (Sendiri)",
+                    hadMaksimum = 7000.0,
+                    jumlahDiguna = 0.0,
+                    isAutoClaim = false
+                ),
+                namaKumpulan = "Pendidikan",
+                onPress = {}
             )
         }
     }

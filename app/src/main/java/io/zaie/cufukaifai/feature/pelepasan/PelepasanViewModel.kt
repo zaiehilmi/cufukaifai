@@ -9,6 +9,7 @@ import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.model.PelepasanGroupModel
 import io.zaie.cufukaifai.core.model.PelepasanItemModel
 import io.zaie.cufukaifai.core.model.enum.PelepasanSortOption
+import io.zaie.cufukaifai.core.util.formatKod
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import org.koin.core.annotation.KoinViewModel
@@ -94,7 +95,7 @@ class PelepasanViewModel(
                                     .sumOf { it.amaun }
 
                                 PelepasanGroupModel(
-                                    nama = domain.kod,
+                                    nama = domain.kod.formatKod(),
                                     items = listOf(
                                         PelepasanItemModel(
                                             id = domain.id,

@@ -170,6 +170,9 @@ fun CufukaifaiNavHost() {
                 TambahResitScreen(
                     kategoriId = key.kategoriId,
                     onBack = { backStack.removeLastOrNull() },
+                    onNavigateToTambahKategori = {
+                        backStack.add(UrusKategori)
+                    }
                 )
             }
 
