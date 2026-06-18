@@ -9,8 +9,8 @@ import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.model.PelepasanGroupModel
 import io.zaie.cufukaifai.core.model.PelepasanItemModel
 import io.zaie.cufukaifai.core.model.enum.PelepasanSortOption
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
 
 data class PelepasanUiState(
@@ -43,6 +43,7 @@ data class PelepasanUiState(
         }
 }
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @KoinViewModel
 class PelepasanViewModel(
     private val tahunRepo: TahunTaksiranRepository,
@@ -58,65 +59,71 @@ class PelepasanViewModel(
     }
 
     private fun observeData() {
-        viewModelScope.launch {
-            uiState.update { it.copy(isLoading = true) }
-            tahunRepo.getTahunList().collectLatest { res ->
-                if (res is Resource.Success) {
-                    val tahunAktif = res.data.firstOrNull()
+        tahunRepo.getTahunList()
+            .flatMapLatest { resTahun ->
+                if (resTahun is Resource.Success) {
+                    val tahunAktif = resTahun.data.firstOrNull()
                     if (tahunAktif != null) {
-                        muatKategori(tahunAktif.id)
+                        combine(
+                            kategoriRepo.dapatkanMengikutTahun(tahunAktif.id),
+                            resitRepo.dapatkanSemua()
+                        ) { kategoriRes, resitRes ->
+                            Pair(kategoriRes, resitRes)
+                        }
                     } else {
+                        flowOf(Pair(Resource.Success(emptyList()), Resource.Success(emptyList())))
+                    }
+                } else if (resTahun is Resource.Error) {
+                    flowOf(Pair(Resource.Error(resTahun.error), Resource.Success(emptyList())))
+                } else {
+                    flowOf(Pair(Resource.Loading(), Resource.Loading()))
+                }
+            }
+            .onEach { (kategoriRes, resitRes) ->
+                when {
+                    kategoriRes is Resource.Loading || resitRes is Resource.Loading -> {
+                        uiState.update { it.copy(isLoading = true) }
+                    }
+
+                    kategoriRes is Resource.Success && resitRes is Resource.Success -> {
+                        val groups = kategoriRes.data
+                            .filter { it.aktif } // Pastikan hanya kategori aktif dipaparkan
+                            .map { domain ->
+                                val jumlahResit = resitRes.data
+                                    .filter { it.kategoriId == domain.id }
+                                    .sumOf { it.amaun }
+
+                                PelepasanGroupModel(
+                                    nama = domain.kod,
+                                    items = listOf(
+                                        PelepasanItemModel(
+                                            id = domain.id,
+                                            kod = domain.kod,
+                                            nama = domain.nama,
+                                            hadMaksimum = domain.hadMaksimum,
+                                            jumlahDiguna = if (domain.isAutoClaim) domain.hadMaksimum else jumlahResit,
+                                            isAutoClaim = domain.isAutoClaim,
+                                            deskripsi = domain.deskripsiRingkas ?: "",
+                                            contohItem = domain.contohItem ?: emptyList()
+                                        )
+                                    )
+                                )
+                            }
+
+                        uiState.update {
+                            it.copy(
+                                allGroups = groups,
+                                isLoading = false
+                            )
+                        }
+                    }
+
+                    kategoriRes is Resource.Error || resitRes is Resource.Error -> {
                         uiState.update { it.copy(isLoading = false) }
                     }
-                } else {
-                    uiState.update { it.copy(isLoading = false) }
                 }
             }
-        }
-    }
-
-    private fun muatKategori(tahunId: String) {
-        viewModelScope.launch {
-            combine(
-                kategoriRepo.dapatkanMengikutTahun(tahunId),
-                resitRepo.dapatkanSemua()
-            ) { kategoriRes, resitRes ->
-                Pair(kategoriRes, resitRes)
-            }.collectLatest { (kategoriRes, resitRes) ->
-                if (kategoriRes is Resource.Success && resitRes is Resource.Success) {
-                    val groups = kategoriRes.data.map { domain ->
-                        val jumlahResit = resitRes.data
-                            .filter { it.kategoriId == domain.id }
-                            .sumOf { it.amaun }
-
-                        PelepasanGroupModel(
-                            nama = domain.kod,
-                            items = listOf(
-                                PelepasanItemModel(
-                                    id = domain.id,
-                                    kod = domain.kod,
-                                    nama = domain.nama,
-                                    hadMaksimum = domain.hadMaksimum,
-                                    jumlahDiguna = if (domain.isAutoClaim) domain.hadMaksimum else jumlahResit,
-                                    isAutoClaim = domain.isAutoClaim,
-                                    deskripsi = domain.deskripsiRingkas ?: "",
-                                    contohItem = domain.contohItem ?: emptyList()
-                                )
-                            )
-                        )
-                    }
-
-                    uiState.update {
-                        it.copy(
-                            allGroups = groups,
-                            isLoading = false
-                        )
-                    }
-                } else if (kategoriRes is Resource.Error || resitRes is Resource.Error) {
-                    uiState.update { it.copy(isLoading = false) }
-                }
-            }
-        }
+            .launchIn(viewModelScope)
     }
 
     fun setQuery(value: String) =

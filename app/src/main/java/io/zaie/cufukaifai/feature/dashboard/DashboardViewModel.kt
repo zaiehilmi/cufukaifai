@@ -1,6 +1,6 @@
 package io.zaie.cufukaifai.feature.dashboard
 
-import android.content.Context
+import android.app.Application
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -50,7 +50,7 @@ data class DashboardUiState(
 
 @KoinViewModel
 class DashboardViewModel(
-    private val context: Context,
+    private val application: Application,
     private val tahunTaksiranRepo: TahunTaksiranRepository,
     private val kategoriRepo: KategoriPelepasanRepository,
     private val resitRepo: ResitRepository,
@@ -89,7 +89,7 @@ class DashboardViewModel(
                             p.id !in readIds.data
                         ) {
                             SystemNotificationHelper.showNotification(
-                                context = context,
+                                context = application,
                                 id = p.id,
                                 tajuk = p.tajuk,
                                 kandungan = p.subTajuk ?: p.kandungan
@@ -171,22 +171,24 @@ class DashboardViewModel(
                 when {
                     kategoriResource is Resource.Success && resitResource is Resource.Success -> {
                         Log.d("DashboardVM", "Pelepasan & Resit Success")
-                        val items = kategoriResource.data.map { domain ->
-                            val jumlahResit = resitResource.data
-                                .filter { it.kategoriId == domain.id }
-                                .sumOf { it.amaun }
+                        val items = kategoriResource.data
+                            .filter { it.aktif }
+                            .map { domain ->
+                                val jumlahResit = resitResource.data
+                                    .filter { it.kategoriId == domain.id }
+                                    .sumOf { it.amaun }
 
-                            PelepasanItemModel(
-                                id = domain.id,
-                                kod = domain.kod,
-                                nama = domain.nama,
-                                hadMaksimum = domain.hadMaksimum,
-                                jumlahDiguna = if (domain.isAutoClaim) domain.hadMaksimum else jumlahResit,
-                                isAutoClaim = domain.isAutoClaim,
-                                deskripsi = domain.deskripsiRingkas ?: "",
-                                contohItem = domain.contohItem ?: emptyList()
-                            )
-                        }
+                                PelepasanItemModel(
+                                    id = domain.id,
+                                    kod = domain.kod,
+                                    nama = domain.nama,
+                                    hadMaksimum = domain.hadMaksimum,
+                                    jumlahDiguna = if (domain.isAutoClaim) domain.hadMaksimum else jumlahResit,
+                                    isAutoClaim = domain.isAutoClaim,
+                                    deskripsi = domain.deskripsiRingkas ?: "",
+                                    contohItem = domain.contohItem ?: emptyList()
+                                )
+                            }
 
                         val groups = items
                             .filter { it.hadMaksimum > 0 }

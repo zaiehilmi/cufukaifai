@@ -18,6 +18,7 @@ import org.koin.core.annotation.KoinViewModel
 
 data class UrusKategoriUiState(
     val isLoading: Boolean = true,
+    val updatingIds: Set<String> = emptySet(),
     val kategoriList: List<KategoriPelepasan> = emptyList(),
     val tahunList: List<TahunTaksiran> = emptyList(),
     val selectedTahunId: String? = null,
@@ -220,22 +221,24 @@ class UrusKategoriViewModel(
 
     fun kemaskiniKategori(kategori: KategoriPelepasan) {
         viewModelScope.launch {
+            uiState.update { it.copy(updatingIds = it.updatingIds + kategori.id) }
             val result = repository.kemaskini(kategori)
-            if (result is Resource.Success) {
-                muatKategori(kategori.tahunId)
-            } else if (result is Resource.Error) {
+            if (result is Resource.Error) {
                 uiState.update { it.copy(error = result.error.asString()) }
             }
+            uiState.update { it.copy(updatingIds = it.updatingIds - kategori.id) }
         }
     }
 
     fun toggleAktif(kategori: KategoriPelepasan) {
         viewModelScope.launch {
+            uiState.update { it.copy(updatingIds = it.updatingIds + kategori.id) }
             val updated = kategori.copy(aktif = !kategori.aktif)
             val result = repository.kemaskini(updated)
-            if (result is Resource.Success) {
-                muatKategori(kategori.tahunId)
+            if (result is Resource.Error) {
+                uiState.update { it.copy(error = result.error.asString()) }
             }
+            uiState.update { it.copy(updatingIds = it.updatingIds - kategori.id) }
         }
     }
 

@@ -23,7 +23,7 @@ fun KategoriPelepasanDto.toDomain(): KategoriPelepasan {
 
 fun KategoriPelepasan.toDto(): KategoriPelepasanDto {
     return KategoriPelepasanDto(
-        id = if (id.isBlank()) null else id,
+        id = id.ifBlank { null },
         tahun_id = tahunId,
         kod = kod,
         nama = nama,

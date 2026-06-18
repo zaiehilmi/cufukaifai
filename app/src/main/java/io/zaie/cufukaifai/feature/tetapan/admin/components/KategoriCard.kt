@@ -1,7 +1,5 @@
 package io.zaie.cufukaifai.feature.tetapan.admin.components
 
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -11,7 +9,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.zaie.cufukaifai.core.domain.model.KategoriPelepasan
@@ -28,20 +25,14 @@ fun KategoriCard(
     onToggleAktif: () -> Unit,
     onDelete: () -> Unit,
     onEdit: () -> Unit,
+    isEnabled: Boolean = true,
 ) {
     var showMenu by rememberSaveable { mutableStateOf(false) }
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
-    var showSejarah by rememberSaveable { mutableStateOf(false) }
-
-    val elevation by animateDpAsState(
-        targetValue = 0.dp,
-        label = "cardElevation",
-    )
 
     Card(
         modifier = Modifier
-            .fillMaxWidth()
-            .shadow(elevation = elevation, shape = MaterialTheme.shapes.extraLarge),
+            .fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
             containerColor = if (kategori.aktif)
@@ -106,7 +97,6 @@ fun KategoriCard(
                         text = "Tersedia untuk tahun: ${sejarahTahun.joinToString(", ")}",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
-                        modifier = Modifier.clickable { showSejarah = !showSejarah }
                     )
                 }
             }
@@ -114,7 +104,7 @@ fun KategoriCard(
             Switch(
                 checked = kategori.aktif,
                 onCheckedChange = { onToggleAktif() },
-                modifier = Modifier.size(width = 48.dp, height = 28.dp),
+                enabled = isEnabled,
             )
 
             Box {

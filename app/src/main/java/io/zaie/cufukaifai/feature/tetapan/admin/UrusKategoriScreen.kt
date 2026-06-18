@@ -33,6 +33,14 @@ fun UrusKategoriScreen(
     var showTambahSheet by rememberSaveable { mutableStateOf(false) }
     var editingKategori by remember { mutableStateOf<KategoriPelepasan?>(null) }
     var showCopyDialog by rememberSaveable { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(uiState.error) {
+        uiState.error?.let {
+            snackbarHostState.showSnackbar(it)
+            viewModel.clearError()
+        }
+    }
 
     val filteredList = when (uiState.filterAktif) {
         true -> uiState.kategoriList.filter { it.aktif }
@@ -46,9 +54,10 @@ fun UrusKategoriScreen(
             AppTopBar(
                 titleText = "Kategori Pelepasan",
                 onPressNavIcon = onBack,
-                isLoading = uiState.isLoading
+                isLoading = uiState.isLoading || uiState.updatingIds.isNotEmpty()
             )
         },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = {
@@ -178,7 +187,8 @@ fun UrusKategoriScreen(
                     onEdit = {
                         editingKategori = kategori
                         showTambahSheet = true
-                    }
+                    },
+                    isEnabled = kategori.id !in uiState.updatingIds
                 )
             }
         }

@@ -122,7 +122,18 @@ class KategoriPelepasanRepositoryImpl(
 
     override suspend fun kemaskini(kategori: KategoriPelepasan): Resource<Unit> =
         dbManager.safeCall { client ->
-            client.from(TABLE).update(kategori.toDto()) {
+            client.from(TABLE).update(
+                {
+                    KategoriPelepasanDto::aktif setTo kategori.aktif
+                    KategoriPelepasanDto::nama setTo kategori.nama
+                    KategoriPelepasanDto::had_maksimum setTo kategori.hadMaksimum
+                    KategoriPelepasanDto::deskripsi_ringkas setTo kategori.deskripsiRingkas
+                    KategoriPelepasanDto::contoh_item setTo kategori.contohItem
+                    KategoriPelepasanDto::is_auto_claim setTo kategori.isAutoClaim
+                    KategoriPelepasanDto::susunan setTo kategori.susunan
+                    KategoriPelepasanDto::kod setTo kategori.kod
+                }
+            ) {
                 filter {
                     KategoriPelepasanDto::id eq kategori.id
                 }
