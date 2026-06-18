@@ -35,14 +35,14 @@ jobs:
         id: versioning
         run: |
           # 1. Ambil data asal dari fail build.gradle.kts sebagai default
-          # Cari versionName dalam petikan
+          # Cari versionName dalam petikan (cth: "1.0.0")
           FILE_VN=$(grep "versionName =" app/build.gradle.kts | sed -E 's/.*"([^"]+)".*/\1/' | head -n 1)
           # Cari versionCode (nombor terakhir di baris tersebut)
           FILE_VC=$(grep "versionCode =" app/build.gradle.kts | grep -oE '[0-9]+' | tail -n 1)
           
-          # Set fallback jika gagal extract
           FINAL_VN=${FILE_VN:-"1.0.0"}
           FINAL_VC=${FILE_VC:-"1"}
+          IS_OVERRIDE="false"
           
           # 2. Semak jika trigger datang dari Tag (Override default)
           if [[ $GITHUB_REF == refs/tags/v* ]]; then
@@ -54,18 +54,21 @@ jobs:
             TAG_VN=$(echo "$TAG_NAME" | sed -E 's/v([^ (]+).*/\1/')
             if [[ ! -z "$TAG_VN" ]]; then
               FINAL_VN=$TAG_VN
+              IS_OVERRIDE="true"
             fi
           
             # Extract versionCode (ambil nombor dalam kurungan)
             # v1.0.43(5) -> 5
             if [[ "$TAG_NAME" =~ \(([0-9]+)\) ]]; then
                FINAL_VC="${BASH_REMATCH[1]}"
+               IS_OVERRIDE="true"
             fi
           fi
           
-          echo "FINAL_VERSION_NAME=$FINAL_VN" >> $GITHUB_ENV
-          echo "FINAL_VERSION_CODE=$FINAL_VC" >> $GITHUB_ENV
-          echo "Versi Binaan: $FINAL_VN ($FINAL_VC)"
+          echo "FINAL_VN=$FINAL_VN" >> $GITHUB_ENV
+          echo "FINAL_VC=$FINAL_VC" >> $GITHUB_ENV
+          echo "IS_OVERRIDE=$IS_OVERRIDE" >> $GITHUB_ENV
+          echo "Versi Binaan: $FINAL_VN ($FINAL_VC) | Override: $IS_OVERRIDE"
 
       - name: Beri kebenaran laksana (execute) untuk gradlew
         run: chmod +x gradlew
@@ -98,19 +101,25 @@ jobs:
             SEARCH_DIR="app/build/outputs/apk/release"
           fi
           
-          echo "Memulakan binaan $TASK untuk versi $FINAL_VERSION_NAME ($FINAL_VERSION_CODE)..."
+          # 2. Tentukan Arguments
+          # Jika IS_OVERRIDE=true (dari Tag), hantar -P properties
+          # Jika IS_OVERRIDE=false (Manual), biar Gradle guna nilai asal build.gradle.kts
+          GRADLE_ARGS=""
+          if [ "$IS_OVERRIDE" = "true" ]; then
+            GRADLE_ARGS="-PversionName=$FINAL_VN -PversionCode=$FINAL_VC"
+            echo "Menggunakan override versi dari Tag: $FINAL_VN ($FINAL_VC)"
+          else
+            echo "Menggunakan versi asal dari build.gradle.kts"
+          fi
           
-          # 2. Jalankan Build
-          ./gradlew $TASK \
-            -PversionName=$FINAL_VERSION_NAME \
-            -PversionCode=$FINAL_VERSION_CODE \
+          # 3. Jalankan Build
+          ./gradlew $TASK $GRADLE_ARGS \
             -Pandroid.injected.signing.store.file=$(pwd)/app/release.jks \
             -Pandroid.injected.signing.store.password=$KEYSTORE_PASSWORD \
             -Pandroid.injected.signing.key.alias=$KEY_ALIAS \
             -Pandroid.injected.signing.key.password=$KEYSTORE_PASSWORD
           
-          # 3. Cari fail asal dan tukar nama (Rename)
-          # Gunakan find untuk lebih robust
+          # 4. Cari fail asal dan tukar nama (Rename)
           ORIGINAL_FILE=$(find $SEARCH_DIR -name "*.$EXT" | head -n 1)
           
           if [ -z "$ORIGINAL_FILE" ]; then
@@ -118,10 +127,10 @@ jobs:
             exit 1
           fi
           
-          NEW_FILE_NAME="cufukaifai_v${FINAL_VERSION_NAME}(${FINAL_VERSION_CODE}).${EXT}"
+          NEW_FILE_NAME="cufukaifai_v${FINAL_VN}(${FINAL_VC}).${EXT}"
           mv "$ORIGINAL_FILE" "$SEARCH_DIR/$NEW_FILE_NAME"
           
-          # 4. Simpan path baru untuk step Upload
+          # 5. Simpan path baru untuk step Upload
           echo "ARTIFACT_PATH=$SEARCH_DIR/$NEW_FILE_NAME" >> $GITHUB_ENV
           echo "NEW_FILE_NAME=$NEW_FILE_NAME" >> $GITHUB_ENV
 
