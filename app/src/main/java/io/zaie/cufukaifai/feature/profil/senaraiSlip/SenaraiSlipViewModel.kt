@@ -2,6 +2,7 @@ package io.zaie.cufukaifai.feature.profil.senaraiSlip
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.zaie.cufukaifai.core.data.session.AppSession
 import io.zaie.cufukaifai.core.domain.model.Pekerjaan
 import io.zaie.cufukaifai.core.domain.model.SlipGaji
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
@@ -27,10 +28,14 @@ class SenaraiSlipViewModel(
     private val slipRepo: SlipGajiRepository,
     private val pekerjaanRepo: PekerjaanRepository,
     private val tahunRepo: TahunTaksiranRepository,
+    private val appSession: AppSession,
 ) : ViewModel() {
 
     val uiState: StateFlow<SenaraiSlipUiState>
         field = MutableStateFlow(SenaraiSlipUiState())
+
+    private var domainTahunList: List<io.zaie.cufukaifai.core.domain.model.TahunTaksiran> =
+        emptyList()
 
     init {
         observeTahun()
@@ -38,19 +43,37 @@ class SenaraiSlipViewModel(
 
     private fun observeTahun() {
         viewModelScope.launch {
-            tahunRepo.getTahunList().collectLatest { res ->
+            combine(
+                tahunRepo.getTahunList(),
+                appSession.tahunAktif
+            ) { res, sessionTahun ->
+                Pair(res, sessionTahun)
+            }.collectLatest { (res, sessionTahun) ->
                 if (res is Resource.Success) {
+                    domainTahunList = res.data
                     val mapped = res.data.map { domain ->
                         TahunTaksiranModel.fromDomain(domain)
                     }
+
+                    // Priority: Session (jika valid) > Default (latest)
+                    val domainAktif =
+                        res.data.find { it.id == sessionTahun?.id } ?: res.data.firstOrNull()
+
+                    // Sync session jika berbeza
+                    if (domainAktif != sessionTahun) {
+                        appSession.setTahunAktif(domainAktif)
+                    }
+
+                    val modelAktif = domainAktif?.let { TahunTaksiranModel.fromDomain(it) }
+
                     uiState.update {
                         it.copy(
                             tahunList = mapped,
-                            tahunDipilih = it.tahunDipilih ?: mapped.firstOrNull()
+                            tahunDipilih = modelAktif
                         )
                     }
 
-                    uiState.value.tahunDipilih?.let { muatData(it.id) }
+                    modelAktif?.let { muatData(it.id) }
                 } else if (res is Resource.Error) {
                     uiState.update { it.copy(isLoading = false, error = res.error.asString()) }
                 }
@@ -98,8 +121,10 @@ class SenaraiSlipViewModel(
     }
 
     fun pilihTahun(tahun: TahunTaksiranModel) {
-        uiState.update { it.copy(tahunDipilih = tahun) }
-        muatData(tahun.id)
+        val domain = domainTahunList.find { it.id == tahun.id }
+        if (domain != null) {
+            appSession.setTahunAktif(domain)
+        }
     }
 
     fun clearError() =

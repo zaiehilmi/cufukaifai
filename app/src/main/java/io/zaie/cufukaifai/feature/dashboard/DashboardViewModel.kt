@@ -4,7 +4,9 @@ import android.app.Application
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.zaie.cufukaifai.core.data.session.AppSession
 import io.zaie.cufukaifai.core.domain.model.Pemberitahuan
+import io.zaie.cufukaifai.core.domain.model.TahunTaksiran
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
 import io.zaie.cufukaifai.core.domain.repository.PemberitahuanRepository
@@ -54,13 +56,15 @@ class DashboardViewModel(
     private val tahunTaksiranRepo: TahunTaksiranRepository,
     private val kategoriRepo: KategoriPelepasanRepository,
     private val resitRepo: ResitRepository,
-    private val pemberitahuanRepo: PemberitahuanRepository
+    private val pemberitahuanRepo: PemberitahuanRepository,
+    private val appSession: AppSession
 ) : ViewModel() {
 
     val uiState: StateFlow<DashboardUiState>
         field = MutableStateFlow(DashboardUiState())
 
     private var muatDataJob: Job? = null
+    private var domainTahunList: List<TahunTaksiran> = emptyList()
 
     init {
         observeTahun()
@@ -114,30 +118,45 @@ class DashboardViewModel(
 
     private fun observeTahun() {
         viewModelScope.launch {
-            tahunTaksiranRepo.getTahunList().collect { resource ->
+            combine(
+                tahunTaksiranRepo.getTahunList(),
+                appSession.tahunAktif
+            ) { resource, sessionTahun ->
+                Pair(resource, sessionTahun)
+            }.collect { (resource, sessionTahun) ->
                 when (resource) {
                     is Resource.Success -> {
                         Log.d("DashboardVM", "Tahun Success: ${resource.data.size} items")
+                        domainTahunList = resource.data
                         val mappedTahun = resource.data.map { domain ->
                             TahunTaksiranModel.fromDomain(domain)
                         }
 
-                        val tahunAktifBaru = uiState.value.tahunAktif ?: mappedTahun.firstOrNull()
+                        // Jika session kosong atau tahun tak wujud lagi, amek yang latest (first)
+                        val domainAktif = resource.data.find { it.id == sessionTahun?.id }
+                            ?: resource.data.firstOrNull()
+
+                        // Sync session jika berbeza
+                        if (domainAktif != sessionTahun) {
+                            appSession.setTahunAktif(domainAktif)
+                        }
+
+                        val modelAktif = domainAktif?.let { TahunTaksiranModel.fromDomain(it) }
 
                         uiState.update {
                             it.copy(
                                 tahunList = mappedTahun,
-                                tahunAktif = tahunAktifBaru,
+                                tahunAktif = modelAktif,
                                 // Tutup loading jika tiada tahun untuk diproses
-                                isLoading = tahunAktifBaru != null,
-                                reliefGroups = if (tahunAktifBaru == null) emptyList() else it.reliefGroups,
-                                jumlahDigunaKeseluruhan = if (tahunAktifBaru == null) 0.0 else it.jumlahDigunaKeseluruhan,
-                                hadMaksimumKeseluruhan = if (tahunAktifBaru == null) 0.0 else it.hadMaksimumKeseluruhan,
+                                isLoading = modelAktif != null,
+                                reliefGroups = if (modelAktif == null) emptyList() else it.reliefGroups,
+                                jumlahDigunaKeseluruhan = if (modelAktif == null) 0.0 else it.jumlahDigunaKeseluruhan,
+                                hadMaksimumKeseluruhan = if (modelAktif == null) 0.0 else it.hadMaksimumKeseluruhan,
                             )
                         }
                         Log.d("DashboardVM", "Updated isLoading: ${uiState.value.isLoading}")
 
-                        tahunAktifBaru?.let { muatDataPelepasan(it.id) } ?: run {
+                        modelAktif?.let { muatDataPelepasan(it.id) } ?: run {
                             muatDataJob?.cancel()
                         }
                     }
@@ -230,8 +249,10 @@ class DashboardViewModel(
     }
 
     fun pilihTahun(tahun: TahunTaksiranModel) {
-        uiState.update { it.copy(tahunAktif = tahun, isLoading = true) }
-        muatDataPelepasan(tahun.id)
+        val domain = domainTahunList.find { it.id == tahun.id }
+        if (domain != null) {
+            appSession.setTahunAktif(domain)
+        }
     }
 
     fun toggleGroup(groupNama: String) {

@@ -2,6 +2,7 @@ package io.zaie.cufukaifai.feature.tetapan.admin
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.zaie.cufukaifai.core.data.session.AppSession
 import io.zaie.cufukaifai.core.domain.model.KategoriPelepasan
 import io.zaie.cufukaifai.core.domain.model.TahunTaksiran
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
@@ -9,10 +10,7 @@ import io.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.util.sekarang
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
 
@@ -31,7 +29,8 @@ data class UrusKategoriUiState(
 @KoinViewModel
 class UrusKategoriViewModel(
     private val repository: KategoriPelepasanRepository,
-    private val tahunRepository: TahunTaksiranRepository
+    private val tahunRepository: TahunTaksiranRepository,
+    private val appSession: AppSession
 ) : ViewModel() {
 
     val uiState: StateFlow<UrusKategoriUiState>
@@ -42,21 +41,34 @@ class UrusKategoriViewModel(
     }
 
     fun muatTahun() {
-        uiState.update { it.copy(isLoading = true) }
         viewModelScope.launch {
-            tahunRepository.getTahunList().collect { result ->
+            combine(
+                tahunRepository.getTahunList(),
+                appSession.tahunAktif
+            ) { result, sessionTahun ->
+                Pair(result, sessionTahun)
+            }.collect { (result, sessionTahun) ->
                 when (result) {
                     is Resource.Success -> {
                         val senaraiTahun = result.data.sortedByDescending { it.tahun }
+
+                        // Priority: Session (jika valid) > Default (latest)
+                        val domainAktif = result.data.find { it.id == sessionTahun?.id }
+                            ?: result.data.firstOrNull()
+
+                        // Sync session jika berbeza
+                        if (domainAktif != sessionTahun) {
+                            appSession.setTahunAktif(domainAktif)
+                        }
+
                         uiState.update {
                             it.copy(
                                 tahunList = senaraiTahun,
-                                selectedTahunId = it.selectedTahunId
-                                    ?: senaraiTahun.firstOrNull()?.id
+                                selectedTahunId = domainAktif?.id
                             )
                         }
 
-                        val tId = uiState.value.selectedTahunId
+                        val tId = domainAktif?.id
                         if (tId != null) {
                             muatKategori(tId)
                         } else {
@@ -74,7 +86,9 @@ class UrusKategoriViewModel(
                     }
 
                     is Resource.Loading -> {
-                        uiState.update { it.copy(isLoading = true) }
+                        if (uiState.value.tahunList.isEmpty()) {
+                            uiState.update { it.copy(isLoading = true) }
+                        }
                     }
                 }
             }
@@ -82,8 +96,10 @@ class UrusKategoriViewModel(
     }
 
     fun pilihTahun(tahunId: String) {
-        uiState.update { it.copy(selectedTahunId = tahunId) }
-        muatKategori(tahunId)
+        val domain = uiState.value.tahunList.find { it.id == tahunId }
+        if (domain != null) {
+            appSession.setTahunAktif(domain)
+        }
     }
 
     private var muatKategoriJob: Job? = null

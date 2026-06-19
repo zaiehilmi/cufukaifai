@@ -5,6 +5,7 @@ import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import io.zaie.cufukaifai.core.data.session.AppSession
 import io.zaie.cufukaifai.core.domain.model.KategoriPelepasan
 import io.zaie.cufukaifai.core.domain.model.Resit
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
@@ -45,6 +46,7 @@ class TambahResitViewModel(
     private val repository: ResitRepository,
     private val kategoriRepo: KategoriPelepasanRepository,
     private val tahunTaksiranRepo: TahunTaksiranRepository,
+    private val appSession: AppSession,
     application: Application
 ) : AndroidViewModel(application) {
 
@@ -59,38 +61,52 @@ class TambahResitViewModel(
         viewModelScope.launch {
             uiState.update { it.copy(isLoadingKategori = true) }
 
-            tahunTaksiranRepo.getTahunList().flatMapLatest { resTahun ->
-                val tahunAktifId = (resTahun as? Resource.Success)?.data?.firstOrNull()?.id
-                if (tahunAktifId != null) {
-                    kategoriRepo.dapatkanMengikutTahun(tahunAktifId)
+            combine(
+                tahunTaksiranRepo.getTahunList(),
+                appSession.tahunAktif
+            ) { resTahun, sessionTahun ->
+                if (resTahun is Resource.Success) {
+                    val domainAktif = resTahun.data.find { it.id == sessionTahun?.id }
+                        ?: resTahun.data.firstOrNull()
+                    if (domainAktif != sessionTahun) {
+                        appSession.setTahunAktif(domainAktif)
+                    }
+                    if (domainAktif != null) {
+                        kategoriRepo.dapatkanMengikutTahun(domainAktif.id)
+                    } else {
+                        flow { emit(Resource.Success(emptyList<KategoriPelepasan>())) }
+                    }
+                } else if (resTahun is Resource.Error) {
+                    flow { emit(Resource.Error(resTahun.error)) }
                 } else {
-                    flow { emit(Resource.Success(emptyList<KategoriPelepasan>())) }
+                    flow { emit(Resource.Loading()) }
                 }
-            }.collect { katResource ->
-                when (katResource) {
-                    is Resource.Success -> {
-                        uiState.update {
-                            it.copy(
-                                senaraiKategori = katResource.data.filter { k -> k.aktif },
-                                isLoadingKategori = false
-                            )
+            }.flatMapLatest { it }
+                .collect { katResource ->
+                    when (katResource) {
+                        is Resource.Success -> {
+                            uiState.update {
+                                it.copy(
+                                    senaraiKategori = katResource.data.filter { k -> k.aktif },
+                                    isLoadingKategori = false
+                                )
+                            }
+                        }
+
+                        is Resource.Error -> {
+                            uiState.update {
+                                it.copy(
+                                    isLoadingKategori = false,
+                                    error = katResource.error.asString()
+                                )
+                            }
+                        }
+
+                        is Resource.Loading -> {
+                            uiState.update { it.copy(isLoadingKategori = true) }
                         }
                     }
-
-                    is Resource.Error -> {
-                        uiState.update {
-                            it.copy(
-                                isLoadingKategori = false,
-                                error = katResource.error.asString()
-                            )
-                        }
-                    }
-
-                    is Resource.Loading -> {
-                        uiState.update { it.copy(isLoadingKategori = true) }
-                    }
                 }
-            }
         }
     }
 

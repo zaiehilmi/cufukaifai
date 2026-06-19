@@ -2,6 +2,7 @@ package io.zaie.cufukaifai.feature.pelepasan
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.zaie.cufukaifai.core.data.session.AppSession
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
 import io.zaie.cufukaifai.core.domain.repository.ResitRepository
@@ -49,7 +50,8 @@ data class PelepasanUiState(
 class PelepasanViewModel(
     private val tahunRepo: TahunTaksiranRepository,
     private val kategoriRepo: KategoriPelepasanRepository,
-    private val resitRepo: ResitRepository
+    private val resitRepo: ResitRepository,
+    private val appSession: AppSession
 ) : ViewModel() {
 
     val uiState: StateFlow<PelepasanUiState>
@@ -60,26 +62,40 @@ class PelepasanViewModel(
     }
 
     private fun observeData() {
-        tahunRepo.getTahunList()
-            .flatMapLatest { resTahun ->
-                if (resTahun is Resource.Success) {
-                    val tahunAktif = resTahun.data.firstOrNull()
-                    if (tahunAktif != null) {
-                        combine(
-                            kategoriRepo.dapatkanMengikutTahun(tahunAktif.id),
-                            resitRepo.dapatkanSemua()
-                        ) { kategoriRes, resitRes ->
-                            Pair(kategoriRes, resitRes)
-                        }
-                    } else {
-                        flowOf(Pair(Resource.Success(emptyList()), Resource.Success(emptyList())))
-                    }
-                } else if (resTahun is Resource.Error) {
-                    flowOf(Pair(Resource.Error(resTahun.error), Resource.Success(emptyList())))
-                } else {
-                    flowOf(Pair(Resource.Loading(), Resource.Loading()))
+        combine(
+            tahunRepo.getTahunList(),
+            appSession.tahunAktif
+        ) { resTahun, sessionTahun ->
+            if (resTahun is Resource.Success) {
+                val domainAktif =
+                    resTahun.data.find { it.id == sessionTahun?.id } ?: resTahun.data.firstOrNull()
+
+                if (domainAktif != sessionTahun) {
+                    appSession.setTahunAktif(domainAktif)
                 }
+
+                if (domainAktif != null) {
+                    combine(
+                        kategoriRepo.dapatkanMengikutTahun(domainAktif.id),
+                        resitRepo.dapatkanSemua()
+                    ) { kategoriRes, resitRes ->
+                        Pair(kategoriRes, resitRes)
+                    }
+                } else {
+                    flowOf(
+                        Pair(
+                            Resource.Success(emptyList<io.zaie.cufukaifai.core.domain.model.KategoriPelepasan>()),
+                            Resource.Success(emptyList<io.zaie.cufukaifai.core.domain.model.Resit>())
+                        )
+                    )
+                }
+            } else if (resTahun is Resource.Error) {
+                flowOf(Pair(Resource.Error(resTahun.error), Resource.Success(emptyList())))
+            } else {
+                flowOf(Pair(Resource.Loading(), Resource.Loading()))
             }
+        }
+            .flatMapLatest { it }
             .onEach { (kategoriRes, resitRes) ->
                 when {
                     kategoriRes is Resource.Loading || resitRes is Resource.Loading -> {
