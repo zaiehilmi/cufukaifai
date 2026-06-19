@@ -21,6 +21,7 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun TambahResitScreen(
     kategoriId: String?,
+    resitId: String? = null,
     onBack: () -> Unit,
     onNavigateToTambahKategori: () -> Unit,
     viewModel: TambahResitViewModel = koinViewModel(),
@@ -29,8 +30,12 @@ fun TambahResitScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     var showDatePicker by remember { mutableStateOf(false) }
 
-    LaunchedEffect(kategoriId) {
-        viewModel.setInitialKategori(kategoriId)
+    LaunchedEffect(kategoriId, resitId) {
+        if (resitId != null) {
+            viewModel.muatResit(resitId)
+        } else {
+            viewModel.setInitialKategori(kategoriId)
+        }
     }
 
     LaunchedEffect(uiState.error) {
@@ -43,7 +48,7 @@ fun TambahResitScreen(
     Scaffold(
         topBar = {
             AppTopBar(
-                titleText = "Tambah Resit",
+                titleText = if (uiState.editResitId != null) "Kemaskini Resit" else "Tambah Resit",
                 onPressNavIcon = onBack,
             )
         },
@@ -97,6 +102,7 @@ fun TambahResitScreen(
 
                 GambarResitSection(
                     gambarUri = uiState.gambarUri,
+                    existingGambarUrl = uiState.existingGambarUrl,
                     gambarNama = uiState.gambarNama,
                     onGambarSelected = viewModel::setGambar,
                     onClearGambar = viewModel::clearGambar,

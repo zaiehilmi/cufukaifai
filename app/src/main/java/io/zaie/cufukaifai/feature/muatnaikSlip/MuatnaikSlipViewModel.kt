@@ -47,6 +47,8 @@ data class UploadSlipUiState(
     val isSubmitting: Boolean = false,
     val isReadyToPreview: Boolean = false,
     val error: String? = null,
+    val editSlipId: String? = null,
+    val existingDokumenUrl: String? = null,
 ) {
     val isFormValid: Boolean
         get() = tahunDipilih != null &&
@@ -133,6 +135,68 @@ class MuatnaikSlipViewModel(
         }
     }
 
+    fun muatSlip(id: String) {
+        viewModelScope.launch {
+            slipRepo.dapatkan(id).collect { res ->
+                when (res) {
+                    is Resource.Success -> {
+                        res.data?.let { slip ->
+                            uiState.update {
+                                it.copy(
+                                    editSlipId = slip.id,
+                                    bulanDipilih = Bulan.entries.find { b -> b.nilai == slip.bulan },
+                                    gajiKasar = slip.gajiKasar.toString(),
+                                    kwsp = slip.kwsp.toString(),
+                                    socsoEis = slip.socso.toString(),
+                                    pcb = slip.pcb.toString(),
+                                    existingDokumenUrl = slip.dokumenUrl,
+                                    dokumenNama = slip.dokumenUrl?.substringAfterLast("/"),
+                                    // Kita perlu cari pekerjaan & tahun juga
+                                )
+                            }
+                            // Cari pekerjaan untuk set tahun & majikan
+                            pekerjaanRepo.dapatkan(slip.pekerjaanId).collect { resPek ->
+                                if (resPek is Resource.Success) {
+                                    resPek.data?.let { pek ->
+                                        uiState.update {
+                                            it.copy(
+                                                pekerjaanDipilih = pek,
+                                                namaMajikan = pek.namaMajikan,
+                                                noPendaftaran = pek.noPendaftaran ?: ""
+                                            )
+                                        }
+                                        // Cari tahun
+                                        tahunRepo.getTahunList().collect { resTahun ->
+                                            if (resTahun is Resource.Success) {
+                                                val tahun =
+                                                    resTahun.data.find { t -> t.id == pek.tahunId }
+                                                if (tahun != null) {
+                                                    uiState.update {
+                                                        it.copy(
+                                                            tahunDipilih = TahunTaksiranModel.fromDomain(
+                                                                tahun
+                                                            )
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    is Resource.Error -> {
+                        uiState.update { it.copy(error = res.error.asString()) }
+                    }
+
+                    else -> {}
+                }
+            }
+        }
+    }
+
     fun pilihTahun(tahun: TahunTaksiranModel) {
         uiState.update { it.copy(tahunDipilih = tahun, pekerjaanDipilih = null) }
         observePekerjaan(tahun.id)
@@ -177,7 +241,7 @@ class MuatnaikSlipViewModel(
         uiState.update { it.copy(dokumenUri = uri, dokumenNama = nama) }
 
     fun clearDokumen() =
-        uiState.update { it.copy(dokumenUri = null, dokumenNama = null) }
+        uiState.update { it.copy(dokumenUri = null, dokumenNama = null, existingDokumenUrl = null) }
 
     fun terusKePreview() {
         if (!uiState.value.isFormValid) return
@@ -226,9 +290,9 @@ class MuatnaikSlipViewModel(
                 return@launch
             }
 
-            var dokumenUrl: String? = null
+            var dokumenUrl: String? = state.existingDokumenUrl
 
-            // 2. Upload dokumen jika ada
+            // 2. Upload dokumen jika ada yang baru
             state.dokumenUri?.let { uri ->
                 val bytes = application.contentResolver.openInputStream(uri)
                     ?.use { it.readBytes() }
@@ -255,9 +319,9 @@ class MuatnaikSlipViewModel(
                 }
             }
 
-            // 3. Insert Slip Gaji
+            // 3. Simpan Slip Gaji (Tambah atau Kemaskini)
             val slipGaji = SlipGaji(
-                id = "",
+                id = state.editSlipId ?: "",
                 pekerjaanId = pekerjaanId,
                 bulan = state.bulanDipilih?.nilai ?: 1,
                 gajiKasar = state.gajiKasar.toDoubleOrNull() ?: 0.0,
@@ -268,7 +332,11 @@ class MuatnaikSlipViewModel(
                 createdAt = sekarang()
             )
 
-            val result = slipRepo.tambah(slipGaji)
+            val result = if (state.editSlipId != null) {
+                slipRepo.kemaskini(slipGaji)
+            } else {
+                slipRepo.tambah(slipGaji)
+            }
 
             uiState.update { it.copy(isSubmitting = false) }
 

@@ -23,6 +23,7 @@ import io.zaie.cufukaifai.ui.icons.HeroiconsPhoto
 @Composable
 fun GambarResitSection(
     gambarUri: Uri?,
+    existingGambarUrl: String?,
     gambarNama: String?,
     onGambarSelected: (Uri, String) -> Unit,
     onClearGambar: () -> Unit,
@@ -43,8 +44,8 @@ fun GambarResitSection(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        if (gambarUri != null) {
-            // Gambar dah dipilih
+        if (gambarUri != null || existingGambarUrl != null) {
+            // Gambar dah dipilih atau sedia ada
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -61,7 +62,8 @@ fun GambarResitSection(
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
-                    text = gambarNama ?: "Gambar dipilih",
+                    text = if (gambarUri != null) (gambarNama
+                        ?: "Gambar dipilih") else "Resit sedia ada",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.weight(1f),

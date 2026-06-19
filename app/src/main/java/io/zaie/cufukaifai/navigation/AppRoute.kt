@@ -25,12 +25,18 @@ data object SuaiKenal : CufukaifaiNavKey
 // fromOnboarding = true  → lepas preview, terus ke Login
 // fromOnboarding = false → lepas preview, back ke Profile
 @Serializable
-data class MuatnaikSlip(val fromOnboarding: Boolean = false) : CufukaifaiNavKey
+data class MuatnaikSlip(
+    val fromOnboarding: Boolean = false,
+    val slipId: String? = null
+) : CufukaifaiNavKey
 
 // SlipPreview perlu tahu sama ada dari onboarding atau profile
 // supaya onSaveSuccess route ke tempat yang betul
 @Serializable
-data class MuatnaikSlipPreview(val fromOnboarding: Boolean = false) : CufukaifaiNavKey
+data class MuatnaikSlipPreview(
+    val fromOnboarding: Boolean = false,
+    val isEdit: Boolean = false
+) : CufukaifaiNavKey
 
 @Serializable
 data object BottomNavigationBar : CufukaifaiNavKey
@@ -70,7 +76,10 @@ data object Pelepasan : CufukaifaiNavKey
 data class ButiranPelepasan(val kategoriId: String) : CufukaifaiNavKey
 
 @Serializable
-data class TambahResit(val kategoriId: String? = null) : CufukaifaiNavKey
+data class TambahResit(
+    val kategoriId: String? = null,
+    val resitId: String? = null
+) : CufukaifaiNavKey
 
 @Serializable
 data object Tetapan : CufukaifaiNavKey

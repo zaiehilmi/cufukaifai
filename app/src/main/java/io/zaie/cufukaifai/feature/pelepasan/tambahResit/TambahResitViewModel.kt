@@ -14,6 +14,7 @@ import io.zaie.cufukaifai.core.domain.repository.ResitRepository
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.util.bersihkanInputNombor
 import io.zaie.cufukaifai.core.util.keLocalDate
+import io.zaie.cufukaifai.core.util.keStringTarikh
 import io.zaie.cufukaifai.core.util.sekarang
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
@@ -32,6 +33,8 @@ data class TambahResitUiState(
     val selectedKategoriId: String? = null,
     val senaraiKategori: List<KategoriPelepasan> = emptyList(),
     val isLoadingKategori: Boolean = false,
+    val editResitId: String? = null,
+    val existingGambarUrl: String? = null,
 ) {
     val isFormValid: Boolean
         get() = vendor.isNotBlank() &&
@@ -110,6 +113,37 @@ class TambahResitViewModel(
         }
     }
 
+    fun muatResit(id: String) {
+        viewModelScope.launch {
+            repository.dapatkan(id).collect { resource ->
+                when (resource) {
+                    is Resource.Success -> {
+                        resource.data?.let { resit ->
+                            uiState.update {
+                                it.copy(
+                                    editResitId = resit.id,
+                                    vendor = resit.vendor ?: "",
+                                    amaun = resit.amaun.toString(),
+                                    tarikh = resit.tarikh.keStringTarikh(),
+                                    nota = resit.nota ?: "",
+                                    selectedKategoriId = resit.kategoriId,
+                                    existingGambarUrl = resit.gambarUrl,
+                                    gambarNama = resit.gambarUrl?.substringAfterLast("/")
+                                )
+                            }
+                        }
+                    }
+
+                    is Resource.Error -> {
+                        uiState.update { it.copy(error = resource.error.asString()) }
+                    }
+
+                    else -> {}
+                }
+            }
+        }
+    }
+
     fun setInitialKategori(kategoriId: String?) {
         if (!kategoriId.isNullOrBlank() && uiState.value.selectedKategoriId == null) {
             uiState.update { it.copy(selectedKategoriId = kategoriId) }
@@ -135,7 +169,7 @@ class TambahResitViewModel(
         uiState.update { it.copy(gambarUri = uri, gambarNama = nama) }
 
     fun clearGambar() =
-        uiState.update { it.copy(gambarUri = null, gambarNama = null) }
+        uiState.update { it.copy(gambarUri = null, gambarNama = null, existingGambarUrl = null) }
 
     fun clearError() =
         uiState.update { it.copy(error = null) }
@@ -148,9 +182,9 @@ class TambahResitViewModel(
         uiState.update { it.copy(isSubmitting = true) }
 
         viewModelScope.launch {
-            var gambarUrl: String? = null
+            var gambarUrl: String? = state.existingGambarUrl
 
-            // 1. Upload gambar jika ada
+            // 1. Upload gambar jika ada yang BARU
             state.gambarUri?.let { uri ->
                 val bytes = getApplication<Application>().contentResolver.openInputStream(uri)
                     ?.use { it.readBytes() }
@@ -184,9 +218,9 @@ class TambahResitViewModel(
                 }
             }
 
-            // 2. Insert resit
+            // 2. Simpan resit (Tambah atau Kemaskini)
             val resit = Resit(
-                id = "",
+                id = state.editResitId ?: "",
                 kategoriId = kategoriId,
                 tarikh = state.tarikh.keLocalDate(),
                 amaun = state.amaun.toDoubleOrNull() ?: 0.0,
@@ -196,7 +230,11 @@ class TambahResitViewModel(
                 createdAt = sekarang()
             )
 
-            val result = repository.tambah(resit)
+            val result = if (state.editResitId != null) {
+                repository.kemaskini(resit)
+            } else {
+                repository.tambah(resit)
+            }
 
             uiState.update { it.copy(isSubmitting = false) }
 

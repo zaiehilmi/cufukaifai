@@ -115,9 +115,15 @@ fun CufukaifaiNavHost() {
             entry<MuatnaikSlip> { key ->
                 MuatnaikSlipScreen(
                     fromOnboarding = key.fromOnboarding,
+                    slipId = key.slipId,
                     onBack = { backStack.removeLastOrNull() },
                     onNavigateToPreview = {
-                        backStack.add(MuatnaikSlipPreview(fromOnboarding = key.fromOnboarding))
+                        backStack.add(
+                            MuatnaikSlipPreview(
+                                fromOnboarding = key.fromOnboarding,
+                                isEdit = key.slipId != null
+                            )
+                        )
                     },
                     viewModel = muatnaikSlipVm
                 )
@@ -169,6 +175,7 @@ fun CufukaifaiNavHost() {
             entry<TambahResit> { key ->
                 TambahResitScreen(
                     kategoriId = key.kategoriId,
+                    resitId = key.resitId,
                     onBack = { backStack.removeLastOrNull() },
                     onNavigateToTambahKategori = {
                         backStack.add(UrusKategori)
@@ -198,7 +205,9 @@ fun CufukaifaiNavHost() {
                 ButiranSlipScreen(
                     slipId = key.slipId,
                     onBack = { backStack.removeLastOrNull() },
-                    onEdit = { /* TODO */ },
+                    onEdit = { id ->
+                        backStack.add(MuatnaikSlip(fromOnboarding = false, slipId = id))
+                    },
                     onPreview = { url, title ->
                         backStack.add(DokumenPreview(url, title))
                     }
@@ -218,7 +227,9 @@ fun CufukaifaiNavHost() {
                 ButiranResitScreen(
                     resitId = key.resitId,
                     onBack = { backStack.removeLastOrNull() },
-                    onEdit = { /* TODO */ },
+                    onEdit = { id ->
+                        backStack.add(TambahResit(resitId = id))
+                    },
                     onPreview = { url, title ->
                         backStack.add(DokumenPreview(url, title))
                     }
