@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,7 +26,8 @@ fun KesimpulanButiranPelepasanCard(
     peratusan: Float = 0.0f,
     jumlahTelahDigunakan: Double = 0.0,
     baki: Double = 0.0,
-    hadMaksimum: Double = 0.0
+    hadMaksimum: Double = 0.0,
+    isAutoClaim: Boolean = false,
 ) {
     val animatedProgress by animateFloatAsState(
         targetValue = peratusan,
@@ -52,19 +54,39 @@ fun KesimpulanButiranPelepasanCard(
             .padding(24.dp),
     ) {
         // Peratusan besar — expressive typography
-        Text(
-            text = "${(peratusan * 100).toInt()}%",
-            fontSize = 56.sp,
-            fontWeight = FontWeight.ExtraBold,
-            color = if (peratusan >= 0.8f)
-                MaterialTheme.colorScheme.tertiary
-            else
-                MaterialTheme.colorScheme.onPrimaryContainer,
-            lineHeight = 56.sp,
-        )
+        Row(
+            verticalAlignment = Alignment.Bottom,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = "${(peratusan * 100).toInt()}%",
+                fontSize = 56.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = if (peratusan >= 0.8f)
+                    MaterialTheme.colorScheme.tertiary
+                else
+                    MaterialTheme.colorScheme.onPrimaryContainer,
+                lineHeight = 56.sp,
+            )
+
+            if (isAutoClaim) {
+                Surface(
+                    shape = MaterialTheme.shapes.small,
+                    color = MaterialTheme.colorScheme.tertiary,
+                    contentColor = MaterialTheme.colorScheme.onTertiary,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                ) {
+                    Text(
+                        text = "Auto-Claim",
+                        style = MaterialTheme.typography.labelSmall,
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                    )
+                }
+            }
+        }
 
         Text(
-            text = "daripada had digunakan",
+            text = if (isAutoClaim) "Telah dituntut sepenuhnya secara automatik" else "daripada had digunakan",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.6f),
         )

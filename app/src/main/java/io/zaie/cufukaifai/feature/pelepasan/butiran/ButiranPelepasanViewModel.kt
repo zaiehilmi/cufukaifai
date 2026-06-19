@@ -21,13 +21,20 @@ data class ButiranPelepasanUiState(
     val error: String? = null,
 ) {
     val baki: Double
-        get() = ((kategori?.hadMaksimum ?: 0.0) - jumlahDiguna).coerceAtLeast(0.0)
+        get() {
+            if (kategori?.isAutoClaim == true) return 0.0
+            return ((kategori?.hadMaksimum ?: 0.0) - jumlahDiguna).coerceAtLeast(0.0)
+        }
 
     val jumlahDiguna: Double
-        get() = resitList.sumOf { it.amaun }
+        get() {
+            if (kategori?.isAutoClaim == true) return kategori.hadMaksimum
+            return resitList.sumOf { it.amaun }
+        }
 
     val peratusan: Float
         get() {
+            if (kategori?.isAutoClaim == true) return 1f
             val had = kategori?.hadMaksimum ?: 0.0
             return if (had > 0) (jumlahDiguna / had).toFloat().coerceIn(0f, 1f) else 0f
         }

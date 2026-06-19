@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -20,6 +21,7 @@ import io.zaie.cufukaifai.feature.pelepasan.butiran.components.ResitUntukPelepas
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FeatherPlus
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptFilled
+import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptSparkles
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(
@@ -53,18 +55,20 @@ fun ButiranPelepasanScreen(
             )
         },
         floatingActionButton = {
-            SmallExtendedFloatingActionButton(
-                onClick = { onTambahResit(kategoriId) },
-                icon = {
-                    Icon(
-                        imageVector = FeatherPlus,
-                        contentDescription = null,
-                    )
-                },
-                text = { Text("Tambah Resit") },
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-            )
+            if (uiState.kategori?.isAutoClaim != true) {
+                SmallExtendedFloatingActionButton(
+                    onClick = { onTambahResit(kategoriId) },
+                    icon = {
+                        Icon(
+                            imageVector = FeatherPlus,
+                            contentDescription = null,
+                        )
+                    },
+                    text = { Text("Tambah Resit") },
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                )
+            }
         }
     ) { innerPadding ->
         if (uiState.isLoading) {
@@ -94,7 +98,8 @@ fun ButiranPelepasanScreen(
                     peratusan = uiState.peratusan,
                     hadMaksimum = kategori.hadMaksimum,
                     baki = uiState.baki,
-                    jumlahTelahDigunakan = uiState.jumlahDiguna
+                    jumlahTelahDigunakan = uiState.jumlahDiguna,
+                    isAutoClaim = kategori.isAutoClaim
                 )
             }
 
@@ -164,21 +169,24 @@ fun ButiranPelepasanScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
+                            val isAutoClaim = kategori.isAutoClaim
                             Icon(
-                                imageVector = FluentuiSystemIconsReceiptFilled,
+                                imageVector = if (isAutoClaim) FluentuiSystemIconsReceiptSparkles else FluentuiSystemIconsReceiptFilled,
                                 contentDescription = null,
                                 modifier = Modifier.size(48.dp),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
                             )
                             Text(
-                                text = "Tiada resit lagi",
+                                text = if (isAutoClaim) "Pelepasan Automatik" else "Tiada resit lagi",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                             )
                             Text(
-                                text = "Tekan + untuk tambah resit pertama",
+                                text = if (isAutoClaim) "Anda tidak perlu menambah resit untuk pelepasan ini." else "Tekan + untuk tambah resit pertama",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(horizontal = 40.dp)
                             )
                         }
                     }
