@@ -112,15 +112,11 @@ fun MuatnaikSlipScreen(
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(24.dp),
-            ) {
-                Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
                 // ── Section 1: Tahun Taksiran ──
                 SlipSection(title = "Tahun Taksiran") {
@@ -362,7 +358,6 @@ fun MuatnaikSlipScreen(
                 }
 
                 Spacer(modifier = Modifier.height(32.dp))
-            }
         }
     }
 

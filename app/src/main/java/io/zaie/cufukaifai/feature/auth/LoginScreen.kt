@@ -77,13 +77,10 @@ fun LoginScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.SpaceBetween,
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 28.dp),
         ) {
-            Column(
-                modifier = Modifier.padding(horizontal = 28.dp),
-            ) {
-                Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
                 Text(
                     text = "Sambung ke\nSupabase anda.",
@@ -140,7 +137,6 @@ fun LoginScreen(
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                 )
-            }
         }
     }
 }

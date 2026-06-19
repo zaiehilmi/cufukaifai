@@ -70,16 +70,12 @@ fun TambahResitScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues),
+                .padding(paddingValues)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                KategoriResitPicker(
+            KategoriResitPicker(
                     selectedKategoriId = uiState.selectedKategoriId,
                     senaraiKategori = uiState.senaraiKategori,
                     onKategoriSelected = viewModel::setKategori,
@@ -107,7 +103,6 @@ fun TambahResitScreen(
                 )
 
                 Spacer(modifier = Modifier.height(20.dp))
-            }
         }
     }
 

@@ -1,7 +1,6 @@
 package io.zaie.cufukaifai.feature.welcome
 
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -25,13 +24,11 @@ fun WelcomeScreen(
             )
         }
     ) { innerPadding ->
-        Column(
+        WelcomeHero(
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
-                .padding(horizontal = 28.dp),
-        ) {
-            WelcomeHero(modifier = Modifier.weight(1f))
-        }
+                .padding(horizontal = 28.dp)
+        )
     }
 }
