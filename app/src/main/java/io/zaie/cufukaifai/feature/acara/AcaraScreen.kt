@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.feature.notifikasi.senarai
+package io.zaie.cufukaifai.feature.acara.senarai
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -16,19 +16,19 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.core.domain.model.Pemberitahuan
 import io.zaie.cufukaifai.core.domain.model.Resit
-import io.zaie.cufukaifai.feature.notifikasi.components.KalendarBulanan
+import io.zaie.cufukaifai.feature.acara.components.KalendarBulanan
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.*
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun KalendarNotifikasiScreen(
+fun AcaraScreen(
     onBack: () -> Unit,
     onNavigateToButiran: (String) -> Unit,
     onNavigateToButiranResit: (String) -> Unit,
-    onTambahNotifikasi: () -> Unit,
-    viewModel: NotifikasiCalendarViewModel = koinViewModel()
+    onTambahAcara: () -> Unit,
+    viewModel: AcaraViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var notificationIdToDelete by rememberSaveable { mutableStateOf<String?>(null) }
@@ -36,20 +36,21 @@ fun KalendarNotifikasiScreen(
     Scaffold(
         topBar = {
             AppTopBar(
+                titleText = "Acara",
                 onPressNavIcon = onBack,
                 isLoading = uiState.isLoading
             )
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                text = { Text("Tambah Peringatan") },
+                text = { Text("Tambah Acara") },
                 icon = {
                     Icon(
                         imageVector = FeatherPlus,
-                        contentDescription = "Tambah Peringatan"
+                        contentDescription = "Tambah Acara"
                     )
                 },
-                onClick = onTambahNotifikasi,
+                onClick = onTambahAcara,
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
             )
@@ -88,7 +89,7 @@ fun KalendarNotifikasiScreen(
                 )
 
                 Text(
-                    text = "ACARA & NOTIFIKASI",
+                    text = "ACARA",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                 )
@@ -145,14 +146,14 @@ fun KalendarNotifikasiScreen(
             shape = MaterialTheme.shapes.extraLarge,
             title = {
                 Text(
-                    text = "Padam Notifikasi?",
+                    text = "Padam Acara?",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
             },
             text = {
                 val tajuk = uiState.notifications.find { it.id == notificationIdToDelete }?.tajuk
-                    ?: "Notifikasi ini"
+                    ?: "Acara ini"
                 Text(
                     text = "\"$tajuk\" akan dipadamkan.",
                     style = MaterialTheme.typography.bodyMedium,

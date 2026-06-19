@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.feature.notifikasi.butiran
+package io.zaie.cufukaifai.feature.acara.butiran
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -16,10 +16,10 @@ import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ButiranNotifikasiScreen(
+fun ButiranAcaraScreen(
     notifikasiId: String,
     onBack: () -> Unit,
-    viewModel: ButiranNotifikasiViewModel = koinViewModel()
+    viewModel: ButiranAcaraViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -30,7 +30,7 @@ fun ButiranNotifikasiScreen(
     Scaffold(
         topBar = {
             AppTopBar(
-                titleText = "Butiran Notifikasi",
+                titleText = "Butiran Acara",
                 onPressNavIcon = onBack,
                 isLoading = uiState.isLoading
             )

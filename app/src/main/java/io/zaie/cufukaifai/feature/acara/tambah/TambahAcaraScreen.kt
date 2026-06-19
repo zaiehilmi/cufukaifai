@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.feature.notifikasi.tambah
+package io.zaie.cufukaifai.feature.acara.tambah
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -15,7 +15,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.core.util.keStringTarikh
-import io.zaie.cufukaifai.feature.notifikasi.tambah.components.TambahPemberitahuanDatePicker
+import io.zaie.cufukaifai.feature.acara.tambah.components.TambahAcaraDatePicker
 import io.zaie.cufukaifai.ui.components.AppButton
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.HeroiconsCalendarDateRangeOutlined
@@ -26,9 +26,9 @@ import kotlin.time.Instant
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TambahPemberitahuanScreen(
+fun TambahAcaraScreen(
     onBack: () -> Unit,
-    viewModel: TambahPemberitahuanViewModel = koinViewModel(),
+    viewModel: TambahAcaraViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showDatePicker by remember { mutableStateOf(value = false) }
@@ -58,7 +58,7 @@ fun TambahPemberitahuanScreen(
                 postitionedAtBottom = true
             ) {
                 Text(
-                    text = "Simpan Peringatan",
+                    text = "Simpan Acara",
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.padding(vertical = 4.dp),
                 )
@@ -76,7 +76,7 @@ fun TambahPemberitahuanScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             Text(
-                text = "Cipta\nPeringatan Baru.",
+                text = "Cipta\nAcara Baru.",
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onBackground,
             )
@@ -130,7 +130,7 @@ fun TambahPemberitahuanScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             Text(
-                text = "Tempoh Peringatan",
+                text = "Tempoh Acara",
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -189,7 +189,7 @@ fun TambahPemberitahuanScreen(
             }
 
             if (showDatePicker) {
-                TambahPemberitahuanDatePicker(
+                TambahAcaraDatePicker(
                     onDismiss = { showDatePicker = false },
                     onDatesSelected = { start, end ->
                         start?.let {

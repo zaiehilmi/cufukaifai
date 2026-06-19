@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.feature.notifikasi.components
+package io.zaie.cufukaifai.feature.acara.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -56,11 +56,15 @@ fun KalendarBulanan(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = {
-                val prev = firstDayOfMonth.minus(1, DateTimeUnit.MONTH)
-                currentMonth = prev.month
-                currentYear = prev.year
-            }) {
+            FilledTonalIconButton(
+                shape = CircleShape,
+                modifier = Modifier.size(40.dp),
+                onClick = {
+                    val prev = firstDayOfMonth.minus(1, DateTimeUnit.MONTH)
+                    currentMonth = prev.month
+                    currentYear = prev.year
+                }
+            ) {
                 Icon(
                     imageVector = FeatherChevronLeft,
                     contentDescription = "Bulan Lepas",
@@ -74,11 +78,15 @@ fun KalendarBulanan(
                 fontWeight = FontWeight.Bold
             )
 
-            IconButton(onClick = {
-                val next = firstDayOfMonth.plus(1, DateTimeUnit.MONTH)
-                currentMonth = next.month
-                currentYear = next.year
-            }) {
+            FilledTonalIconButton(
+                shape = CircleShape,
+                modifier = Modifier.size(40.dp),
+                onClick = {
+                    val next = firstDayOfMonth.plus(1, DateTimeUnit.MONTH)
+                    currentMonth = next.month
+                    currentYear = next.year
+                }
+            ) {
                 Icon(
                     imageVector = FeatherChevronRight,
                     contentDescription = "Bulan Depan",

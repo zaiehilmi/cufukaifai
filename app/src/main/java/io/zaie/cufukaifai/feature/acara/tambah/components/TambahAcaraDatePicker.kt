@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.feature.notifikasi.tambah.components
+package io.zaie.cufukaifai.feature.acara.tambah.components
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -9,7 +9,7 @@ import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TambahPemberitahuanDatePicker(
+fun TambahAcaraDatePicker(
     onDismiss: () -> Unit,
     onDatesSelected: (Long?, Long?) -> Unit,
     initialSelectedStartDateMillis: Long? = null,

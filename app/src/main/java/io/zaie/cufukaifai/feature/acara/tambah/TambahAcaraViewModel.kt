@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.feature.notifikasi.tambah
+package io.zaie.cufukaifai.feature.acara.tambah
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -15,7 +15,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.koin.core.annotation.KoinViewModel
 
-data class TambahPemberitahuanUiState(
+data class TambahAcaraUiState(
     val tajuk: String = "",
     val subTajuk: String = "",
     val kandungan: String = "",
@@ -29,13 +29,13 @@ data class TambahPemberitahuanUiState(
 )
 
 @KoinViewModel
-class TambahPemberitahuanViewModel(
+class TambahAcaraViewModel(
     private val repo: PemberitahuanRepository
 ) : ViewModel() {
 
-    val uiState: StateFlow<TambahPemberitahuanUiState>
+    val uiState: StateFlow<TambahAcaraUiState>
         field = MutableStateFlow(
-            TambahPemberitahuanUiState(
+            TambahAcaraUiState(
                 tarikhMula = sekarang()
                     .toLocalDateTime(TimeZone.currentSystemDefault()).date,
                 tarikhAkhir = sekarang()

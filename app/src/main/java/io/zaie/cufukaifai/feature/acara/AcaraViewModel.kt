@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.feature.notifikasi.senarai
+package io.zaie.cufukaifai.feature.acara.senarai
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -62,7 +62,7 @@ data class CalendarUiState(
 }
 
 @KoinViewModel
-class NotifikasiCalendarViewModel(
+class AcaraViewModel(
     private val pemberitahuanRepo: PemberitahuanRepository,
     private val resitRepo: ResitRepository
 ) : ViewModel() {

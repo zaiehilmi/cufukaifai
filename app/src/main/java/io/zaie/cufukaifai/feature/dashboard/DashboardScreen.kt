@@ -27,8 +27,8 @@ import org.koin.androidx.compose.koinViewModel
 fun DashboardScreen(
     onTapKategori: (String) -> Unit = {},
     onUrusTahun: () -> Unit = {},
-    onNavigateToNotifikasi: (String) -> Unit = {},
-    onNavigateToKalendar: () -> Unit = {},
+    onNavigateToAcara: (String) -> Unit = {},
+    onNavigateToAcaraList: () -> Unit = {},
     viewModel: DashboardViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -48,7 +48,7 @@ fun DashboardScreen(
                 tahunAktif = uiState.tahunAktif,
                 onTahunSelected = viewModel::pilihTahun,
                 onUrusTahun = onUrusTahun,
-                onNavigateToKalendar = onNavigateToKalendar,
+                onNavigateToKalendar = onNavigateToAcaraList,
                 isLoading = uiState.isLoading
             )
         }
@@ -78,7 +78,7 @@ fun DashboardScreen(
                                 ?: (notif.kandungan.take(60) + if (notif.kandungan.length > 60) "..." else ""),
                             onPress = {
                                 Log.i("DashboardScreen", "Buka pemberitahuan ${notif.id}")
-                                onNavigateToNotifikasi(notif.id)
+                                onNavigateToAcara(notif.id)
                             },
                             onDismiss = viewModel::dismissBanner,
                         )

@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.feature.notifikasi
+package io.zaie.cufukaifai.feature.acara
 
 import android.content.Context
 import androidx.work.*
@@ -10,7 +10,7 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import java.util.concurrent.TimeUnit
 
-class PemberitahuanWorker(
+class AcaraWorker(
     context: Context,
     workerParams: WorkerParameters
 ) : CoroutineWorker(context, workerParams), KoinComponent {
@@ -43,7 +43,7 @@ class PemberitahuanWorker(
 
     companion object {
         fun enqueue(context: Context) {
-            val request = PeriodicWorkRequestBuilder<PemberitahuanWorker>(
+            val request = PeriodicWorkRequestBuilder<AcaraWorker>(
                 15, TimeUnit.MINUTES
             ).setConstraints(
                 Constraints.Builder()
@@ -52,7 +52,7 @@ class PemberitahuanWorker(
             ).build()
 
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-                "pemberitahuan_sync",
+                "acara_sync",
                 ExistingPeriodicWorkPolicy.KEEP,
                 request
             )

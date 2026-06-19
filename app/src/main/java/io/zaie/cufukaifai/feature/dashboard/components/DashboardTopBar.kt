@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 import io.zaie.cufukaifai.R
 import io.zaie.cufukaifai.core.model.TahunTaksiranModel
 import io.zaie.cufukaifai.ui.components.AppLinearWavyProgressIndicator
-import io.zaie.cufukaifai.ui.icons.HeroiconsBell
+import io.zaie.cufukaifai.ui.icons.HeroiconsCalendar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,8 +65,8 @@ fun DashboardTopBar(
                 actions = {
                     IconButton(onClick = onNavigateToKalendar) {
                         Icon(
-                            imageVector = HeroiconsBell,
-                            contentDescription = "Kalendar & Notifikasi",
+                            imageVector = HeroiconsCalendar,
+                            contentDescription = "Acara",
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }

@@ -10,13 +10,13 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import io.zaie.cufukaifai.feature.acara.butiran.ButiranAcaraScreen
+import io.zaie.cufukaifai.feature.acara.senarai.AcaraScreen
+import io.zaie.cufukaifai.feature.acara.tambah.TambahAcaraScreen
 import io.zaie.cufukaifai.feature.auth.LoginScreen
 import io.zaie.cufukaifai.feature.muatnaikSlip.MuatnaikSlipPreviewScreen
 import io.zaie.cufukaifai.feature.muatnaikSlip.MuatnaikSlipScreen
 import io.zaie.cufukaifai.feature.muatnaikSlip.MuatnaikSlipViewModel
-import io.zaie.cufukaifai.feature.notifikasi.butiran.ButiranNotifikasiScreen
-import io.zaie.cufukaifai.feature.notifikasi.senarai.KalendarNotifikasiScreen
-import io.zaie.cufukaifai.feature.notifikasi.tambah.TambahPemberitahuanScreen
 import io.zaie.cufukaifai.feature.pelepasan.butiran.ButiranPelepasanScreen
 import io.zaie.cufukaifai.feature.pelepasan.tambahResit.TambahResitScreen
 import io.zaie.cufukaifai.feature.profil.KemaskiniProfilScreen
@@ -225,24 +225,24 @@ fun CufukaifaiNavHost() {
                 )
             }
 
-            entry<SenaraiNotifikasi> {
-                KalendarNotifikasiScreen(
+            entry<SenaraiAcara> {
+                AcaraScreen(
                     onBack = { backStack.removeLastOrNull() },
-                    onNavigateToButiran = { id -> backStack.add(ButiranNotifikasi(id)) },
+                    onNavigateToButiran = { id -> backStack.add(ButiranAcara(id)) },
                     onNavigateToButiranResit = { id -> backStack.add(ButiranResit(id)) },
-                    onTambahNotifikasi = { backStack.add(TambahNotifikasi) }
+                    onTambahAcara = { backStack.add(TambahAcara) }
                 )
             }
 
-            entry<ButiranNotifikasi> { key ->
-                ButiranNotifikasiScreen(
+            entry<ButiranAcara> { key ->
+                ButiranAcaraScreen(
                     notifikasiId = key.notifikasiId,
                     onBack = { backStack.removeLastOrNull() }
                 )
             }
 
-            entry<TambahNotifikasi> {
-                TambahPemberitahuanScreen(
+            entry<TambahAcara> {
+                TambahAcaraScreen(
                     onBack = { backStack.removeLastOrNull() }
                 )
             }

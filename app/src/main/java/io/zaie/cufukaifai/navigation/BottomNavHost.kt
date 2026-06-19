@@ -72,13 +72,13 @@ fun BottomNavHost(
                         onNavigate(ButiranPelepasan(kategoriId))
                     },
                     onUrusTahun = { onNavigate(UrusTahun) },
-                    onNavigateToNotifikasi = { notifikasiId ->
+                    onNavigateToAcara = { notifikasiId ->
                         showNavBar = false
-                        onNavigate(ButiranNotifikasi(notifikasiId))
+                        onNavigate(ButiranAcara(notifikasiId))
                     },
-                    onNavigateToKalendar = {
+                    onNavigateToAcaraList = {
                         showNavBar = false
-                        onNavigate(SenaraiNotifikasi)
+                        onNavigate(SenaraiAcara)
                     }
                 )
 

@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.feature.notifikasi.butiran
+package io.zaie.cufukaifai.feature.acara.butiran
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -11,19 +11,19 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
 
-data class ButiranNotifikasiUiState(
+data class ButiranAcaraUiState(
     val pemberitahuan: Pemberitahuan? = null,
     val isLoading: Boolean = false,
     val error: String? = null
 )
 
 @KoinViewModel
-class ButiranNotifikasiViewModel(
+class ButiranAcaraViewModel(
     private val repo: PemberitahuanRepository
 ) : ViewModel() {
 
-    val uiState: StateFlow<ButiranNotifikasiUiState>
-        field = MutableStateFlow(ButiranNotifikasiUiState())
+    val uiState: StateFlow<ButiranAcaraUiState>
+        field = MutableStateFlow(ButiranAcaraUiState())
 
     fun muatButiran(id: String) {
         viewModelScope.launch {

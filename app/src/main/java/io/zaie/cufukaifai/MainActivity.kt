@@ -4,7 +4,7 @@ import android.app.Application
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import io.zaie.cufukaifai.feature.notifikasi.PemberitahuanWorker
+import io.zaie.cufukaifai.feature.acara.AcaraWorker
 import io.zaie.cufukaifai.navigation.CufukaifaiNavHost
 import io.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 import org.koin.android.ext.koin.androidContext
@@ -34,6 +34,6 @@ class CufukaifaiApp : Application() {
             androidContext(this@CufukaifaiApp)
         }
 
-        PemberitahuanWorker.enqueue(this)
+        AcaraWorker.enqueue(this)
     }
 }
