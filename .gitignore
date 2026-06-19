@@ -16,6 +16,7 @@
 .externalNativeBuild
 .cxx
 local.properties
+/.artifacts
 
 # Signing and credentials (never commit)
 app/gradle.properties
