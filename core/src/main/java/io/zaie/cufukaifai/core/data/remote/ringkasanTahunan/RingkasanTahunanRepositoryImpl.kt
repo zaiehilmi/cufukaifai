@@ -9,6 +9,7 @@ import io.zaie.cufukaifai.core.domain.repository.RingkasanTahunanRepository
 import kotlinx.coroutines.flow.flow
 import org.koin.core.annotation.Single
 
+@Deprecated("Jadual ringkasan_tahunan telah dibuang daripada Supabase.")
 @Single
 class RingkasanTahunanRepositoryImpl(
     private val dbManager: SupabaseClientManager

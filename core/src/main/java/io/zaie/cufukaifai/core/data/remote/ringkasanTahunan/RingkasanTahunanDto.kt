@@ -3,6 +3,7 @@ package io.zaie.cufukaifai.core.data.remote.ringkasanTahunan
 import kotlinx.serialization.Serializable
 import kotlin.time.Instant
 
+@Deprecated("Jadual ringkasan_tahunan telah dibuang daripada Supabase.")
 @Serializable
 data class RingkasanTahunanDto(
     val tahun_id: String,

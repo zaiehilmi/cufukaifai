@@ -77,20 +77,6 @@
 | `amaun`       | `numeric`     | Nullable    |
 | `created_at`  | `timestamptz` | Nullable    |
 
-## Table `ringkasan_tahunan`
-
-### Columns
-
-| Name                | Type          | Constraints |
-|---------------------|---------------|-------------|
-| `tahun_id`          | `uuid`        | Primary     |
-| `jumlah_pendapatan` | `numeric`     | Nullable    |
-| `jumlah_pcb`        | `numeric`     | Nullable    |
-| `jumlah_pelepasan`  | `numeric`     | Nullable    |
-| `cukai_kena_bayar`  | `numeric`     | Nullable    |
-| `lebihan_bayaran`   | `numeric`     | Nullable    |
-| `dikira_pada`       | `timestamptz` | Nullable    |
-
 ## Table `pemberitahuan`
 
 ### Columns

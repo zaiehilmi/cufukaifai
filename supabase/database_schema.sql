@@ -64,17 +64,6 @@ CREATE TABLE public.resit (
   CONSTRAINT resit_pkey PRIMARY KEY (id),
   CONSTRAINT resit_kategori_id_fkey FOREIGN KEY (kategori_id) REFERENCES public.kategori_pelepasan(id)
 );
-CREATE TABLE public.ringkasan_tahunan (
-  tahun_id uuid NOT NULL,
-  jumlah_pendapatan numeric DEFAULT 0,
-  jumlah_pcb numeric DEFAULT 0,
-  jumlah_pelepasan numeric DEFAULT 0,
-  cukai_kena_bayar numeric DEFAULT 0,
-  lebihan_bayaran numeric DEFAULT 0,
-  dikira_pada timestamp with time zone DEFAULT now(),
-  CONSTRAINT ringkasan_tahunan_pkey PRIMARY KEY (tahun_id),
-  CONSTRAINT ringkasan_tahunan_tahun_id_fkey FOREIGN KEY (tahun_id) REFERENCES public.tahun_taksiran(id)
-);
 CREATE TABLE public.pemberitahuan (
   tajuk text NOT NULL,
   sub_tajuk text,
