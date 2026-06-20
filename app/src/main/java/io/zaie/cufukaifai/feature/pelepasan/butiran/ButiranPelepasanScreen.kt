@@ -21,7 +21,7 @@ import io.zaie.cufukaifai.feature.pelepasan.butiran.components.ResitUntukPelepas
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FeatherPlus
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptFilled
-import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptSparkles
+import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptSparklesFilled
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(
@@ -171,7 +171,7 @@ fun ButiranPelepasanScreen(
                         ) {
                             val isAutoClaim = kategori.isAutoClaim
                             Icon(
-                                imageVector = if (isAutoClaim) FluentuiSystemIconsReceiptSparkles else FluentuiSystemIconsReceiptFilled,
+                                imageVector = if (isAutoClaim) FluentuiSystemIconsReceiptSparklesFilled else FluentuiSystemIconsReceiptFilled,
                                 contentDescription = null,
                                 modifier = Modifier.size(48.dp),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
