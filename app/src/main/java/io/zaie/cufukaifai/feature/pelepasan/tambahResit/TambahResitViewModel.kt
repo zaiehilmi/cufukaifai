@@ -12,7 +12,7 @@ import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
 import io.zaie.cufukaifai.core.domain.repository.ResitRepository
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
-import io.zaie.cufukaifai.core.util.bersihkanInputNombor
+import io.zaie.cufukaifai.core.util.hitungEkspresi
 import io.zaie.cufukaifai.core.util.keLocalDate
 import io.zaie.cufukaifai.core.util.keStringTarikh
 import io.zaie.cufukaifai.core.util.sekarang
@@ -157,7 +157,7 @@ class TambahResitViewModel(
         uiState.update { it.copy(vendor = value) }
 
     fun setAmaun(value: String) =
-        uiState.update { it.copy(amaun = value.bersihkanInputNombor()) }
+        uiState.update { it.copy(amaun = value) }
 
     fun setTarikh(value: String) =
         uiState.update { it.copy(tarikh = value) }
@@ -223,7 +223,7 @@ class TambahResitViewModel(
                 id = state.editResitId ?: "",
                 kategoriId = kategoriId,
                 tarikh = state.tarikh.keLocalDate(),
-                amaun = state.amaun.toDoubleOrNull() ?: 0.0,
+                amaun = state.amaun.hitungEkspresi().toDoubleOrNull() ?: 0.0,
                 vendor = state.vendor,
                 nota = state.nota,
                 gambarUrl = gambarUrl,

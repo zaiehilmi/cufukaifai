@@ -11,7 +11,7 @@ import io.zaie.cufukaifai.core.domain.repository.SlipGajiRepository
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.model.TahunTaksiranModel
 import io.zaie.cufukaifai.core.model.enum.Bulan
-import io.zaie.cufukaifai.core.util.bersihkanInputNombor
+import io.zaie.cufukaifai.core.util.hitungEkspresi
 import io.zaie.cufukaifai.core.util.sekarang
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -226,16 +226,16 @@ class MuatnaikSlipViewModel(
         uiState.update { it.copy(bulanDipilih = bulan) }
 
     fun setGajiKasar(value: String) =
-        uiState.update { it.copy(gajiKasar = value.bersihkanInputNombor()) }
+        uiState.update { it.copy(gajiKasar = value) }
 
     fun setKwsp(value: String) =
-        uiState.update { it.copy(kwsp = value.bersihkanInputNombor()) }
+        uiState.update { it.copy(kwsp = value) }
 
     fun setSocsoEis(value: String) =
-        uiState.update { it.copy(socsoEis = value.bersihkanInputNombor()) }
+        uiState.update { it.copy(socsoEis = value) }
 
     fun setPcb(value: String) =
-        uiState.update { it.copy(pcb = value.bersihkanInputNombor()) }
+        uiState.update { it.copy(pcb = value) }
 
     fun setDokumen(uri: Uri?, nama: String?) =
         uiState.update { it.copy(dokumenUri = uri, dokumenNama = nama) }
@@ -245,7 +245,17 @@ class MuatnaikSlipViewModel(
 
     fun terusKePreview() {
         if (!uiState.value.isFormValid) return
-        uiState.update { it.copy(isReadyToPreview = true) }
+
+        // Pastikan semua ekspresi dikira sebelum ke preview
+        uiState.update {
+            it.copy(
+                gajiKasar = it.gajiKasar.hitungEkspresi(),
+                kwsp = it.kwsp.hitungEkspresi(),
+                socsoEis = it.socsoEis.hitungEkspresi(),
+                pcb = it.pcb.hitungEkspresi(),
+                isReadyToPreview = true
+            )
+        }
     }
 
     fun resetPreview() =

@@ -8,8 +8,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import io.zaie.cufukaifai.ui.components.AppAmountField
 import io.zaie.cufukaifai.ui.icons.HeroiconsCalendarDateRangeOutlined
 
 @Composable
@@ -46,18 +46,12 @@ fun TambahResitForm(
         )
 
         // ── Amaun ──
-        OutlinedTextField(
+        AppAmountField(
+            label = "Amaun",
             value = amaun,
             onValueChange = onAmaunChange,
-            label = { Text("Amaun *") },
-            prefix = { Text("RM ") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Decimal,
-                imeAction = ImeAction.Next,
-            ),
-            shape = MaterialTheme.shapes.medium,
+            isRequired = true,
+            imeAction = ImeAction.Next
         )
 
         // ── Tarikh — guna DatePicker ──

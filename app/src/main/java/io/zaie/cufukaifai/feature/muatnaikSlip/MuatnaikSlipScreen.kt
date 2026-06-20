@@ -16,8 +16,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.feature.muatnaikSlip.components.BulanGrid
 import io.zaie.cufukaifai.feature.muatnaikSlip.components.DokumenPickerSheet
-import io.zaie.cufukaifai.feature.muatnaikSlip.components.GajiInputField
 import io.zaie.cufukaifai.feature.muatnaikSlip.components.PekerjaanSelector
+import io.zaie.cufukaifai.ui.components.AppAmountField
 import io.zaie.cufukaifai.ui.components.AppButton
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FeatherFilePlus
@@ -169,7 +169,7 @@ fun MuatnaikSlipScreen(
 
             // ── Section 4: Nilai Gaji ──
             SlipSection(title = "Nilai Gaji") {
-                GajiInputField(
+                AppAmountField(
                     label = "Gaji Kasar",
                     value = uiState.gajiKasar,
                     onValueChange = viewModel::setGajiKasar,
@@ -177,21 +177,21 @@ fun MuatnaikSlipScreen(
                     isRequired = true,
                 )
                 Spacer(modifier = Modifier.height(12.dp))
-                GajiInputField(
+                AppAmountField(
                     label = "KWSP",
                     value = uiState.kwsp,
                     onValueChange = viewModel::setKwsp,
                     imeAction = ImeAction.Next,
                 )
                 Spacer(modifier = Modifier.height(12.dp))
-                GajiInputField(
+                AppAmountField(
                     label = "SOCSO & EIS",
                     value = uiState.socsoEis,
                     onValueChange = viewModel::setSocsoEis,
                     imeAction = ImeAction.Next,
                 )
                 Spacer(modifier = Modifier.height(12.dp))
-                GajiInputField(
+                AppAmountField(
                     label = "PCB / Cukai Potongan",
                     value = uiState.pcb,
                     onValueChange = viewModel::setPcb,
