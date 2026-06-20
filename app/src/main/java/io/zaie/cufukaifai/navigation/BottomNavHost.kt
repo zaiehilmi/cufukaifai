@@ -12,6 +12,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import io.zaie.cufukaifai.feature.dashboard.DashboardScreen
 import io.zaie.cufukaifai.feature.pelepasan.PelepasanScreen
 import io.zaie.cufukaifai.feature.profil.ProfilScreen
@@ -44,6 +46,10 @@ fun BottomNavHost(
 ) {
     var selectedTab by rememberSaveable { mutableStateOf(BottomNavTab.Dashboard) }
     var showNavBar by remember { mutableStateOf(true) }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        showNavBar = true
+    }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
