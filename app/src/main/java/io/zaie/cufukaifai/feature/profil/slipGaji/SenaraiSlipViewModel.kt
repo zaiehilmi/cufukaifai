@@ -33,11 +33,11 @@ class SenaraiSlipViewModel(
     private val appSession: AppSession,
 ) : ViewModel() {
 
+    private var dataJob: Job? = null
     val uiState: StateFlow<SenaraiSlipUiState>
         field = MutableStateFlow(SenaraiSlipUiState())
 
-    private var domainTahunList: List<TahunTaksiran> =
-        emptyList()
+    private var domainTahunList: List<TahunTaksiran> = emptyList()
 
     init {
         observeTahun()
@@ -85,7 +85,6 @@ class SenaraiSlipViewModel(
         }
     }
 
-    private var dataJob: Job? = null
 
     private fun muatData(tahunId: String) {
         dataJob?.cancel()
