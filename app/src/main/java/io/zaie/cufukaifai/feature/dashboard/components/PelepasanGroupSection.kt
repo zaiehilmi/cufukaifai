@@ -53,7 +53,7 @@ fun PelepasanGroupSection(
                         bottomStart = 0.dp, bottomEnd = 0.dp
                     ) else MaterialTheme.shapes.large
                 )
-                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .clickable(onClick = onToggle)
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
