@@ -1,11 +1,13 @@
 package io.zaie.cufukaifai.feature.pelepasan.tambahResit
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.feature.pelepasan.tambahResit.components.GambarResitSection
@@ -30,6 +32,8 @@ fun TambahResitScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     var showDatePicker by remember { mutableStateOf(false) }
 
+    val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+
     LaunchedEffect(kategoriId, resitId) {
         if (resitId != null) {
             viewModel.muatResit(resitId)
@@ -46,16 +50,18 @@ fun TambahResitScreen(
     }
 
     Scaffold(
+        modifier = Modifier.nestedScroll(topAppBarScrollBehavior.nestedScrollConnection),
         topBar = {
             AppTopBar(
                 titleText = if (uiState.editResitId != null) "Kemaskini Resit" else "Tambah Resit",
                 onPressNavIcon = onBack,
+                scrollBehavior = topAppBarScrollBehavior
             )
         },
         snackbarHost = { AppSnackbarHost(snackbarHostState) },
-        bottomBar = {
+        floatingActionButtonPosition = FabPosition.Center,
+        floatingActionButton = {
             AppButton(
-                modifier = Modifier.fillMaxWidth(),
                 onPress = {
                     viewModel.submit(
                         onSuccess = onBack
@@ -63,7 +69,6 @@ fun TambahResitScreen(
                 },
                 enabled = uiState.isFormValid && !uiState.isSubmitting,
                 isLoading = uiState.isSubmitting,
-                postitionedAtBottom = true
             ) {
                 Text(
                     text = if (uiState.isSubmitting) "Menyimpan..." else "Simpan Resit",
@@ -72,15 +77,18 @@ fun TambahResitScreen(
             }
         }
     ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp),
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                top = paddingValues.calculateTopPadding() + 16.dp,
+                bottom = paddingValues.calculateBottomPadding() + 100.dp,
+                start = 20.dp,
+                end = 20.dp
+            ),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            KategoriResitPicker(
+            item {
+                KategoriResitPicker(
                     selectedKategoriId = uiState.selectedKategoriId,
                     senaraiKategori = uiState.senaraiKategori,
                     onKategoriSelected = viewModel::setKategori,
@@ -88,7 +96,9 @@ fun TambahResitScreen(
                     isLoading = uiState.isLoadingKategori,
                     isFixed = !kategoriId.isNullOrBlank()
                 )
+            }
 
+            item {
                 TambahResitForm(
                     vendor = uiState.vendor,
                     onVendorChange = viewModel::setVendor,
@@ -99,7 +109,9 @@ fun TambahResitScreen(
                     nota = uiState.nota,
                     onNotaChange = viewModel::setNota,
                 )
+            }
 
+            item {
                 GambarResitSection(
                     gambarUri = uiState.gambarUri,
                     existingGambarUrl = uiState.existingGambarUrl,
@@ -107,8 +119,7 @@ fun TambahResitScreen(
                     onGambarSelected = viewModel::setGambar,
                     onClearGambar = viewModel::clearGambar,
                 )
-
-                Spacer(modifier = Modifier.height(20.dp))
+            }
         }
     }
 

@@ -47,7 +47,6 @@ fun EksportScreen(
                 onPress = {
                     viewModel.mulakanEksport()
                 },
-                postitionedAtBottom = true,
                 enabled = !uiState.isLoading && uiState.tahunDipilih != null
             ) {
                 Icon(

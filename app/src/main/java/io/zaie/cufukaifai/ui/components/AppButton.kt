@@ -29,14 +29,8 @@ fun AppButton(
     onPress: () -> Unit,
     enabled: Boolean = true,
     isLoading: Boolean = false,
-    postitionedAtBottom: Boolean = false,
     component: @Composable (() -> Unit)
 ) {
-    val bottomModifier = if (postitionedAtBottom) modifier
-        .padding(bottom = 24.dp)
-        .navigationBarsPadding()
-    else modifier
-
     val loadingIndicatorColor =
         if (enabled) MaterialTheme.colorScheme.onPrimary
         else MaterialTheme.colorScheme.primary
@@ -44,11 +38,22 @@ fun AppButton(
     Button(
         onClick = onPress,
         enabled = enabled,
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
+            .navigationBarsPadding()
             .padding(horizontal = 20.dp)
-            .then(bottomModifier),
-        shapes = ButtonDefaults.shapes(),
+//            .padding(bottom = 24.dp)
+            .then(modifier),
+        shape = ButtonDefaults.shape,
+        colors = ButtonDefaults.buttonColors(
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
+        ),
+        elevation = ButtonDefaults.buttonElevation(
+            defaultElevation = 2.dp,
+            pressedElevation = 0.dp,
+            disabledElevation = 0.dp
+        )
     ) {
         if (isLoading) {
             LoadingIndicator(

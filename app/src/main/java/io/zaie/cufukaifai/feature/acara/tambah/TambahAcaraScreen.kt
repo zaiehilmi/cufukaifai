@@ -55,7 +55,6 @@ fun TambahAcaraScreen(
             AppButton(
                 onPress = viewModel::simpan,
                 isLoading = uiState.isLoading,
-                postitionedAtBottom = true
             ) {
                 Text(
                     text = "Simpan Acara",

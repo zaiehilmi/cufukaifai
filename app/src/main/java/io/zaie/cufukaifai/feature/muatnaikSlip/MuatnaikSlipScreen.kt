@@ -86,7 +86,6 @@ fun MuatnaikSlipScreen(
                 onPress = viewModel::terusKePreview,
                 enabled = uiState.isFormValid,
                 isLoading = uiState.isLoading,
-                postitionedAtBottom = true
             ) {
                 Text(
                     text = if (uiState.editSlipId != null) "Sahkan Kemaskini" else "Sahkan & Pratonton",

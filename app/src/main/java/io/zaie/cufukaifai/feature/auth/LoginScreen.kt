@@ -62,7 +62,6 @@ fun LoginScreen(
                 onPress = viewModel::connect,
                 enabled = uiState.isFormValid && !uiState.isLoading,
                 isLoading = uiState.isLoading,
-                postitionedAtBottom = true
             ) {
                 Text(
                     text = if (uiState.isLoading) "Menyambung..." else "Sambung",

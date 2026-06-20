@@ -42,7 +42,6 @@ fun KemaskiniProfilScreen(
                     // TODO: simpan ke DataStore / Supabase
                     onBack()
                 },
-                postitionedAtBottom = true
             ) {
                 Text(
                     text = "Simpan",
