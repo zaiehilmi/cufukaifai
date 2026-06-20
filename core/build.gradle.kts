@@ -21,12 +21,6 @@ android {
 
 }
 
-kotlin {    // TODO: buang lepas update android studio dengan intellij 2026.1.4
-    compilerOptions {
-        freeCompilerArgs.add("-Xexplicit-backing-fields")
-    }
-}
-
 dependencies {
     api(libs.kotlinx.datetime)
 

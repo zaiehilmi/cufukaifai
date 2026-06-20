@@ -2,7 +2,7 @@ package io.zaie.cufukaifai.core.data.remote.pemberitahuan
 
 import io.zaie.cufukaifai.core.domain.model.JenisPemberitahuan
 import io.zaie.cufukaifai.core.domain.model.Pemberitahuan
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 
 fun PemberitahuanDto.toDomain(): Pemberitahuan {
     return Pemberitahuan(
