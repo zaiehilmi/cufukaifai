@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.core.domain.model.Pemberitahuan
 import io.zaie.cufukaifai.core.domain.model.Resit
+import io.zaie.cufukaifai.core.util.formatRM
 import io.zaie.cufukaifai.feature.acara.components.KalendarBulanan
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.*
@@ -302,7 +303,7 @@ fun ReceiptItem(
             Column {
                 Text(text = resit.vendor ?: "Resit", style = MaterialTheme.typography.titleSmall)
                 Text(
-                    text = "RM ${resit.amaun}",
+                    text = resit.amaun.formatRM(),
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Bold
                 )

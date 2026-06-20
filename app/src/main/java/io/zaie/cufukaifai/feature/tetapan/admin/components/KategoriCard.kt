@@ -12,11 +12,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.zaie.cufukaifai.core.domain.model.KategoriPelepasan
+import io.zaie.cufukaifai.core.util.formatRM
 import io.zaie.cufukaifai.ui.icons.HeroiconsBars2
 import io.zaie.cufukaifai.ui.icons.HeroiconsEllipsisVertical
 import io.zaie.cufukaifai.ui.icons.HeroiconsEyeSlash
-import java.text.NumberFormat
-import java.util.Locale
 
 @Composable
 fun KategoriCard(
@@ -80,11 +79,8 @@ fun KategoriCard(
                     }
                 }
 
-                val format =
-                    NumberFormat.getNumberInstance(Locale.forLanguageTag("ms-MY"))
-                format.minimumFractionDigits = 0
                 Text(
-                    text = "${kategori.kod} · Had RM ${format.format(kategori.hadMaksimum)}",
+                    text = "${kategori.kod} · Had ${kategori.hadMaksimum.formatRM()}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
                         alpha = if (kategori.aktif) 0.6f else 0.3f
