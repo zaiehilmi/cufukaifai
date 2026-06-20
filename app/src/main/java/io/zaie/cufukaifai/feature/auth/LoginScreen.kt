@@ -62,6 +62,7 @@ fun LoginScreen(
                 onPress = viewModel::connect,
                 enabled = uiState.isFormValid && !uiState.isLoading,
                 isLoading = uiState.isLoading,
+                positionedAtBottom = true
             ) {
                 Text(
                     text = if (uiState.isLoading) "Menyambung..." else "Sambung",
@@ -81,61 +82,61 @@ fun LoginScreen(
         ) {
             Spacer(modifier = Modifier.height(24.dp))
 
-                Text(
-                    text = "Sambung ke\nSupabase anda.",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
+            Text(
+                text = "Sambung ke\nSupabase anda.",
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
 
-                Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-                Text(
-                    text = "Data anda kekal dalam database anda sendiri. Kami tak simpan apa-apa.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            Text(
+                text = "Data anda kekal dalam database anda sendiri. Kami tak simpan apa-apa.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
 
-                Spacer(modifier = Modifier.height(40.dp))
+            Spacer(modifier = Modifier.height(40.dp))
 
-                OutlinedTextField(
-                    value = uiState.url,
-                    onValueChange = viewModel::setUrl,
-                    label = { Text("Supabase URL") },
-                    placeholder = { Text("https://xxxx.supabase.co") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    isError = uiState.error != null,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Uri,
-                        imeAction = ImeAction.Next,
-                    ),
-                    shape = MaterialTheme.shapes.medium,
-                )
+            OutlinedTextField(
+                value = uiState.url,
+                onValueChange = viewModel::setUrl,
+                label = { Text("Supabase URL") },
+                placeholder = { Text("https://xxxx.supabase.co") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                isError = uiState.error != null,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Uri,
+                    imeAction = ImeAction.Next,
+                ),
+                shape = MaterialTheme.shapes.medium,
+            )
 
-                Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-                OutlinedTextField(
-                    value = uiState.anonKey,
-                    onValueChange = viewModel::setAnonKey,
-                    label = { Text("Publishable Key") },
-                    placeholder = { Text("sb_publishable_xxxx") },
-                    modifier = Modifier.fillMaxWidth(),
-                    visualTransformation = PasswordVisualTransformation(),
-                    isError = uiState.error != null,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Password,
-                        imeAction = ImeAction.Done,
-                    ),
-                    shape = MaterialTheme.shapes.medium,
-                )
+            OutlinedTextField(
+                value = uiState.anonKey,
+                onValueChange = viewModel::setAnonKey,
+                label = { Text("Publishable Key") },
+                placeholder = { Text("sb_publishable_xxxx") },
+                modifier = Modifier.fillMaxWidth(),
+                visualTransformation = PasswordVisualTransformation(),
+                isError = uiState.error != null,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Password,
+                    imeAction = ImeAction.Done,
+                ),
+                shape = MaterialTheme.shapes.medium,
+            )
 
-                Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-                Text(
-                    text = "Cari di dalam Supabase Dashboard → Project Settings → API",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                )
+            Text(
+                text = "Cari di dalam Supabase Dashboard → Project Settings → API",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+            )
         }
     }
 }

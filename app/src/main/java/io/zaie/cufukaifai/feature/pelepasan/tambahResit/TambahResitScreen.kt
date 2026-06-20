@@ -59,8 +59,7 @@ fun TambahResitScreen(
             )
         },
         snackbarHost = { AppSnackbarHost(snackbarHostState) },
-        floatingActionButtonPosition = FabPosition.Center,
-        floatingActionButton = {
+        bottomBar = {
             AppButton(
                 onPress = {
                     viewModel.submit(
@@ -69,6 +68,7 @@ fun TambahResitScreen(
                 },
                 enabled = uiState.isFormValid && !uiState.isSubmitting,
                 isLoading = uiState.isSubmitting,
+                positionedAtBottom = true
             ) {
                 Text(
                     text = if (uiState.isSubmitting) "Menyimpan..." else "Simpan Resit",

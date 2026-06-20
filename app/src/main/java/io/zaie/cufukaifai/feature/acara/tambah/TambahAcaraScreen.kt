@@ -55,11 +55,11 @@ fun TambahAcaraScreen(
             AppButton(
                 onPress = viewModel::simpan,
                 isLoading = uiState.isLoading,
+                positionedAtBottom = true
             ) {
                 Text(
                     text = "Simpan Acara",
                     style = MaterialTheme.typography.labelLarge,
-                    modifier = Modifier.padding(vertical = 4.dp),
                 )
             }
         }
@@ -72,8 +72,6 @@ fun TambahAcaraScreen(
                 .padding(top = innerPadding.calculateTopPadding())
                 .padding(bottom = innerPadding.calculateBottomPadding() + 100.dp),
         ) {
-            Spacer(modifier = Modifier.height(24.dp))
-
             Text(
                 text = "Cipta\nAcara Baru.",
                 style = MaterialTheme.typography.headlineMedium,
