@@ -1,5 +1,6 @@
-package io.zaie.cufukaifai.feature.muatnaikSlip
+package io.zaie.cufukaifai.feature.profil.slipGaji.muatnaikSlip
 
+import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -62,7 +63,7 @@ class MuatnaikSlipViewModel(
     private val slipRepo: SlipGajiRepository,
     private val pekerjaanRepo: PekerjaanRepository,
     private val tahunRepo: TahunTaksiranRepository,
-    private val application: android.app.Application
+    private val application: Application
 ) : ViewModel() {
 
     val uiState: StateFlow<UploadSlipUiState>

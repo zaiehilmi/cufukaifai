@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.feature.profil.senaraiSlip
+package io.zaie.cufukaifai.feature.profil.slipGaji
 
 
 import androidx.compose.foundation.layout.*
@@ -14,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.core.model.enum.Bulan
-import io.zaie.cufukaifai.feature.profil.components.SlipGajiCard
+import io.zaie.cufukaifai.feature.profil.slipGaji.components.SlipGajiCard
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FeatherFeather
 import io.zaie.cufukaifai.ui.icons.FeatherPlus

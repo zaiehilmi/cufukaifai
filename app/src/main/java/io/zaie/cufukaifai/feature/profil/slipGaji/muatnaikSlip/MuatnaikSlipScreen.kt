@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.feature.muatnaikSlip
+package io.zaie.cufukaifai.feature.profil.slipGaji.muatnaikSlip
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -18,9 +18,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.zaie.cufukaifai.feature.muatnaikSlip.components.BulanGrid
-import io.zaie.cufukaifai.feature.muatnaikSlip.components.DokumenPickerSheet
-import io.zaie.cufukaifai.feature.muatnaikSlip.components.PekerjaanSelector
+import io.zaie.cufukaifai.feature.profil.slipGaji.muatnaikSlip.components.BulanGrid
+import io.zaie.cufukaifai.feature.profil.slipGaji.muatnaikSlip.components.DokumenPickerSheet
+import io.zaie.cufukaifai.feature.profil.slipGaji.muatnaikSlip.components.PekerjaanSelector
 import io.zaie.cufukaifai.ui.components.AppAmountField
 import io.zaie.cufukaifai.ui.components.AppButton
 import io.zaie.cufukaifai.ui.components.AppSnackbarHost

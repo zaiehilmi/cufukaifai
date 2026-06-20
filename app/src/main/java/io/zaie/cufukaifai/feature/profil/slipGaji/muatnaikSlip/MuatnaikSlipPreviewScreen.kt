@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.feature.muatnaikSlip
+package io.zaie.cufukaifai.feature.profil.slipGaji.muatnaikSlip
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.core.util.bersihkanKeDouble
 import io.zaie.cufukaifai.core.util.formatRM
-import io.zaie.cufukaifai.feature.muatnaikSlip.components.PreviewRow
+import io.zaie.cufukaifai.feature.profil.slipGaji.muatnaikSlip.components.PreviewRow
 import io.zaie.cufukaifai.ui.components.AppButton
 import io.zaie.cufukaifai.ui.components.AppTopBar
 

@@ -1,10 +1,11 @@
-package io.zaie.cufukaifai.feature.profil.senaraiSlip
+package io.zaie.cufukaifai.feature.profil.slipGaji
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.zaie.cufukaifai.core.data.session.AppSession
 import io.zaie.cufukaifai.core.domain.model.Pekerjaan
 import io.zaie.cufukaifai.core.domain.model.SlipGaji
+import io.zaie.cufukaifai.core.domain.model.TahunTaksiran
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.PekerjaanRepository
 import io.zaie.cufukaifai.core.domain.repository.SlipGajiRepository
@@ -34,7 +35,7 @@ class SenaraiSlipViewModel(
     val uiState: StateFlow<SenaraiSlipUiState>
         field = MutableStateFlow(SenaraiSlipUiState())
 
-    private var domainTahunList: List<io.zaie.cufukaifai.core.domain.model.TahunTaksiran> =
+    private var domainTahunList: List<TahunTaksiran> =
         emptyList()
 
     init {

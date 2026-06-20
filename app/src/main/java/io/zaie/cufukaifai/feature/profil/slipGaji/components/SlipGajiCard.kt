@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.feature.profil.components
+package io.zaie.cufukaifai.feature.profil.slipGaji.components
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -8,7 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.zaie.cufukaifai.core.util.formatRM
-import io.zaie.cufukaifai.feature.profil.senaraiSlip.SlipGajiDisplay
+import io.zaie.cufukaifai.feature.profil.slipGaji.SlipGajiDisplay
 import io.zaie.cufukaifai.ui.icons.FeatherFeather
 
 @Composable

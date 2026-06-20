@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.feature.profil.butiranSlip
+package io.zaie.cufukaifai.feature.profil.slipGaji.butiranSlip
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
