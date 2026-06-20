@@ -11,6 +11,7 @@ import io.zaie.cufukaifai.core.domain.repository.PekerjaanRepository
 import io.zaie.cufukaifai.core.domain.repository.SlipGajiRepository
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.model.TahunTaksiranModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
@@ -74,7 +75,9 @@ class SenaraiSlipViewModel(
                         )
                     }
 
-                    modelAktif?.let { muatData(it.id) }
+                    if (modelAktif != null) {
+                        muatData(modelAktif.id)
+                    }
                 } else if (res is Resource.Error) {
                     uiState.update { it.copy(isLoading = false, error = res.error.asString()) }
                 }
@@ -82,8 +85,11 @@ class SenaraiSlipViewModel(
         }
     }
 
+    private var dataJob: Job? = null
+
     private fun muatData(tahunId: String) {
-        viewModelScope.launch {
+        dataJob?.cancel()
+        dataJob = viewModelScope.launch {
             uiState.update { it.copy(isLoading = true) }
 
             pekerjaanRepo.dapatkanSemua(tahunId).collectLatest { resPekerjaan ->
@@ -92,17 +98,43 @@ class SenaraiSlipViewModel(
                         val senaraiPekerjaan = resPekerjaan.data
                         uiState.update { it.copy(senaraiPekerjaan = senaraiPekerjaan) }
 
-                        val allSlips = senaraiPekerjaan.flatMap { pekerjaan ->
-                            slipRepo.dapatkanSemua(pekerjaan.id)
-                                .filterIsInstance<Resource.Success<List<SlipGaji>>>()
-                                .first().data
+                        if (senaraiPekerjaan.isEmpty()) {
+                            uiState.update { it.copy(senaraiSlip = emptyList(), isLoading = false) }
+                            return@collectLatest
                         }
 
-                        uiState.update {
-                            it.copy(
-                                senaraiSlip = allSlips.sortedByDescending { s -> s.bulan },
-                                isLoading = false
-                            )
+                        // Combine all slip flows for each job reactively
+                        val slipFlows = senaraiPekerjaan.map { pekerjaan ->
+                            slipRepo.dapatkanSemua(pekerjaan.id)
+                        }
+
+                        combine(slipFlows) { results ->
+                            results.toList()
+                        }.collectLatest { results ->
+                            val allSlips = mutableListOf<SlipGaji>()
+                            var hasError = false
+                            var errorMsg = ""
+                            var stillLoading = false
+
+                            results.forEach { res ->
+                                when (res) {
+                                    is Resource.Success -> allSlips.addAll(res.data)
+                                    is Resource.Error -> {
+                                        hasError = true
+                                        errorMsg = res.error.asString()
+                                    }
+
+                                    is Resource.Loading -> stillLoading = true
+                                }
+                            }
+
+                            uiState.update {
+                                it.copy(
+                                    senaraiSlip = allSlips.sortedByDescending { s -> s.bulan },
+                                    isLoading = stillLoading,
+                                    error = if (hasError) errorMsg else it.error
+                                )
+                            }
                         }
                     }
 
@@ -115,7 +147,9 @@ class SenaraiSlipViewModel(
                         }
                     }
 
-                    else -> {}
+                    is Resource.Loading -> {
+                        uiState.update { it.copy(isLoading = true) }
+                    }
                 }
             }
         }
