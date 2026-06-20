@@ -1,22 +1,24 @@
-package io.zaie.cufukaifai.feature.tetapan
+package io.zaie.cufukaifai.feature.tetapan.eksport
 
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import io.zaie.cufukaifai.feature.tetapan.components.EksportFormatCard
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.zaie.cufukaifai.feature.tetapan.eksport.components.EksportFormatCard
 import io.zaie.cufukaifai.ui.components.AppButton
 import io.zaie.cufukaifai.ui.components.AppSection
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsDocumentCsv
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsDocumentPdf
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsFolderZip
+import org.koin.androidx.compose.koinViewModel
 
 enum class EksportFormat(val label: String, val icon: ImageVector) {
     PDF("PDF", FluentuiSystemIconsDocumentPdf),
@@ -28,11 +30,9 @@ enum class EksportFormat(val label: String, val icon: ImageVector) {
 @Composable
 fun EksportScreen(
     onBack: () -> Unit,
+    viewModel: EksportViewModel = koinViewModel()
 ) {
-    // TODO: ambil dari Supabase
-    val tahunList = listOf(2024, 2023, 2022)
-    var tahunDipilih by rememberSaveable { mutableIntStateOf(tahunList.first()) }
-    var formatDipilih by rememberSaveable { mutableStateOf(EksportFormat.PDF) }
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -45,17 +45,18 @@ fun EksportScreen(
         bottomBar = {
             AppButton(
                 onPress = {
-                    // TODO: generate dan share file
+                    viewModel.mulakanEksport()
                 },
-                postitionedAtBottom = true
+                postitionedAtBottom = true,
+                enabled = !uiState.isLoading && uiState.tahunDipilih != null
             ) {
                 Icon(
-                    imageVector = formatDipilih.icon,
+                    imageVector = uiState.formatDipilih.icon,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
                 )
                 Text(
-                    text = "  Eksport ${formatDipilih.label} — $tahunDipilih",
+                    text = "  Eksport ${uiState.formatDipilih.label} — ${uiState.tahunDipilih?.tahun ?: ""}",
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.padding(vertical = 4.dp),
                 )
@@ -80,18 +81,25 @@ fun EksportScreen(
 
             // ── Pilih Tahun ──
             AppSection(title = "Tahun Taksiran") {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    tahunList.forEach { tahun ->
-                        FilterChip(
-                            selected = tahun == tahunDipilih,
-                            onClick = { tahunDipilih = tahun },
-                            label = { Text(tahun.toString()) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            ),
-                            shape = MaterialTheme.shapes.extraLarge,
-                        )
+                if (uiState.isLoading && uiState.tahunList.isEmpty()) {
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        uiState.tahunList.forEach { tahun ->
+                            FilterChip(
+                                selected = tahun == uiState.tahunDipilih,
+                                onClick = { viewModel.setTahun(tahun) },
+                                label = { Text(tahun.tahun.toString()) },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                ),
+                                shape = MaterialTheme.shapes.extraLarge,
+                            )
+                        }
                     }
                 }
             }
@@ -102,8 +110,8 @@ fun EksportScreen(
                     EksportFormat.entries.forEach { format ->
                         EksportFormatCard(
                             format = format,
-                            isSelected = format == formatDipilih,
-                            onClick = { formatDipilih = format },
+                            isSelected = format == uiState.formatDipilih,
+                            onClick = { viewModel.setFormat(format) },
                         )
                     }
                 }
