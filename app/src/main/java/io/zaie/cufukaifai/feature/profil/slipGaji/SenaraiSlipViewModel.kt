@@ -11,13 +11,14 @@ import io.zaie.cufukaifai.core.domain.repository.PekerjaanRepository
 import io.zaie.cufukaifai.core.domain.repository.SlipGajiRepository
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.model.TahunTaksiranModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
 
 data class SenaraiSlipUiState(
-    val isLoading: Boolean = true,
+    val isLoading: Boolean = false,
     val tahunList: List<TahunTaksiranModel> = emptyList(),
     val tahunDipilih: TahunTaksiranModel? = null,
     val senaraiPekerjaan: List<Pekerjaan> = emptyList(),
@@ -25,6 +26,7 @@ data class SenaraiSlipUiState(
     val error: String? = null,
 )
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @KoinViewModel
 class SenaraiSlipViewModel(
     private val slipRepo: SlipGajiRepository,
@@ -33,9 +35,10 @@ class SenaraiSlipViewModel(
     private val appSession: AppSession,
 ) : ViewModel() {
 
+    private val tag = "SenaraiSlipVM"
     private var dataJob: Job? = null
     val uiState: StateFlow<SenaraiSlipUiState>
-        field = MutableStateFlow(SenaraiSlipUiState())
+        field = MutableStateFlow(SenaraiSlipUiState(isLoading = true))
 
     private var domainTahunList: List<TahunTaksiran> = emptyList()
 
@@ -51,35 +54,46 @@ class SenaraiSlipViewModel(
             ) { res, sessionTahun ->
                 Pair(res, sessionTahun)
             }.collectLatest { (res, sessionTahun) ->
-                if (res is Resource.Success) {
-                    domainTahunList = res.data
-                    val mapped = res.data.map { domain ->
-                        TahunTaksiranModel.fromDomain(domain)
+                when (res) {
+                    is Resource.Success -> {
+                        domainTahunList = res.data
+                        val mapped = res.data.map { domain ->
+                            TahunTaksiranModel.fromDomain(domain)
+                        }
+
+                        // Priority: Session (jika valid) > Default (latest)
+                        val domainAktif =
+                            res.data.find { it.id == sessionTahun?.id } ?: res.data.firstOrNull()
+
+                        // Sync session jika berbeza
+                        if (domainAktif != null && domainAktif.id != sessionTahun?.id) {
+                            appSession.setTahunAktif(domainAktif)
+                        }
+
+                        val modelAktif = domainAktif?.let { TahunTaksiranModel.fromDomain(it) }
+
+                        uiState.update {
+                            it.copy(
+                                tahunList = mapped,
+                                tahunDipilih = modelAktif,
+                                isLoading = modelAktif != null // Tetap true jika akan panggil muatData
+                            )
+                        }
+
+                        if (modelAktif != null) {
+                            muatData(modelAktif.id)
+                        } else {
+                            uiState.update { it.copy(isLoading = false) }
+                        }
                     }
 
-                    // Priority: Session (jika valid) > Default (latest)
-                    val domainAktif =
-                        res.data.find { it.id == sessionTahun?.id } ?: res.data.firstOrNull()
-
-                    // Sync session jika berbeza
-                    if (domainAktif != sessionTahun) {
-                        appSession.setTahunAktif(domainAktif)
+                    is Resource.Error -> {
+                        uiState.update { it.copy(isLoading = false, error = res.error.asString()) }
                     }
 
-                    val modelAktif = domainAktif?.let { TahunTaksiranModel.fromDomain(it) }
-
-                    uiState.update {
-                        it.copy(
-                            tahunList = mapped,
-                            tahunDipilih = modelAktif
-                        )
+                    is Resource.Loading -> {
+                        uiState.update { it.copy(isLoading = true) }
                     }
-
-                    if (modelAktif != null) {
-                        muatData(modelAktif.id)
-                    }
-                } else if (res is Resource.Error) {
-                    uiState.update { it.copy(isLoading = false, error = res.error.asString()) }
                 }
             }
         }
@@ -89,8 +103,7 @@ class SenaraiSlipViewModel(
     private fun muatData(tahunId: String) {
         dataJob?.cancel()
         dataJob = viewModelScope.launch {
-            uiState.update { it.copy(isLoading = true) }
-
+            // Gunakan stream Pekerjaan
             pekerjaanRepo.dapatkanSemua(tahunId).collectLatest { resPekerjaan ->
                 when (resPekerjaan) {
                     is Resource.Success -> {
@@ -99,40 +112,32 @@ class SenaraiSlipViewModel(
 
                         if (senaraiPekerjaan.isEmpty()) {
                             uiState.update { it.copy(senaraiSlip = emptyList(), isLoading = false) }
-                            return@collectLatest
-                        }
+                        } else {
+                            // Ambil slip untuk setiap pekerjaan
+                            val slipFlows =
+                                senaraiPekerjaan.map { p -> slipRepo.dapatkanSemua(p.id) }
+                            combine(slipFlows) { results ->
+                                val allSlips = mutableListOf<SlipGaji>()
+                                var isAnyLoading = false
+                                var error: String? = null
 
-                        // Combine all slip flows for each job reactively
-                        val slipFlows = senaraiPekerjaan.map { pekerjaan ->
-                            slipRepo.dapatkanSemua(pekerjaan.id)
-                        }
-
-                        combine(slipFlows) { results ->
-                            results.toList()
-                        }.collectLatest { results ->
-                            val allSlips = mutableListOf<SlipGaji>()
-                            var hasError = false
-                            var errorMsg = ""
-                            var stillLoading = false
-
-                            results.forEach { res ->
-                                when (res) {
-                                    is Resource.Success -> allSlips.addAll(res.data)
-                                    is Resource.Error -> {
-                                        hasError = true
-                                        errorMsg = res.error.asString()
+                                results.forEach { res ->
+                                    when (res) {
+                                        is Resource.Success -> allSlips.addAll(res.data)
+                                        is Resource.Loading -> isAnyLoading = true
+                                        is Resource.Error -> error = res.error.asString()
                                     }
-
-                                    is Resource.Loading -> stillLoading = true
                                 }
-                            }
 
-                            uiState.update {
-                                it.copy(
-                                    senaraiSlip = allSlips.sortedByDescending { s -> s.bulan },
-                                    isLoading = stillLoading,
-                                    error = if (hasError) errorMsg else it.error
-                                )
+                                Triple(allSlips, isAnyLoading, error)
+                            }.collectLatest { (slips, isAnyLoading, error) ->
+                                uiState.update {
+                                    it.copy(
+                                        senaraiSlip = slips.sortedByDescending { s -> s.bulan },
+                                        isLoading = isAnyLoading,
+                                        error = error ?: it.error
+                                    )
+                                }
                             }
                         }
                     }
