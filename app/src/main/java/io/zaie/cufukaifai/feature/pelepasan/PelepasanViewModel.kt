@@ -2,6 +2,7 @@ package io.zaie.cufukaifai.feature.pelepasan
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.zaie.cufukaifai.core.data.local.UserPreferencesDataStore
 import io.zaie.cufukaifai.core.data.session.AppSession
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
@@ -13,6 +14,7 @@ import io.zaie.cufukaifai.core.model.enum.PelepasanSortOption
 import io.zaie.cufukaifai.core.util.formatKod
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
 
 data class PelepasanUiState(
@@ -51,7 +53,8 @@ class PelepasanViewModel(
     private val tahunRepo: TahunTaksiranRepository,
     private val kategoriRepo: KategoriPelepasanRepository,
     private val resitRepo: ResitRepository,
-    private val appSession: AppSession
+    private val appSession: AppSession,
+    private val userPrefsRepo: UserPreferencesDataStore
 ) : ViewModel() {
 
     val uiState: StateFlow<PelepasanUiState>
@@ -59,6 +62,15 @@ class PelepasanViewModel(
 
     init {
         observeData()
+        observePreferences()
+    }
+
+    private fun observePreferences() {
+        userPrefsRepo.pelepasanSortOption
+            .onEach { option ->
+                uiState.update { it.copy(sortOption = option) }
+            }
+            .launchIn(viewModelScope)
     }
 
     private fun observeData() {
@@ -146,6 +158,9 @@ class PelepasanViewModel(
     fun setQuery(value: String) =
         uiState.update { it.copy(query = value) }
 
-    fun setSortOption(option: PelepasanSortOption) =
-        uiState.update { it.copy(sortOption = option) }
+    fun setSortOption(option: PelepasanSortOption) {
+        viewModelScope.launch {
+            userPrefsRepo.savePelepasanSortOption(option)
+        }
+    }
 }
