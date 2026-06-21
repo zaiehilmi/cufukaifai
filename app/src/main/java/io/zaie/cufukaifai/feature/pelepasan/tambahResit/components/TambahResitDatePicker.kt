@@ -20,7 +20,7 @@ fun TambahResitDatePicker(
             TextButton(
                 onClick = {
                     datePickerState.selectedDateMillis?.let { millis ->
-                        val sdf = SimpleDateFormat("d MMM yyyy", Locale.forLanguageTag("ms-MY"))
+                        val sdf = SimpleDateFormat("d MMM yyyy", Locale.getDefault())
                         onDateSelected(sdf.format(Date(millis)))
                     }
                     onDismiss()

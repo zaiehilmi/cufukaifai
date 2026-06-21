@@ -33,7 +33,7 @@ fun TambahAcaraScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showDatePicker by remember { mutableStateOf(value = false) }
 
-    val localeMs = remember { Locale.forLanguageTag("ms-MY") }
+    val localeSistem = remember { Locale.getDefault() }
     val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
     LaunchedEffect(uiState.isSuccess) {
@@ -164,12 +164,10 @@ fun TambahAcaraScreen(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = if (uiState.tarikhMula == uiState.tarikhAkhir) {
-                                uiState.tarikhMula.keStringTarikh(localeMs)
+                                uiState.tarikhMula.keStringTarikh(localeSistem)
                             } else {
-                                "${uiState.tarikhMula.keStringTarikh(localeMs)} - ${
-                                    uiState.tarikhAkhir.keStringTarikh(
-                                        localeMs
-                                    )
+                                "${uiState.tarikhMula.keStringTarikh(localeSistem)} - ${
+                                    uiState.tarikhAkhir.keStringTarikh(localeSistem)
                                 }"
                             },
                             style = MaterialTheme.typography.titleMedium,

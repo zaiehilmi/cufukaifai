@@ -17,6 +17,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.core.domain.model.Pemberitahuan
 import io.zaie.cufukaifai.core.domain.model.Resit
 import io.zaie.cufukaifai.core.util.formatRM
+import io.zaie.cufukaifai.core.util.keStringTarikh
 import io.zaie.cufukaifai.feature.acara.components.KalendarBulanan
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.*
@@ -82,9 +83,8 @@ fun AcaraScreen(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "${uiState.selectedDate.day} ${
-                        uiState.selectedDate.month.name.take(3)
-                    }".uppercase(),
+                    text = uiState.selectedDate.keStringTarikh(pattern = "d MMMM")
+                        .uppercase(),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.ExtraBold
                 )

@@ -14,7 +14,7 @@ import kotlin.time.Clock
  */
 fun String.keLocalDate(
     pattern: String = "d MMM yyyy",
-    locale: Locale = Locale.forLanguageTag("ms-MY")
+    locale: Locale = Locale.getDefault()
 ): LocalDate {
     return try {
         val formatter = DateTimeFormatter.ofPattern(pattern, locale)
@@ -28,18 +28,21 @@ fun String.keLocalDate(
 }
 
 /**
- * Format [LocalDate] ke string mengikut gaya terpilih.
+ * Format [LocalDate] ke string mengikut gaya atau pattern tertentu.
  */
 fun LocalDate.keStringTarikh(
     locale: Locale = Locale.getDefault(),
-    gaya: FormatStyle = FormatStyle.MEDIUM,
+    gaya: FormatStyle? = FormatStyle.MEDIUM,
+    pattern: String? = null
 ): String = this
     .toJavaLocalDate()
     .let { javaDate ->
-        DateTimeFormatter
-            .ofLocalizedDate(gaya)
-            .withLocale(locale)
-            .format(javaDate)
+        val formatter = when {
+            pattern != null -> DateTimeFormatter.ofPattern(pattern, locale)
+            gaya != null -> DateTimeFormatter.ofLocalizedDate(gaya).withLocale(locale)
+            else -> DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)
+        }
+        formatter.format(javaDate)
     }
 
 /**
