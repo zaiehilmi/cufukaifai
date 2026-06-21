@@ -45,4 +45,47 @@ class KategoriPengecualianRepositoryImpl(
                 .toDomain()
         }
     }
+
+    override suspend fun tambah(item: KategoriPengecualian): Resource<Unit> {
+        return clientManager.safeCall { client ->
+            client.from("kategori_pengecualian").insert(item.toDto())
+        }
+    }
+
+    override suspend fun tambahBanyak(items: List<KategoriPengecualian>): Resource<Unit> {
+        return clientManager.safeCall { client ->
+            client.from("kategori_pengecualian").insert(items.map { it.toDto() })
+        }
+    }
+
+    override suspend fun kemaskini(item: KategoriPengecualian): Resource<Unit> {
+        return clientManager.safeCall { client ->
+            client.from("kategori_pengecualian").update(item.toDto()) {
+                filter { eq("id", item.id) }
+            }
+        }
+    }
+
+    override suspend fun padam(id: String): Resource<Unit> {
+        return clientManager.safeCall { client ->
+            client.from("kategori_pengecualian").delete {
+                filter { eq("id", id) }
+            }
+        }
+    }
+
+    override fun dapatkanSejarah(nama: String): Flow<Resource<List<KategoriPengecualian>>> = flow {
+        emit(Resource.Loading())
+        val result = clientManager.safeCall { client ->
+            client.from("kategori_pengecualian")
+                .select {
+                    filter {
+                        eq("nama", nama)
+                    }
+                }
+                .decodeList<KategoriPengecualianDto>()
+                .map { it.toDomain() }
+        }
+        emit(result)
+    }
 }

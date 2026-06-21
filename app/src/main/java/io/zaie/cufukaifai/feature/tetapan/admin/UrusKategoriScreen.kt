@@ -12,10 +12,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.core.domain.model.KategoriPelepasan
+import io.zaie.cufukaifai.core.domain.model.KategoriPengecualian
 import io.zaie.cufukaifai.core.model.TahunTaksiranModel
 import io.zaie.cufukaifai.feature.dashboard.components.PilihTahunBar
 import io.zaie.cufukaifai.feature.tetapan.admin.components.KategoriCard
+import io.zaie.cufukaifai.feature.tetapan.admin.components.PengecualianCard
 import io.zaie.cufukaifai.feature.tetapan.admin.components.TambahKategoriSheet
+import io.zaie.cufukaifai.feature.tetapan.admin.components.TambahPengecualianSheet
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FeatherPlus
 import io.zaie.cufukaifai.ui.icons.HeroiconsAdjustmentsHorizontal
@@ -30,8 +33,12 @@ fun UrusKategoriScreen(
     viewModel: UrusKategoriViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    val tabs = listOf("Pelepasan", "Pengecualian")
+
     var showTambahSheet by rememberSaveable { mutableStateOf(false) }
     var editingKategori by remember { mutableStateOf<KategoriPelepasan?>(null) }
+    var editingPengecualian by remember { mutableStateOf<KategoriPengecualian?>(null) }
     var showCopyDialog by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -42,30 +49,52 @@ fun UrusKategoriScreen(
         }
     }
 
-    val filteredList = when (uiState.filterAktif) {
+    val filteredKategori = when (uiState.filterAktif) {
         true -> uiState.kategoriList.filter { it.aktif }
         false -> uiState.kategoriList.filter { !it.aktif }
         null -> uiState.kategoriList
     }.sortedBy { it.susunan }
 
+    val filteredPengecualian = when (uiState.filterAktif) {
+        true -> uiState.pengecualianList.filter { it.aktif }
+        false -> uiState.pengecualianList.filter { !it.aktif }
+        null -> uiState.pengecualianList
+    }.sortedBy { it.susunan }
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
-            AppTopBar(
-                titleText = "Kategori Pelepasan",
-                onPressNavIcon = onBack,
-                isLoading = uiState.isLoading || uiState.updatingIds.isNotEmpty()
-            )
+            Column {
+                AppTopBar(
+                    titleText = "Urus Kategori",
+                    onPressNavIcon = onBack,
+                    isLoading = uiState.isLoading || uiState.updatingIds.isNotEmpty()
+                )
+                PrimaryTabRow(
+                    selectedTabIndex = selectedTab,
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    divider = {}
+                ) {
+                    tabs.forEachIndexed { index, title ->
+                        Tab(
+                            selected = selectedTab == index,
+                            onClick = { selectedTab = index },
+                            text = { Text(title) }
+                        )
+                    }
+                }
+            }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = {
                     editingKategori = null
+                    editingPengecualian = null
                     showTambahSheet = true
                 },
                 icon = { Icon(imageVector = FeatherPlus, contentDescription = null) },
-                text = { Text("Tambah Kategori") },
+                text = { Text(if (selectedTab == 0) "Tambah Kategori" else "Tambah Pengecualian") },
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             )
@@ -136,18 +165,23 @@ fun UrusKategoriScreen(
 
             // ── Info & Salin ──
             item {
+                val currentListSize =
+                    if (selectedTab == 0) filteredKategori.size else filteredPengecualian.size
+                val currentTotalListSize =
+                    if (selectedTab == 0) uiState.kategoriList.size else uiState.pengecualianList.size
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "${filteredList.size} kategori untuk tahun ${uiState.tahunList.find { it.id == uiState.selectedTahunId }?.tahun ?: ""}",
+                        text = "$currentListSize item untuk tahun ${uiState.tahunList.find { it.id == uiState.selectedTahunId }?.tahun ?: ""}",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                     )
 
-                    if (uiState.kategoriList.isEmpty() && uiState.tahunList.size > 1) {
+                    if (currentTotalListSize == 0 && uiState.tahunList.size > 1) {
                         TextButton(
                             onClick = { showCopyDialog = true },
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
@@ -168,60 +202,105 @@ fun UrusKategoriScreen(
                 }
             }
 
-            // ── Kategori list ──
-            items(
-                items = filteredList,
-                key = { it.id },
-            ) { kategori ->
-                val sejarah = uiState.sejarahKategori[kategori.kod] ?: emptyList()
-                val senaraiTahunSejarah = uiState.tahunList
-                    .filter { sejarah.contains(it.id) }
-                    .map { it.tahun.toString() }
-                    .sortedDescending()
+            // ── List ──
+            if (selectedTab == 0) {
+                items(
+                    items = filteredKategori,
+                    key = { it.id },
+                ) { kategori ->
+                    val sejarah = uiState.sejarahKategori[kategori.kod] ?: emptyList()
+                    val senaraiTahunSejarah = uiState.tahunList
+                        .filter { sejarah.contains(it.id) }
+                        .map { it.tahun.toString() }
+                        .sortedDescending()
 
-                KategoriCard(
-                    kategori = kategori,
-                    sejarahTahun = senaraiTahunSejarah,
-                    onToggleAktif = { viewModel.toggleAktif(kategori) },
-                    onDelete = { viewModel.padamKategori(kategori.id) },
-                    onEdit = {
-                        editingKategori = kategori
-                        showTambahSheet = true
-                    },
-                    isEnabled = kategori.id !in uiState.updatingIds
-                )
-            }
-        }
+                    KategoriCard(
+                        kategori = kategori,
+                        sejarahTahun = senaraiTahunSejarah,
+                        onToggleAktif = { viewModel.toggleAktif(kategori) },
+                        onDelete = { viewModel.padamKategori(kategori.id) },
+                        onEdit = {
+                            editingKategori = kategori
+                            showTambahSheet = true
+                        },
+                        isEnabled = kategori.id !in uiState.updatingIds
+                    )
+                }
+            } else {
+                items(
+                    items = filteredPengecualian,
+                    key = { it.id },
+                ) { pengecualian ->
+                    val sejarah = uiState.sejarahPengecualian[pengecualian.nama] ?: emptyList()
+                    val senaraiTahunSejarah = uiState.tahunList
+                        .filter { sejarah.contains(it.id) }
+                        .map { it.tahun.toString() }
+                        .sortedDescending()
 
-    }
-
-    if (showTambahSheet) {
-        val kodSediaAda = uiState.sejarahKategori.keys.toList().sorted()
-
-        TambahKategoriSheet(
-            onDismiss = {
-                showTambahSheet = false
-                editingKategori = null
-            },
-            kategoriToEdit = editingKategori,
-            kodSediaAda = kodSediaAda,
-            onSimpan = { nama, kod, had, deskripsi, contohItem, isAutoClaim ->
-                if (editingKategori == null) {
-                    viewModel.tambahKategori(nama, kod, had, deskripsi, contohItem, isAutoClaim)
-                } else {
-                    viewModel.kemaskiniKategori(
-                        editingKategori!!.copy(
-                            nama = nama,
-                            kod = kod,
-                            hadMaksimum = had,
-                            deskripsiRingkas = deskripsi,
-                            contohItem = contohItem,
-                            isAutoClaim = isAutoClaim
-                        )
+                    PengecualianCard(
+                        pengecualian = pengecualian,
+                        sejarahTahun = senaraiTahunSejarah,
+                        onToggleAktif = { viewModel.toggleAktifPengecualian(pengecualian) },
+                        onDelete = { viewModel.padamPengecualian(pengecualian.id) },
+                        onEdit = {
+                            editingPengecualian = pengecualian
+                            showTambahSheet = true
+                        },
+                        isEnabled = pengecualian.id !in uiState.updatingIds
                     )
                 }
             }
-        )
+        }
+    }
+
+    if (showTambahSheet) {
+        if (selectedTab == 0) {
+            val kodSediaAda = uiState.sejarahKategori.keys.toList().sorted()
+            TambahKategoriSheet(
+                onDismiss = {
+                    showTambahSheet = false
+                    editingKategori = null
+                },
+                kategoriToEdit = editingKategori,
+                kodSediaAda = kodSediaAda,
+                onSimpan = { nama, kod, had, deskripsi, contohItem, isAutoClaim ->
+                    if (editingKategori == null) {
+                        viewModel.tambahKategori(nama, kod, had, deskripsi, contohItem, isAutoClaim)
+                    } else {
+                        viewModel.kemaskiniKategori(
+                            editingKategori!!.copy(
+                                nama = nama,
+                                kod = kod,
+                                hadMaksimum = had,
+                                deskripsiRingkas = deskripsi,
+                                contohItem = contohItem,
+                                isAutoClaim = isAutoClaim
+                            )
+                        )
+                    }
+                }
+            )
+        } else {
+            TambahPengecualianSheet(
+                onDismiss = {
+                    showTambahSheet = false
+                    editingPengecualian = null
+                },
+                pengecualianToEdit = editingPengecualian,
+                onSimpan = { nama, deskripsi ->
+                    if (editingPengecualian == null) {
+                        viewModel.tambahPengecualian(nama, deskripsi)
+                    } else {
+                        viewModel.kemaskiniPengecualian(
+                            editingPengecualian!!.copy(
+                                nama = nama,
+                                deskripsiRingkas = deskripsi
+                            )
+                        )
+                    }
+                }
+            )
+        }
     }
 
     if (showCopyDialog) {

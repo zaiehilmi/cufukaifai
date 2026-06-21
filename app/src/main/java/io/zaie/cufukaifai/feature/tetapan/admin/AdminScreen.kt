@@ -60,8 +60,8 @@ fun AdminScreen(
                 )
                 AppMenuItem(
                     icon = HeroiconsPuzzlePieceOutlined,
-                    title = "Kategori Pelepasan",
-                    subtitle = "Tambah, edit dan susun kategori",
+                    title = "Kategori & Pengecualian",
+                    subtitle = "Tambah, edit dan susun pelepasan atau pengecualian",
                     onPress = onNavigateToUrusKategori,
                     showDivider = false,
                 )

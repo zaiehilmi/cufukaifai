@@ -4,9 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.zaie.cufukaifai.core.data.session.AppSession
 import io.zaie.cufukaifai.core.domain.model.KategoriPelepasan
+import io.zaie.cufukaifai.core.domain.model.KategoriPengecualian
 import io.zaie.cufukaifai.core.domain.model.TahunTaksiran
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
+import io.zaie.cufukaifai.core.domain.repository.KategoriPengecualianRepository
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.util.sekarang
 import kotlinx.coroutines.Job
@@ -18,17 +20,20 @@ data class UrusKategoriUiState(
     val isLoading: Boolean = true,
     val updatingIds: Set<String> = emptySet(),
     val kategoriList: List<KategoriPelepasan> = emptyList(),
+    val pengecualianList: List<KategoriPengecualian> = emptyList(),
     val tahunList: List<TahunTaksiran> = emptyList(),
     val selectedTahunId: String? = null,
     val filterAktif: Boolean? = null,
     val error: String? = null,
     val isSuccess: Boolean = false,
-    val sejarahKategori: Map<String, List<String>> = emptyMap() // Map<kod, list of tahun_id>
+    val sejarahKategori: Map<String, List<String>> = emptyMap(), // Map<kod, list of tahun_id>
+    val sejarahPengecualian: Map<String, List<String>> = emptyMap() // Map<nama, list of tahun_id>
 )
 
 @KoinViewModel
 class UrusKategoriViewModel(
     private val repository: KategoriPelepasanRepository,
+    private val pengecualianRepository: KategoriPengecualianRepository,
     private val tahunRepository: TahunTaksiranRepository,
     private val appSession: AppSession
 ) : ViewModel() {
@@ -71,6 +76,7 @@ class UrusKategoriViewModel(
                         val tId = domainAktif?.id
                         if (tId != null) {
                             muatKategori(tId)
+                            muatPengecualian(tId)
                         } else {
                             uiState.update { it.copy(isLoading = false) }
                         }
@@ -148,6 +154,56 @@ class UrusKategoriViewModel(
         }
     }
 
+    private var muatPengecualianJob: Job? = null
+
+    fun muatPengecualian(tahunId: String) {
+        muatPengecualianJob?.cancel()
+        uiState.update { it.copy(isLoading = true) }
+        muatPengecualianJob = viewModelScope.launch {
+            pengecualianRepository.getKategoriPengecualian(tahunId).collect { result ->
+                when (result) {
+                    is Resource.Success -> {
+                        uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                pengecualianList = result.data
+                            )
+                        }
+                        result.data.forEach { muatSejarahPengecualian(it.nama) }
+                    }
+
+                    is Resource.Error -> {
+                        uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                error = result.error.asString()
+                            )
+                        }
+                    }
+
+                    is Resource.Loading -> {
+                        uiState.update { it.copy(isLoading = true) }
+                    }
+                }
+            }
+        }
+    }
+
+    fun muatSejarahPengecualian(nama: String) {
+        viewModelScope.launch {
+            pengecualianRepository.dapatkanSejarah(nama).collect { result ->
+                if (result is Resource.Success) {
+                    val tahunIds = result.data.map { it.tahunId }
+                    uiState.update { state ->
+                        state.copy(
+                            sejarahPengecualian = state.sejarahPengecualian + (nama to tahunIds)
+                        )
+                    }
+                }
+            }
+        }
+    }
+
     fun muatSemuaKategori() {
         // Kekalkan untuk backward compatibility atau kegunaan lain jika perlu
         uiState.update { it.copy(isLoading = true) }
@@ -197,39 +253,94 @@ class UrusKategoriViewModel(
         }
     }
 
+    fun tambahPengecualian(
+        nama: String,
+        deskripsi: String,
+        tahunId: String? = null
+    ) {
+        val tId = tahunId ?: uiState.value.selectedTahunId ?: return
+        viewModelScope.launch {
+            val pengecualian = KategoriPengecualian(
+                id = "",
+                tahunId = tId,
+                nama = nama,
+                aktif = true,
+                susunan = uiState.value.pengecualianList.size + 1,
+                deskripsiRingkas = deskripsi
+            )
+            val result = pengecualianRepository.tambah(pengecualian)
+            if (result is Resource.Success) {
+                muatPengecualian(tId)
+            } else if (result is Resource.Error) {
+                uiState.update { it.copy(error = result.error.asString()) }
+            }
+        }
+    }
+
     fun salinKategoriDariTahun(dariTahunId: String) {
         val keTahunId = uiState.value.selectedTahunId ?: return
         uiState.update { it.copy(isLoading = true) }
         viewModelScope.launch {
-            val result = repository.dapatkanMengikutTahun(dariTahunId)
+            // Salin Pelepasan
+            val resultPelepasan = repository.dapatkanMengikutTahun(dariTahunId)
                 .first { it !is Resource.Loading }
 
-            if (result is Resource.Success) {
-                val senaraiBaru = result.data.map { kat ->
+            if (resultPelepasan is Resource.Success) {
+                val senaraiBaru = resultPelepasan.data.map { kat ->
                     kat.copy(id = "", tahunId = keTahunId, createdAt = sekarang())
                 }
                 if (senaraiBaru.isNotEmpty()) {
-                    val tambahResult = repository.tambahBanyak(senaraiBaru)
-                    if (tambahResult is Resource.Success) {
-                        muatKategori(keTahunId)
-                    } else if (tambahResult is Resource.Error) {
-                        uiState.update {
-                            it.copy(
-                                isLoading = false,
-                                error = tambahResult.error.asString()
-                            )
-                        }
-                    }
-                } else {
-                    uiState.update { it.copy(isLoading = false) }
+                    repository.tambahBanyak(senaraiBaru)
                 }
-            } else if (result is Resource.Error) {
-                uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        error = result.error.asString()
-                    )
+            }
+
+            // Salin Pengecualian
+            val resultPengecualian = pengecualianRepository.getKategoriPengecualian(dariTahunId)
+                .first { it !is Resource.Loading }
+
+            if (resultPengecualian is Resource.Success) {
+                val senaraiBaru = resultPengecualian.data.map { peng ->
+                    peng.copy(id = "", tahunId = keTahunId)
                 }
+                if (senaraiBaru.isNotEmpty()) {
+                    pengecualianRepository.tambahBanyak(senaraiBaru)
+                }
+            }
+
+            muatKategori(keTahunId)
+            muatPengecualian(keTahunId)
+        }
+    }
+
+    fun kemaskiniPengecualian(pengecualian: KategoriPengecualian) {
+        viewModelScope.launch {
+            uiState.update { it.copy(updatingIds = it.updatingIds + pengecualian.id) }
+            val result = pengecualianRepository.kemaskini(pengecualian)
+            if (result is Resource.Error) {
+                uiState.update { it.copy(error = result.error.asString()) }
+            }
+            uiState.update { it.copy(updatingIds = it.updatingIds - pengecualian.id) }
+        }
+    }
+
+    fun toggleAktifPengecualian(pengecualian: KategoriPengecualian) {
+        viewModelScope.launch {
+            uiState.update { it.copy(updatingIds = it.updatingIds + pengecualian.id) }
+            val updated = pengecualian.copy(aktif = !pengecualian.aktif)
+            val result = pengecualianRepository.kemaskini(updated)
+            if (result is Resource.Error) {
+                uiState.update { it.copy(error = result.error.asString()) }
+            }
+            uiState.update { it.copy(updatingIds = it.updatingIds - pengecualian.id) }
+        }
+    }
+
+    fun padamPengecualian(id: String) {
+        val tId = uiState.value.selectedTahunId
+        viewModelScope.launch {
+            val result = pengecualianRepository.padam(id)
+            if (result is Resource.Success && tId != null) {
+                muatPengecualian(tId)
             }
         }
     }
