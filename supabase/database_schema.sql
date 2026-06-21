@@ -44,7 +44,6 @@ CREATE TABLE public.kategori_pelepasan (
   id uuid NOT NULL DEFAULT gen_random_uuid(),
   had_maksimum numeric DEFAULT 0,
   aktif boolean DEFAULT true,
-  is_custom boolean DEFAULT false,
   susunan integer DEFAULT 0,
   created_at timestamp with time zone DEFAULT now(),
   deskripsi_ringkas text,

@@ -56,7 +56,6 @@
 | `id`                | `uuid`        | Primary     |
 | `had_maksimum`      | `numeric`     | Nullable    |
 | `aktif`             | `bool`        | Nullable    |
-| `is_custom`         | `bool`        | Nullable    |
 | `susunan`           | `int4`        | Nullable    |
 | `created_at`        | `timestamptz` | Nullable    |
 | `deskripsi_ringkas` | `text`        | Nullable    |

@@ -9,7 +9,6 @@ data class KategoriPelepasan(
     val nama: String,
     val hadMaksimum: Double,
     val aktif: Boolean,
-    val isCustom: Boolean,
     val isAutoClaim: Boolean = false,
     val susunan: Int,
     val deskripsiRingkas: String? = null,

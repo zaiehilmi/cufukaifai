@@ -182,7 +182,6 @@ class UrusKategoriViewModel(
                 nama = nama,
                 hadMaksimum = had,
                 aktif = true,
-                isCustom = true,
                 isAutoClaim = isAutoClaim,
                 susunan = uiState.value.kategoriList.size + 1,
                 deskripsiRingkas = deskripsi,
