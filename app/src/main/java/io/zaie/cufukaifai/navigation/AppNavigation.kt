@@ -28,11 +28,11 @@ import io.zaie.cufukaifai.feature.profil.slipGaji.muatnaikSlip.MuatnaikSlipViewM
 import io.zaie.cufukaifai.feature.startup.SplashScreen
 import io.zaie.cufukaifai.feature.suaikenal.SuaiKenalScreen
 import io.zaie.cufukaifai.feature.tetapan.TetapanScreen
-import io.zaie.cufukaifai.feature.tetapan.TetapanSupabaseScreen
 import io.zaie.cufukaifai.feature.tetapan.admin.AdminScreen
 import io.zaie.cufukaifai.feature.tetapan.admin.UrusKategoriScreen
 import io.zaie.cufukaifai.feature.tetapan.admin.UrusTahunScreen
 import io.zaie.cufukaifai.feature.tetapan.eksport.EksportScreen
+import io.zaie.cufukaifai.feature.tetapan.tetapanSupabase.TetapanSupabaseScreen
 import io.zaie.cufukaifai.feature.welcome.WelcomeScreen
 import org.koin.androidx.compose.koinViewModel
 

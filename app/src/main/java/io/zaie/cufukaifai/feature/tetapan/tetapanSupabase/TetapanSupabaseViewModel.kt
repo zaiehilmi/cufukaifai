@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.feature.tetapan
+package io.zaie.cufukaifai.feature.tetapan.tetapanSupabase
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
