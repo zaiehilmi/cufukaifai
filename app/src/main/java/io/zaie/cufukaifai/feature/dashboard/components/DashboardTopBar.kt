@@ -1,9 +1,6 @@
 package io.zaie.cufukaifai.feature.dashboard.components
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -83,9 +80,9 @@ fun DashboardTopBar(
                 tahunAktif = tahunAktif,
                 onTahunSelected = onTahunSelected,
                 onUrusTahun = onUrusTahun,
+                contentPadding = PaddingValues(horizontal = 20.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
                     .padding(bottom = 12.dp)
             )
 

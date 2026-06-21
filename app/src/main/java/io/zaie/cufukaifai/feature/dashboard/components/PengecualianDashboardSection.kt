@@ -17,11 +17,14 @@ import io.zaie.cufukaifai.core.util.formatRM
 
 @Composable
 fun PengecualianDashboardSection(
+    modifier: Modifier = Modifier,
     items: List<KategoriPengecualian>,
     onTapItem: (String) -> Unit
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(modifier),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
@@ -29,11 +32,13 @@ fun PengecualianDashboardSection(
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
             letterSpacing = MaterialTheme.typography.labelSmall.letterSpacing,
-            modifier = Modifier.padding(horizontal = 4.dp)
+            modifier = Modifier
+                .padding(horizontal = 4.dp)
+                .padding(horizontal = 20.dp),
         )
 
         LazyRow(
-            contentPadding = PaddingValues(horizontal = 0.dp),
+            contentPadding = PaddingValues(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(items) { item ->

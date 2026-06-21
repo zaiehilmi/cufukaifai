@@ -58,16 +58,13 @@ fun DashboardScreen(
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize(),
-            contentPadding = PaddingValues(
-                start = 20.dp,
-                end = 20.dp,
-                top = 16.dp,
-            ),
+            contentPadding = PaddingValues(top = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             // ── Pemberitahuan banner ──
             item {
                 AnimatedVisibility(
+                    modifier = Modifier.padding(horizontal = 20.dp),
                     visible = uiState.unreadPemberitahuan != null,
                     enter = fadeIn() + slideInVertically(),
                     exit = fadeOut(),
@@ -90,16 +87,31 @@ fun DashboardScreen(
             // ── Hero summary card ──
             item {
                 KesimpulanPelepasanCard(
+                    modifier = Modifier.padding(horizontal = 20.dp),
                     jumlahDiguna = uiState.jumlahDigunaKeseluruhan,
                     hadMaksimum = uiState.hadMaksimumKeseluruhan,
                     jumlahPengecualian = uiState.jumlahPengecualianKeseluruhan,
                 )
             }
 
+            // ── Pengecualian Section ──
+            if (uiState.pengecualianList.isNotEmpty()) {
+                item {
+                    Spacer(modifier = Modifier.height(4.dp))
+
+                    PengecualianDashboardSection(
+                        items = uiState.pengecualianList,
+                        onTapItem = onTapPengecualian
+                    )
+
+                }
+            }
+
             // ── Section label ──
             item {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
+                    modifier = Modifier.padding(horizontal = 20.dp),
                     text = "PERINCIAN PELEPASAN",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
@@ -109,13 +121,14 @@ fun DashboardScreen(
 
             // ── Relief groups (expandable) ──
             if (tunjukPaparanKosong) {
-                item { PaparanPelepasanKosong() }
+                item { PaparanPelepasanKosong(modifier = Modifier.padding(horizontal = 20.dp)) }
             } else {
                 items(
                     items = uiState.reliefGroups,
                     key = { it.model.nama },
                 ) { group ->
                     PelepasanGroupSection(
+                        modifier = Modifier.padding(horizontal = 20.dp),
                         group = group,
                         onToggle = { viewModel.toggleGroup(group.model.nama) },
                         onTapItem = { item ->
@@ -123,20 +136,6 @@ fun DashboardScreen(
                             onTapKategori(item.id)
                         },
                     )
-                }
-            }
-
-            // ── Pengecualian Section ──
-            if (uiState.pengecualianList.isNotEmpty()) {
-                item {
-                    Spacer(modifier = Modifier.height(24.dp))
-
-                    PengecualianDashboardSection(
-                        items = uiState.pengecualianList,
-                        onTapItem = onTapPengecualian
-                    )
-
-                    Spacer(modifier = Modifier.height(32.dp))
                 }
             }
         }
