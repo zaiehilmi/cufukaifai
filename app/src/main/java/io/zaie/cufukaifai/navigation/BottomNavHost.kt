@@ -77,6 +77,10 @@ fun BottomNavHost(
                         showNavBar = false
                         onNavigate(ButiranPelepasan(kategoriId))
                     },
+                    onTapPengecualian = { pengecualianId ->
+                        showNavBar = false
+                        onNavigate(ButiranPengecualian(pengecualianId))
+                    },
                     onUrusTahun = { onNavigate(UrusTahun) },
                     onNavigateToAcara = { notifikasiId ->
                         showNavBar = false
@@ -92,6 +96,10 @@ fun BottomNavHost(
                     onTapKategori = { kategoriId ->
                         showNavBar = false
                         onNavigate(ButiranPelepasan(kategoriId))
+                    },
+                    onTapPengecualian = { pengecualianId ->
+                        showNavBar = false
+                        onNavigate(ButiranPengecualian(pengecualianId))
                     },
                     onNavigateToUrusKategori = {
                         showNavBar = false

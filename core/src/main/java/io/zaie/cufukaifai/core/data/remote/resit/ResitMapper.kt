@@ -7,6 +7,7 @@ fun ResitDto.toDomain(): Resit {
     return Resit(
         id = id ?: "",
         kategoriId = kategori_id,
+        pengecualianId = kategori_pengecualian_id,
         tarikh = tarikh,
         amaun = amaun,
         vendor = vendor,
@@ -20,6 +21,7 @@ fun Resit.toDto(): ResitDto {
     return ResitDto(
         id = id.ifBlank { null },
         kategori_id = kategoriId,
+        kategori_pengecualian_id = pengecualianId,
         tarikh = tarikh,
         amaun = amaun,
         vendor = vendor,

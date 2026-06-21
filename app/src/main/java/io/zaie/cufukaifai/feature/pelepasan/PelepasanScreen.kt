@@ -22,6 +22,7 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun PelepasanScreen(
     onTapKategori: (String) -> Unit,
+    onTapPengecualian: (String) -> Unit,
     onNavigateToUrusKategori: () -> Unit,
     onTambahResit: (String?) -> Unit,
     viewModel: PelepasanViewModel = koinViewModel(),
@@ -42,7 +43,8 @@ fun PelepasanScreen(
                 onQueryChange = viewModel::setQuery,
                 scrollBehavior = scrollBehavior,
                 kategoriSize = uiState.flatItems.size,
-                isLoading = uiState.isLoading
+                isLoading = uiState.isLoading,
+                tahun = uiState.tahun
             )
         },
         floatingActionButton = {
@@ -137,7 +139,7 @@ fun PelepasanScreen(
                 ) { item ->
                     KesimpulanUtamaPengecualianCard(
                         item = item,
-                        onPress = { /* Navigate to details if needed */ }
+                        onPress = { onTapPengecualian(item.id) }
                     )
                 }
             }

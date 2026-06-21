@@ -1,25 +1,35 @@
 package io.zaie.cufukaifai.feature.pelepasan.tambahResit.components
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import io.zaie.cufukaifai.core.domain.model.KategoriPelepasan
+import io.zaie.cufukaifai.core.domain.model.KategoriPengecualian
 import io.zaie.cufukaifai.ui.icons.HeroiconsPuzzlePieceOutlined
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun KategoriResitPicker(
+    modifier: Modifier = Modifier,
     selectedKategoriId: String?,
+    isPengecualian: Boolean,
     senaraiKategori: List<KategoriPelepasan>,
-    onKategoriSelected: (String) -> Unit,
+    senaraiPengecualian: List<KategoriPengecualian> = emptyList(),
+    onKategoriSelected: (String, Boolean) -> Unit,
     onTambahKategori: () -> Unit,
     isLoading: Boolean,
     isFixed: Boolean,
-    modifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val selectedKategori = senaraiKategori.find { it.id == selectedKategoriId }
+
+    val selectedName = if (isPengecualian) {
+        senaraiPengecualian.find { it.id == selectedKategoriId }?.nama
+    } else {
+        senaraiKategori.find { it.id == selectedKategoriId }?.nama
+    }
 
     ExposedDropdownMenuBox(
         expanded = expanded && !isFixed,
@@ -27,10 +37,10 @@ fun KategoriResitPicker(
         modifier = modifier.fillMaxWidth()
     ) {
         OutlinedTextField(
-            value = selectedKategori?.nama ?: if (isLoading) "Memuat..." else "Pilih Kategori",
+            value = selectedName ?: if (isLoading) "Memuat..." else "Pilih Kategori",
             onValueChange = {},
             readOnly = true,
-            label = { Text("Kategori Pelepasan *") },
+            label = { Text("Kategori *") },
             trailingIcon = {
                 if (!isFixed) {
                     ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
@@ -65,14 +75,41 @@ fun KategoriResitPicker(
                 expanded = expanded,
                 onDismissRequest = { expanded = false }
             ) {
-                senaraiKategori.forEach { kategori ->
-                    DropdownMenuItem(
-                        text = { Text(kategori.nama) },
-                        onClick = {
-                            onKategoriSelected(kategori.id)
-                            expanded = false
-                        }
+                if (senaraiKategori.isNotEmpty()) {
+                    Text(
+                        text = "PELEPASAN CUKAI",
+                        style = MaterialTheme.typography.labelSmall,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        color = MaterialTheme.colorScheme.primary
                     )
+                    senaraiKategori.forEach { kategori ->
+                        DropdownMenuItem(
+                            text = { Text(kategori.nama) },
+                            onClick = {
+                                onKategoriSelected(kategori.id, false)
+                                expanded = false
+                            }
+                        )
+                    }
+                }
+
+                if (senaraiPengecualian.isNotEmpty()) {
+                    if (senaraiKategori.isNotEmpty()) HorizontalDivider()
+                    Text(
+                        text = "PENGECUALIAN CUKAI",
+                        style = MaterialTheme.typography.labelSmall,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        color = MaterialTheme.colorScheme.secondary
+                    )
+                    senaraiPengecualian.forEach { pengecualian ->
+                        DropdownMenuItem(
+                            text = { Text(pengecualian.nama) },
+                            onClick = {
+                                onKategoriSelected(pengecualian.id, true)
+                                expanded = false
+                            }
+                        )
+                    }
                 }
 
                 HorizontalDivider()
@@ -80,7 +117,7 @@ fun KategoriResitPicker(
                 DropdownMenuItem(
                     text = {
                         Text(
-                            "Tambah Kategori Baru",
+                            "Urus Kategori",
                             color = MaterialTheme.colorScheme.primary
                         )
                     },

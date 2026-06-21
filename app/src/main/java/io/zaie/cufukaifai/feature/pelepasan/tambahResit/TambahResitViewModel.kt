@@ -7,9 +7,11 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.zaie.cufukaifai.core.data.session.AppSession
 import io.zaie.cufukaifai.core.domain.model.KategoriPelepasan
+import io.zaie.cufukaifai.core.domain.model.KategoriPengecualian
 import io.zaie.cufukaifai.core.domain.model.Resit
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
+import io.zaie.cufukaifai.core.domain.repository.KategoriPengecualianRepository
 import io.zaie.cufukaifai.core.domain.repository.ResitRepository
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.util.hitungEkspresi
@@ -31,7 +33,9 @@ data class TambahResitUiState(
     val isSubmitting: Boolean = false,
     val error: String? = null,
     val selectedKategoriId: String? = null,
+    val isPengecualian: Boolean = false,
     val senaraiKategori: List<KategoriPelepasan> = emptyList(),
+    val senaraiPengecualian: List<KategoriPengecualian> = emptyList(),
     val isLoadingKategori: Boolean = false,
     val editResitId: String? = null,
     val existingGambarUrl: String? = null,
@@ -48,6 +52,7 @@ data class TambahResitUiState(
 class TambahResitViewModel(
     private val repository: ResitRepository,
     private val kategoriRepo: KategoriPelepasanRepository,
+    private val pengecualianRepo: KategoriPengecualianRepository,
     private val tahunTaksiranRepo: TahunTaksiranRepository,
     private val appSession: AppSession,
     application: Application
@@ -75,28 +80,46 @@ class TambahResitViewModel(
                         appSession.setTahunAktif(domainAktif)
                     }
                     if (domainAktif != null) {
-                        kategoriRepo.dapatkanMengikutTahun(domainAktif.id)
+                        combine(
+                            kategoriRepo.dapatkanMengikutTahun(domainAktif.id),
+                            pengecualianRepo.getKategoriPengecualian(domainAktif.id)
+                        ) { katRes, pengRes -> Pair(katRes, pengRes) }
                     } else {
-                        flow { emit(Resource.Success(emptyList<KategoriPelepasan>())) }
+                        flow {
+                            emit(
+                                Pair(
+                                    Resource.Success(emptyList<KategoriPelepasan>()),
+                                    Resource.Success(emptyList<KategoriPengecualian>())
+                                )
+                            )
+                        }
                     }
                 } else if (resTahun is Resource.Error) {
-                    flow { emit(Resource.Error(resTahun.error)) }
+                    flow {
+                        emit(
+                            Pair(
+                                Resource.Error(resTahun.error),
+                                Resource.Success(emptyList())
+                            )
+                        )
+                    }
                 } else {
-                    flow { emit(Resource.Loading()) }
+                    flow { emit(Pair(Resource.Loading(), Resource.Loading())) }
                 }
             }.flatMapLatest { it }
-                .collect { katResource ->
-                    when (katResource) {
-                        is Resource.Success -> {
+                .collect { (katResource, pengResource) ->
+                    when {
+                        katResource is Resource.Success && pengResource is Resource.Success -> {
                             uiState.update {
                                 it.copy(
                                     senaraiKategori = katResource.data.filter { k -> k.aktif },
+                                    senaraiPengecualian = pengResource.data.filter { p -> p.aktif },
                                     isLoadingKategori = false
                                 )
                             }
                         }
 
-                        is Resource.Error -> {
+                        katResource is Resource.Error -> {
                             uiState.update {
                                 it.copy(
                                     isLoadingKategori = false,
@@ -105,7 +128,16 @@ class TambahResitViewModel(
                             }
                         }
 
-                        is Resource.Loading -> {
+                        pengResource is Resource.Error -> {
+                            uiState.update {
+                                it.copy(
+                                    isLoadingKategori = false,
+                                    error = pengResource.error.asString()
+                                )
+                            }
+                        }
+
+                        else -> {
                             uiState.update { it.copy(isLoadingKategori = true) }
                         }
                     }
@@ -126,7 +158,8 @@ class TambahResitViewModel(
                                     amaun = resit.amaun.toString(),
                                     tarikh = resit.tarikh.keStringTarikh(),
                                     nota = resit.nota ?: "",
-                                    selectedKategoriId = resit.kategoriId,
+                                    selectedKategoriId = resit.kategoriId ?: resit.pengecualianId,
+                                    isPengecualian = resit.pengecualianId != null,
                                     existingGambarUrl = resit.gambarUrl,
                                     gambarNama = resit.gambarUrl?.substringAfterLast("/")
                                 )
@@ -150,8 +183,8 @@ class TambahResitViewModel(
         }
     }
 
-    fun setKategori(kategoriId: String) =
-        uiState.update { it.copy(selectedKategoriId = kategoriId) }
+    fun setKategori(kategoriId: String, isPengecualian: Boolean) =
+        uiState.update { it.copy(selectedKategoriId = kategoriId, isPengecualian = isPengecualian) }
 
     fun setVendor(value: String) =
         uiState.update { it.copy(vendor = value) }
@@ -221,7 +254,8 @@ class TambahResitViewModel(
             // 2. Simpan resit (Tambah atau Kemaskini)
             val resit = Resit(
                 id = state.editResitId ?: "",
-                kategoriId = kategoriId,
+                kategoriId = if (state.isPengecualian) null else kategoriId,
+                pengecualianId = if (state.isPengecualian) kategoriId else null,
                 tarikh = state.tarikh.keLocalDate(),
                 amaun = state.amaun.hitungEkspresi().toDoubleOrNull() ?: 0.0,
                 vendor = state.vendor,

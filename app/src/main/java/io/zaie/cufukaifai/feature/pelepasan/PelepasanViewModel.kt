@@ -25,6 +25,7 @@ data class PelepasanUiState(
     val pengecualian: List<KategoriPengecualian> = emptyList(),
     val query: String = "",
     val sortOption: PelepasanSortOption = PelepasanSortOption.BAKI_TERBANYAK,
+    val tahun: Int? = null,
 ) {
     // Flatten semua items dengan group nama sebagai metadata
     data class FlatItem(val item: PelepasanItemModel, val groupNama: String)
@@ -97,6 +98,7 @@ class PelepasanViewModel(
                 }
 
                 if (domainAktif != null) {
+                    uiState.update { it.copy(tahun = domainAktif.tahun) }
                     combine(
                         kategoriRepo.dapatkanMengikutTahun(domainAktif.id),
                         pengecualianRepo.getKategoriPengecualian(domainAktif.id),
@@ -160,7 +162,12 @@ class PelepasanViewModel(
                         uiState.update {
                             it.copy(
                                 allGroups = groups,
-                                pengecualian = pengecualianRes.data,
+                                pengecualian = pengecualianRes.data.map { domain ->
+                                    val total = resitRes.data
+                                        .filter { resit -> resit.pengecualianId == domain.id }
+                                        .sumOf { resit -> resit.amaun }
+                                    domain.copy(jumlahTerkumpul = total)
+                                },
                                 isLoading = false
                             )
                         }

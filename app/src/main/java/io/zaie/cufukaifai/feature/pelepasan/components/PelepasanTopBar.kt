@@ -38,6 +38,7 @@ fun PelepasanTopBar(
     scrollBehavior: TopAppBarScrollBehavior? = null,
     kategoriSize: Int = 0,
     isLoading: Boolean = false,
+    tahun: Int? = null,
 ) {
     var showSortMenu by rememberSaveable { mutableStateOf(false) }
     var searchActive by rememberSaveable { mutableStateOf(false) }
@@ -51,7 +52,7 @@ fun PelepasanTopBar(
             scrollBehavior = scrollBehavior,
             title = {
                 Text(
-                    text = "Pelepasan",
+                    text = if (tahun != null) "Pelepasan $tahun" else "Pelepasan",
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.ExtraBold,
                     color = MaterialTheme.colorScheme.primary,

@@ -27,7 +27,8 @@ class MigrationManager(
 
     private val migrations = listOf(
         Migration(1, "v1_initial_schema.sql"),
-        Migration(2, "v2_add_kategori_pengecualian.sql")
+        Migration(2, "v2_add_kategori_pengecualian.sql"),
+        Migration(3, "v3_update_resit_for_pengecualian.sql")
     )
 
     private fun readSqlFromAssets(fileName: String): String? {

@@ -67,6 +67,26 @@ class ResitRepositoryImpl(
             }
         }
 
+    override fun dapatkanSemuaPengecualian(pengecualianId: String): FlowResource<List<Resit>> =
+        refreshTrigger.flatMapLatest {
+            flow {
+                emit(Resource.Loading())
+                val result = dbManager.safeCall { client ->
+                    client
+                        .from(TABLE)
+                        .select {
+                            filter {
+                                ResitDto::kategori_pengecualian_id eq pengecualianId
+                            }
+                        }
+                        .decodeList<ResitDto>()
+                        .map { it.toDomain() }
+
+                }
+                emit(result)
+            }
+        }
+
     override fun dapatkan(id: String): FlowResource<Resit?> = refreshTrigger.flatMapLatest {
         flow {
             emit(Resource.Loading())

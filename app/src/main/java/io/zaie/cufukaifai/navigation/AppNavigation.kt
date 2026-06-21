@@ -15,6 +15,7 @@ import io.zaie.cufukaifai.feature.acara.senarai.AcaraScreen
 import io.zaie.cufukaifai.feature.acara.tambah.TambahAcaraScreen
 import io.zaie.cufukaifai.feature.auth.LoginScreen
 import io.zaie.cufukaifai.feature.pelepasan.butiran.ButiranPelepasanScreen
+import io.zaie.cufukaifai.feature.pelepasan.butiranPengecualian.ButiranPengecualianScreen
 import io.zaie.cufukaifai.feature.pelepasan.tambahResit.TambahResitScreen
 import io.zaie.cufukaifai.feature.profil.KemaskiniProfilScreen
 import io.zaie.cufukaifai.feature.profil.butiranResit.ButiranResitScreen
@@ -168,6 +169,15 @@ fun CufukaifaiNavHost() {
                     kategoriId = key.kategoriId,
                     onBack = { backStack.removeLastOrNull() },
                     onTambahResit = { kategoriId -> backStack.add(TambahResit(kategoriId)) },
+                    onNavigateToButiranResit = { resitId -> backStack.add(ButiranResit(resitId)) },
+                )
+            }
+
+            entry<ButiranPengecualian> { key ->
+                ButiranPengecualianScreen(
+                    pengecualianId = key.pengecualianId,
+                    onBack = { backStack.removeLastOrNull() },
+                    onTambahResit = { pengecualianId -> backStack.add(TambahResit(kategoriId = pengecualianId)) },
                     onNavigateToButiranResit = { resitId -> backStack.add(ButiranResit(resitId)) },
                 )
             }

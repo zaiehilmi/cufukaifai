@@ -26,6 +26,7 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun DashboardScreen(
     onTapKategori: (String) -> Unit = {},
+    onTapPengecualian: (String) -> Unit = {},
     onUrusTahun: () -> Unit = {},
     onNavigateToAcara: (String) -> Unit = {},
     onNavigateToAcaraList: () -> Unit = {},
@@ -91,7 +92,7 @@ fun DashboardScreen(
                 KesimpulanPelepasanCard(
                     jumlahDiguna = uiState.jumlahDigunaKeseluruhan,
                     hadMaksimum = uiState.hadMaksimumKeseluruhan,
-                    peratusan = uiState.peratusanKeseluruhan,
+                    jumlahPengecualian = uiState.jumlahPengecualianKeseluruhan,
                 )
             }
 
@@ -122,6 +123,20 @@ fun DashboardScreen(
                             onTapKategori(item.id)
                         },
                     )
+                }
+            }
+
+            // ── Pengecualian Section ──
+            if (uiState.pengecualianList.isNotEmpty()) {
+                item {
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    PengecualianDashboardSection(
+                        items = uiState.pengecualianList,
+                        onTapItem = onTapPengecualian
+                    )
+
+                    Spacer(modifier = Modifier.height(32.dp))
                 }
             }
         }

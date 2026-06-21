@@ -90,7 +90,9 @@ fun TambahResitScreen(
             item {
                 KategoriResitPicker(
                     selectedKategoriId = uiState.selectedKategoriId,
+                    isPengecualian = uiState.isPengecualian,
                     senaraiKategori = uiState.senaraiKategori,
+                    senaraiPengecualian = uiState.senaraiPengecualian,
                     onKategoriSelected = viewModel::setKategori,
                     onTambahKategori = onNavigateToTambahKategori,
                     isLoading = uiState.isLoadingKategori,

@@ -41,9 +41,11 @@ data class MuatnaikSlipPreview(
 @Serializable
 data object BottomNavigationBar : CufukaifaiNavKey
 
+@Deprecated("Gunakan BottomNavigationBar, skrin ini dikawal secara dalaman di BottomNavHost")
 @Serializable
 data object Dashboard : CufukaifaiNavKey
 
+@Deprecated("Gunakan BottomNavigationBar, skrin ini dikawal secara dalaman di BottomNavHost")
 @Serializable
 data object Profil : CufukaifaiNavKey
 
@@ -69,11 +71,15 @@ data class DokumenPreview(
     val mimeType: String? = null
 ) : CufukaifaiNavKey
 
+@Deprecated("Gunakan BottomNavigationBar, skrin ini dikawal secara dalaman di BottomNavHost")
 @Serializable
 data object Pelepasan : CufukaifaiNavKey
 
 @Serializable
 data class ButiranPelepasan(val kategoriId: String) : CufukaifaiNavKey
+
+@Serializable
+data class ButiranPengecualian(val pengecualianId: String) : CufukaifaiNavKey
 
 @Serializable
 data class TambahResit(

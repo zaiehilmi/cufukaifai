@@ -8,10 +8,7 @@ import io.zaie.cufukaifai.core.data.session.AppSession
 import io.zaie.cufukaifai.core.domain.model.Pemberitahuan
 import io.zaie.cufukaifai.core.domain.model.TahunTaksiran
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
-import io.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
-import io.zaie.cufukaifai.core.domain.repository.PemberitahuanRepository
-import io.zaie.cufukaifai.core.domain.repository.ResitRepository
-import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
+import io.zaie.cufukaifai.core.domain.repository.*
 import io.zaie.cufukaifai.core.model.PelepasanGroupModel
 import io.zaie.cufukaifai.core.model.PelepasanItemModel
 import io.zaie.cufukaifai.core.model.TahunTaksiranModel
@@ -34,8 +31,10 @@ data class DashboardUiState(
     val tahunList: List<TahunTaksiranModel> = emptyList(),
     val tahunAktif: TahunTaksiranModel? = null,
     val reliefGroups: List<DashboardGroupUiModel> = emptyList(),
+    val pengecualianList: List<io.zaie.cufukaifai.core.domain.model.KategoriPengecualian> = emptyList(),
     val jumlahDigunaKeseluruhan: Double = 0.0,
     val hadMaksimumKeseluruhan: Double = 0.0,
+    val jumlahPengecualianKeseluruhan: Double = 0.0,
     val showDeadlineBanner: Boolean = false,
     val pemberitahuanAktif: List<Pemberitahuan> = emptyList(),
     val readPemberitahuanIds: Set<String> = emptySet(),
@@ -43,11 +42,6 @@ data class DashboardUiState(
 ) {
     val unreadPemberitahuan: Pemberitahuan?
         get() = pemberitahuanAktif.firstOrNull { it.id !in readPemberitahuanIds }
-
-    val peratusanKeseluruhan: Float
-        get() = if (hadMaksimumKeseluruhan > 0)
-            (jumlahDigunaKeseluruhan / hadMaksimumKeseluruhan).toFloat().coerceIn(0f, 1f)
-        else 0f
 }
 
 @KoinViewModel
@@ -55,6 +49,7 @@ class DashboardViewModel(
     private val application: Application,
     private val tahunTaksiranRepo: TahunTaksiranRepository,
     private val kategoriRepo: KategoriPelepasanRepository,
+    private val pengecualianRepo: KategoriPengecualianRepository,
     private val resitRepo: ResitRepository,
     private val pemberitahuanRepo: PemberitahuanRepository,
     private val appSession: AppSession
@@ -152,6 +147,7 @@ class DashboardViewModel(
                                 reliefGroups = if (modelAktif == null) emptyList() else it.reliefGroups,
                                 jumlahDigunaKeseluruhan = if (modelAktif == null) 0.0 else it.jumlahDigunaKeseluruhan,
                                 hadMaksimumKeseluruhan = if (modelAktif == null) 0.0 else it.hadMaksimumKeseluruhan,
+                                jumlahPengecualianKeseluruhan = if (modelAktif == null) 0.0 else it.jumlahPengecualianKeseluruhan,
                             )
                         }
                         Log.d("DashboardVM", "Updated isLoading: ${uiState.value.isLoading}")
@@ -183,13 +179,16 @@ class DashboardViewModel(
         muatDataJob = viewModelScope.launch {
             combine(
                 kategoriRepo.dapatkanMengikutTahun(tahunId),
+                pengecualianRepo.getKategoriPengecualian(tahunId),
                 resitRepo.dapatkanSemua()
-            ) { kategoriResource, resitResource ->
-                Pair(kategoriResource, resitResource)
-            }.collect { (kategoriResource, resitResource) ->
+            ) { kategoriResource, pengecualianResource, resitResource ->
+                Triple(kategoriResource, pengecualianResource, resitResource)
+            }.collect { (kategoriResource, pengecualianResource, resitResource) ->
                 when {
-                    kategoriResource is Resource.Success && resitResource is Resource.Success -> {
-                        Log.d("DashboardVM", "Pelepasan & Resit Success")
+                    kategoriResource is Resource.Success &&
+                            pengecualianResource is Resource.Success &&
+                            resitResource is Resource.Success -> {
+                        Log.d("DashboardVM", "Pelepasan, Pengecualian & Resit Success")
                         val items = kategoriResource.data
                             .filter { it.aktif }
                             .map { domain ->
@@ -209,6 +208,12 @@ class DashboardViewModel(
                                 )
                             }
 
+                        val totalPengecualian = resitResource.data
+                            .filter { resit ->
+                                pengecualianResource.data.any { it.id == resit.pengecualianId }
+                            }
+                            .sumOf { it.amaun }
+
                         val groups = items
                             .filter { it.hadMaksimum > 0 }
                             .groupBy { it.kod }
@@ -227,20 +232,27 @@ class DashboardViewModel(
                             it.copy(
                                 isLoading = false,
                                 reliefGroups = groups,
+                                pengecualianList = pengecualianResource.data.map { domain ->
+                                    val total = resitResource.data
+                                        .filter { it.pengecualianId == domain.id }
+                                        .sumOf { it.amaun }
+                                    domain.copy(jumlahTerkumpul = total)
+                                }.filter { it.jumlahTerkumpul > 0 },
                                 jumlahDigunaKeseluruhan = items.sumOf { item -> item.jumlahDiguna },
                                 hadMaksimumKeseluruhan = items.sumOf { item -> item.hadMaksimum },
+                                jumlahPengecualianKeseluruhan = totalPengecualian,
                                 showDeadlineBanner = true
                             )
                         }
                     }
 
-                    kategoriResource is Resource.Error || resitResource is Resource.Error -> {
-                        Log.e("DashboardVM", "Gagal muat data pelepasan/resit")
+                    kategoriResource is Resource.Error || pengecualianResource is Resource.Error || resitResource is Resource.Error -> {
+                        Log.e("DashboardVM", "Gagal muat data pelepasan/pengecualian/resit")
                         setLoading(false)
                     }
 
-                    kategoriResource is Resource.Loading || resitResource is Resource.Loading -> {
-                        Log.d("DashboardVM", "Pelepasan/Resit Loading...")
+                    kategoriResource is Resource.Loading || pengecualianResource is Resource.Loading || resitResource is Resource.Loading -> {
+                        Log.d("DashboardVM", "Loading data...")
                         setLoading(true)
                     }
                 }
