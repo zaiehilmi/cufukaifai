@@ -10,12 +10,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.zaie.cufukaifai.feature.pelepasan.components.FabItem
-import io.zaie.cufukaifai.feature.pelepasan.components.KesimpulanUtamaPelepasanCard
-import io.zaie.cufukaifai.feature.pelepasan.components.PelepasanTopBar
-import io.zaie.cufukaifai.feature.pelepasan.components.PelepasanUtamaFab
+import io.zaie.cufukaifai.feature.pelepasan.components.*
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptFilled
 import io.zaie.cufukaifai.ui.icons.HeroiconsPuzzlePieceFilled
 import org.koin.androidx.compose.koinViewModel
@@ -115,6 +113,33 @@ fun PelepasanScreen(
                     namaKumpulan = flatItem.groupNama,
                     onPress = { onTapKategori(flatItem.item.id) },
                 )
+            }
+
+            if (uiState.filteredPengecualian.isNotEmpty()) {
+                item {
+                    Spacer(modifier = Modifier.height(24.dp))
+                    HorizontalDivider(
+                        modifier = Modifier.padding(bottom = 16.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                    )
+                    Text(
+                        text = "Pengecualian Cukai",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
+                }
+
+                items(
+                    items = uiState.filteredPengecualian,
+                    key = { "pengecualian_${it.id}" }
+                ) { item ->
+                    KesimpulanUtamaPengecualianCard(
+                        item = item,
+                        onPress = { /* Navigate to details if needed */ }
+                    )
+                }
             }
         }
     }

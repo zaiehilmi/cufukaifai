@@ -3,13 +3,17 @@ package io.zaie.cufukaifai.feature.tetapan.tetapanSupabase
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.zaie.cufukaifai.core.data.remote.migration.MigrationManager
+import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.CredentialRepository
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
+import kotlin.time.Duration.Companion.milliseconds
 
 data class TetapanSupabaseUiState(
     val url: String = "",
@@ -24,6 +28,7 @@ data class TetapanSupabaseUiState(
 @KoinViewModel
 class TetapanSupabaseViewModel(
     private val credentialRepository: CredentialRepository,
+    private val migrationManager: MigrationManager
 ) : ViewModel() {
 
     val uiState: StateFlow<TetapanSupabaseUiState>
@@ -61,6 +66,21 @@ class TetapanSupabaseViewModel(
             try {
                 uiState.update { it.copy(isLoading = true, error = null) }
                 credentialRepository.saveCredentials(uiState.value.url, uiState.value.anonKey)
+
+                // Beri sedikit masa untuk client initialize
+                delay(1000.milliseconds)
+
+                val migrationResult = migrationManager.checkAndRunMigrations()
+                if (migrationResult is Resource.Error) {
+                    uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            error = "Kelayakan (credential) disimpan tetapi migrasi gagal. Pastikan fungsi SQL 'jalankan_migrasi' telah dimasukkan."
+                        )
+                    }
+                    return@launch
+                }
+
                 uiState.update { it.copy(isLoading = false, isSaved = true) }
             } catch (e: Exception) {
                 Log.e("TetapanSupabaseVM", "Gagal menyimpan data", e)

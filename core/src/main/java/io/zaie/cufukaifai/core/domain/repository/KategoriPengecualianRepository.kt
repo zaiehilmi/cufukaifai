@@ -1,0 +1,10 @@
+package io.zaie.cufukaifai.core.domain.repository
+
+import io.zaie.cufukaifai.core.domain.model.KategoriPengecualian
+import io.zaie.cufukaifai.core.domain.model.utils.Resource
+import kotlinx.coroutines.flow.Flow
+
+interface KategoriPengecualianRepository {
+    fun getKategoriPengecualian(tahunId: String): Flow<Resource<List<KategoriPengecualian>>>
+    suspend fun getKategoriPengecualianById(id: String): Resource<KategoriPengecualian>
+}

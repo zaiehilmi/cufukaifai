@@ -2,6 +2,7 @@ package io.zaie.cufukaifai.feature.startup
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.zaie.cufukaifai.core.data.remote.migration.MigrationManager
 import io.zaie.cufukaifai.core.domain.repository.CredentialRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,6 +19,7 @@ sealed interface StartupDestination {
 @KoinViewModel
 class SplashViewModel(
     private val credentialRepository: CredentialRepository,
+    private val migrationManager: MigrationManager,
 ) : ViewModel() {
 
     val destination: StateFlow<StartupDestination>
@@ -30,10 +32,12 @@ class SplashViewModel(
     private fun checkCredentials() {
         viewModelScope.launch {
             val credentials = credentialRepository.credentials.first()
-            destination.value = if (credentials.isValid) {
-                StartupDestination.Dashboard
+            if (credentials.isValid) {
+                // Jalankan migrasi jika perlu (untuk handle update app)
+                migrationManager.checkAndRunMigrations()
+                destination.value = StartupDestination.Dashboard
             } else {
-                StartupDestination.Welcome
+                destination.value = StartupDestination.Welcome
             }
         }
     }

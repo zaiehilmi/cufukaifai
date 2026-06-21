@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import io.zaie.cufukaifai.core.model.enum.PelepasanSortOption
@@ -21,6 +22,18 @@ class UserPreferencesDataStore(
 ) {
     companion object {
         private val KEY_PELEPASAN_SORT_OPTION = stringPreferencesKey("pelepasan_sort_option")
+        private val KEY_VERSI_MIGRASI_TERAKHIR = intPreferencesKey("versi_migrasi_terakhir")
+    }
+
+    val lastMigrationVersion: Flow<Int> =
+        context.userPrefsDataStore.data.map { prefs ->
+            prefs[KEY_VERSI_MIGRASI_TERAKHIR] ?: 0
+        }
+
+    suspend fun saveLastMigrationVersion(version: Int) {
+        context.userPrefsDataStore.edit { prefs ->
+            prefs[KEY_VERSI_MIGRASI_TERAKHIR] = version
+        }
     }
 
     val pelepasanSortOption: Flow<PelepasanSortOption> =
