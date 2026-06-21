@@ -69,7 +69,26 @@ CREATE TABLE IF NOT EXISTS pemberitahuan (
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 2. Setup Storage Buckets
+-- 2. Enable RLS and Setup Policies
+-- Kita buat function bantuan untuk kurangkan redundancy
+DO $$
+DECLARE
+    t text;
+    tables text[] := ARRAY['tahun_taksiran', 'kategori_pelepasan', 'resit', 'pekerjaan', 'slip_gaji', 'pemberitahuan'];
+BEGIN
+    FOREACH t IN ARRAY tables LOOP
+        -- Enable RLS
+        EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
+
+        -- Drop policy if exists (supaya tak error kalau run balik)
+        EXECUTE format('DROP POLICY IF EXISTS "Allow all for anon" ON %I', t);
+
+        -- Create policy (Benarkan anon key buat semua benda: SELECT, INSERT, UPDATE, DELETE)
+        EXECUTE format('CREATE POLICY "Allow all for anon" ON %I FOR ALL USING (true) WITH CHECK (true)', t);
+    END LOOP;
+END $$;
+
+-- 3. Setup Storage Buckets
 INSERT INTO storage.buckets (id, name, public)
 VALUES ('resit', 'resit', true), ('slip_gaji', 'slip_gaji', true)
 ON CONFLICT (id) DO NOTHING;

@@ -28,6 +28,9 @@ begin
         applied_at timestamptz default now()
     );
 
+    -- Hidupkan RLS (Best Practice)
+    alter table app_migrations enable row level security;
+
     -- Jalankan SQL kalau versi ni belum pernah run
     if not exists (select 1 from app_migrations where version = p_version) then
         execute p_sql;

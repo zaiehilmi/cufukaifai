@@ -9,6 +9,8 @@ begin
         applied_at timestamptz default now()
     );
 
+    alter table app_migrations enable row level security;
+
     if not exists (select 1 from app_migrations where version = p_version) then
         execute p_sql;
         insert into app_migrations (version) values (p_version);
