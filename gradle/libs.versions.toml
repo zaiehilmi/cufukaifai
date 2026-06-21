@@ -18,6 +18,7 @@ ktor = "3.5.0"
 datastore = "1.2.1"
 kotlinxDatetime = "0.8.0"
 workmanager = "2.11.2"
+tink = "1.15.0"
 koin-bom = "4.2.2"
 koin-compiler = "1.0.1"
 coil = "3.5.0"
@@ -45,6 +46,7 @@ androidx-lifecycle-viewmodel-navigation3 = { group = "androidx.lifecycle", name 
 androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
 kotlinx-datetime = { group = "org.jetbrains.kotlinx", name = "kotlinx-datetime", version.ref = "kotlinxDatetime" }
 androidx-work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "workmanager" }
+androidx-tink = { group = "com.google.crypto.tink", name = "tink-android", version.ref = "tink" }
 
 # koin
 koin-bom = { group = "io.insert-koin", name = "koin-bom", version.ref = "koin-bom" }
@@ -70,5 +72,6 @@ ktor-client-logging = { group = "io.ktor", name = "ktor-client-logging", version
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 koin-compiler = { id = "io.insert-koin.compiler.plugin", version.ref = "koin-compiler" }

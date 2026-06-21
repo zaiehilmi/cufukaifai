@@ -6,32 +6,35 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.feature.tetapan.components.DisconnectSupabaseDialog
 import io.zaie.cufukaifai.ui.components.AppButton
 import io.zaie.cufukaifai.ui.components.AppTopBar
+import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TetapanSupabaseScreen(
     onBack: () -> Unit,
     onDisconnect: () -> Unit,
+    viewModel: TetapanSupabaseViewModel = koinViewModel(),
 ) {
-    // TODO: load current values dari DataStore
-    var supabaseUrl by rememberSaveable { mutableStateOf("https://xxxx.supabase.co") }
-    var anonKey by rememberSaveable { mutableStateOf("") }
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showDisconnectDialog by rememberSaveable { mutableStateOf(false) }
 
-    val isFormValid = supabaseUrl.isNotBlank() && anonKey.isNotBlank()
+    LaunchedEffect(uiState.isSaved) {
+        if (uiState.isSaved) {
+            onBack()
+            viewModel.resetSavedState()
+        }
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -45,15 +48,13 @@ fun TetapanSupabaseScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 32.dp),
+                    .padding(bottom = 24.dp), // Kurangkan padding sikit
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 AppButton(
-                    onPress = {
-                        // TODO: simpan ke DataStore, reinit Supabase client
-                        onBack()
-                    },
-                    enabled = isFormValid,
+                    onPress = { viewModel.simpan() },
+                    enabled = uiState.isFormValid && !uiState.isLoading,
+                    isLoading = uiState.isLoading,
                 ) {
                     Text(
                         text = "Simpan Perubahan",
@@ -97,9 +98,17 @@ fun TetapanSupabaseScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
+            if (uiState.error != null) {
+                Text(
+                    text = uiState.error!!,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.labelSmall,
+                )
+            }
+
             OutlinedTextField(
-                value = supabaseUrl,
-                onValueChange = { supabaseUrl = it },
+                value = uiState.url,
+                onValueChange = { viewModel.onUrlChange(it) },
                 label = { Text("Supabase URL") },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
@@ -111,8 +120,8 @@ fun TetapanSupabaseScreen(
             )
 
             OutlinedTextField(
-                value = anonKey,
-                onValueChange = { anonKey = it },
+                value = uiState.anonKey,
+                onValueChange = { viewModel.onAnonKeyChange(it) },
                 label = { Text("Publishable Key") },
                 placeholder = { Text("sb_publishable_xxxx") },
                 modifier = Modifier.fillMaxWidth(),
@@ -138,6 +147,7 @@ fun TetapanSupabaseScreen(
         DisconnectSupabaseDialog(
             onConfirm = {
                 showDisconnectDialog = false
+                viewModel.putusSambungan()
                 onDisconnect()
             },
             onDismiss = { showDisconnectDialog = false }

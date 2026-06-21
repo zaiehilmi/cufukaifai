@@ -38,6 +38,12 @@ android {
     }
 }
 
+kotlin {    // TODO: buang masa dah guna android studio next release
+    compilerOptions {
+        freeCompilerArgs.add("-Xexplicit-backing-fields")
+    }
+}
+
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
