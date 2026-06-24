@@ -36,25 +36,40 @@ data class PelepasanUiState(
                 group.items.map { FlatItem(it, group.nama) }
             }
 
-            val filtered = if (query.isBlank()) all
+            return if (query.isBlank()) all
             else all.filter {
-                it.item.nama.contains(query, ignoreCase = true) ||
-                        it.groupNama.contains(query, ignoreCase = true)
+                padananPintar(
+                    query,
+                    "${it.item.nama} ${it.item.kod} ${it.groupNama}"
+                )
             }
-
-            return when (sortOption) {
-                PelepasanSortOption.BAKI_TERBANYAK -> filtered.sortedByDescending { it.item.baki }
-                PelepasanSortOption.PERATUSAN_TINGGI -> filtered.sortedByDescending { it.item.peratusan }
-                PelepasanSortOption.PERATUSAN_RENDAH -> filtered.sortedBy { it.item.peratusan }
-                PelepasanSortOption.NAMA_AZ -> filtered.sortedBy { it.item.nama }
-            }
+                .let { filtered ->
+                    when (sortOption) {
+                        PelepasanSortOption.BAKI_TERBANYAK -> filtered.sortedByDescending { it.item.baki }
+                        PelepasanSortOption.PERATUSAN_TINGGI -> filtered.sortedByDescending { it.item.peratusan }
+                        PelepasanSortOption.PERATUSAN_RENDAH -> filtered.sortedBy { it.item.peratusan }
+                        PelepasanSortOption.NAMA_AZ -> filtered.sortedBy { it.item.nama }
+                    }
+                }
         }
 
     val filteredRebat: List<KategoriRebat>
         get() {
             return if (query.isBlank()) rebat
-            else rebat.filter { it.nama.contains(query, ignoreCase = true) }
+            else rebat.filter { padananPintar(query, it.nama) }
         }
+
+    private fun padananPintar(query: String, target: String): Boolean {
+        val normalizedQuery = query.lowercase().replace("&", "dan")
+            .filter { it.isLetterOrDigit() || it.isWhitespace() }
+            .split("\\s+".toRegex())
+            .filter { it.isNotBlank() }
+
+        val normalizedTarget = target.lowercase().replace("&", "dan")
+            .filter { it.isLetterOrDigit() || it.isWhitespace() }
+
+        return normalizedQuery.all { normalizedTarget.contains(it) }
+    }
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -109,9 +124,9 @@ class PelepasanViewModel(
                 } else {
                     flowOf(
                         Triple(
-                            Resource.Success(emptyList<io.zaie.cufukaifai.core.domain.model.KategoriPelepasan>()),
-                            Resource.Success(emptyList<KategoriRebat>()),
-                            Resource.Success(emptyList<io.zaie.cufukaifai.core.domain.model.Resit>())
+                            Resource.Success(emptyList()),
+                            Resource.Success(emptyList()),
+                            Resource.Success(emptyList())
                         )
                     )
                 }

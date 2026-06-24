@@ -44,7 +44,11 @@ fun PelepasanScreen(
                 scrollBehavior = scrollBehavior,
                 kategoriSize = uiState.flatItems.size,
                 isLoading = uiState.isLoading,
-                tahun = uiState.tahun
+                tahun = uiState.tahun,
+                flatItems = uiState.flatItems,
+                filteredRebat = uiState.filteredRebat,
+                onTapKategori = onTapKategori,
+                onTapRebat = onTapRebat
             )
         },
         floatingActionButton = {

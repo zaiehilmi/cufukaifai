@@ -1,6 +1,9 @@
 package io.zaie.cufukaifai.feature.pelepasan.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -13,8 +16,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.zaie.cufukaifai.core.domain.model.KategoriRebat
 import io.zaie.cufukaifai.core.model.enum.PelepasanSortOption
+import io.zaie.cufukaifai.core.util.formatKod
+import io.zaie.cufukaifai.feature.pelepasan.PelepasanUiState
 import io.zaie.cufukaifai.ui.components.AppLinearWavyProgressIndicator
+import io.zaie.cufukaifai.ui.icons.FeatherX
 import io.zaie.cufukaifai.ui.icons.HeroiconsAdjustmentsHorizontal
 import io.zaie.cufukaifai.ui.icons.HeroiconsMagnifyingGlass
 
@@ -39,6 +46,10 @@ fun PelepasanTopBar(
     kategoriSize: Int = 0,
     isLoading: Boolean = false,
     tahun: Int? = null,
+    flatItems: List<PelepasanUiState.FlatItem> = emptyList(),
+    filteredRebat: List<KategoriRebat> = emptyList(),
+    onTapKategori: (String) -> Unit = {},
+    onTapRebat: (String) -> Unit = {},
 ) {
     var showSortMenu by rememberSaveable { mutableStateOf(false) }
     var searchActive by rememberSaveable { mutableStateOf(false) }
@@ -126,6 +137,17 @@ fun PelepasanTopBar(
                             tint = MaterialTheme.colorScheme.onSecondaryContainer,
                         )
                     },
+                    trailingIcon = {
+                        if (searchQuery.isNotEmpty()) {
+                            IconButton(onClick = { onQueryChange("") }) {
+                                Icon(
+                                    imageVector = FeatherX,
+                                    contentDescription = "Padam",
+                                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                )
+                            }
+                        }
+                    }
                 )
             },
             expanded = searchActive,
@@ -134,7 +156,105 @@ fun PelepasanTopBar(
             colors = SearchBarDefaults.colors(
                 containerColor = MaterialTheme.colorScheme.secondaryContainer,
             ),
-        ) {}
+        ) {
+            if (searchQuery.isBlank()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .imePadding(),
+                    contentAlignment = Alignment.TopCenter
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.padding(top = 100.dp) // Letak di bahagian atas sikit
+                    ) {
+                        Icon(
+                            imageVector = HeroiconsMagnifyingGlass,
+                            contentDescription = null,
+                            modifier = Modifier.size(80.dp),
+                            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = "Cari kod atau nama pelepasan",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                        )
+                    }
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    if (flatItems.isEmpty() && filteredRebat.isEmpty()) {
+                        item {
+                            ListItem(
+                                headlineContent = { Text("Tiada hasil dijumpai untuk \"$searchQuery\"") },
+                                supportingContent = { Text("Cuba gunakan kata kunci berbeza") },
+                                colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+                            )
+                        }
+                    }
+
+                    items(flatItems, key = { it.item.id }) { flatItem ->
+                        ListItem(
+                            headlineContent = {
+                                Text(
+                                    text = flatItem.item.nama,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            },
+                            supportingContent = {
+                                Text(
+                                    text = "${flatItem.item.kod.formatKod()} • ${flatItem.groupNama}",
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            },
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                            modifier = Modifier.clickable {
+                                onTapKategori(flatItem.item.id)
+                                searchActive = false
+                            }
+                        )
+                    }
+
+                    if (filteredRebat.isNotEmpty()) {
+                        item {
+                            Text(
+                                text = "Rebat Cukai",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                            )
+                        }
+                        items(filteredRebat, key = { "rebat_${it.id}" }) { rebat ->
+                            ListItem(
+                                headlineContent = {
+                                    Text(
+                                        text = rebat.nama,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                },
+                                supportingContent = {
+                                    Text(
+                                        text = "Rebat Cukai",
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                },
+                                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                                modifier = Modifier.clickable {
+                                    onTapRebat(rebat.id)
+                                    searchActive = false
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+        }
 
         Row(
             modifier = Modifier
