@@ -2,6 +2,7 @@ package io.zaie.cufukaifai.core.util
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import androidx.core.graphics.scale
 import java.io.ByteArrayOutputStream
 import java.util.Locale
 
@@ -29,12 +30,7 @@ object ImageUtils {
         }
 
         val originalBitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return bytes
-        val scaledBitmap = Bitmap.createScaledBitmap(
-            originalBitmap,
-            width,
-            height,
-            true
-        )
+        val scaledBitmap = originalBitmap.scale(width, height)
 
         val outputStream = ByteArrayOutputStream()
         scaledBitmap.compress(Bitmap.CompressFormat.JPEG, quality, outputStream)
