@@ -31,6 +31,7 @@ import io.zaie.cufukaifai.ui.icons.HeroiconsMagnifyingGlass
 private fun PreviewComponent() {
     PelepasanTopBar(
         sortOption = PelepasanSortOption.BAKI_TERBANYAK,
+        onNavigateToUrusKategori = {}
     )
 }
 
@@ -50,6 +51,7 @@ fun PelepasanTopBar(
     filteredRebat: List<KategoriRebat> = emptyList(),
     onTapKategori: (String) -> Unit = {},
     onTapRebat: (String) -> Unit = {},
+    onNavigateToUrusKategori: () -> Unit = {},
 ) {
     var searchActive by rememberSaveable { mutableStateOf(false) }
 
@@ -61,8 +63,7 @@ fun PelepasanTopBar(
         PelepasanHeader(
             tahun = tahun,
             scrollBehavior = scrollBehavior,
-            sortOption = sortOption,
-            setSortOption = setSortOption
+            onNavigateToUrusKategori = onNavigateToUrusKategori
         )
 
         SearchBar(
@@ -102,7 +103,8 @@ fun PelepasanTopBar(
 
         PelepasanFooter(
             kategoriSize = kategoriSize,
-            sortOptionLabel = sortOption.label
+            sortOption = sortOption,
+            setSortOption = setSortOption
         )
 
         AppLinearWavyProgressIndicator(isLoading = isLoading)
@@ -114,11 +116,8 @@ fun PelepasanTopBar(
 private fun PelepasanHeader(
     tahun: Int?,
     scrollBehavior: TopAppBarScrollBehavior?,
-    sortOption: PelepasanSortOption,
-    setSortOption: (PelepasanSortOption) -> Unit
+    onNavigateToUrusKategori: () -> Unit
 ) {
-    var showSortMenu by rememberSaveable { mutableStateOf(false) }
-
     TopAppBar(
         scrollBehavior = scrollBehavior,
         title = {
@@ -134,40 +133,12 @@ private fun PelepasanHeader(
             scrolledContainerColor = Color.Transparent,
         ),
         actions = {
-            Box {
-                IconButton(onClick = { showSortMenu = true }) {
-                    Icon(
-                        imageVector = HeroiconsAdjustmentsHorizontal,
-                        contentDescription = "Susun",
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                }
-                DropdownMenu(
-                    expanded = showSortMenu,
-                    onDismissRequest = { showSortMenu = false },
-                    shape = MaterialTheme.shapes.extraLarge,
-                ) {
-                    PelepasanSortOption.entries.forEach { option ->
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    text = option.label,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = if (option == sortOption)
-                                        FontWeight.Bold else FontWeight.Normal,
-                                    color = if (option == sortOption)
-                                        MaterialTheme.colorScheme.primary
-                                    else
-                                        MaterialTheme.colorScheme.onSurface,
-                                )
-                            },
-                            onClick = {
-                                setSortOption(option)
-                                showSortMenu = false
-                            },
-                        )
-                    }
-                }
+            IconButton(onClick = onNavigateToUrusKategori) {
+                Icon(
+                    imageVector = HeroiconsAdjustmentsHorizontal,
+                    contentDescription = "Urus Kategori",
+                    tint = MaterialTheme.colorScheme.primary,
+                )
             }
         }
     )
@@ -340,8 +311,11 @@ private fun PelepasanSearchResultsList(
 @Composable
 private fun PelepasanFooter(
     kategoriSize: Int,
-    sortOptionLabel: String
+    sortOption: PelepasanSortOption,
+    setSortOption: (PelepasanSortOption) -> Unit
 ) {
+    var showSortMenu by rememberSaveable { mutableStateOf(false) }
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -355,10 +329,39 @@ private fun PelepasanFooter(
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
         )
-        Text(
-            text = sortOptionLabel,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.primary,
-        )
+        Box {
+            Text(
+                text = sortOption.label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.clickable { showSortMenu = true }
+            )
+            DropdownMenu(
+                expanded = showSortMenu,
+                onDismissRequest = { showSortMenu = false },
+                shape = MaterialTheme.shapes.extraLarge,
+            ) {
+                PelepasanSortOption.entries.forEach { option ->
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = option.label,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = if (option == sortOption)
+                                    FontWeight.Bold else FontWeight.Normal,
+                                color = if (option == sortOption)
+                                    MaterialTheme.colorScheme.primary
+                                else
+                                    MaterialTheme.colorScheme.onSurface,
+                            )
+                        },
+                        onClick = {
+                            setSortOption(option)
+                            showSortMenu = false
+                        },
+                    )
+                }
+            }
+        }
     }
 }

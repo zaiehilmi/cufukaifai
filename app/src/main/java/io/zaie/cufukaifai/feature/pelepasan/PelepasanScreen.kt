@@ -6,16 +6,19 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.zaie.cufukaifai.feature.pelepasan.components.*
+import io.zaie.cufukaifai.feature.pelepasan.components.KesimpulanUtamaPelepasanCard
+import io.zaie.cufukaifai.feature.pelepasan.components.KesimpulanUtamaRebatCard
+import io.zaie.cufukaifai.feature.pelepasan.components.PelepasanTopBar
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptFilled
-import io.zaie.cufukaifai.ui.icons.HeroiconsPuzzlePieceFilled
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -48,23 +51,22 @@ fun PelepasanScreen(
                 flatItems = uiState.flatItems,
                 filteredRebat = uiState.filteredRebat,
                 onTapKategori = onTapKategori,
-                onTapRebat = onTapRebat
+                onTapRebat = onTapRebat,
+                onNavigateToUrusKategori = onNavigateToUrusKategori
             )
         },
         floatingActionButton = {
-            PelepasanUtamaFab(
-                items = listOf(
-                    FabItem(
-                        icon = HeroiconsPuzzlePieceFilled,
-                        text = "Urus Kategori",
-                        onPress = onNavigateToUrusKategori
-                    ),
-                    FabItem(
-                        icon = FluentuiSystemIconsReceiptFilled,
-                        text = "Tambah Resit",
-                        onPress = { onTambahResit(null) })
-                ),
-                listState = listState
+            val isFabExtended by remember {
+                derivedStateOf { listState.firstVisibleItemIndex == 0 || !listState.canScrollForward }
+            }
+
+            ExtendedFloatingActionButton(
+                onClick = { onTambahResit(null) },
+                expanded = isFabExtended,
+                icon = { Icon(FluentuiSystemIconsReceiptFilled, contentDescription = null) },
+                text = { Text("Tambah Resit") },
+                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
             )
         }
     ) { innerPadding ->

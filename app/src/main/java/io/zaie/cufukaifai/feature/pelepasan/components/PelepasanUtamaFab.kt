@@ -26,6 +26,7 @@ private fun PreviewComponent() {
     PelepasanUtamaFab(listState = rememberLazyListState())
 }
 
+@Deprecated("memang tak pakai untuk skrin pelepasan")
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PelepasanUtamaFab(
