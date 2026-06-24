@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.feature.pelepasan.components
+package io.zaie.cufukaifai.feature.profil.senaraiResit.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -9,6 +9,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.zaie.cufukaifai.core.domain.model.Resit
 import io.zaie.cufukaifai.core.util.formatRM
@@ -18,7 +19,7 @@ import io.zaie.cufukaifai.ui.icons.HeroiconsCalendar
 
 @Composable
 fun ResitCard(
-    resit: Resit,
+    dataResit: Resit,
     onPress: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -56,18 +57,21 @@ fun ResitCard(
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = resit.vendor ?: "Tiada Nama Vendor",
+                    text = dataResit.vendor ?: "Tiada Nama Vendor",
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
 
-                if (!resit.nota.isNullOrBlank()) {
+                if (!dataResit.nota.isNullOrBlank()) {
                     Text(
-                        text = resit.nota!!,
+                        text = dataResit.nota!!,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
 
@@ -85,7 +89,7 @@ fun ResitCard(
                     )
 
                     Text(
-                        text = resit.tarikh.keStringTarikh(),
+                        text = dataResit.tarikh.keStringTarikh(),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                     )
@@ -93,7 +97,7 @@ fun ResitCard(
             }
 
             Text(
-                text = resit.amaun.formatRM(),
+                text = dataResit.amaun.formatRM(),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

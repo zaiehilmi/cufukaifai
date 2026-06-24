@@ -8,9 +8,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.zaie.cufukaifai.feature.pelepasan.components.ResitCard
+import io.zaie.cufukaifai.feature.profil.senaraiResit.components.ResitCard
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptFilled
 import org.koin.androidx.compose.koinViewModel
@@ -24,21 +25,29 @@ fun SenaraiResitScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+    val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection),
         topBar = {
             AppTopBar(
                 titleText = "Senarai Resit",
                 onPressNavIcon = onBack,
-                isLoading = uiState.isLoading
+                isLoading = uiState.isLoading,
+                scrollBehavior = topAppBarScrollBehavior
             )
         }
     ) { innerPadding ->
         LazyColumn(
-            modifier = Modifier
-                .padding(innerPadding)
-                .fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                top = innerPadding.calculateTopPadding(),
+                start = 16.dp,
+                end = 16.dp,
+                bottom = innerPadding.calculateBottomPadding() + 16.dp
+            ),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             if (!uiState.isLoading && uiState.senaraiResit.isEmpty()) {
@@ -69,7 +78,7 @@ fun SenaraiResitScreen(
 
             items(uiState.senaraiResit) { resit ->
                 ResitCard(
-                    resit = resit,
+                    dataResit = resit,
                     onPress = { onNavigateToButiran(resit.id) }
                 )
             }
