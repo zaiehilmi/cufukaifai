@@ -2,19 +2,21 @@ package io.zaie.cufukaifai.feature.pelepasan.tambahResit
 
 import android.app.Application
 import android.net.Uri
-import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.zaie.cufukaifai.core.data.session.AppSession
 import io.zaie.cufukaifai.core.domain.model.KategoriPelepasan
 import io.zaie.cufukaifai.core.domain.model.KategoriRebat
-import io.zaie.cufukaifai.core.domain.model.Resit
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
 import io.zaie.cufukaifai.core.domain.repository.KategoriRebatRepository
 import io.zaie.cufukaifai.core.domain.repository.ResitRepository
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
-import io.zaie.cufukaifai.core.util.*
+import io.zaie.cufukaifai.core.domain.usecase.resit.SimpanResitUseCase
+import io.zaie.cufukaifai.core.util.ImageUtils
+import io.zaie.cufukaifai.core.util.hitungEkspresi
+import io.zaie.cufukaifai.core.util.keLocalDate
+import io.zaie.cufukaifai.core.util.keStringTarikh
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -111,6 +113,7 @@ data class TambahResitUiState(
 @OptIn(ExperimentalCoroutinesApi::class)
 @KoinViewModel
 class TambahResitViewModel(
+    private val simpanResitUseCase: SimpanResitUseCase,
     private val repository: ResitRepository,
     private val kategoriRepo: KategoriPelepasanRepository,
     private val rebatRepo: KategoriRebatRepository,
@@ -331,66 +334,23 @@ class TambahResitViewModel(
         uiState.update { it.copy(isSubmitting = true) }
 
         viewModelScope.launch {
-            var gambarUrl: String? = state.existingGambarUrl
-
-            // 1. Upload gambar jika ada yang BARU
-            bytes?.let { b ->
-                val tarikhObj = state.tarikh.keLocalDate()
-                val uploadResult = repository.muatNaikFail(
-                    tahun = tarikhObj.year,
-                    vendor = state.vendor,
-                    namaFail = state.gambarNama ?: "resit.jpg",
-                    bytes = b
-                )
-                when (uploadResult) {
-                    is Resource.Success -> {
-                        gambarUrl = uploadResult.data
-                    }
-
-                    is Resource.Error -> {
-                        uiState.update {
-                            it.copy(
-                                isSubmitting = false,
-                                error = "Gagal memuat naik gambar: ${uploadResult.error.asString()}"
-                            )
-                        }
-                        return@launch
-                    }
-
-                    else -> {
-                        Log.w("ViewModel", "Status muat naik tidak diketahui")
-                    }
-                }
-            }
-
-            // 2. Simpan resit (Tambah atau Kemaskini)
-            val resit = Resit(
-                id = state.editResitId ?: "",
-                kategoriId = if (state.isRebat) null else kategoriId,
-                rebatId = if (state.isRebat) kategoriId else null,
+            val result = simpanResitUseCase(
+                editResitId = state.editResitId,
+                kategoriId = kategoriId,
+                isRebat = state.isRebat,
                 tarikh = state.tarikh.keLocalDate(),
                 amaun = state.amaun.hitungEkspresi().toDoubleOrNull() ?: 0.0,
                 vendor = state.vendor,
                 nota = state.nota,
-                gambarUrl = gambarUrl,
-                createdAt = sekarang()
+                gambarNama = state.gambarNama,
+                bytes = bytes,
+                existingGambarUrl = state.existingGambarUrl,
+                urlAsal = state.urlAsal
             )
-
-            val result = if (state.editResitId != null) {
-                repository.kemaskini(resit)
-            } else {
-                repository.tambah(resit)
-            }
 
             uiState.update { it.copy(isSubmitting = false) }
 
             if (result is Resource.Success) {
-                // Padam gambar lama jika ada gambar baru atau gambar dikosongkan
-                state.urlAsal?.let { urlLama ->
-                    if (urlLama != gambarUrl) {
-                        repository.padamFail(urlLama)
-                    }
-                }
                 onSuccess()
             } else if (result is Resource.Error) {
                 uiState.update { it.copy(error = result.error.asString()) }

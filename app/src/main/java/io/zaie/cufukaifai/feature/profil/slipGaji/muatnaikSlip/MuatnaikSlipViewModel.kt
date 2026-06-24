@@ -5,17 +5,19 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.zaie.cufukaifai.core.domain.model.Pekerjaan
-import io.zaie.cufukaifai.core.domain.model.SlipGaji
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.PekerjaanRepository
-import io.zaie.cufukaifai.core.domain.repository.SlipGajiRepository
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
+import io.zaie.cufukaifai.core.domain.usecase.slipgaji.DapatkanButiranSlipUseCase
+import io.zaie.cufukaifai.core.domain.usecase.slipgaji.SimpanSlipGajiUseCase
 import io.zaie.cufukaifai.core.model.TahunTaksiranModel
 import io.zaie.cufukaifai.core.model.enum.Bulan
 import io.zaie.cufukaifai.core.util.ImageUtils
 import io.zaie.cufukaifai.core.util.hitungEkspresi
-import io.zaie.cufukaifai.core.util.sekarang
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
 
@@ -135,7 +137,8 @@ data class UploadSlipUiState(
 
 @KoinViewModel
 class MuatnaikSlipViewModel(
-    private val slipRepo: SlipGajiRepository,
+    private val simpanSlipGajiUseCase: SimpanSlipGajiUseCase,
+    private val dapatkanButiranSlipUseCase: DapatkanButiranSlipUseCase,
     private val pekerjaanRepo: PekerjaanRepository,
     private val tahunRepo: TahunTaksiranRepository,
     private val application: Application
@@ -213,63 +216,35 @@ class MuatnaikSlipViewModel(
 
     fun muatSlip(id: String) {
         viewModelScope.launch {
-            slipRepo.dapatkan(id).collect { res ->
-                when (res) {
-                    is Resource.Success -> {
-                        res.data?.let { slip ->
-                            uiState.update {
-                                it.copy(
-                                    editSlipId = slip.id,
-                                    bulanDipilih = Bulan.entries.find { b -> b.nilai == slip.bulan },
-                                    gajiKasar = slip.gajiKasar.toString(),
-                                    kwsp = slip.kwsp.toString(),
-                                    socsoEis = slip.socso.toString(),
-                                    pcb = slip.pcb.toString(),
-                                    existingDokumenUrl = slip.dokumenUrl,
-                                    urlAsal = slip.dokumenUrl,
-                                    dokumenNama = slip.dokumenUrl?.substringAfterLast("/"),
-                                    // Kita perlu cari pekerjaan & tahun juga
-                                )
-                            }
-                            // Cari pekerjaan untuk set tahun & majikan
-                            pekerjaanRepo.dapatkan(slip.pekerjaanId).collect { resPek ->
-                                if (resPek is Resource.Success) {
-                                    resPek.data?.let { pek ->
-                                        uiState.update {
-                                            it.copy(
-                                                pekerjaanDipilih = pek,
-                                                namaMajikan = pek.namaMajikan,
-                                                noPendaftaran = pek.noPendaftaran ?: ""
-                                            )
-                                        }
-                                        // Cari tahun
-                                        tahunRepo.getTahunList().collect { resTahun ->
-                                            if (resTahun is Resource.Success) {
-                                                val tahun =
-                                                    resTahun.data.find { t -> t.id == pek.tahunId }
-                                                if (tahun != null) {
-                                                    uiState.update {
-                                                        it.copy(
-                                                            tahunDipilih = TahunTaksiranModel.fromDomain(
-                                                                tahun
-                                                            )
-                                                        )
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+            uiState.update { it.copy(isLoading = true) }
+            when (val res = dapatkanButiranSlipUseCase(id)) {
+                is Resource.Success -> {
+                    val data = res.data
+                    uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            editSlipId = data.slip.id,
+                            bulanDipilih = Bulan.entries.find { b -> b.nilai == data.slip.bulan },
+                            gajiKasar = data.slip.gajiKasar.toString(),
+                            kwsp = data.slip.kwsp.toString(),
+                            socsoEis = data.slip.socso.toString(),
+                            pcb = data.slip.pcb.toString(),
+                            existingDokumenUrl = data.slip.dokumenUrl,
+                            urlAsal = data.slip.dokumenUrl,
+                            dokumenNama = data.slip.dokumenUrl?.substringAfterLast("/"),
+                            pekerjaanDipilih = data.pekerjaan,
+                            namaMajikan = data.pekerjaan.namaMajikan,
+                            noPendaftaran = data.pekerjaan.noPendaftaran ?: "",
+                            tahunDipilih = TahunTaksiranModel.fromDomain(data.tahun)
+                        )
                     }
-
-                    is Resource.Error -> {
-                        uiState.update { it.copy(error = res.error.asString()) }
-                    }
-
-                    else -> {}
                 }
+
+                is Resource.Error -> {
+                    uiState.update { it.copy(isLoading = false, error = res.error.asString()) }
+                }
+
+                else -> {}
             }
         }
     }
@@ -399,92 +374,28 @@ class MuatnaikSlipViewModel(
         uiState.update { it.copy(isSubmitting = true) }
 
         viewModelScope.launch {
-            var pekerjaanId = state.pekerjaanDipilih?.id
-
-            // 1. Jika pekerjaan baru, tambah dulu ke DB
-            if (state.isTambahPekerjaanBaru || pekerjaanId == null) {
-                val pekerjaanBaru = Pekerjaan(
-                    id = "",
-                    tahunId = state.tahunDipilih!!.id,
-                    namaMajikan = state.namaMajikan,
-                    noPendaftaran = state.noPendaftaran.ifBlank { null },
-                    createdAt = sekarang()
-                )
-                val resPekerjaan = pekerjaanRepo.tambah(pekerjaanBaru)
-                if (resPekerjaan is Resource.Error) {
-                    uiState.update { it.copy(isSubmitting = false, error = "Gagal simpan majikan") }
-                    return@launch
-                }
-
-                // NOTA: Sebaiknya Repo pulangkan ID, tapi buat masa ni kita fetch yang terbaru
-                val all = pekerjaanRepo.dapatkanSemua(state.tahunDipilih.id)
-                    .filter { it is Resource.Success }
-                    .first()
-
-                if (all is Resource.Success<List<Pekerjaan>>) {
-                    pekerjaanId = all.data.find { it.namaMajikan == state.namaMajikan }?.id
-                }
-            }
-
-            if (pekerjaanId == null) {
-                uiState.update { it.copy(isSubmitting = false, error = "Gagal mencari ID Majikan") }
-                return@launch
-            }
-
-            var dokumenUrl: String? = state.existingDokumenUrl
-
-            // 2. Upload dokumen jika ada yang baru
-            bytes?.let { b ->
-                if (state.tahunDipilih != null && state.bulanDipilih != null) {
-                    val uploadResult = slipRepo.muatNaikFail(
-                        tahun = state.tahunDipilih.tahun,
-                        bulan = state.bulanDipilih.nilai,
-                        namaFail = state.dokumenNama ?: "slip_gaji.jpg",
-                        bytes = b
-                    )
-
-                    if (uploadResult is Resource.Success) {
-                        dokumenUrl = uploadResult.data
-                    } else if (uploadResult is Resource.Error) {
-                        uiState.update {
-                            it.copy(
-                                isSubmitting = false,
-                                error = "Gagal muat naik: ${uploadResult.error.asString()}"
-                            )
-                        }
-                        return@launch
-                    }
-                }
-            }
-
-            // 3. Simpan Slip Gaji (Tambah atau Kemaskini)
-            val slipGaji = SlipGaji(
-                id = state.editSlipId ?: "",
-                pekerjaanId = pekerjaanId,
+            val result = simpanSlipGajiUseCase(
+                editSlipId = state.editSlipId,
+                tahunId = state.tahunDipilih!!.id,
+                tahunValue = state.tahunDipilih.tahun,
+                pekerjaanDipilih = state.pekerjaanDipilih,
+                isTambahPekerjaanBaru = state.isTambahPekerjaanBaru,
+                namaMajikan = state.namaMajikan,
+                noPendaftaran = state.noPendaftaran,
                 bulan = state.bulanDipilih?.nilai ?: 1,
                 gajiKasar = state.gajiKasar.toDoubleOrNull() ?: 0.0,
                 pcb = state.pcb.toDoubleOrNull() ?: 0.0,
                 kwsp = state.kwsp.toDoubleOrNull() ?: 0.0,
                 socso = state.socsoEis.toDoubleOrNull() ?: 0.0,
-                dokumenUrl = dokumenUrl,
-                createdAt = sekarang()
+                dokumenNama = state.dokumenNama,
+                bytes = bytes,
+                existingDokumenUrl = state.existingDokumenUrl,
+                urlAsal = state.urlAsal
             )
-
-            val result = if (state.editSlipId != null) {
-                slipRepo.kemaskini(slipGaji)
-            } else {
-                slipRepo.tambah(slipGaji)
-            }
 
             uiState.update { it.copy(isSubmitting = false) }
 
             if (result is Resource.Success) {
-                // Padam dokumen lama jika ada dokumen baru atau dokumen dikosongkan
-                state.urlAsal?.let { urlLama ->
-                    if (urlLama != dokumenUrl) {
-                        slipRepo.padamFail(urlLama)
-                    }
-                }
                 onSuccess()
             } else if (result is Resource.Error) {
                 uiState.update { it.copy(error = result.error.asString()) }

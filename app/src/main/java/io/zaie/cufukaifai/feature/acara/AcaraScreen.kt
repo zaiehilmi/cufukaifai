@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.feature.acara.senarai
+package io.zaie.cufukaifai.feature.acara
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -19,6 +19,7 @@ import io.zaie.cufukaifai.core.domain.model.Resit
 import io.zaie.cufukaifai.core.util.formatRM
 import io.zaie.cufukaifai.core.util.keStringTarikh
 import io.zaie.cufukaifai.feature.acara.components.KalendarBulanan
+import io.zaie.cufukaifai.feature.acara.senarai.AcaraViewModel
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.*
 import org.koin.androidx.compose.koinViewModel
@@ -153,8 +154,9 @@ fun AcaraScreen(
                 )
             },
             text = {
-                val tajuk = uiState.notifications.find { it.id == notificationIdToDelete }?.tajuk
-                    ?: "Acara ini"
+                val tajuk =
+                    uiState.data?.notifications?.find { it.id == notificationIdToDelete }?.tajuk
+                        ?: "Acara ini"
                 Text(
                     text = "\"$tajuk\" akan dipadamkan.",
                     style = MaterialTheme.typography.bodyMedium,

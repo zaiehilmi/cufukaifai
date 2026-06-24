@@ -13,7 +13,11 @@ import org.koin.core.annotation.Module
 import org.koin.core.annotation.Single
 
 @Module
-@ComponentScan("io.zaie.cufukaifai.core.data")
+@ComponentScan(
+    "io.zaie.cufukaifai.core.data",
+    "io.zaie.cufukaifai.core.domain.usecase",
+    "io.zaie.cufukaifai.core.domain.util"
+)
 class CoreModule {
 
     @Single

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import io.zaie.cufukaifai.core.domain.model.Resit
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.ResitRepository
+import io.zaie.cufukaifai.core.domain.usecase.resit.PadamResitUseCase
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
@@ -18,7 +19,8 @@ data class ButiranResitUiState(
 
 @KoinViewModel
 class ButiranResitViewModel(
-    private val resitRepository: ResitRepository
+    private val resitRepository: ResitRepository,
+    private val padamResitUseCase: PadamResitUseCase
 ) : ViewModel() {
 
     val uiState: StateFlow<ButiranResitUiState>
@@ -48,13 +50,10 @@ class ButiranResitViewModel(
 
     fun padamResit() {
         val resit = uiState.value.resit ?: return
-        val id = resit.id
-        val url = resit.gambarUrl
         viewModelScope.launch {
             uiState.update { it.copy(isLoading = true) }
-            when (val result = resitRepository.padam(id)) {
+            when (val result = padamResitUseCase(resit.id, resit.gambarUrl)) {
                 is Resource.Success -> {
-                    url?.let { resitRepository.padamFail(it) }
                     uiState.update {
                         it.copy(
                             isLoading = false,

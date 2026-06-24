@@ -1,0 +1,47 @@
+package io.zaie.cufukaifai.core.domain.usecase.auth
+
+import io.zaie.cufukaifai.core.data.remote.SupabaseClientManager
+import io.zaie.cufukaifai.core.data.remote.migration.MigrationManager
+import io.zaie.cufukaifai.core.domain.model.utils.Resource
+import io.zaie.cufukaifai.core.domain.repository.CredentialRepository
+import kotlinx.coroutines.delay
+import org.koin.core.annotation.Factory
+import kotlin.time.Duration.Companion.milliseconds
+
+@Factory
+class LoginUseCase(
+    private val credentialRepository: CredentialRepository,
+    private val supabaseClientManager: SupabaseClientManager,
+    private val migrationManager: MigrationManager,
+) {
+    suspend operator fun invoke(url: String, anonKey: String): Resource<Unit> {
+        val trimmedUrl = url.trim()
+        if (!trimmedUrl.startsWith("https://")) {
+            return Resource.Error(io.zaie.cufukaifai.core.domain.model.utils.DataError.Network("URL mesti bermula dengan https://"))
+        }
+
+        return try {
+            credentialRepository.saveCredentials(
+                url = trimmedUrl,
+                anonKey = anonKey.trim(),
+            )
+
+            supabaseClientManager.testConnection()
+
+            // Jalankan migrasi selepas berjaya connect
+            delay(1000.milliseconds)
+            val migrationResult = migrationManager.checkAndRunMigrations()
+            if (migrationResult is Resource.Error) {
+                Resource.Error(
+                    io.zaie.cufukaifai.core.domain.model.utils.DataError.Network(
+                        "Berjaya connect tapi migrasi database gagal. Pastikan skrip SQL Gateway telah dijalankan di konsol Supabase."
+                    )
+                )
+            } else {
+                Resource.Success(Unit)
+            }
+        } catch (e: Exception) {
+            Resource.Error(io.zaie.cufukaifai.core.domain.model.utils.DataError.Network("Gagal menyambung: ${e.message}"))
+        }
+    }
+}

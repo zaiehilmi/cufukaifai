@@ -30,6 +30,7 @@ class CufukaifaiApp : Application() {
         super.onCreate()
 
         startKoin<CufukaifaiApp> {
+            allowOverride(true)
             androidLogger()
             androidContext(this@CufukaifaiApp)
         }

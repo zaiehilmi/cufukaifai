@@ -6,14 +6,11 @@ import io.zaie.cufukaifai.core.data.local.UserPreferencesDataStore
 import io.zaie.cufukaifai.core.data.session.AppSession
 import io.zaie.cufukaifai.core.domain.model.KategoriRebat
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
-import io.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
-import io.zaie.cufukaifai.core.domain.repository.KategoriRebatRepository
-import io.zaie.cufukaifai.core.domain.repository.ResitRepository
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
+import io.zaie.cufukaifai.core.domain.usecase.pelepasan.DapatkanRingkasanPelepasanUseCase
 import io.zaie.cufukaifai.core.model.PelepasanGroupModel
 import io.zaie.cufukaifai.core.model.PelepasanItemModel
 import io.zaie.cufukaifai.core.model.enum.PelepasanSortOption
-import io.zaie.cufukaifai.core.util.formatKod
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -75,10 +72,8 @@ data class PelepasanUiState(
 @OptIn(ExperimentalCoroutinesApi::class)
 @KoinViewModel
 class PelepasanViewModel(
+    private val dapatkanRingkasanPelepasanUseCase: DapatkanRingkasanPelepasanUseCase,
     private val tahunRepo: TahunTaksiranRepository,
-    private val kategoriRepo: KategoriPelepasanRepository,
-    private val rebatRepo: KategoriRebatRepository,
-    private val resitRepo: ResitRepository,
     private val appSession: AppSession,
     private val userPrefsRepo: UserPreferencesDataStore
 ) : ViewModel() {
@@ -114,81 +109,34 @@ class PelepasanViewModel(
 
                 if (domainAktif != null) {
                     uiState.update { it.copy(tahun = domainAktif.tahun) }
-                    combine(
-                        kategoriRepo.dapatkanMengikutTahun(domainAktif.id),
-                        rebatRepo.getKategoriRebat(domainAktif.id),
-                        resitRepo.dapatkanSemua()
-                    ) { kategoriRes, rebatRes, resitRes ->
-                        Triple(kategoriRes, rebatRes, resitRes)
-                    }
+                    dapatkanRingkasanPelepasanUseCase(domainAktif.id)
                 } else {
-                    flowOf(
-                        Triple(
-                            Resource.Success(emptyList()),
-                            Resource.Success(emptyList()),
-                            Resource.Success(emptyList())
-                        )
-                    )
+                    flowOf(Resource.Success(null))
                 }
             } else if (resTahun is Resource.Error) {
-                flowOf(
-                    Triple(
-                        Resource.Error(resTahun.error),
-                        Resource.Success(emptyList()),
-                        Resource.Success(emptyList())
-                    )
-                )
+                flowOf(Resource.Error(resTahun.error))
             } else {
-                flowOf(Triple(Resource.Loading(), Resource.Loading(), Resource.Loading()))
+                flowOf(Resource.Loading())
             }
         }
             .flatMapLatest { it }
-            .onEach { (kategoriRes, rebatRes, resitRes) ->
-                when {
-                    kategoriRes is Resource.Loading || rebatRes is Resource.Loading || resitRes is Resource.Loading -> {
+            .onEach { res ->
+                when (res) {
+                    is Resource.Loading -> {
                         uiState.update { it.copy(isLoading = true) }
                     }
 
-                    kategoriRes is Resource.Success && rebatRes is Resource.Success && resitRes is Resource.Success -> {
-                        val groups = kategoriRes.data
-                            .filter { it.aktif } // Pastikan hanya kategori aktif dipaparkan
-                            .map { domain ->
-                                val jumlahResit = resitRes.data
-                                    .filter { it.kategoriId == domain.id }
-                                    .sumOf { it.amaun }
-
-                                PelepasanGroupModel(
-                                    nama = domain.kod.formatKod(),
-                                    items = listOf(
-                                        PelepasanItemModel(
-                                            id = domain.id,
-                                            kod = domain.kod,
-                                            nama = domain.nama,
-                                            hadMaksimum = domain.hadMaksimum,
-                                            jumlahDiguna = if (domain.isAutoClaim) domain.hadMaksimum else jumlahResit,
-                                            isAutoClaim = domain.isAutoClaim,
-                                            deskripsi = domain.deskripsiRingkas ?: "",
-                                            contohItem = domain.contohItem ?: emptyList()
-                                        )
-                                    )
-                                )
-                            }
-
+                    is Resource.Success -> {
                         uiState.update {
                             it.copy(
-                                allGroups = groups,
-                                rebat = rebatRes.data.map { domain ->
-                                    val total = resitRes.data
-                                        .filter { resit -> resit.rebatId == domain.id }
-                                        .sumOf { resit -> resit.amaun }
-                                    domain.copy(jumlahTerkumpul = total)
-                                },
+                                allGroups = res.data?.groups ?: emptyList(),
+                                rebat = res.data?.rebat ?: emptyList(),
                                 isLoading = false
                             )
                         }
                     }
 
-                    kategoriRes is Resource.Error || rebatRes is Resource.Error || resitRes is Resource.Error -> {
+                    is Resource.Error -> {
                         uiState.update { it.copy(isLoading = false) }
                     }
                 }

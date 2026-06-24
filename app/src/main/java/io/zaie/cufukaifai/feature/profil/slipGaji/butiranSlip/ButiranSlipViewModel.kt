@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import io.zaie.cufukaifai.core.domain.model.SlipGaji
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.SlipGajiRepository
+import io.zaie.cufukaifai.core.domain.usecase.slipgaji.PadamSlipGajiUseCase
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
@@ -18,7 +19,8 @@ data class ButiranSlipUiState(
 
 @KoinViewModel
 class ButiranSlipViewModel(
-    private val slipGajiRepository: SlipGajiRepository
+    private val slipGajiRepository: SlipGajiRepository,
+    private val padamSlipGajiUseCase: PadamSlipGajiUseCase
 ) : ViewModel() {
 
     val uiState: StateFlow<ButiranSlipUiState>
@@ -48,13 +50,10 @@ class ButiranSlipViewModel(
 
     fun padamSlip() {
         val slip = uiState.value.slip ?: return
-        val id = slip.id
-        val url = slip.dokumenUrl
         viewModelScope.launch {
             uiState.update { it.copy(isLoading = true) }
-            when (val result = slipGajiRepository.padam(id)) {
+            when (val result = padamSlipGajiUseCase(slip.id, slip.dokumenUrl)) {
                 is Resource.Success -> {
-                    url?.let { slipGajiRepository.padamFail(it) }
                     uiState.update {
                         it.copy(
                             isLoading = false,

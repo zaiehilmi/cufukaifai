@@ -10,8 +10,8 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import io.zaie.cufukaifai.feature.acara.AcaraScreen
 import io.zaie.cufukaifai.feature.acara.butiran.ButiranAcaraScreen
-import io.zaie.cufukaifai.feature.acara.senarai.AcaraScreen
 import io.zaie.cufukaifai.feature.acara.tambah.TambahAcaraScreen
 import io.zaie.cufukaifai.feature.auth.LoginScreen
 import io.zaie.cufukaifai.feature.pelepasan.butiran.ButiranPelepasanScreen
