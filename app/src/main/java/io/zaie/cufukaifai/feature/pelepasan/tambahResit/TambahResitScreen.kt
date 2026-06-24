@@ -25,6 +25,7 @@ import org.koin.androidx.compose.koinViewModel
 fun TambahResitScreen(
     kategoriId: String?,
     resitId: String? = null,
+    isRebat: Boolean = false,
     onBack: () -> Unit,
     onNavigateToTambahKategori: () -> Unit,
     viewModel: TambahResitViewModel = koinViewModel(),
@@ -35,11 +36,11 @@ fun TambahResitScreen(
 
     val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
-    LaunchedEffect(kategoriId, resitId) {
+    LaunchedEffect(kategoriId, resitId, isRebat) {
         if (resitId != null) {
             viewModel.muatResit(resitId)
         } else {
-            viewModel.setInitialKategori(kategoriId)
+            viewModel.setInitialKategori(kategoriId, isRebat)
         }
     }
 

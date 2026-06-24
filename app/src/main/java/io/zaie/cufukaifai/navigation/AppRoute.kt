@@ -84,7 +84,8 @@ data class ButiranRebat(val rebatId: String) : CufukaifaiNavKey
 @Serializable
 data class TambahResit(
     val kategoriId: String? = null,
-    val resitId: String? = null
+    val resitId: String? = null,
+    val isRebat: Boolean = false
 ) : CufukaifaiNavKey
 
 @Serializable

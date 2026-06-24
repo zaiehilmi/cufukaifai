@@ -239,9 +239,9 @@ class TambahResitViewModel(
         }
     }
 
-    fun setInitialKategori(kategoriId: String?) {
+    fun setInitialKategori(kategoriId: String?, isRebat: Boolean = false) {
         if (!kategoriId.isNullOrBlank() && uiState.value.selectedKategoriId == null) {
-            uiState.update { it.copy(selectedKategoriId = kategoriId) }
+            uiState.update { it.copy(selectedKategoriId = kategoriId, isRebat = isRebat) }
         }
     }
 

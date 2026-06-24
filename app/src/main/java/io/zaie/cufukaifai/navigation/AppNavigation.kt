@@ -177,7 +177,14 @@ fun CufukaifaiNavHost() {
                 ButiranRebatScreen(
                     rebatId = key.rebatId,
                     onBack = { backStack.removeLastOrNull() },
-                    onTambahResit = { rebatId -> backStack.add(TambahResit(kategoriId = rebatId)) },
+                    onTambahResit = { rebatId ->
+                        backStack.add(
+                            TambahResit(
+                                kategoriId = rebatId,
+                                isRebat = true
+                            )
+                        )
+                    },
                     onNavigateToButiranResit = { resitId -> backStack.add(ButiranResit(resitId)) },
                 )
             }
@@ -186,6 +193,7 @@ fun CufukaifaiNavHost() {
                 TambahResitScreen(
                     kategoriId = key.kategoriId,
                     resitId = key.resitId,
+                    isRebat = key.isRebat,
                     onBack = { backStack.removeLastOrNull() },
                     onNavigateToTambahKategori = {
                         backStack.add(UrusKategori)
