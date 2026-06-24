@@ -22,7 +22,7 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun PelepasanScreen(
     onTapKategori: (String) -> Unit,
-    onTapPengecualian: (String) -> Unit,
+    onTapRebat: (String) -> Unit,
     onNavigateToUrusKategori: () -> Unit,
     onTambahResit: (String?) -> Unit,
     viewModel: PelepasanViewModel = koinViewModel(),
@@ -117,7 +117,7 @@ fun PelepasanScreen(
                 )
             }
 
-            if (uiState.filteredPengecualian.isNotEmpty()) {
+            if (uiState.filteredRebat.isNotEmpty()) {
                 item {
                     Spacer(modifier = Modifier.height(24.dp))
                     HorizontalDivider(
@@ -125,7 +125,7 @@ fun PelepasanScreen(
                         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                     )
                     Text(
-                        text = "Pengecualian Cukai",
+                        text = "Rebat Cukai",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
@@ -134,12 +134,12 @@ fun PelepasanScreen(
                 }
 
                 items(
-                    items = uiState.filteredPengecualian,
-                    key = { "pengecualian_${it.id}" }
+                    items = uiState.filteredRebat,
+                    key = { "rebat_${it.id}" }
                 ) { item ->
-                    KesimpulanUtamaPengecualianCard(
+                    KesimpulanUtamaRebatCard(
                         item = item,
-                        onPress = { onTapPengecualian(item.id) }
+                        onPress = { onTapRebat(item.id) }
                     )
                 }
             }

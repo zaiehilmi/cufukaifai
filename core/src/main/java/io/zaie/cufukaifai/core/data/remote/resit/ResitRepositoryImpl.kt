@@ -67,7 +67,7 @@ class ResitRepositoryImpl(
             }
         }
 
-    override fun dapatkanSemuaPengecualian(pengecualianId: String): FlowResource<List<Resit>> =
+    override fun dapatkanSemuaRebat(rebatId: String): FlowResource<List<Resit>> =
         refreshTrigger.flatMapLatest {
             flow {
                 emit(Resource.Loading())
@@ -76,7 +76,7 @@ class ResitRepositoryImpl(
                         .from(TABLE)
                         .select {
                             filter {
-                                ResitDto::kategori_pengecualian_id eq pengecualianId
+                                ResitDto::kategori_rebat_id eq rebatId
                             }
                         }
                         .decodeList<ResitDto>()
@@ -205,4 +205,12 @@ class ResitRepositoryImpl(
             )
         }
     }
+
+    override suspend fun padamFail(url: String): Resource<Unit> =
+        dbManager.safeCall { client ->
+            val path = url.substringAfter("/public/$BUCKET/", "")
+            if (path.isNotEmpty()) {
+                client.storage.from(BUCKET).delete(path)
+            }
+        }
 }

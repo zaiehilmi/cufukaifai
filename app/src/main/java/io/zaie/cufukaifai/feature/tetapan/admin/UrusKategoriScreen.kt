@@ -12,13 +12,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.core.domain.model.KategoriPelepasan
-import io.zaie.cufukaifai.core.domain.model.KategoriPengecualian
+import io.zaie.cufukaifai.core.domain.model.KategoriRebat
 import io.zaie.cufukaifai.core.model.TahunTaksiranModel
 import io.zaie.cufukaifai.feature.dashboard.components.PilihTahunBar
 import io.zaie.cufukaifai.feature.tetapan.admin.components.KategoriCard
-import io.zaie.cufukaifai.feature.tetapan.admin.components.PengecualianCard
+import io.zaie.cufukaifai.feature.tetapan.admin.components.RebatCard
 import io.zaie.cufukaifai.feature.tetapan.admin.components.TambahKategoriSheet
-import io.zaie.cufukaifai.feature.tetapan.admin.components.TambahPengecualianSheet
+import io.zaie.cufukaifai.feature.tetapan.admin.components.TambahRebatSheet
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FeatherPlus
 import io.zaie.cufukaifai.ui.icons.HeroiconsAdjustmentsHorizontal
@@ -34,11 +34,11 @@ fun UrusKategoriScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
-    val tabs = listOf("Pelepasan", "Pengecualian")
+    val tabs = listOf("Pelepasan", "Rebat")
 
     var showTambahSheet by rememberSaveable { mutableStateOf(false) }
     var editingKategori by remember { mutableStateOf<KategoriPelepasan?>(null) }
-    var editingPengecualian by remember { mutableStateOf<KategoriPengecualian?>(null) }
+    var editingRebat by remember { mutableStateOf<KategoriRebat?>(null) }
     var showCopyDialog by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -55,10 +55,10 @@ fun UrusKategoriScreen(
         null -> uiState.kategoriList
     }.sortedBy { it.susunan }
 
-    val filteredPengecualian = when (uiState.filterAktif) {
-        true -> uiState.pengecualianList.filter { it.aktif }
-        false -> uiState.pengecualianList.filter { !it.aktif }
-        null -> uiState.pengecualianList
+    val filteredRebat = when (uiState.filterAktif) {
+        true -> uiState.rebatList.filter { it.aktif }
+        false -> uiState.rebatList.filter { !it.aktif }
+        null -> uiState.rebatList
     }.sortedBy { it.susunan }
 
     Scaffold(
@@ -90,11 +90,11 @@ fun UrusKategoriScreen(
             ExtendedFloatingActionButton(
                 onClick = {
                     editingKategori = null
-                    editingPengecualian = null
+                    editingRebat = null
                     showTambahSheet = true
                 },
                 icon = { Icon(imageVector = FeatherPlus, contentDescription = null) },
-                text = { Text(if (selectedTab == 0) "Tambah Kategori" else "Tambah Pengecualian") },
+                text = { Text(if (selectedTab == 0) "Tambah Kategori" else "Tambah Rebat") },
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             )
@@ -166,9 +166,9 @@ fun UrusKategoriScreen(
             // ── Info & Salin ──
             item {
                 val currentListSize =
-                    if (selectedTab == 0) filteredKategori.size else filteredPengecualian.size
+                    if (selectedTab == 0) filteredKategori.size else filteredRebat.size
                 val currentTotalListSize =
-                    if (selectedTab == 0) uiState.kategoriList.size else uiState.pengecualianList.size
+                    if (selectedTab == 0) uiState.kategoriList.size else uiState.rebatList.size
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -228,25 +228,25 @@ fun UrusKategoriScreen(
                 }
             } else {
                 items(
-                    items = filteredPengecualian,
+                    items = filteredRebat,
                     key = { it.id },
-                ) { pengecualian ->
-                    val sejarah = uiState.sejarahPengecualian[pengecualian.nama] ?: emptyList()
+                ) { rebat ->
+                    val sejarah = uiState.sejarahRebat[rebat.nama] ?: emptyList()
                     val senaraiTahunSejarah = uiState.tahunList
                         .filter { sejarah.contains(it.id) }
                         .map { it.tahun.toString() }
                         .sortedDescending()
 
-                    PengecualianCard(
-                        pengecualian = pengecualian,
+                    RebatCard(
+                        rebat = rebat,
                         sejarahTahun = senaraiTahunSejarah,
-                        onToggleAktif = { viewModel.toggleAktifPengecualian(pengecualian) },
-                        onDelete = { viewModel.padamPengecualian(pengecualian.id) },
+                        onToggleAktif = { viewModel.toggleAktifRebat(rebat) },
+                        onDelete = { viewModel.padamRebat(rebat.id) },
                         onEdit = {
-                            editingPengecualian = pengecualian
+                            editingRebat = rebat
                             showTambahSheet = true
                         },
-                        isEnabled = pengecualian.id !in uiState.updatingIds
+                        isEnabled = rebat.id !in uiState.updatingIds
                     )
                 }
             }
@@ -281,18 +281,18 @@ fun UrusKategoriScreen(
                 }
             )
         } else {
-            TambahPengecualianSheet(
+            TambahRebatSheet(
                 onDismiss = {
                     showTambahSheet = false
-                    editingPengecualian = null
+                    editingRebat = null
                 },
-                pengecualianToEdit = editingPengecualian,
+                rebatToEdit = editingRebat,
                 onSimpan = { nama, deskripsi ->
-                    if (editingPengecualian == null) {
-                        viewModel.tambahPengecualian(nama, deskripsi)
+                    if (editingRebat == null) {
+                        viewModel.tambahRebat(nama, deskripsi)
                     } else {
-                        viewModel.kemaskiniPengecualian(
-                            editingPengecualian!!.copy(
+                        viewModel.kemaskiniRebat(
+                            editingRebat!!.copy(
                                 nama = nama,
                                 deskripsiRingkas = deskripsi
                             )

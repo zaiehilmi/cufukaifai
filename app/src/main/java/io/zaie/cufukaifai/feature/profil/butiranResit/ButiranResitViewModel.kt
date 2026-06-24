@@ -47,15 +47,20 @@ class ButiranResitViewModel(
     }
 
     fun padamResit() {
-        val id = uiState.value.resit?.id ?: return
+        val resit = uiState.value.resit ?: return
+        val id = resit.id
+        val url = resit.gambarUrl
         viewModelScope.launch {
             uiState.update { it.copy(isLoading = true) }
             when (val result = resitRepository.padam(id)) {
-                is Resource.Success -> uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        isDeleted = true
-                    )
+                is Resource.Success -> {
+                    url?.let { resitRepository.padamFail(it) }
+                    uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            isDeleted = true
+                        )
+                    }
                 }
 
                 is Resource.Error -> uiState.update {

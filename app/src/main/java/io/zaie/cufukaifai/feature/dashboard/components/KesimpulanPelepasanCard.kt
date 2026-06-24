@@ -21,14 +21,14 @@ fun KesimpulanPelepasanCard(
     modifier: Modifier = Modifier,
     jumlahDiguna: Double,
     hadMaksimum: Double,
-    jumlahPengecualian: Double = 0.0,
+    jumlahRebat: Double = 0.0,
 ) {
     val peratusan = if (hadMaksimum > 0)
         (jumlahDiguna / hadMaksimum).toFloat().coerceIn(0f, 1f)
     else 0f
 
-    val peratusanPengecualian = if (hadMaksimum > 0)
-        (jumlahPengecualian / hadMaksimum).toFloat()
+    val peratusanRebat = if (hadMaksimum > 0)
+        (jumlahRebat / hadMaksimum).toFloat()
     else 0f
 
     val animatedProgress by animateFloatAsState(
@@ -37,7 +37,7 @@ fun KesimpulanPelepasanCard(
         label = "progressAnim",
     )
 
-    val totalDeduction = jumlahDiguna + jumlahPengecualian
+    val totalDeduction = jumlahDiguna + jumlahRebat
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -52,7 +52,7 @@ fun KesimpulanPelepasanCard(
                 .padding(24.dp),
         ) {
             Text(
-                text = if (jumlahPengecualian > 0) "Jumlah Pelepasan & Pengecualian" else "Jumlah Pelepasan",
+                text = if (jumlahRebat > 0) "Jumlah Pelepasan & Rebat" else "Jumlah Pelepasan",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f),
             )
@@ -75,13 +75,13 @@ fun KesimpulanPelepasanCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.6f),
                 )
-                if (jumlahPengecualian > 0) {
+                if (jumlahRebat > 0) {
                     Text(
                         text = "·",
                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.4f),
                     )
                     Text(
-                        text = "+ ${jumlahPengecualian.formatRM()} Pengecualian",
+                        text = "+ ${jumlahRebat.formatRM()} Rebat",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.secondary,
@@ -91,7 +91,7 @@ fun KesimpulanPelepasanCard(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Progress Bar dengan Pengecualian di hujung (Gaya Stacked)
+            // Progress Bar dengan Rebat di hujung (Gaya Stacked)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -115,10 +115,10 @@ fun KesimpulanPelepasanCard(
                     trackColor = androidx.compose.ui.graphics.Color.Transparent,
                 )
 
-                // Tax Exemption (Segment 2) - Anchored to the far end
-                if (peratusanPengecualian > 0) {
+                // Tax Rebat (Segment 2) - Anchored to the far end
+                if (peratusanRebat > 0) {
                     // Kita pastikan ada lebar minimum 6.dp supaya nampak
-                    val exemptionWidth = peratusanPengecualian.coerceIn(0.01f, 1f)
+                    val rebatWidth = peratusanRebat.coerceIn(0.01f, 1f)
 
                     Box(
                         modifier = Modifier.fillMaxSize(),
@@ -127,7 +127,7 @@ fun KesimpulanPelepasanCard(
                         Surface(
                             modifier = Modifier
                                 .widthIn(min = 6.dp)
-                                .fillMaxWidth(exemptionWidth)
+                                .fillMaxWidth(rebatWidth)
                                 .fillMaxHeight(),
                             color = MaterialTheme.colorScheme.secondary
                         ) {}
@@ -148,7 +148,7 @@ fun KesimpulanPelepasanCard(
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.6f),
                 )
 
-                val totalPercent = peratusan + peratusanPengecualian
+                val totalPercent = peratusan + peratusanRebat
                 Text(
                     text = totalPercent.formatPeratus(),
                     style = MaterialTheme.typography.labelSmall,

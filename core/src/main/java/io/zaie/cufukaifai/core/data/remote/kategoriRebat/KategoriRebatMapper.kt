@@ -1,9 +1,9 @@
-package io.zaie.cufukaifai.core.data.remote.kategoriPengecualian
+package io.zaie.cufukaifai.core.data.remote.kategoriRebat
 
-import io.zaie.cufukaifai.core.domain.model.KategoriPengecualian
+import io.zaie.cufukaifai.core.domain.model.KategoriRebat
 
-fun KategoriPengecualianDto.toDomain(jumlahTerkumpul: Double = 0.0): KategoriPengecualian {
-    return KategoriPengecualian(
+fun KategoriRebatDto.toDomain(jumlahTerkumpul: Double = 0.0): KategoriRebat {
+    return KategoriRebat(
         id = id.orEmpty(),
         tahunId = tahun_id,
         nama = nama,
@@ -14,8 +14,8 @@ fun KategoriPengecualianDto.toDomain(jumlahTerkumpul: Double = 0.0): KategoriPen
     )
 }
 
-fun KategoriPengecualian.toDto(): KategoriPengecualianDto {
-    return KategoriPengecualianDto(
+fun KategoriRebat.toDto(): KategoriRebatDto {
+    return KategoriRebatDto(
         id = id.ifBlank { null },
         tahun_id = tahunId,
         nama = nama,

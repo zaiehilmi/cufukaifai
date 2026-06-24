@@ -8,7 +8,7 @@ import kotlin.time.Instant
 data class ResitDto(
     val id: String? = null,
     val kategori_id: String? = null,
-    val kategori_pengecualian_id: String? = null,
+    val kategori_rebat_id: String? = null,
     val tarikh: LocalDate,
     val amaun: Double = 0.00,
     val vendor: String? = null,

@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.feature.pelepasan.butiranPengecualian
+package io.zaie.cufukaifai.feature.pelepasan.butiranRebat
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -16,7 +16,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.core.util.keStringTarikh
 import io.zaie.cufukaifai.feature.pelepasan.butiran.components.ButiranPelepasanSectionTitle
 import io.zaie.cufukaifai.feature.pelepasan.butiran.components.ResitUntukPelepasanItem
-import io.zaie.cufukaifai.feature.pelepasan.butiranPengecualian.components.KesimpulanButiranPengecualianCard
+import io.zaie.cufukaifai.feature.pelepasan.butiranRebat.components.KesimpulanButiranRebatCard
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FeatherPlus
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptFilled
@@ -24,17 +24,17 @@ import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun ButiranPengecualianScreen(
-    pengecualianId: String,
+fun ButiranRebatScreen(
+    rebatId: String,
     onBack: () -> Unit,
     onTambahResit: (String) -> Unit,
     onNavigateToButiranResit: (String) -> Unit,
-    viewModel: ButiranPengecualianViewModel = koinViewModel()
+    viewModel: ButiranRebatViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    LaunchedEffect(pengecualianId) {
-        viewModel.loadData(pengecualianId)
+    LaunchedEffect(rebatId) {
+        viewModel.loadData(rebatId)
     }
 
     val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
@@ -43,14 +43,14 @@ fun ButiranPengecualianScreen(
         modifier = Modifier.nestedScroll(topAppBarScrollBehavior.nestedScrollConnection),
         topBar = {
             AppTopBar(
-                titleText = uiState.pengecualian?.nama ?: "Butiran",
+                titleText = uiState.rebat?.nama ?: "Butiran",
                 onPressNavIcon = onBack,
                 scrollBehavior = topAppBarScrollBehavior
             )
         },
         floatingActionButton = {
             SmallExtendedFloatingActionButton(
-                onClick = { onTambahResit(pengecualianId) },
+                onClick = { onTambahResit(rebatId) },
                 icon = { Icon(FeatherPlus, null) },
                 text = { Text("Tambah Resit") },
                 containerColor = MaterialTheme.colorScheme.secondary,
@@ -70,7 +70,7 @@ fun ButiranPengecualianScreen(
             return@Scaffold
         }
 
-        val pengecualian = uiState.pengecualian ?: return@Scaffold
+        val rebat = uiState.rebat ?: return@Scaffold
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -80,7 +80,7 @@ fun ButiranPengecualianScreen(
             ),
         ) {
             item {
-                KesimpulanButiranPengecualianCard(
+                KesimpulanButiranRebatCard(
                     modifier = Modifier.padding(bottom = 20.dp),
                     jumlahTerkumpul = uiState.jumlahDiguna
                 )
@@ -91,9 +91,9 @@ fun ButiranPengecualianScreen(
                     modifier = Modifier.padding(horizontal = 20.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    ButiranPelepasanSectionTitle("Tentang Pengecualian Ini")
+                    ButiranPelepasanSectionTitle("Tentang Rebat Ini")
                     Text(
-                        text = pengecualian.deskripsiRingkas ?: "Tiada deskripsi tersedia.",
+                        text = rebat.deskripsiRingkas ?: "Tiada deskripsi tersedia.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         lineHeight = 22.sp,

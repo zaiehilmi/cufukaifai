@@ -50,6 +50,7 @@ data class UploadSlipUiState(
     val error: String? = null,
     val editSlipId: String? = null,
     val existingDokumenUrl: String? = null,
+    val urlAsal: String? = null,
 ) {
     val isFormValid: Boolean
         get() = tahunDipilih != null &&
@@ -151,6 +152,7 @@ class MuatnaikSlipViewModel(
                                     socsoEis = slip.socso.toString(),
                                     pcb = slip.pcb.toString(),
                                     existingDokumenUrl = slip.dokumenUrl,
+                                    urlAsal = slip.dokumenUrl,
                                     dokumenNama = slip.dokumenUrl?.substringAfterLast("/"),
                                     // Kita perlu cari pekerjaan & tahun juga
                                 )
@@ -352,6 +354,12 @@ class MuatnaikSlipViewModel(
             uiState.update { it.copy(isSubmitting = false) }
 
             if (result is Resource.Success) {
+                // Padam dokumen lama jika ada dokumen baru atau dokumen dikosongkan
+                state.urlAsal?.let { urlLama ->
+                    if (urlLama != dokumenUrl) {
+                        slipRepo.padamFail(urlLama)
+                    }
+                }
                 onSuccess()
             } else if (result is Resource.Error) {
                 uiState.update { it.copy(error = result.error.asString()) }

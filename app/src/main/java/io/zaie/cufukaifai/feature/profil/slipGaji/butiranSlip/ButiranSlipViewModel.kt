@@ -47,15 +47,20 @@ class ButiranSlipViewModel(
     }
 
     fun padamSlip() {
-        val id = uiState.value.slip?.id ?: return
+        val slip = uiState.value.slip ?: return
+        val id = slip.id
+        val url = slip.dokumenUrl
         viewModelScope.launch {
             uiState.update { it.copy(isLoading = true) }
             when (val result = slipGajiRepository.padam(id)) {
-                is Resource.Success -> uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        isDeleted = true
-                    )
+                is Resource.Success -> {
+                    url?.let { slipGajiRepository.padamFail(it) }
+                    uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            isDeleted = true
+                        )
+                    }
                 }
 
                 is Resource.Error -> uiState.update {

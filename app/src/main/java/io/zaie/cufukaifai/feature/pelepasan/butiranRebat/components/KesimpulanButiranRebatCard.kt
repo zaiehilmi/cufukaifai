@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.feature.pelepasan.butiranPengecualian.components
+package io.zaie.cufukaifai.feature.pelepasan.butiranRebat.components
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Card
@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
 import io.zaie.cufukaifai.core.util.formatRM
 
 @Composable
-fun KesimpulanButiranPengecualianCard(
+fun KesimpulanButiranRebatCard(
     modifier: Modifier = Modifier,
     jumlahTerkumpul: Double
 ) {
@@ -48,7 +48,7 @@ fun KesimpulanButiranPengecualianCard(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Pengecualian cukai sepenuhnya",
+                text = "Rebat cukai sepenuhnya",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.6f),
             )

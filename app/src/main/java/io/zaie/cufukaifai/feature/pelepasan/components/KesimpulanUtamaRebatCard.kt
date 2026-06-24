@@ -7,12 +7,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.zaie.cufukaifai.core.domain.model.KategoriPengecualian
+import io.zaie.cufukaifai.core.domain.model.KategoriRebat
 import io.zaie.cufukaifai.core.util.formatRM
 
 @Composable
-fun KesimpulanUtamaPengecualianCard(
-    item: KategoriPengecualian,
+fun KesimpulanUtamaRebatCard(
+    item: KategoriRebat,
     onPress: () -> Unit
 ) {
     Card(

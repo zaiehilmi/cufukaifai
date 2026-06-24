@@ -7,7 +7,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.zaie.cufukaifai.core.domain.model.KategoriPelepasan
-import io.zaie.cufukaifai.core.domain.model.KategoriPengecualian
+import io.zaie.cufukaifai.core.domain.model.KategoriRebat
 import io.zaie.cufukaifai.ui.icons.HeroiconsPuzzlePieceOutlined
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -15,9 +15,9 @@ import io.zaie.cufukaifai.ui.icons.HeroiconsPuzzlePieceOutlined
 fun KategoriResitPicker(
     modifier: Modifier = Modifier,
     selectedKategoriId: String?,
-    isPengecualian: Boolean,
+    isRebat: Boolean,
     senaraiKategori: List<KategoriPelepasan>,
-    senaraiPengecualian: List<KategoriPengecualian> = emptyList(),
+    senaraiRebat: List<KategoriRebat> = emptyList(),
     onKategoriSelected: (String, Boolean) -> Unit,
     onTambahKategori: () -> Unit,
     isLoading: Boolean,
@@ -25,8 +25,8 @@ fun KategoriResitPicker(
 ) {
     var expanded by remember { mutableStateOf(false) }
 
-    val selectedName = if (isPengecualian) {
-        senaraiPengecualian.find { it.id == selectedKategoriId }?.nama
+    val selectedName = if (isRebat) {
+        senaraiRebat.find { it.id == selectedKategoriId }?.nama
     } else {
         senaraiKategori.find { it.id == selectedKategoriId }?.nama
     }
@@ -93,19 +93,19 @@ fun KategoriResitPicker(
                     }
                 }
 
-                if (senaraiPengecualian.isNotEmpty()) {
+                if (senaraiRebat.isNotEmpty()) {
                     if (senaraiKategori.isNotEmpty()) HorizontalDivider()
                     Text(
-                        text = "PENGECUALIAN CUKAI",
+                        text = "REBAT CUKAI",
                         style = MaterialTheme.typography.labelSmall,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                         color = MaterialTheme.colorScheme.secondary
                     )
-                    senaraiPengecualian.forEach { pengecualian ->
+                    senaraiRebat.forEach { rebat ->
                         DropdownMenuItem(
-                            text = { Text(pengecualian.nama) },
+                            text = { Text(rebat.nama) },
                             onClick = {
-                                onKategoriSelected(pengecualian.id, true)
+                                onKategoriSelected(rebat.id, true)
                                 expanded = false
                             }
                         )

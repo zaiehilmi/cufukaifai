@@ -77,9 +77,9 @@ fun BottomNavHost(
                         showNavBar = false
                         onNavigate(ButiranPelepasan(kategoriId))
                     },
-                    onTapPengecualian = { pengecualianId ->
+                    onTapRebat = { rebatId ->
                         showNavBar = false
-                        onNavigate(ButiranPengecualian(pengecualianId))
+                        onNavigate(ButiranRebat(rebatId))
                     },
                     onUrusTahun = { onNavigate(UrusTahun) },
                     onNavigateToAcara = { notifikasiId ->
@@ -97,9 +97,9 @@ fun BottomNavHost(
                         showNavBar = false
                         onNavigate(ButiranPelepasan(kategoriId))
                     },
-                    onTapPengecualian = { pengecualianId ->
+                    onTapRebat = { rebatId ->
                         showNavBar = false
-                        onNavigate(ButiranPengecualian(pengecualianId))
+                        onNavigate(ButiranRebat(rebatId))
                     },
                     onNavigateToUrusKategori = {
                         showNavBar = false

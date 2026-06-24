@@ -1,10 +1,10 @@
-package io.zaie.cufukaifai.core.data.remote.kategoriPengecualian
+package io.zaie.cufukaifai.core.data.remote.kategoriRebat
 
 import kotlinx.serialization.Serializable
 import kotlin.time.Instant
 
 @Serializable
-data class KategoriPengecualianDto(
+data class KategoriRebatDto(
     val id: String? = null,
     val tahun_id: String,
     val nama: String,

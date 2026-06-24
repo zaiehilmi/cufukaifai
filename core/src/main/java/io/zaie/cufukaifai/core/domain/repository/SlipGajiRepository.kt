@@ -22,4 +22,5 @@ interface SlipGajiRepository {
 
     fun muatTurunFail(path: String): FlowResource<ByteArray>
     fun muatTurunFailDenganProgress(path: String): FlowResource<ByteArray>
+    suspend fun padamFail(url: String): Resource<Unit>
 }

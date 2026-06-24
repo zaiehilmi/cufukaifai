@@ -8,7 +8,10 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.*
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -26,7 +29,7 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun DashboardScreen(
     onTapKategori: (String) -> Unit = {},
-    onTapPengecualian: (String) -> Unit = {},
+    onTapRebat: (String) -> Unit = {},
     onUrusTahun: () -> Unit = {},
     onNavigateToAcara: (String) -> Unit = {},
     onNavigateToAcaraList: () -> Unit = {},
@@ -90,18 +93,18 @@ fun DashboardScreen(
                     modifier = Modifier.padding(horizontal = 20.dp),
                     jumlahDiguna = uiState.jumlahDigunaKeseluruhan,
                     hadMaksimum = uiState.hadMaksimumKeseluruhan,
-                    jumlahPengecualian = uiState.jumlahPengecualianKeseluruhan,
+                    jumlahRebat = uiState.jumlahRebatKeseluruhan,
                 )
             }
 
-            // ── Pengecualian Section ──
-            if (uiState.pengecualianList.isNotEmpty()) {
+            // ── Rebat Section ──
+            if (uiState.rebatList.isNotEmpty()) {
                 item {
                     Spacer(modifier = Modifier.height(4.dp))
 
-                    PengecualianDashboardSection(
-                        items = uiState.pengecualianList,
-                        onTapItem = onTapPengecualian
+                    RebatGroupSection(
+                        items = uiState.rebatList,
+                        onTapItem = onTapRebat
                     )
 
                 }
@@ -110,12 +113,9 @@ fun DashboardScreen(
             // ── Section label ──
             item {
                 Spacer(modifier = Modifier.height(4.dp))
-                Text(
+                TextHeaderSection(
                     modifier = Modifier.padding(horizontal = 20.dp),
-                    text = "PERINCIAN PELEPASAN",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                    letterSpacing = MaterialTheme.typography.labelSmall.letterSpacing,
+                    title = "PERINCIAN PELEPASAN"
                 )
             }
 

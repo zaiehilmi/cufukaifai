@@ -15,19 +15,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-import io.zaie.cufukaifai.core.domain.model.KategoriPengecualian
+import io.zaie.cufukaifai.core.domain.model.KategoriRebat
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TambahPengecualianSheet(
+fun TambahRebatSheet(
     onDismiss: () -> Unit,
-    pengecualianToEdit: KategoriPengecualian? = null,
+    rebatToEdit: KategoriRebat? = null,
     onSimpan: (nama: String, deskripsi: String) -> Unit
 ) {
-    var formNama by rememberSaveable { mutableStateOf(pengecualianToEdit?.nama ?: "") }
+    var formNama by rememberSaveable { mutableStateOf(rebatToEdit?.nama ?: "") }
     var formDeskripsi by rememberSaveable {
         mutableStateOf(
-            pengecualianToEdit?.deskripsiRingkas ?: ""
+            rebatToEdit?.deskripsiRingkas ?: ""
         )
     }
 
@@ -50,7 +50,7 @@ fun TambahPengecualianSheet(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(
-                text = if (pengecualianToEdit == null) "Tambah Pengecualian" else "Kemaskini Pengecualian",
+                text = if (rebatToEdit == null) "Tambah Rebat" else "Kemaskini Rebat",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
@@ -58,7 +58,7 @@ fun TambahPengecualianSheet(
             OutlinedTextField(
                 value = formNama,
                 onValueChange = { formNama = it },
-                label = { Text("Nama Pengecualian *") },
+                label = { Text("Nama Rebat *") },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
@@ -99,7 +99,7 @@ fun TambahPengecualianSheet(
                     },
                     enabled = formNama.isNotBlank(),
                 ) {
-                    Text(if (pengecualianToEdit == null) "Tambah" else "Simpan")
+                    Text(if (rebatToEdit == null) "Tambah" else "Simpan")
                 }
             }
         }

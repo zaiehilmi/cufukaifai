@@ -12,13 +12,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.zaie.cufukaifai.core.domain.model.KategoriPengecualian
+import io.zaie.cufukaifai.core.domain.model.KategoriRebat
 import io.zaie.cufukaifai.core.util.formatRM
 
 @Composable
-fun PengecualianDashboardSection(
+fun RebatGroupSection(
     modifier: Modifier = Modifier,
-    items: List<KategoriPengecualian>,
+    items: List<KategoriRebat>,
     onTapItem: (String) -> Unit
 ) {
     Column(
@@ -27,14 +27,9 @@ fun PengecualianDashboardSection(
             .then(modifier),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(
-            text = "PENGECUALIAN CUKAI",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-            letterSpacing = MaterialTheme.typography.labelSmall.letterSpacing,
-            modifier = Modifier
-                .padding(horizontal = 4.dp)
-                .padding(horizontal = 20.dp),
+        TextHeaderSection(
+            modifier = Modifier.padding(horizontal = 20.dp),
+            title = "Perincian rebat"
         )
 
         LazyRow(
@@ -53,7 +48,7 @@ fun PengecualianDashboardSection(
 
 @Composable
 private fun CompactPengecualianCard(
-    item: KategoriPengecualian,
+    item: KategoriRebat,
     onPress: () -> Unit
 ) {
     Card(

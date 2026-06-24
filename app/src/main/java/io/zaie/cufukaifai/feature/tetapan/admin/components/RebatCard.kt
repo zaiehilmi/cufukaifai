@@ -11,14 +11,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.zaie.cufukaifai.core.domain.model.KategoriPengecualian
+import io.zaie.cufukaifai.core.domain.model.KategoriRebat
 import io.zaie.cufukaifai.ui.icons.HeroiconsBars2
 import io.zaie.cufukaifai.ui.icons.HeroiconsEllipsisVertical
 import io.zaie.cufukaifai.ui.icons.HeroiconsEyeSlash
 
 @Composable
-fun PengecualianCard(
-    pengecualian: KategoriPengecualian,
+fun RebatCard(
+    rebat: KategoriRebat,
     sejarahTahun: List<String> = emptyList(),
     onToggleAktif: () -> Unit,
     onDelete: () -> Unit,
@@ -32,7 +32,7 @@ fun PengecualianCard(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
-            containerColor = if (pengecualian.aktif)
+            containerColor = if (rebat.aktif)
                 MaterialTheme.colorScheme.surfaceVariant
             else
                 MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
@@ -59,15 +59,15 @@ fun PengecualianCard(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(
-                        text = pengecualian.nama,
+                        text = rebat.nama,
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
-                        color = if (pengecualian.aktif)
+                        color = if (rebat.aktif)
                             MaterialTheme.colorScheme.onSurfaceVariant
                         else
                             MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
                     )
-                    if (!pengecualian.aktif) {
+                    if (!rebat.aktif) {
                         Icon(
                             imageVector = HeroiconsEyeSlash,
                             contentDescription = "Tidak aktif",
@@ -77,12 +77,12 @@ fun PengecualianCard(
                     }
                 }
 
-                if (!pengecualian.deskripsiRingkas.isNullOrBlank()) {
+                if (!rebat.deskripsiRingkas.isNullOrBlank()) {
                     Text(
-                        text = pengecualian.deskripsiRingkas!!,
+                        text = rebat.deskripsiRingkas!!,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
-                            alpha = if (pengecualian.aktif) 0.6f else 0.3f
+                            alpha = if (rebat.aktif) 0.6f else 0.3f
                         ),
                         maxLines = 1
                     )
@@ -99,7 +99,7 @@ fun PengecualianCard(
             }
 
             Switch(
-                checked = pengecualian.aktif,
+                checked = rebat.aktif,
                 onCheckedChange = { onToggleAktif() },
                 enabled = isEnabled,
             )
@@ -151,14 +151,14 @@ fun PengecualianCard(
             shape = MaterialTheme.shapes.extraLarge,
             title = {
                 Text(
-                    text = "Padam Pengecualian?",
+                    text = "Padam Rebat?",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
             },
             text = {
                 Text(
-                    text = "\"${pengecualian.nama}\" akan dipadam.",
+                    text = "\"${rebat.nama}\" akan dipadam.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
             },

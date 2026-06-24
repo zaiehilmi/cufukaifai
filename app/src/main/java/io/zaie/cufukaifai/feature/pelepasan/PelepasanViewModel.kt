@@ -4,10 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.zaie.cufukaifai.core.data.local.UserPreferencesDataStore
 import io.zaie.cufukaifai.core.data.session.AppSession
-import io.zaie.cufukaifai.core.domain.model.KategoriPengecualian
+import io.zaie.cufukaifai.core.domain.model.KategoriRebat
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
-import io.zaie.cufukaifai.core.domain.repository.KategoriPengecualianRepository
+import io.zaie.cufukaifai.core.domain.repository.KategoriRebatRepository
 import io.zaie.cufukaifai.core.domain.repository.ResitRepository
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.model.PelepasanGroupModel
@@ -22,7 +22,7 @@ import org.koin.core.annotation.KoinViewModel
 data class PelepasanUiState(
     val isLoading: Boolean = true,
     val allGroups: List<PelepasanGroupModel> = emptyList(),
-    val pengecualian: List<KategoriPengecualian> = emptyList(),
+    val rebat: List<KategoriRebat> = emptyList(),
     val query: String = "",
     val sortOption: PelepasanSortOption = PelepasanSortOption.BAKI_TERBANYAK,
     val tahun: Int? = null,
@@ -50,10 +50,10 @@ data class PelepasanUiState(
             }
         }
 
-    val filteredPengecualian: List<KategoriPengecualian>
+    val filteredRebat: List<KategoriRebat>
         get() {
-            return if (query.isBlank()) pengecualian
-            else pengecualian.filter { it.nama.contains(query, ignoreCase = true) }
+            return if (query.isBlank()) rebat
+            else rebat.filter { it.nama.contains(query, ignoreCase = true) }
         }
 }
 
@@ -62,7 +62,7 @@ data class PelepasanUiState(
 class PelepasanViewModel(
     private val tahunRepo: TahunTaksiranRepository,
     private val kategoriRepo: KategoriPelepasanRepository,
-    private val pengecualianRepo: KategoriPengecualianRepository,
+    private val rebatRepo: KategoriRebatRepository,
     private val resitRepo: ResitRepository,
     private val appSession: AppSession,
     private val userPrefsRepo: UserPreferencesDataStore
@@ -101,16 +101,16 @@ class PelepasanViewModel(
                     uiState.update { it.copy(tahun = domainAktif.tahun) }
                     combine(
                         kategoriRepo.dapatkanMengikutTahun(domainAktif.id),
-                        pengecualianRepo.getKategoriPengecualian(domainAktif.id),
+                        rebatRepo.getKategoriRebat(domainAktif.id),
                         resitRepo.dapatkanSemua()
-                    ) { kategoriRes, pengecualianRes, resitRes ->
-                        Triple(kategoriRes, pengecualianRes, resitRes)
+                    ) { kategoriRes, rebatRes, resitRes ->
+                        Triple(kategoriRes, rebatRes, resitRes)
                     }
                 } else {
                     flowOf(
                         Triple(
                             Resource.Success(emptyList<io.zaie.cufukaifai.core.domain.model.KategoriPelepasan>()),
-                            Resource.Success(emptyList<KategoriPengecualian>()),
+                            Resource.Success(emptyList<KategoriRebat>()),
                             Resource.Success(emptyList<io.zaie.cufukaifai.core.domain.model.Resit>())
                         )
                     )
@@ -128,13 +128,13 @@ class PelepasanViewModel(
             }
         }
             .flatMapLatest { it }
-            .onEach { (kategoriRes, pengecualianRes, resitRes) ->
+            .onEach { (kategoriRes, rebatRes, resitRes) ->
                 when {
-                    kategoriRes is Resource.Loading || pengecualianRes is Resource.Loading || resitRes is Resource.Loading -> {
+                    kategoriRes is Resource.Loading || rebatRes is Resource.Loading || resitRes is Resource.Loading -> {
                         uiState.update { it.copy(isLoading = true) }
                     }
 
-                    kategoriRes is Resource.Success && pengecualianRes is Resource.Success && resitRes is Resource.Success -> {
+                    kategoriRes is Resource.Success && rebatRes is Resource.Success && resitRes is Resource.Success -> {
                         val groups = kategoriRes.data
                             .filter { it.aktif } // Pastikan hanya kategori aktif dipaparkan
                             .map { domain ->
@@ -162,9 +162,9 @@ class PelepasanViewModel(
                         uiState.update {
                             it.copy(
                                 allGroups = groups,
-                                pengecualian = pengecualianRes.data.map { domain ->
+                                rebat = rebatRes.data.map { domain ->
                                     val total = resitRes.data
-                                        .filter { resit -> resit.pengecualianId == domain.id }
+                                        .filter { resit -> resit.rebatId == domain.id }
                                         .sumOf { resit -> resit.amaun }
                                     domain.copy(jumlahTerkumpul = total)
                                 },
@@ -173,7 +173,7 @@ class PelepasanViewModel(
                         }
                     }
 
-                    kategoriRes is Resource.Error || pengecualianRes is Resource.Error || resitRes is Resource.Error -> {
+                    kategoriRes is Resource.Error || rebatRes is Resource.Error || resitRes is Resource.Error -> {
                         uiState.update { it.copy(isLoading = false) }
                     }
                 }

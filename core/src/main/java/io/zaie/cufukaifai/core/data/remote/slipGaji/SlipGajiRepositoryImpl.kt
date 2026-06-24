@@ -193,4 +193,12 @@ class SlipGajiRepositoryImpl(
             )
         }
     }
+
+    override suspend fun padamFail(url: String): Resource<Unit> =
+        dbManager.safeCall { client ->
+            val path = url.substringAfter("/public/$BUCKET/", "")
+            if (path.isNotEmpty()) {
+                client.storage.from(BUCKET).delete(path)
+            }
+        }
 }

@@ -1,6 +1,6 @@
 package io.zaie.cufukaifai.core.domain.model
 
-data class KategoriPengecualian(
+data class KategoriRebat(
     val id: String,
     val tahunId: String,
     val nama: String,
