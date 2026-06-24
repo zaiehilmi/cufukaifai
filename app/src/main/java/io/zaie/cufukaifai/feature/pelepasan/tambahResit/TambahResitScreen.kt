@@ -17,6 +17,7 @@ import io.zaie.cufukaifai.feature.pelepasan.tambahResit.components.TambahResitFo
 import io.zaie.cufukaifai.ui.components.AppButton
 import io.zaie.cufukaifai.ui.components.AppSnackbarHost
 import io.zaie.cufukaifai.ui.components.AppTopBar
+import io.zaie.cufukaifai.ui.components.ImageCompressionDialog
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -129,6 +130,17 @@ fun TambahResitScreen(
         TambahResitDatePicker(
             onDismiss = { showDatePicker = false },
             onDateSelected = viewModel::setTarikh
+        )
+    }
+
+    if (uiState.showCompressionDialog && uiState.pendingOriginalBytes != null && uiState.pendingCompressedBytes != null) {
+        ImageCompressionDialog(
+            originalBytes = uiState.pendingOriginalBytes!!,
+            compressedBytes = uiState.pendingCompressedBytes!!,
+            onConfirm = { useCompressed ->
+                viewModel.onConfirmCompression(useCompressed, onSuccess = onBack)
+            },
+            onDismiss = { viewModel.onCancelCompression() }
         )
     }
 }

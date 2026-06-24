@@ -18,6 +18,7 @@ import io.zaie.cufukaifai.core.util.formatRM
 import io.zaie.cufukaifai.feature.profil.slipGaji.muatnaikSlip.components.PreviewRow
 import io.zaie.cufukaifai.ui.components.AppButton
 import io.zaie.cufukaifai.ui.components.AppTopBar
+import io.zaie.cufukaifai.ui.components.ImageCompressionDialog
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -195,5 +196,16 @@ fun MuatnaikSlipPreviewScreen(
 
             Spacer(modifier = Modifier.height(32.dp))
         }
+    }
+
+    if (uiState.showCompressionDialog && uiState.pendingOriginalBytes != null && uiState.pendingCompressedBytes != null) {
+        ImageCompressionDialog(
+            originalBytes = uiState.pendingOriginalBytes!!,
+            compressedBytes = uiState.pendingCompressedBytes!!,
+            onConfirm = { useCompressed ->
+                viewModel.onConfirmCompression(useCompressed, onSuccess = onSaveSuccess)
+            },
+            onDismiss = { viewModel.onCancelCompression() }
+        )
     }
 }

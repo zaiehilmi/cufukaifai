@@ -43,6 +43,11 @@ visual yang unik dan interaksi yang lebih hidup.
       skrin atau dalam card untuk kesan 'wavy'.
     - `AppTopBar`: Komponen top bar seragam.
     - `LoadingIndicator`: Gunakan M3.5 `LoadingIndicator` untuk keadaan *full-screen*.
+5. **Penciptaan Fungsi:**
+    - Kalau ada buat fungsi baharu, buat gaya bercerita yang diterapkan oleh bahasa pemrograman
+      Swift.
+    - Jika boleh sahaja, tak semua fungsi sesuai buat macam tu.
+    - Contoh: `isData(inBytes: ByteArray, isMoreThanMb: Int = 1)`
 
 ## 📂 Struktur Projek
 

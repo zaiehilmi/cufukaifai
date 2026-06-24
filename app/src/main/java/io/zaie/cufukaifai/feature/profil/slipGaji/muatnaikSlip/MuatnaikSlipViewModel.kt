@@ -12,6 +12,7 @@ import io.zaie.cufukaifai.core.domain.repository.SlipGajiRepository
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.model.TahunTaksiranModel
 import io.zaie.cufukaifai.core.model.enum.Bulan
+import io.zaie.cufukaifai.core.util.ImageUtils
 import io.zaie.cufukaifai.core.util.hitungEkspresi
 import io.zaie.cufukaifai.core.util.sekarang
 import kotlinx.coroutines.flow.*
@@ -51,12 +52,85 @@ data class UploadSlipUiState(
     val editSlipId: String? = null,
     val existingDokumenUrl: String? = null,
     val urlAsal: String? = null,
+
+    // Image Compression
+    val showCompressionDialog: Boolean = false,
+    val pendingOriginalBytes: ByteArray? = null,
+    val pendingCompressedBytes: ByteArray? = null,
 ) {
     val isFormValid: Boolean
         get() = tahunDipilih != null &&
                 namaMajikan.isNotBlank() &&
                 bulanDipilih != null &&
                 gajiKasar.isNotBlank()
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as UploadSlipUiState
+
+        if (tahunList != other.tahunList) return false
+        if (tahunDipilih != other.tahunDipilih) return false
+        if (senaraiPekerjaan != other.senaraiPekerjaan) return false
+        if (pekerjaanDipilih != other.pekerjaanDipilih) return false
+        if (namaMajikan != other.namaMajikan) return false
+        if (noPendaftaran != other.noPendaftaran) return false
+        if (isTambahPekerjaanBaru != other.isTambahPekerjaanBaru) return false
+        if (bulanDipilih != other.bulanDipilih) return false
+        if (gajiKasar != other.gajiKasar) return false
+        if (kwsp != other.kwsp) return false
+        if (socsoEis != other.socsoEis) return false
+        if (pcb != other.pcb) return false
+        if (dokumenUri != other.dokumenUri) return false
+        if (dokumenNama != other.dokumenNama) return false
+        if (isLoading != other.isLoading) return false
+        if (isSubmitting != other.isSubmitting) return false
+        if (isReadyToPreview != other.isReadyToPreview) return false
+        if (error != other.error) return false
+        if (editSlipId != other.editSlipId) return false
+        if (existingDokumenUrl != other.existingDokumenUrl) return false
+        if (urlAsal != other.urlAsal) return false
+        if (showCompressionDialog != other.showCompressionDialog) return false
+        if (pendingOriginalBytes != null) {
+            if (other.pendingOriginalBytes == null) return false
+            if (!pendingOriginalBytes.contentEquals(other.pendingOriginalBytes)) return false
+        } else if (other.pendingOriginalBytes != null) return false
+        if (pendingCompressedBytes != null) {
+            if (other.pendingCompressedBytes == null) return false
+            if (!pendingCompressedBytes.contentEquals(other.pendingCompressedBytes)) return false
+        } else if (other.pendingCompressedBytes != null) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = tahunList.hashCode()
+        result = 31 * result + (tahunDipilih?.hashCode() ?: 0)
+        result = 31 * result + senaraiPekerjaan.hashCode()
+        result = 31 * result + (pekerjaanDipilih?.hashCode() ?: 0)
+        result = 31 * result + namaMajikan.hashCode()
+        result = 31 * result + noPendaftaran.hashCode()
+        result = 31 * result + isTambahPekerjaanBaru.hashCode()
+        result = 31 * result + (bulanDipilih?.hashCode() ?: 0)
+        result = 31 * result + gajiKasar.hashCode()
+        result = 31 * result + kwsp.hashCode()
+        result = 31 * result + socsoEis.hashCode()
+        result = 31 * result + pcb.hashCode()
+        result = 31 * result + (dokumenUri?.hashCode() ?: 0)
+        result = 31 * result + (dokumenNama?.hashCode() ?: 0)
+        result = 31 * result + isLoading.hashCode()
+        result = 31 * result + isSubmitting.hashCode()
+        result = 31 * result + isReadyToPreview.hashCode()
+        result = 31 * result + (error?.hashCode() ?: 0)
+        result = 31 * result + (editSlipId?.hashCode() ?: 0)
+        result = 31 * result + (existingDokumenUrl?.hashCode() ?: 0)
+        result = 31 * result + (urlAsal?.hashCode() ?: 0)
+        result = 31 * result + showCompressionDialog.hashCode()
+        result = 31 * result + (pendingOriginalBytes?.contentHashCode() ?: 0)
+        result = 31 * result + (pendingCompressedBytes?.contentHashCode() ?: 0)
+        return result
+    }
 }
 
 @KoinViewModel
@@ -264,9 +338,63 @@ class MuatnaikSlipViewModel(
     fun resetPreview() =
         uiState.update { it.copy(isReadyToPreview = false) }
 
+    fun onConfirmCompression(useCompressed: Boolean, onSuccess: () -> Unit) {
+        val state = uiState.value
+        val bytes = if (useCompressed) state.pendingCompressedBytes else state.pendingOriginalBytes
+
+        uiState.update {
+            it.copy(
+                showCompressionDialog = false,
+                pendingOriginalBytes = null,
+                pendingCompressedBytes = null
+            )
+        }
+
+        simpanData(bytes, onSuccess)
+    }
+
+    fun onCancelCompression() {
+        uiState.update {
+            it.copy(
+                showCompressionDialog = false,
+                pendingOriginalBytes = null,
+                pendingCompressedBytes = null
+            )
+        }
+    }
+
     fun submit(onSuccess: () -> Unit) {
         val state = uiState.value
         if (!state.isFormValid) return
+
+        viewModelScope.launch {
+            state.dokumenUri?.let { uri ->
+                val bytes = application.contentResolver.openInputStream(uri)
+                    ?.use { it.readBytes() }
+
+                val mimeType = application.contentResolver.getType(uri)
+                val isImage = mimeType?.startsWith("image/") ?: true
+
+                if (bytes != null && ImageUtils.isMoreThanMb(bytes) && isImage) {
+                    val compressed = ImageUtils.compressImage(bytes)
+                    uiState.update {
+                        it.copy(
+                            showCompressionDialog = true,
+                            pendingOriginalBytes = bytes,
+                            pendingCompressedBytes = compressed
+                        )
+                    }
+                } else {
+                    simpanData(bytes, onSuccess)
+                }
+            } ?: run {
+                simpanData(null, onSuccess)
+            }
+        }
+    }
+
+    private fun simpanData(bytes: ByteArray?, onSuccess: () -> Unit) {
+        val state = uiState.value
 
         uiState.update { it.copy(isSubmitting = true) }
 
@@ -306,16 +434,13 @@ class MuatnaikSlipViewModel(
             var dokumenUrl: String? = state.existingDokumenUrl
 
             // 2. Upload dokumen jika ada yang baru
-            state.dokumenUri?.let { uri ->
-                val bytes = application.contentResolver.openInputStream(uri)
-                    ?.use { it.readBytes() }
-
-                if (bytes != null && state.tahunDipilih != null && state.bulanDipilih != null) {
+            bytes?.let { b ->
+                if (state.tahunDipilih != null && state.bulanDipilih != null) {
                     val uploadResult = slipRepo.muatNaikFail(
                         tahun = state.tahunDipilih.tahun,
                         bulan = state.bulanDipilih.nilai,
                         namaFail = state.dokumenNama ?: "slip_gaji.jpg",
-                        bytes = bytes
+                        bytes = b
                     )
 
                     if (uploadResult is Resource.Success) {
