@@ -39,7 +39,7 @@ fun KesimpulanUtamaPelepasanCard(
         colors = CardDefaults.cardColors(
             containerColor = when {
                 isFull -> MaterialTheme.colorScheme.primaryContainer
-                else -> MaterialTheme.colorScheme.surfaceContainer
+                else -> MaterialTheme.colorScheme.surfaceContainerHigh
             },
         ),
         border = BorderStroke(
