@@ -1,6 +1,7 @@
 package io.zaie.cufukaifai.core.domain.usecase.pelepasan
 
 import io.zaie.cufukaifai.core.domain.model.KategoriRebat
+import io.zaie.cufukaifai.core.domain.model.utils.FlowResource
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
 import io.zaie.cufukaifai.core.domain.repository.KategoriRebatRepository
@@ -8,7 +9,6 @@ import io.zaie.cufukaifai.core.domain.repository.ResitRepository
 import io.zaie.cufukaifai.core.model.PelepasanGroupModel
 import io.zaie.cufukaifai.core.model.PelepasanItemModel
 import io.zaie.cufukaifai.core.util.formatKod
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import org.koin.core.annotation.Factory
 
@@ -26,7 +26,7 @@ class DapatkanRingkasanPelepasanUseCase(
     private val rebatRepo: KategoriRebatRepository,
     private val resitRepo: ResitRepository
 ) {
-    operator fun invoke(tahunId: String): Flow<Resource<RingkasanPelepasan>> {
+    operator fun invoke(tahunId: String): FlowResource<RingkasanPelepasan> {
         return combine(
             kategoriRepo.dapatkanMengikutTahun(tahunId),
             rebatRepo.getKategoriRebat(tahunId),

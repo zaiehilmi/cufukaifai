@@ -2,10 +2,10 @@ package io.zaie.cufukaifai.core.domain.usecase.acara
 
 import io.zaie.cufukaifai.core.domain.model.Pemberitahuan
 import io.zaie.cufukaifai.core.domain.model.Resit
+import io.zaie.cufukaifai.core.domain.model.utils.FlowResource
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.PemberitahuanRepository
 import io.zaie.cufukaifai.core.domain.repository.ResitRepository
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -37,7 +37,7 @@ class DapatkanKalendarAcaraUseCase(
     private val pemberitahuanRepo: PemberitahuanRepository,
     private val resitRepo: ResitRepository
 ) {
-    operator fun invoke(): Flow<Resource<KalendarData>> {
+    operator fun invoke(): FlowResource<KalendarData> {
         return combine(
             pemberitahuanRepo.getPemberitahuanAktif(),
             resitRepo.dapatkanSemua()

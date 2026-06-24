@@ -4,9 +4,9 @@ import io.github.jan.supabase.postgrest.from
 import io.zaie.cufukaifai.core.data.remote.SupabaseClientManager
 import io.zaie.cufukaifai.core.data.remote.safeCall
 import io.zaie.cufukaifai.core.domain.model.KategoriRebat
+import io.zaie.cufukaifai.core.domain.model.utils.FlowResource
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.KategoriRebatRepository
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import org.koin.core.annotation.Single
 
@@ -15,7 +15,7 @@ class KategoriRebatRepositoryImpl(
     private val clientManager: SupabaseClientManager
 ) : KategoriRebatRepository {
 
-    override fun getKategoriRebat(tahunId: String): Flow<Resource<List<KategoriRebat>>> =
+    override fun getKategoriRebat(tahunId: String): FlowResource<List<KategoriRebat>> =
         flow {
             emit(Resource.Loading())
             val result = clientManager.safeCall { client ->
@@ -74,7 +74,7 @@ class KategoriRebatRepositoryImpl(
         }
     }
 
-    override fun dapatkanSejarah(nama: String): Flow<Resource<List<KategoriRebat>>> = flow {
+    override fun dapatkanSejarah(nama: String): FlowResource<List<KategoriRebat>> = flow {
         emit(Resource.Loading())
         val result = clientManager.safeCall { client ->
             client.from("kategori_rebat")

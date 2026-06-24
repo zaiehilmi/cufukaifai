@@ -7,9 +7,8 @@ import io.zaie.cufukaifai.core.domain.model.Pekerjaan
 import io.zaie.cufukaifai.core.domain.model.SlipGaji
 import io.zaie.cufukaifai.core.domain.model.TahunTaksiran
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
-import io.zaie.cufukaifai.core.domain.repository.PekerjaanRepository
-import io.zaie.cufukaifai.core.domain.repository.SlipGajiRepository
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
+import io.zaie.cufukaifai.core.domain.usecase.slipgaji.DapatkanSenaraiSlipUseCase
 import io.zaie.cufukaifai.core.model.TahunTaksiranModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -29,13 +28,11 @@ data class SenaraiSlipUiState(
 @OptIn(ExperimentalCoroutinesApi::class)
 @KoinViewModel
 class SenaraiSlipViewModel(
-    private val slipRepo: SlipGajiRepository,
-    private val pekerjaanRepo: PekerjaanRepository,
+    private val dapatkanSenaraiSlipUseCase: DapatkanSenaraiSlipUseCase,
     private val tahunRepo: TahunTaksiranRepository,
     private val appSession: AppSession,
 ) : ViewModel() {
 
-    private val tag = "SenaraiSlipVM"
     private var dataJob: Job? = null
     val uiState: StateFlow<SenaraiSlipUiState>
         field = MutableStateFlow(SenaraiSlipUiState(isLoading = true))
@@ -61,11 +58,9 @@ class SenaraiSlipViewModel(
                             TahunTaksiranModel.fromDomain(domain)
                         }
 
-                        // Priority: Session (jika valid) > Default (latest)
                         val domainAktif =
                             res.data.find { it.id == sessionTahun?.id } ?: res.data.firstOrNull()
 
-                        // Sync session jika berbeza
                         if (domainAktif != null && domainAktif.id != sessionTahun?.id) {
                             appSession.setTahunAktif(domainAktif)
                         }
@@ -76,7 +71,7 @@ class SenaraiSlipViewModel(
                             it.copy(
                                 tahunList = mapped,
                                 tahunDipilih = modelAktif,
-                                isLoading = modelAktif != null // Tetap true jika akan panggil muatData
+                                isLoading = modelAktif != null
                             )
                         }
 
@@ -103,56 +98,24 @@ class SenaraiSlipViewModel(
     private fun muatData(tahunId: String) {
         dataJob?.cancel()
         dataJob = viewModelScope.launch {
-            // Gunakan stream Pekerjaan
-            pekerjaanRepo.dapatkanSemua(tahunId).collectLatest { resPekerjaan ->
-                when (resPekerjaan) {
+            dapatkanSenaraiSlipUseCase(tahunId).collect { res ->
+                when (res) {
                     is Resource.Success -> {
-                        val senaraiPekerjaan = resPekerjaan.data
-                        uiState.update { it.copy(senaraiPekerjaan = senaraiPekerjaan) }
-
-                        if (senaraiPekerjaan.isEmpty()) {
-                            uiState.update { it.copy(senaraiSlip = emptyList(), isLoading = false) }
-                        } else {
-                            // Ambil slip untuk setiap pekerjaan
-                            val slipFlows =
-                                senaraiPekerjaan.map { p -> slipRepo.dapatkanSemua(p.id) }
-                            combine(slipFlows) { results ->
-                                val allSlips = mutableListOf<SlipGaji>()
-                                var isAnyLoading = false
-                                var error: String? = null
-
-                                results.forEach { res ->
-                                    when (res) {
-                                        is Resource.Success -> allSlips.addAll(res.data)
-                                        is Resource.Loading -> isAnyLoading = true
-                                        is Resource.Error -> error = res.error.asString()
-                                    }
-                                }
-
-                                Triple(allSlips, isAnyLoading, error)
-                            }.collectLatest { (slips, isAnyLoading, error) ->
-                                uiState.update {
-                                    it.copy(
-                                        senaraiSlip = slips.sortedByDescending { s -> s.bulan },
-                                        isLoading = isAnyLoading,
-                                        error = error ?: it.error
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    is Resource.Error -> {
                         uiState.update {
                             it.copy(
-                                isLoading = false,
-                                error = resPekerjaan.error.asString()
+                                senaraiPekerjaan = res.data.senaraiPekerjaan,
+                                senaraiSlip = res.data.senaraiSlip,
+                                isLoading = false
                             )
                         }
                     }
 
-                    is Resource.Loading -> {
-                        uiState.update { it.copy(isLoading = true) }
+                    is Resource.Loading -> uiState.update { it.copy(isLoading = true) }
+                    is Resource.Error -> uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            error = res.error.asString()
+                        )
                     }
                 }
             }

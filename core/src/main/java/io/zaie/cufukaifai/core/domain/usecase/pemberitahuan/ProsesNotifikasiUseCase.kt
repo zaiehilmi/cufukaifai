@@ -1,10 +1,10 @@
 package io.zaie.cufukaifai.core.domain.usecase.pemberitahuan
 
 import io.zaie.cufukaifai.core.domain.model.Pemberitahuan
+import io.zaie.cufukaifai.core.domain.model.utils.FlowResource
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.PemberitahuanRepository
 import io.zaie.cufukaifai.core.domain.util.Notifier
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.onEach
 import org.koin.core.annotation.Factory
@@ -20,7 +20,7 @@ class ProsesNotifikasiUseCase(
     private val pemberitahuanRepo: PemberitahuanRepository,
     private val notifier: Notifier
 ) {
-    operator fun invoke(): Flow<Resource<StatusPemberitahuan>> {
+    operator fun invoke(): FlowResource<StatusPemberitahuan> {
         return combine(
             pemberitahuanRepo.getPemberitahuanAktif(),
             pemberitahuanRepo.getReadPemberitahuanIds(),
