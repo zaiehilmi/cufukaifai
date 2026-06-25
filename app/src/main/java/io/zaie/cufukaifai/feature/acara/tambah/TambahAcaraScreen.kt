@@ -1,28 +1,23 @@
 package io.zaie.cufukaifai.feature.acara.tambah
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.zaie.cufukaifai.core.util.keStringTarikh
-import io.zaie.cufukaifai.feature.acara.tambah.components.TambahAcaraDatePicker
+import io.zaie.cufukaifai.feature.acara.tambah.components.PilihTarikhCard
 import io.zaie.cufukaifai.ui.components.AppButton
 import io.zaie.cufukaifai.ui.components.AppTopBar
-import io.zaie.cufukaifai.ui.icons.HeroiconsCalendarDateRangeOutlined
-import kotlinx.datetime.*
+import io.zaie.cufukaifai.ui.components.TetapanSwitch
 import org.koin.androidx.compose.koinViewModel
-import java.util.Locale
-import kotlin.time.Instant
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -31,9 +26,6 @@ fun TambahAcaraScreen(
     viewModel: TambahAcaraViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var showDatePicker by remember { mutableStateOf(value = false) }
-
-    val localeSistem = remember { Locale.getDefault() }
     val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
     LaunchedEffect(uiState.isSuccess) {
@@ -134,85 +126,16 @@ fun TambahAcaraScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            Surface(
-                onClick = { showDatePicker = true },
-                shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier.padding(24.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .background(
-                                MaterialTheme.colorScheme.primaryContainer,
-                                MaterialTheme.shapes.large
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = HeroiconsCalendarDateRangeOutlined,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                    }
-
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = if (uiState.tarikhMula == uiState.tarikhAkhir) {
-                                uiState.tarikhMula.keStringTarikh(localeSistem)
-                            } else {
-                                "${uiState.tarikhMula.keStringTarikh(localeSistem)} - ${
-                                    uiState.tarikhAkhir.keStringTarikh(localeSistem)
-                                }"
-                            },
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = "Klik untuk tukar julat tarikh",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-
-            if (showDatePicker) {
-                TambahAcaraDatePicker(
-                    onDismiss = { showDatePicker = false },
-                    onDatesSelected = { start, end ->
-                        start?.let {
-                            val date = Instant.fromEpochMilliseconds(it)
-                                .toLocalDateTime(TimeZone.UTC).date
-                            viewModel.onTarikhMulaChange(date)
-                        }
-                        end?.let {
-                            val date = Instant.fromEpochMilliseconds(it)
-                                .toLocalDateTime(TimeZone.UTC).date
-                            viewModel.onTarikhAkhirChange(date)
-                        }
-                    },
-                    initialSelectedStartDateMillis = LocalDateTime(
-                        uiState.tarikhMula,
-                        LocalTime(0, 0)
-                    )
-                        .toInstant(TimeZone.UTC).toEpochMilliseconds(),
-                    initialSelectedEndDateMillis = LocalDateTime(
-                        uiState.tarikhAkhir,
-                        LocalTime(0, 0)
-                    )
-                        .toInstant(TimeZone.UTC).toEpochMilliseconds()
-                )
-            }
+            PilihTarikhCard(
+                tarikhMula = uiState.tarikhMula,
+                tarikhAkhir = uiState.tarikhAkhir,
+                onTarikhMulaChange = viewModel::onTarikhMulaChange,
+                onTarikhAkhirChange = viewModel::onTarikhAkhirChange
+            )
 
             if (uiState.error != null) {
                 Spacer(modifier = Modifier.height(8.dp))
+
                 Text(
                     text = uiState.error!!,
                     color = MaterialTheme.colorScheme.error,
@@ -222,28 +145,12 @@ fun TambahAcaraScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Notifikasi Sistem",
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = "Hantar notifikasi ke panel notifikasi peranti",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Switch(
-                    checked = uiState.hantarNotifikasiSistem,
-                    onCheckedChange = viewModel::onHantarNotifikasiSistemChange
-                )
-            }
+            TetapanSwitch(
+                tajuk = "Notifikasi Sistem",
+                subTajuk = "Hantar notifikasi ke panel notifikasi peranti",
+                checkedState = uiState.hantarNotifikasiSistem,
+                onCheckedChange = viewModel::onHantarNotifikasiSistemChange
+            )
 
             Spacer(modifier = Modifier.height(32.dp))
         }
