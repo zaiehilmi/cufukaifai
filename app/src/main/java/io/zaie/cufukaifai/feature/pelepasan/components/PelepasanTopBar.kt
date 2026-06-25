@@ -1,9 +1,12 @@
 package io.zaie.cufukaifai.feature.pelepasan.components
 
+import androidx.compose.animation.*
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -55,22 +58,41 @@ fun PelepasanTopBar(
 ) {
     var searchActive by rememberSaveable { mutableStateOf(false) }
 
+    val searchBarHorizontalPadding by animateDpAsState(
+        targetValue = if (searchActive) 0.dp else 20.dp,
+        label = "SearchBarHorizontalPadding"
+    )
+    val searchBarBottomPadding by animateDpAsState(
+        targetValue = if (searchActive) 0.dp else 8.dp,
+        label = "SearchBarBottomPadding"
+    )
+    val searchBarCornerRadius by animateDpAsState(
+        targetValue = if (searchActive) 0.dp else 32.dp,
+        label = "SearchBarCornerRadius"
+    )
+
     Column(
         modifier = modifier
             .fillMaxWidth()
             .statusBarsPadding()
     ) {
-        PelepasanHeader(
-            tahun = tahun,
-            scrollBehavior = scrollBehavior,
-            onNavigateToUrusKategori = onNavigateToUrusKategori
-        )
+        AnimatedVisibility(
+            visible = !searchActive,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically()
+        ) {
+            PelepasanHeader(
+                tahun = tahun,
+                scrollBehavior = scrollBehavior,
+                onNavigateToUrusKategori = onNavigateToUrusKategori
+            )
+        }
 
         SearchBar(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 8.dp),
+                .padding(horizontal = searchBarHorizontalPadding)
+                .padding(bottom = searchBarBottomPadding),
             inputField = {
                 PelepasanSearchField(
                     searchQuery = searchQuery,
@@ -81,7 +103,7 @@ fun PelepasanTopBar(
             },
             expanded = searchActive,
             onExpandedChange = { searchActive = it },
-            shape = MaterialTheme.shapes.extraLarge,
+            shape = RoundedCornerShape(searchBarCornerRadius),
             colors = SearchBarDefaults.colors(
                 containerColor = MaterialTheme.colorScheme.secondaryContainer,
             ),
@@ -101,11 +123,17 @@ fun PelepasanTopBar(
             )
         }
 
-        PelepasanFooter(
-            kategoriSize = kategoriSize,
-            sortOption = sortOption,
-            setSortOption = setSortOption
-        )
+        AnimatedVisibility(
+            visible = !searchActive,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically()
+        ) {
+            PelepasanFooter(
+                kategoriSize = kategoriSize,
+                sortOption = sortOption,
+                setSortOption = setSortOption
+            )
+        }
 
         AppLinearWavyProgressIndicator(isLoading = isLoading)
     }
