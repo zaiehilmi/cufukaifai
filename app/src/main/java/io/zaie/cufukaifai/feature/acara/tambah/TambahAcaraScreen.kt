@@ -68,7 +68,7 @@ fun TambahAcaraScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 28.dp)
+                .padding(horizontal = 20.dp)
                 .padding(top = innerPadding.calculateTopPadding())
                 .padding(bottom = innerPadding.calculateBottomPadding() + 100.dp),
         ) {
