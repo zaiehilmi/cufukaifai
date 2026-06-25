@@ -33,27 +33,34 @@ data class PelepasanUiState(
                 group.items.map { FlatItem(it, group.nama) }
             }
 
-            return if (query.isBlank()) all
-            else all.filter {
-                padananPintar(
-                    query,
-                    "${it.item.nama} ${it.item.kod} ${it.groupNama}"
-                )
-            }
-                .let { filtered ->
-                    when (sortOption) {
-                        PelepasanSortOption.BAKI_TERBANYAK -> filtered.sortedByDescending { it.item.baki }
-                        PelepasanSortOption.PERATUSAN_TINGGI -> filtered.sortedByDescending { it.item.peratusan }
-                        PelepasanSortOption.PERATUSAN_RENDAH -> filtered.sortedBy { it.item.peratusan }
-                        PelepasanSortOption.NAMA_AZ -> filtered.sortedBy { it.item.nama }
-                    }
+            val filtered = if (query.isBlank())
+                all
+            else
+                all.filter {
+                    padananPintar(
+                        query,
+                        "${it.item.nama} ${it.item.kod} ${it.groupNama}"
+                    )
                 }
+
+            return when (sortOption) {
+                PelepasanSortOption.BAKI_TERBANYAK -> filtered.sortedByDescending { it.item.baki }
+                PelepasanSortOption.PERATUSAN_TINGGI -> filtered.sortedByDescending { it.item.peratusan }
+                PelepasanSortOption.PERATUSAN_RENDAH -> filtered.sortedBy { it.item.peratusan }
+                PelepasanSortOption.NAMA_AZ -> filtered.sortedBy { it.item.nama }
+            }
         }
 
     val filteredRebat: List<KategoriRebat>
         get() {
-            return if (query.isBlank()) rebat
+            val base = if (query.isBlank()) rebat
             else rebat.filter { padananPintar(query, it.nama) }
+
+            return when (sortOption) {
+                PelepasanSortOption.BAKI_TERBANYAK -> base.sortedByDescending { it.jumlahTerkumpul }
+                PelepasanSortOption.NAMA_AZ -> base.sortedBy { it.nama }
+                else -> base
+            }
         }
 
     private fun padananPintar(query: String, target: String): Boolean {
