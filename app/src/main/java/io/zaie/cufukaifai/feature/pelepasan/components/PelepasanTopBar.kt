@@ -294,7 +294,7 @@ private fun PelepasanSearchResultsList(
                 },
                 supportingContent = {
                     Text(
-                        text = "${flatItem.item.kod.formatKod()} • ${flatItem.groupNama}",
+                        text = flatItem.item.kod.formatKod(),
                         style = MaterialTheme.typography.bodySmall
                     )
                 },
