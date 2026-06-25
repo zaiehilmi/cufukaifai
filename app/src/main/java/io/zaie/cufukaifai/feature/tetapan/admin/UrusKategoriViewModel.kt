@@ -22,12 +22,11 @@ data class UrusKategoriUiState(
     val kategoriList: List<KategoriPelepasan> = emptyList(),
     val rebatList: List<KategoriRebat> = emptyList(),
     val tahunList: List<TahunTaksiran> = emptyList(),
+    val sejarahKategori: Map<String, List<KategoriPelepasan>> = emptyMap(),
     val selectedTahunId: String? = null,
     val filterAktif: Boolean? = null,
     val error: String? = null,
     val isSuccess: Boolean = false,
-    val sejarahKategori: Map<String, List<String>> = emptyMap(), // Map<kod, list of tahun_id>
-    val sejarahRebat: Map<String, List<String>> = emptyMap() // Map<nama, list of tahun_id>
 )
 
 @KoinViewModel
@@ -43,6 +42,18 @@ class UrusKategoriViewModel(
 
     init {
         muatTahun()
+        muatSejarahKategori()
+    }
+
+    fun muatSejarahKategori() {
+        viewModelScope.launch {
+            repository.dapatkanSemua().collect { result ->
+                if (result is Resource.Success) {
+                    val sejarah = result.data.groupBy { it.kod }
+                    uiState.update { it.copy(sejarahKategori = sejarah) }
+                }
+            }
+        }
     }
 
     fun muatTahun() {
@@ -118,8 +129,6 @@ class UrusKategoriViewModel(
                 when (result) {
                     is Resource.Success -> {
                         uiState.update { it.copy(isLoading = false, kategoriList = result.data) }
-                        // Muat sejarah untuk semua kategori yang ada
-                        result.data.forEach { muatSejarah(it.kod) }
                     }
 
                     is Resource.Error -> {
@@ -133,21 +142,6 @@ class UrusKategoriViewModel(
 
                     is Resource.Loading -> {
                         uiState.update { it.copy(isLoading = true) }
-                    }
-                }
-            }
-        }
-    }
-
-    fun muatSejarah(kod: String) {
-        viewModelScope.launch {
-            repository.dapatkanSejarah(kod).collect { result ->
-                if (result is Resource.Success) {
-                    val tahunIds = result.data.map { it.tahunId }
-                    uiState.update { state ->
-                        state.copy(
-                            sejarahKategori = state.sejarahKategori + (kod to tahunIds)
-                        )
                     }
                 }
             }
@@ -169,7 +163,6 @@ class UrusKategoriViewModel(
                                 rebatList = result.data
                             )
                         }
-                        result.data.forEach { muatSejarahRebat(it.nama) }
                     }
 
                     is Resource.Error -> {
@@ -183,21 +176,6 @@ class UrusKategoriViewModel(
 
                     is Resource.Loading -> {
                         uiState.update { it.copy(isLoading = true) }
-                    }
-                }
-            }
-        }
-    }
-
-    fun muatSejarahRebat(nama: String) {
-        viewModelScope.launch {
-            rebatRepository.dapatkanSejarah(nama).collect { result ->
-                if (result is Resource.Success) {
-                    val tahunIds = result.data.map { it.tahunId }
-                    uiState.update { state ->
-                        state.copy(
-                            sejarahRebat = state.sejarahRebat + (nama to tahunIds)
-                        )
                     }
                 }
             }

@@ -208,15 +208,8 @@ fun UrusKategoriScreen(
                     items = filteredKategori,
                     key = { it.id },
                 ) { kategori ->
-                    val sejarah = uiState.sejarahKategori[kategori.kod] ?: emptyList()
-                    val senaraiTahunSejarah = uiState.tahunList
-                        .filter { sejarah.contains(it.id) }
-                        .map { it.tahun.toString() }
-                        .sortedDescending()
-
                     KategoriCard(
                         kategori = kategori,
-                        sejarahTahun = senaraiTahunSejarah,
                         onToggleAktif = { viewModel.toggleAktif(kategori) },
                         onDelete = { viewModel.padamKategori(kategori.id) },
                         onEdit = {
@@ -231,15 +224,8 @@ fun UrusKategoriScreen(
                     items = filteredRebat,
                     key = { it.id },
                 ) { rebat ->
-                    val sejarah = uiState.sejarahRebat[rebat.nama] ?: emptyList()
-                    val senaraiTahunSejarah = uiState.tahunList
-                        .filter { sejarah.contains(it.id) }
-                        .map { it.tahun.toString() }
-                        .sortedDescending()
-
                     RebatCard(
                         rebat = rebat,
-                        sejarahTahun = senaraiTahunSejarah,
                         onToggleAktif = { viewModel.toggleAktifRebat(rebat) },
                         onDelete = { viewModel.padamRebat(rebat.id) },
                         onEdit = {

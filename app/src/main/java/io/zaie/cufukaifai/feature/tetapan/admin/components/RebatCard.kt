@@ -19,7 +19,6 @@ import io.zaie.cufukaifai.ui.icons.HeroiconsEyeSlash
 @Composable
 fun RebatCard(
     rebat: KategoriRebat,
-    sejarahTahun: List<String> = emptyList(),
     onToggleAktif: () -> Unit,
     onDelete: () -> Unit,
     onEdit: () -> Unit,
@@ -85,15 +84,6 @@ fun RebatCard(
                             alpha = if (rebat.aktif) 0.6f else 0.3f
                         ),
                         maxLines = 1
-                    )
-                }
-
-                if (sejarahTahun.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = "Tersedia untuk tahun: ${sejarahTahun.joinToString(", ")}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
                     )
                 }
             }
