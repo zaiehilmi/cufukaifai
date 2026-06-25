@@ -50,7 +50,7 @@ class DapatkanSenaraiSlipUseCase(
 
                             when {
                                 isAnyLoading -> Resource.Loading()
-                                firstError != null -> Resource.Error(firstError!!)
+                                firstError != null -> Resource.Error(firstError)
                                 else -> Resource.Success(
                                     SenaraiSlipData(
                                         senaraiPekerjaan = senaraiPekerjaan,

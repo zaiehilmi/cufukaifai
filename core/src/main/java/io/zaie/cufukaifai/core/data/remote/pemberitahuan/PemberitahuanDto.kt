@@ -1,8 +1,8 @@
 package io.zaie.cufukaifai.core.data.remote.pemberitahuan
 
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
+import kotlin.time.Instant
 
 @Serializable
 data class PemberitahuanDto(
