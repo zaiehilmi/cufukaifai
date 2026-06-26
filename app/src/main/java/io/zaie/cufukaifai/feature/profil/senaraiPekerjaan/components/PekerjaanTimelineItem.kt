@@ -28,149 +28,192 @@ fun PekerjaanTimelineItem(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var showMenu by remember { mutableStateOf(false) }
-
     Row(
         modifier = modifier
             .fillMaxWidth()
             .height(IntrinsicSize.Min)
     ) {
-        // ── Timeline Visual ──
-        Column(
-            modifier = Modifier.width(48.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+        TimelineVisual(isFirst = isFirst, isLast = isLast)
+
+        PekerjaanCard(
+            pekerjaan = pekerjaan,
+            onPress = onPress,
+            onDelete = onDelete
+        )
+    }
+}
+
+@Composable
+private fun TimelineVisual(
+    isFirst: Boolean,
+    isLast: Boolean,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.width(48.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
+            modifier = Modifier
+                .width(2.dp)
+                .weight(1f)
+                .background(if (isFirst) Color.Transparent else MaterialTheme.colorScheme.outlineVariant)
+        )
+
+        Box(
+            modifier = Modifier
+                .size(32.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center
         ) {
-            Box(
-                modifier = Modifier
-                    .width(2.dp)
-                    .weight(1f)
-                    .background(if (isFirst) Color.Transparent else MaterialTheme.colorScheme.outlineVariant)
-            )
-
-            Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primaryContainer),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = FluentuiSystemIconsDocumentBriefcase,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(16.dp)
-                )
-            }
-
-            Box(
-                modifier = Modifier
-                    .width(2.dp)
-                    .weight(1f)
-                    .background(if (isLast) Color.Transparent else MaterialTheme.colorScheme.outlineVariant)
+            Icon(
+                imageVector = FluentuiSystemIconsDocumentBriefcase,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.size(16.dp)
             )
         }
 
-        // ── Content Card ──
-        Card(
-            onClick = onPress,
+        Box(
             modifier = Modifier
-                .padding(vertical = 8.dp)
-                .padding(end = 16.dp, start = 4.dp)
-                .fillMaxWidth(),
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-            ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                .width(2.dp)
+                .weight(1f)
+                .background(if (isLast) Color.Transparent else MaterialTheme.colorScheme.outlineVariant)
+        )
+    }
+}
+
+@Composable
+private fun PekerjaanCard(
+    pekerjaan: Pekerjaan,
+    onPress: () -> Unit,
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        onClick = onPress,
+        modifier = modifier
+            .padding(vertical = 8.dp)
+            .padding(end = 16.dp, start = 4.dp)
+            .fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier.padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
+            PekerjaanInfo(
+                pekerjaan = pekerjaan,
+                modifier = Modifier.weight(1f)
+            )
+
+            PekerjaanActionMenu(
+                onPress = onPress,
+                onDelete = onDelete
+            )
+        }
+    }
+}
+
+@Composable
+private fun PekerjaanInfo(
+    pekerjaan: Pekerjaan,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Text(
+            text = pekerjaan.namaMajikan,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+
+        if (!pekerjaan.noPendaftaran.isNullOrBlank()) {
+            Text(
+                text = pekerjaan.noPendaftaran!!,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(4.dp))
+
+        val tarikhMula = pekerjaan.tarikhMula?.keStringTarikh() ?: "Mula"
+        val tarikhTamat = pekerjaan.tarikhTamat?.keStringTarikh() ?: "Kini"
+
+        Surface(
+            shape = MaterialTheme.shapes.small,
+            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)
+        ) {
+            Text(
+                text = "$tarikhMula — $tarikhTamat",
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                fontWeight = FontWeight.Medium
+            )
+        }
+    }
+}
+
+@Composable
+private fun PekerjaanActionMenu(
+    onPress: () -> Unit,
+    onDelete: () -> Unit
+) {
+    var showMenu by remember { mutableStateOf(false) }
+
+    Box {
+        IconButton(onClick = { showMenu = true }) {
+            Icon(
+                imageVector = HeroiconsEllipsisVertical,
+                contentDescription = "Opsyen",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        DropdownMenu(
+            expanded = showMenu,
+            onDismissRequest = { showMenu = false },
+            shape = MaterialTheme.shapes.extraLarge,
+        ) {
+            DropdownMenuItem(
+                text = { Text("Kemaskini") },
+                onClick = {
+                    showMenu = false
+                    onPress()
+                },
+                leadingIcon = { Icon(FeatherEdit2, contentDescription = null) }
+            )
+            DropdownMenuItem(
+                text = {
                     Text(
-                        text = pekerjaan.namaMajikan,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        "Padam",
+                        color = MaterialTheme.colorScheme.error
                     )
-
-                    if (!pekerjaan.noPendaftaran.isNullOrBlank()) {
-                        Text(
-                            text = pekerjaan.noPendaftaran!!,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    val tarikhMula = pekerjaan.tarikhMula?.keStringTarikh() ?: "Mula"
-                    val tarikhTamat = pekerjaan.tarikhTamat?.keStringTarikh() ?: "Kini"
-
-                    Surface(
-                        shape = MaterialTheme.shapes.small,
-                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)
-                    ) {
-                        Text(
-                            text = "$tarikhMula — $tarikhTamat",
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
+                },
+                onClick = {
+                    showMenu = false
+                    onDelete()
+                },
+                leadingIcon = {
+                    Icon(
+                        FeatherTrash2,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.error
+                    )
                 }
-
-                Box {
-                    IconButton(onClick = { showMenu = true }) {
-                        Icon(
-                            imageVector = HeroiconsEllipsisVertical,
-                            contentDescription = "Opsyen",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-
-                    DropdownMenu(
-                        expanded = showMenu,
-                        onDismissRequest = { showMenu = false }
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text("Edit") },
-                            onClick = {
-                                showMenu = false
-                                onPress()
-                            },
-                            leadingIcon = { Icon(FeatherEdit2, contentDescription = null) }
-                        )
-                        HorizontalDivider()
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    "Padam",
-                                    color = MaterialTheme.colorScheme.error
-                                )
-                            },
-                            onClick = {
-                                showMenu = false
-                                onDelete()
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    FeatherTrash2,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.error
-                                )
-                            }
-                        )
-                    }
-                }
-            }
+            )
         }
     }
 }

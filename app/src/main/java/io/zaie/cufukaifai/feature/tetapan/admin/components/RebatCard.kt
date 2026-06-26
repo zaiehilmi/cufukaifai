@@ -12,9 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.zaie.cufukaifai.core.domain.model.KategoriRebat
-import io.zaie.cufukaifai.ui.icons.HeroiconsBars2
-import io.zaie.cufukaifai.ui.icons.HeroiconsEllipsisVertical
-import io.zaie.cufukaifai.ui.icons.HeroiconsEyeSlash
+import io.zaie.cufukaifai.ui.icons.*
 
 @Composable
 fun RebatCard(
@@ -117,6 +115,7 @@ fun RebatCard(
                             showMenu = false
                             onEdit()
                         },
+                        leadingIcon = { Icon(FeatherEdit2, contentDescription = null) }
                     )
                     DropdownMenuItem(
                         text = {
@@ -129,6 +128,13 @@ fun RebatCard(
                             showMenu = false
                             showDeleteDialog = true
                         },
+                        leadingIcon = {
+                            Icon(
+                                FeatherTrash2,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.error,
+                            )
+                        }
                     )
                 }
             }

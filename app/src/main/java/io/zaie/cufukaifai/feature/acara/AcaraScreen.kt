@@ -251,7 +251,7 @@ fun NotificationItem(
                     onDismissRequest = { showMenu = false }
                 ) {
                     DropdownMenuItem(
-                        text = { Text("Edit") },
+                        text = { Text("Kemaskini") },
                         onClick = {
                             showMenu = false
                             onEdit()
@@ -265,7 +265,6 @@ fun NotificationItem(
                         },
                         leadingIcon = { Icon(HeroiconsBell, contentDescription = null) }
                     )
-                    HorizontalDivider()
                     DropdownMenuItem(
                         text = {
                             Text(

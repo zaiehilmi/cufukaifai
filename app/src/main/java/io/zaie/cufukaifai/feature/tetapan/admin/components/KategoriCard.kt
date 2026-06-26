@@ -13,9 +13,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.zaie.cufukaifai.core.domain.model.KategoriPelepasan
 import io.zaie.cufukaifai.core.util.formatRM
-import io.zaie.cufukaifai.ui.icons.HeroiconsBars2
-import io.zaie.cufukaifai.ui.icons.HeroiconsEllipsisVertical
-import io.zaie.cufukaifai.ui.icons.HeroiconsEyeSlash
+import io.zaie.cufukaifai.ui.icons.*
 
 @Composable
 fun KategoriCard(
@@ -116,6 +114,7 @@ fun KategoriCard(
                             showMenu = false
                             onEdit()
                         },
+                        leadingIcon = { Icon(FeatherEdit2, contentDescription = null) }
                     )
                     DropdownMenuItem(
                         text = {
@@ -128,6 +127,13 @@ fun KategoriCard(
                             showMenu = false
                             showDeleteDialog = true
                         },
+                        leadingIcon = {
+                            Icon(
+                                FeatherTrash2,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.error,
+                            )
+                        }
                     )
                 }
             }

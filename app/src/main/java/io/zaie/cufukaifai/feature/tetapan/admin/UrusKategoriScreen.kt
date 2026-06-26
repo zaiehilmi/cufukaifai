@@ -9,6 +9,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.core.domain.model.KategoriPelepasan
@@ -296,7 +297,14 @@ fun UrusKategoriScreen(
         val tahunLain = uiState.tahunList.filter { it.id != uiState.selectedTahunId }
         AlertDialog(
             onDismissRequest = { showCopyDialog = false },
-            title = { Text("Salin Kategori") },
+            shape = MaterialTheme.shapes.extraLarge,
+            title = {
+                Text(
+                    text = "Salin Kategori",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            },
             text = {
                 Column {
                     Text("Pilih tahun asal untuk disalin ke tahun ${uiState.tahunList.find { it.id == uiState.selectedTahunId }?.tahun}:")
