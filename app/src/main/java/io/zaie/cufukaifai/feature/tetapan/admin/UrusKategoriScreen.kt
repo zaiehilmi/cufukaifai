@@ -23,6 +23,7 @@ import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FeatherPlus
 import io.zaie.cufukaifai.ui.icons.HeroiconsAdjustmentsHorizontal
 import io.zaie.cufukaifai.ui.icons.HeroiconsBars2
+import io.zaie.cufukaifai.ui.theme.bottomFade
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -62,7 +63,9 @@ fun UrusKategoriScreen(
     }.sortedBy { it.susunan }
 
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .bottomFade(),
         topBar = {
             Column {
                 AppTopBar(

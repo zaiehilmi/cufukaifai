@@ -22,6 +22,7 @@ import io.zaie.cufukaifai.feature.acara.components.KalendarBulanan
 import io.zaie.cufukaifai.feature.acara.senarai.AcaraViewModel
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.*
+import io.zaie.cufukaifai.ui.theme.bottomFade
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -37,6 +38,7 @@ fun AcaraScreen(
     var notificationIdToDelete by rememberSaveable { mutableStateOf<String?>(null) }
 
     Scaffold(
+        modifier = Modifier.bottomFade(),
         topBar = {
             AppTopBar(
                 titleText = "Acara",

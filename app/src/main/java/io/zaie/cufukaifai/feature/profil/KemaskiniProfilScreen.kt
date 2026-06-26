@@ -17,6 +17,7 @@ import io.zaie.cufukaifai.ui.components.AppButton
 import io.zaie.cufukaifai.ui.components.AppCounterButton
 import io.zaie.cufukaifai.ui.components.AppSection
 import io.zaie.cufukaifai.ui.components.AppTopBar
+import io.zaie.cufukaifai.ui.theme.bottomFade
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -29,7 +30,9 @@ fun KemaskiniProfilScreen(
     var isOku by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .bottomFade(),
         topBar = {
             AppTopBar(
                 titleText = "Maklumat Peribadi",

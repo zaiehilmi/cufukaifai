@@ -19,6 +19,7 @@ import io.zaie.cufukaifai.feature.profil.slipGaji.components.SlipGajiCard
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FeatherFeather
 import io.zaie.cufukaifai.ui.icons.FeatherPlus
+import io.zaie.cufukaifai.ui.theme.bottomFade
 import org.koin.androidx.compose.koinViewModel
 
 // Model ringkas untuk display
@@ -68,7 +69,8 @@ fun SenaraiSlipScreen(
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
-            .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection),
+            .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection)
+            .bottomFade(),
         topBar = {
             AppTopBar(
                 titleText = "Slip Gaji",

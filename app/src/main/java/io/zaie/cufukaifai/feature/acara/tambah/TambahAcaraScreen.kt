@@ -17,6 +17,7 @@ import io.zaie.cufukaifai.feature.acara.tambah.components.PilihTarikhCard
 import io.zaie.cufukaifai.ui.components.AppButton
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.components.TetapanSwitch
+import io.zaie.cufukaifai.ui.theme.bottomFade
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -35,7 +36,8 @@ fun TambahAcaraScreen(
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
-            .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection),
+            .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection)
+            .bottomFade(),
         topBar = {
             AppTopBar(
                 onPressNavIcon = onBack,

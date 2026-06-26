@@ -22,6 +22,7 @@ import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FeatherPlus
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptFilled
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptSparklesFilled
+import io.zaie.cufukaifai.ui.theme.bottomFade
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(
@@ -46,7 +47,9 @@ fun ButiranPelepasanScreen(
     val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
     Scaffold(
-        modifier = Modifier.nestedScroll(topAppBarScrollBehavior.nestedScrollConnection),
+        modifier = Modifier
+            .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection)
+            .bottomFade(),
         topBar = {
             AppTopBar(
                 titleText = uiState.kategori?.nama ?: "Butiran",

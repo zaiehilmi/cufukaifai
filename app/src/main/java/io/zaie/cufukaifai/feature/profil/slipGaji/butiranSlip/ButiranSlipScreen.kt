@@ -18,6 +18,7 @@ import io.zaie.cufukaifai.ui.components.PratontonImej
 import io.zaie.cufukaifai.ui.icons.FeatherEdit2
 import io.zaie.cufukaifai.ui.icons.FeatherTrash2
 import io.zaie.cufukaifai.ui.icons.HeroiconsCalendar
+import io.zaie.cufukaifai.ui.theme.bottomFade
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -43,6 +44,7 @@ fun ButiranSlipScreen(
     }
 
     Scaffold(
+        modifier = Modifier.bottomFade(),
         topBar = {
             AppTopBar(
                 titleText = "Butiran Slip Gaji",

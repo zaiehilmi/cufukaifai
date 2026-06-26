@@ -19,6 +19,7 @@ import io.zaie.cufukaifai.feature.profil.slipGaji.muatnaikSlip.components.Previe
 import io.zaie.cufukaifai.ui.components.AppButton
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.components.ImageCompressionDialog
+import io.zaie.cufukaifai.ui.theme.bottomFade
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -38,7 +39,9 @@ fun MuatnaikSlipPreviewScreen(
     }
 
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .bottomFade(),
         topBar = {
             AppTopBar(
                 titleText = "Semak Maklumat",

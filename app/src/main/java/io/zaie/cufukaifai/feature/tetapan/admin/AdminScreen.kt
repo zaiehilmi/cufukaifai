@@ -15,6 +15,7 @@ import io.zaie.cufukaifai.ui.components.AppMenuItem
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.HeroiconsCalendar
 import io.zaie.cufukaifai.ui.icons.HeroiconsPuzzlePieceOutlined
+import io.zaie.cufukaifai.ui.theme.bottomFade
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -24,7 +25,9 @@ fun AdminScreen(
     onNavigateToUrusKategori: () -> Unit,
 ) {
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .bottomFade(),
         topBar = {
             AppTopBar(
                 titleText = "Panel Admin",

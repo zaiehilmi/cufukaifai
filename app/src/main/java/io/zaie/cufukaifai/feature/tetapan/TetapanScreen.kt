@@ -15,6 +15,7 @@ import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsPersonShield
 import io.zaie.cufukaifai.ui.icons.HeroiconsArrowDownTray
 import io.zaie.cufukaifai.ui.icons.HeroiconsCloud
+import io.zaie.cufukaifai.ui.theme.bottomFade
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -25,7 +26,9 @@ fun TetapanScreen(
     onNavigateToAdmin: () -> Unit,
 ) {
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .bottomFade(),
         topBar = {
             AppTopBar(
                 titleText = "Tetapan",

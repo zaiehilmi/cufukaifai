@@ -28,6 +28,7 @@ import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FeatherFilePlus
 import io.zaie.cufukaifai.ui.icons.FeatherTrash2
 import io.zaie.cufukaifai.ui.icons.HeroiconsPhoto
+import io.zaie.cufukaifai.ui.theme.bottomFade
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -80,7 +81,8 @@ fun MuatnaikSlipScreen(
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
-            .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection),
+            .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection)
+            .bottomFade(),
         topBar = {
             AppTopBar(
                 titleText = if (uiState.editSlipId != null) "Kemaskini Slip Gaji" else "Muatnaik Slip Gaji",

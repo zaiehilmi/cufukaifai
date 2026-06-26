@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.components.ZoomableImage
+import io.zaie.cufukaifai.ui.theme.bottomFade
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -19,6 +20,7 @@ fun DokumenPreviewScreen(
     onBack: () -> Unit
 ) {
     Scaffold(
+        modifier = Modifier.bottomFade(),
         topBar = {
             AppTopBar(
                 titleText = title,

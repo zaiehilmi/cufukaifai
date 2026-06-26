@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.zaie.cufukaifai.feature.welcome.components.WelcomeActionButtons
 import io.zaie.cufukaifai.feature.welcome.components.WelcomeHero
+import io.zaie.cufukaifai.ui.theme.bottomFade
 
 @Composable
 fun WelcomeScreen(
@@ -16,7 +17,9 @@ fun WelcomeScreen(
     onLogin: () -> Unit,
 ) {
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .bottomFade(),
         bottomBar = {
             WelcomeActionButtons(
                 onGetStarted = onGetStarted,

@@ -18,6 +18,7 @@ import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsDocumentCsv
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsDocumentPdf
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsFolderZip
+import io.zaie.cufukaifai.ui.theme.bottomFade
 import org.koin.androidx.compose.koinViewModel
 
 enum class EksportFormat(val label: String, val icon: ImageVector) {
@@ -35,7 +36,9 @@ fun EksportScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .bottomFade(),
         topBar = {
             AppTopBar(
                 titleText = "Eksport Rekod",
