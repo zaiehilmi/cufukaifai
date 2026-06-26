@@ -7,8 +7,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -16,7 +17,6 @@ import io.zaie.cufukaifai.core.domain.model.Pekerjaan
 import io.zaie.cufukaifai.core.util.keStringTarikh
 import io.zaie.cufukaifai.ui.icons.FeatherEdit2
 import io.zaie.cufukaifai.ui.icons.FeatherTrash2
-import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsDocumentBriefcase
 import io.zaie.cufukaifai.ui.icons.HeroiconsEllipsisVertical
 
 @Composable
@@ -49,6 +49,7 @@ private fun TimelineVisual(
     isLast: Boolean,
     modifier: Modifier = Modifier
 ) {
+    val color = MaterialTheme.colorScheme.outlineVariant
     Column(
         modifier = modifier.width(48.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -57,29 +58,40 @@ private fun TimelineVisual(
             modifier = Modifier
                 .width(2.dp)
                 .weight(1f)
-                .background(if (isFirst) Color.Transparent else MaterialTheme.colorScheme.outlineVariant)
+                .drawBehind {
+                    if (!isFirst) {
+                        drawLine(
+                            color = color,
+                            start = Offset(size.width / 2, 0f),
+                            end = Offset(size.width / 2, size.height),
+                            strokeWidth = 2.dp.toPx(),
+                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 10f), 0f)
+                        )
+                    }
+                }
         )
 
         Box(
             modifier = Modifier
-                .size(32.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = FluentuiSystemIconsDocumentBriefcase,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(16.dp)
-            )
-        }
+                .size(10.dp)
+                .background(MaterialTheme.colorScheme.tertiary, CircleShape)
+        )
 
         Box(
             modifier = Modifier
                 .width(2.dp)
                 .weight(1f)
-                .background(if (isLast) Color.Transparent else MaterialTheme.colorScheme.outlineVariant)
+                .drawBehind {
+                    if (!isLast) {
+                        drawLine(
+                            color = color,
+                            start = Offset(size.width / 2, 0f),
+                            end = Offset(size.width / 2, size.height),
+                            strokeWidth = 2.dp.toPx(),
+                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 10f), 0f)
+                        )
+                    }
+                }
         )
     }
 }

@@ -36,7 +36,7 @@ fun SenaraiPekerjaanScreen(
         topBar = {
             Column {
                 AppTopBar(
-                    titleText = "Garis Masa Pekerjaan",
+                    titleText = "Pekerjaan",
                     onPressNavIcon = onBack
                 )
                 AppLinearWavyProgressIndicator(
