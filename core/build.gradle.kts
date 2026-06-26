@@ -29,12 +29,10 @@ kotlin {
 dependencies {
     api(libs.kotlinx.datetime)
 
-    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.exifinterface)
     implementation(libs.androidx.tink)
-    implementation(libs.material)
 
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.core)
