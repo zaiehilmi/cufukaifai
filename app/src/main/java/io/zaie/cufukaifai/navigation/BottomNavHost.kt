@@ -105,16 +105,16 @@ fun BottomNavHost(
                         showNavBar = false
                         onNavigate(UrusKategori)
                     },
-                    onTambahResit = { kategoriId ->
-                        showNavBar = false
-                        onNavigate(TambahResit(kategoriId))
-                    }
                 )
 
                 BottomNavTab.Profil -> ProfilScreen(
                     onNavigateToEditProfil = {
                         showNavBar = false
                         onNavigate(KemaskiniProfil)
+                    },
+                    onNavigateToSenaraiPekerjaan = {
+                        showNavBar = false
+                        onNavigate(SenaraiPekerjaan)
                     },
                     onNavigateToSenaraiSlip = {
                         showNavBar = false

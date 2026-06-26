@@ -1,0 +1,92 @@
+package io.zaie.cufukaifai.feature.profil.tambahPekerjaan
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.zaie.cufukaifai.feature.profil.senaraiPekerjaan.components.PekerjaanForm
+import io.zaie.cufukaifai.ui.components.AppButton
+import io.zaie.cufukaifai.ui.components.AppSnackbarHost
+import io.zaie.cufukaifai.ui.components.AppTopBar
+import io.zaie.cufukaifai.ui.theme.bottomFade
+import org.koin.androidx.compose.koinViewModel
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TambahPekerjaanScreen(
+    tahunId: String,
+    pekerjaanId: String? = null,
+    onBack: () -> Unit,
+    viewModel: TambahPekerjaanViewModel = koinViewModel()
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(tahunId, pekerjaanId) {
+        viewModel.setTahunId(tahunId)
+        if (pekerjaanId != null) {
+            viewModel.muatPekerjaan(pekerjaanId)
+        }
+    }
+
+    LaunchedEffect(uiState.error) {
+        uiState.error?.let {
+            snackbarHostState.showSnackbar(it)
+            viewModel.clearError()
+        }
+    }
+
+    Scaffold(
+        modifier = Modifier.bottomFade(),
+        topBar = {
+            AppTopBar(
+                titleText = if (pekerjaanId != null) "Kemaskini Pekerjaan" else "Tambah Pekerjaan",
+                onPressNavIcon = onBack
+            )
+        },
+        snackbarHost = { AppSnackbarHost(snackbarHostState) },
+        bottomBar = {
+            AppButton(
+                onPress = { viewModel.simpan(onSuccess = onBack) },
+                enabled = uiState.isFormValid && !uiState.isSubmitting,
+                isLoading = uiState.isSubmitting,
+                positionedAtBottom = true
+            ) {
+                Text("Simpan Maklumat")
+            }
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .padding(innerPadding)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(20.dp),
+        ) {
+            PekerjaanForm(
+                namaMajikan = uiState.namaMajikan,
+                onNamaMajikanChange = viewModel::setNamaMajikan,
+                noPendaftaran = uiState.noPendaftaran,
+                onNoPendaftaranChange = viewModel::setNoPendaftaran,
+                tarikhMula = uiState.tarikhMula,
+                tarikhTamat = uiState.tarikhTamat,
+                onDatesSelected = { mula, tamat ->
+                    viewModel.setTarikhMula(mula)
+                    viewModel.setTarikhTamat(tamat)
+                }
+            )
+        }
+    }
+}

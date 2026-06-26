@@ -5,6 +5,7 @@ import io.zaie.cufukaifai.core.domain.model.utils.FlowResource
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 
 interface PekerjaanRepository {
+    fun dapatkanSemua(): FlowResource<List<Pekerjaan>>
     fun dapatkanSemua(tahunId: String): FlowResource<List<Pekerjaan>>
     fun dapatkan(id: String): FlowResource<Pekerjaan?>
     suspend fun tambah(pekerjaan: Pekerjaan): Resource<Unit>

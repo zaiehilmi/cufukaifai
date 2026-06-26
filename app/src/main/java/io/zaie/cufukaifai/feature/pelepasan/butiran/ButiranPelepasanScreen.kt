@@ -4,9 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -18,6 +16,7 @@ import io.zaie.cufukaifai.core.util.keStringTarikh
 import io.zaie.cufukaifai.feature.pelepasan.butiran.components.ButiranPelepasanSectionTitle
 import io.zaie.cufukaifai.feature.pelepasan.butiran.components.KesimpulanButiranPelepasanCard
 import io.zaie.cufukaifai.feature.pelepasan.butiran.components.ResitUntukPelepasanItem
+import io.zaie.cufukaifai.feature.pelepasan.tambahResit.components.TambahResitBottomSheet
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FeatherPlus
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptFilled
@@ -34,11 +33,11 @@ import org.koin.androidx.compose.koinViewModel
 fun ButiranPelepasanScreen(
     kategoriId: String,
     onBack: () -> Unit,
-    onTambahResit: (String) -> Unit,
     onNavigateToButiranResit: (String) -> Unit,
     viewModel: ButiranPelepasanViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var showAddResitSheet by remember { mutableStateOf(false) }
 
     LaunchedEffect(kategoriId) {
         viewModel.loadData(kategoriId)
@@ -60,7 +59,7 @@ fun ButiranPelepasanScreen(
         floatingActionButton = {
             if (uiState.kategori?.isAutoClaim != true) {
                 SmallExtendedFloatingActionButton(
-                    onClick = { onTambahResit(kategoriId) },
+                    onClick = { showAddResitSheet = true },
                     icon = {
                         Icon(
                             imageVector = FeatherPlus,
@@ -83,136 +82,141 @@ fun ButiranPelepasanScreen(
             ) {
                 LoadingIndicator()
             }
-            return@Scaffold
-        }
+        } else {
+            val kategori = uiState.kategori ?: return@Scaffold
 
-        val kategori = uiState.kategori ?: return@Scaffold
-
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                top = innerPadding.calculateTopPadding(),
-                bottom = innerPadding.calculateBottomPadding() + 80.dp
-            ),
-        ) {
-            item {
-                KesimpulanButiranPelepasanCard(
-                    modifier = Modifier.padding(bottom = 20.dp),
-                    peratusan = uiState.peratusan,
-                    hadMaksimum = kategori.hadMaksimum,
-                    baki = uiState.baki,
-                    jumlahTelahDigunakan = uiState.jumlahDiguna,
-                    isAutoClaim = kategori.isAutoClaim
-                )
-            }
-
-            // ── Info section ──
-            item {
-                Column(
-                    modifier = Modifier.padding(horizontal = 20.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    ButiranPelepasanSectionTitle("Tentang Pelepasan Ini")
-
-                    Text(
-                        text = kategori.deskripsiRingkas ?: "Tiada deskripsi tersedia.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        lineHeight = 22.sp,
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    top = innerPadding.calculateTopPadding(),
+                    bottom = innerPadding.calculateBottomPadding() + 80.dp
+                ),
+            ) {
+                item {
+                    KesimpulanButiranPelepasanCard(
+                        modifier = Modifier.padding(bottom = 20.dp),
+                        peratusan = uiState.peratusan,
+                        hadMaksimum = kategori.hadMaksimum,
+                        baki = uiState.baki,
+                        jumlahTelahDigunakan = uiState.jumlahDiguna,
+                        isAutoClaim = kategori.isAutoClaim
                     )
+                }
 
-                    Spacer(modifier = Modifier.height(4.dp))
+                item {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        ButiranPelepasanSectionTitle("Tentang Pelepasan Ini")
 
-                    if (!kategori.contohItem.isNullOrEmpty()) {
-                        ButiranPelepasanSectionTitle("Contoh Item Yang Layak")
+                        Text(
+                            text = kategori.deskripsiRingkas ?: "Tiada deskripsi tersedia.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            lineHeight = 22.sp,
+                        )
 
-                        // Chips untuk contoh item — expressive FlowRow
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        Spacer(modifier = Modifier.height(4.dp))
+
+                        if (!kategori.contohItem.isNullOrEmpty()) {
+                            ButiranPelepasanSectionTitle("Contoh Item Yang Layak")
+
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                kategori.contohItem!!.forEach { item ->
+                                    SuggestionChip(
+                                        onClick = {},
+                                        label = {
+                                            Text(
+                                                text = item,
+                                                style = MaterialTheme.typography.labelMedium,
+                                            )
+                                        },
+                                        shape = MaterialTheme.shapes.extraLarge,
+                                        colors = SuggestionChipDefaults.suggestionChipColors(
+                                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                            labelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        ),
+                                        border = null,
+                                    )
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(8.dp))
+                        }
+
+                        ButiranPelepasanSectionTitle("Resit (${uiState.resitList.size})")
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+
+                if (uiState.resitList.isEmpty()) {
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 40.dp),
+                            contentAlignment = Alignment.Center,
                         ) {
-                            kategori.contohItem!!.forEach { item ->
-                                SuggestionChip(
-                                    onClick = {},
-                                    label = {
-                                        Text(
-                                            text = item,
-                                            style = MaterialTheme.typography.labelMedium,
-                                        )
-                                    },
-                                    shape = MaterialTheme.shapes.extraLarge,
-                                    colors = SuggestionChipDefaults.suggestionChipColors(
-                                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                        labelColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    ),
-                                    border = null,
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                val isAutoClaim = kategori.isAutoClaim
+                                Icon(
+                                    imageVector = if (isAutoClaim) FluentuiSystemIconsReceiptSparklesFilled else FluentuiSystemIconsReceiptFilled,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(48.dp),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
+                                )
+                                Text(
+                                    text = if (isAutoClaim) "Pelepasan Automatik" else "Tiada resit lagi",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                                )
+                                Text(
+                                    text = if (isAutoClaim) "Anda tidak perlu menambah resit untuk pelepasan ini." else "Tekan + untuk tambah resit pertama",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.padding(horizontal = 40.dp)
                                 )
                             }
                         }
-
-                        Spacer(modifier = Modifier.height(8.dp))
-                    }
-
-                    ButiranPelepasanSectionTitle("Resit (${uiState.resitList.size})")
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-            }
-
-            // ── Resit list ──
-            if (uiState.resitList.isEmpty()) {
-                item {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 40.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            val isAutoClaim = kategori.isAutoClaim
-                            Icon(
-                                imageVector = if (isAutoClaim) FluentuiSystemIconsReceiptSparklesFilled else FluentuiSystemIconsReceiptFilled,
-                                contentDescription = null,
-                                modifier = Modifier.size(48.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
-                            )
-                            Text(
-                                text = if (isAutoClaim) "Pelepasan Automatik" else "Tiada resit lagi",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                            )
-                            Text(
-                                text = if (isAutoClaim) "Anda tidak perlu menambah resit untuk pelepasan ini." else "Tekan + untuk tambah resit pertama",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.padding(horizontal = 40.dp)
-                            )
-                        }
                     }
                 }
-            }
 
-            items(
-                items = uiState.resitList,
-                key = { it.id },
-            ) { resit ->
-                // Kita perlu convert domain Resit ke UI ResitItem atau sesuaikan ResitUntukPelepasanItem
-                // Buat masa ni kita adaptasi parameter
-                ResitUntukPelepasanItem(
-                    vendor = resit.vendor ?: "Tiada Nama",
-                    tarikh = resit.tarikh.keStringTarikh(),
-                    amaun = resit.amaun,
-                    nota = resit.nota,
-                    adaGambar = !resit.gambarUrl.isNullOrBlank(),
-                    onPress = { onNavigateToButiranResit(resit.id) },
-                    modifier = Modifier.padding(horizontal = 20.dp),
-                )
-                Spacer(modifier = Modifier.height(8.dp))
+                items(
+                    items = uiState.resitList,
+                    key = { it.id },
+                ) { resit ->
+                    ResitUntukPelepasanItem(
+                        vendor = resit.vendor ?: "Tiada Nama",
+                        tarikh = resit.tarikh.keStringTarikh(),
+                        amaun = resit.amaun,
+                        nota = resit.nota,
+                        adaGambar = !resit.gambarUrl.isNullOrBlank(),
+                        onPress = { onNavigateToButiranResit(resit.id) },
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
             }
         }
+    }
+
+    if (showAddResitSheet) {
+        TambahResitBottomSheet(
+            kategoriId = kategoriId,
+            onDismiss = { showAddResitSheet = false },
+            onNavigateToTambahKategori = { /* Not needed here */ },
+            onSuccess = {
+                viewModel.loadData(kategoriId)
+            }
+        )
     }
 }

@@ -20,6 +20,7 @@ import io.zaie.cufukaifai.core.util.formatRM
 import io.zaie.cufukaifai.core.util.keStringTarikh
 import io.zaie.cufukaifai.feature.acara.components.KalendarBulanan
 import io.zaie.cufukaifai.feature.acara.senarai.AcaraViewModel
+import io.zaie.cufukaifai.feature.acara.tambah.components.TambahAcaraBottomSheet
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.*
 import io.zaie.cufukaifai.ui.theme.bottomFade
@@ -31,11 +32,12 @@ fun AcaraScreen(
     onBack: () -> Unit,
     onNavigateToButiran: (String) -> Unit,
     onNavigateToButiranResit: (String) -> Unit,
-    onTambahAcara: () -> Unit,
+    onEditAcara: (String) -> Unit,
     viewModel: AcaraViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var notificationIdToDelete by rememberSaveable { mutableStateOf<String?>(null) }
+    var showAddSheet by remember { mutableStateOf(false) }
 
     Scaffold(
         modifier = Modifier.bottomFade(),
@@ -55,7 +57,7 @@ fun AcaraScreen(
                         contentDescription = "Tambah Acara"
                     )
                 },
-                onClick = onTambahAcara,
+                onClick = { showAddSheet = true },
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
             )
@@ -130,7 +132,7 @@ fun AcaraScreen(
                                 pemberitahuan = item,
                                 onClick = { onNavigateToButiran(item.id) },
                                 onDelete = { notificationIdToDelete = item.id },
-                                onEdit = { /* Navigate to edit screen */ }
+                                onEdit = { onEditAcara(item.id) }
                             )
 
                             is Resit -> ReceiptItem(
@@ -142,6 +144,15 @@ fun AcaraScreen(
                 }
             }
         }
+    }
+
+    if (showAddSheet) {
+        TambahAcaraBottomSheet(
+            onDismiss = { showAddSheet = false },
+            onSuccess = {
+                // Flow should refresh, but if not we might need a refresh call
+            }
+        )
     }
 
     if (notificationIdToDelete != null) {
@@ -251,7 +262,6 @@ fun NotificationItem(
                         text = { Text("Ingatkan Lagi") },
                         onClick = {
                             showMenu = false
-                            // Logik untuk remind semula
                         },
                         leadingIcon = { Icon(HeroiconsBell, contentDescription = null) }
                     )

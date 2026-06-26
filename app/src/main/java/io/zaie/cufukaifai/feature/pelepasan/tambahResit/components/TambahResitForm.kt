@@ -1,16 +1,18 @@
 package io.zaie.cufukaifai.feature.pelepasan.tambahResit.components
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import io.zaie.cufukaifai.ui.components.AppAmountField
-import io.zaie.cufukaifai.ui.icons.HeroiconsCalendarDateRangeOutlined
+import io.zaie.cufukaifai.ui.components.AppDateCard
+import kotlinx.datetime.LocalDate
 
 @Composable
 fun TambahResitForm(
@@ -18,8 +20,8 @@ fun TambahResitForm(
     onVendorChange: (String) -> Unit,
     amaun: String,
     onAmaunChange: (String) -> Unit,
-    tarikh: String,
-    onTarikhClick: () -> Unit,
+    tarikh: LocalDate?,
+    onTarikhSelected: (LocalDate?) -> Unit,
     nota: String,
     onNotaChange: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -42,7 +44,7 @@ fun TambahResitForm(
                 capitalization = KeyboardCapitalization.Words,
                 imeAction = ImeAction.Next,
             ),
-            shape = MaterialTheme.shapes.medium,
+            shape = MaterialTheme.shapes.large,
         )
 
         // ── Amaun ──
@@ -54,32 +56,12 @@ fun TambahResitForm(
             imeAction = ImeAction.Next
         )
 
-        // ── Tarikh — guna DatePicker ──
-        OutlinedTextField(
-            value = tarikh,
-            onValueChange = {},
-            label = { Text("Tarikh *") },
-            placeholder = { Text("Pilih tarikh") },
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { onTarikhClick() },
-            enabled = false,
-            readOnly = true,
-            trailingIcon = {
-                Icon(
-                    imageVector = HeroiconsCalendarDateRangeOutlined,
-                    contentDescription = "Pilih tarikh",
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            },
-            shape = MaterialTheme.shapes.medium,
-            colors = OutlinedTextFieldDefaults.colors(
-                disabledTextColor = MaterialTheme.colorScheme.onSurface,
-                disabledBorderColor = MaterialTheme.colorScheme.outline,
-                disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                disabledPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                disabledTrailingIconColor = MaterialTheme.colorScheme.primary,
-            ),
+        // ── Tarikh ──
+        AppDateCard(
+            tarikh = tarikh,
+            onDateSelected = onTarikhSelected,
+            label = "Tarikh Resit",
+            hint = "Tekan untuk pilih tarikh"
         )
 
         // ── Nota ──
@@ -95,7 +77,7 @@ fun TambahResitForm(
                 capitalization = KeyboardCapitalization.Sentences,
                 imeAction = ImeAction.Done,
             ),
-            shape = MaterialTheme.shapes.medium,
+            shape = MaterialTheme.shapes.large,
         )
     }
 }

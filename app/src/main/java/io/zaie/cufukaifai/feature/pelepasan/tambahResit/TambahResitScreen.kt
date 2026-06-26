@@ -1,19 +1,16 @@
 package io.zaie.cufukaifai.feature.pelepasan.tambahResit
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.zaie.cufukaifai.feature.pelepasan.tambahResit.components.GambarResitSection
-import io.zaie.cufukaifai.feature.pelepasan.tambahResit.components.KategoriResitPicker
-import io.zaie.cufukaifai.feature.pelepasan.tambahResit.components.TambahResitDatePicker
-import io.zaie.cufukaifai.feature.pelepasan.tambahResit.components.TambahResitForm
+import io.zaie.cufukaifai.feature.pelepasan.tambahResit.components.ResitEntryContent
 import io.zaie.cufukaifai.ui.components.AppButton
 import io.zaie.cufukaifai.ui.components.AppSnackbarHost
 import io.zaie.cufukaifai.ui.components.AppTopBar
@@ -33,7 +30,6 @@ fun TambahResitScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    var showDatePicker by remember { mutableStateOf(false) }
 
     val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
@@ -82,58 +78,23 @@ fun TambahResitScreen(
             }
         }
     ) { paddingValues ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+        ResitEntryContent(
+            uiState = uiState,
+            onVendorChange = viewModel::setVendor,
+            onAmaunChange = viewModel::setAmaun,
+            onTarikhSelected = viewModel::setTarikh,
+            onNotaChange = viewModel::setNota,
+            onKategoriSelected = viewModel::setKategori,
+            onTambahKategori = onNavigateToTambahKategori,
+            onGambarSelected = viewModel::setGambar,
+            onClearGambar = viewModel::clearGambar,
+            isKategoriFixed = !kategoriId.isNullOrBlank(),
             contentPadding = PaddingValues(
                 top = paddingValues.calculateTopPadding() + 16.dp,
                 bottom = paddingValues.calculateBottomPadding() + 100.dp,
                 start = 20.dp,
                 end = 20.dp
-            ),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            item {
-                KategoriResitPicker(
-                    selectedKategoriId = uiState.selectedKategoriId,
-                    isRebat = uiState.isRebat,
-                    senaraiKategori = uiState.senaraiKategori,
-                    senaraiRebat = uiState.senaraiRebat,
-                    onKategoriSelected = viewModel::setKategori,
-                    onTambahKategori = onNavigateToTambahKategori,
-                    isLoading = uiState.isLoadingKategori,
-                    isFixed = !kategoriId.isNullOrBlank()
-                )
-            }
-
-            item {
-                TambahResitForm(
-                    vendor = uiState.vendor,
-                    onVendorChange = viewModel::setVendor,
-                    amaun = uiState.amaun,
-                    onAmaunChange = viewModel::setAmaun,
-                    tarikh = uiState.tarikh,
-                    onTarikhClick = { showDatePicker = true },
-                    nota = uiState.nota,
-                    onNotaChange = viewModel::setNota,
-                )
-            }
-
-            item {
-                GambarResitSection(
-                    gambarUri = uiState.gambarUri,
-                    existingGambarUrl = uiState.existingGambarUrl,
-                    gambarNama = uiState.gambarNama,
-                    onGambarSelected = viewModel::setGambar,
-                    onClearGambar = viewModel::clearGambar,
-                )
-            }
-        }
-    }
-
-    if (showDatePicker) {
-        TambahResitDatePicker(
-            onDismiss = { showDatePicker = false },
-            onDateSelected = viewModel::setTarikh
+            )
         )
     }
 

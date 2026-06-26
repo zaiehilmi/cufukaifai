@@ -5,28 +5,28 @@ import androidx.lifecycle.viewModelScope
 import io.zaie.cufukaifai.core.data.remote.pemberitahuan.PemberitahuanDto
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.PemberitahuanRepository
-import io.zaie.cufukaifai.core.util.sekarang
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import org.koin.core.annotation.KoinViewModel
 
 data class TambahAcaraUiState(
     val tajuk: String = "",
     val subTajuk: String = "",
     val kandungan: String = "",
-    val tarikhMula: LocalDate,
-    val tarikhAkhir: LocalDate,
+    val tarikhMula: LocalDate? = null,
+    val tarikhAkhir: LocalDate? = null,
     val jenis: String = "PENGUMUMAN",
     val hantarNotifikasiSistem: Boolean = false,
     val isLoading: Boolean = false,
     val isSuccess: Boolean = false,
-    val error: String? = null
-)
+    val error: String? = null,
+    val editId: String? = null
+) {
+    val isFormValid: Boolean get() = tajuk.isNotBlank() && tarikhMula != null
+}
 
 @KoinViewModel
 class TambahAcaraViewModel(
@@ -34,14 +34,7 @@ class TambahAcaraViewModel(
 ) : ViewModel() {
 
     val uiState: StateFlow<TambahAcaraUiState>
-        field = MutableStateFlow(
-            TambahAcaraUiState(
-                tarikhMula = sekarang()
-                    .toLocalDateTime(TimeZone.currentSystemDefault()).date,
-                tarikhAkhir = sekarang()
-                    .toLocalDateTime(TimeZone.currentSystemDefault()).date
-            )
-        )
+        field = MutableStateFlow(TambahAcaraUiState())
 
     fun onTajukChange(value: String) = uiState.update { it.copy(tajuk = value) }
     fun onSubTajukChange(value: String) = uiState.update { it.copy(subTajuk = value) }
@@ -51,10 +44,22 @@ class TambahAcaraViewModel(
     fun onHantarNotifikasiSistemChange(value: Boolean) =
         uiState.update { it.copy(hantarNotifikasiSistem = value) }
 
+    fun clearForm() {
+        uiState.update {
+            TambahAcaraUiState()
+        }
+    }
+
+    fun muatAcara(id: String) {
+        viewModelScope.launch {
+            uiState.update { it.copy(isLoading = true) }
+        }
+    }
+
     fun simpan() {
         val state = uiState.value
-        if (state.tajuk.isBlank() || state.kandungan.isBlank()) {
-            uiState.update { it.copy(error = "Tajuk dan kandungan diperlukan") }
+        if (!state.isFormValid) {
+            uiState.update { it.copy(error = "Tajuk dan sekurang-kurangnya satu tarikh diperlukan") }
             return
         }
 
@@ -64,8 +69,8 @@ class TambahAcaraViewModel(
                 tajuk = state.tajuk,
                 sub_tajuk = state.subTajuk.ifBlank { null },
                 kandungan = state.kandungan,
-                tarikh_mula = state.tarikhMula,
-                tarikh_akhir = state.tarikhAkhir,
+                tarikh_mula = state.tarikhMula!!,
+                tarikh_akhir = state.tarikhAkhir ?: state.tarikhMula,
                 jenis = state.jenis,
                 hantar_notifikasi_sistem = state.hantarNotifikasiSistem
             )

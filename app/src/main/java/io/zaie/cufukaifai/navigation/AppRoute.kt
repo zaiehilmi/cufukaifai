@@ -59,6 +59,15 @@ data object SenaraiSlip : CufukaifaiNavKey
 data class ButiranSlip(val slipId: String) : CufukaifaiNavKey
 
 @Serializable
+data object SenaraiPekerjaan : CufukaifaiNavKey
+
+@Serializable
+data class TambahPekerjaan(
+    val tahunId: String,
+    val pekerjaanId: String? = null
+) : CufukaifaiNavKey
+
+@Serializable
 data object SenaraiResit : CufukaifaiNavKey
 
 @Serializable
@@ -113,4 +122,4 @@ data object SenaraiAcara : CufukaifaiNavKey
 data class ButiranAcara(val notifikasiId: String) : CufukaifaiNavKey
 
 @Serializable
-data object TambahAcara : CufukaifaiNavKey
+data class TambahAcara(val notifikasiId: String? = null) : CufukaifaiNavKey

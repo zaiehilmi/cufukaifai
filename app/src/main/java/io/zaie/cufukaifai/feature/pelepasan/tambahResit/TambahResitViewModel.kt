@@ -15,17 +15,19 @@ import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.domain.usecase.resit.SimpanResitUseCase
 import io.zaie.cufukaifai.core.util.ImageUtils
 import io.zaie.cufukaifai.core.util.hitungEkspresi
-import io.zaie.cufukaifai.core.util.keLocalDate
-import io.zaie.cufukaifai.core.util.keStringTarikh
+import io.zaie.cufukaifai.core.util.sekarang
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import org.koin.core.annotation.KoinViewModel
 
 data class TambahResitUiState(
     val vendor: String = "",
     val amaun: String = "",
-    val tarikh: String = "",
+    val tarikh: LocalDate? = null,
     val nota: String = "",
     val gambarUri: Uri? = null,
     val gambarNama: String? = null,
@@ -48,7 +50,7 @@ data class TambahResitUiState(
     val isFormValid: Boolean
         get() = vendor.isNotBlank() &&
                 amaun.isNotBlank() &&
-                tarikh.isNotBlank() &&
+                tarikh != null &&
                 selectedKategoriId != null
 
     override fun equals(other: Any?): Boolean {
@@ -220,7 +222,7 @@ class TambahResitViewModel(
                                     editResitId = resit.id,
                                     vendor = resit.vendor ?: "",
                                     amaun = resit.amaun.toString(),
-                                    tarikh = resit.tarikh.keStringTarikh(),
+                                    tarikh = resit.tarikh,
                                     nota = resit.nota ?: "",
                                     selectedKategoriId = resit.kategoriId ?: resit.rebatId,
                                     isRebat = resit.rebatId != null,
@@ -257,7 +259,7 @@ class TambahResitViewModel(
     fun setAmaun(value: String) =
         uiState.update { it.copy(amaun = value) }
 
-    fun setTarikh(value: String) =
+    fun setTarikh(value: LocalDate?) =
         uiState.update { it.copy(tarikh = value) }
 
     fun setNota(value: String) =
@@ -271,6 +273,15 @@ class TambahResitViewModel(
 
     fun clearError() =
         uiState.update { it.copy(error = null) }
+
+    fun clearForm() {
+        uiState.update {
+            TambahResitUiState(
+                senaraiKategori = it.senaraiKategori,
+                senaraiRebat = it.senaraiRebat
+            )
+        }
+    }
 
     fun onConfirmCompression(useCompressed: Boolean, onSuccess: () -> Unit) {
         val state = uiState.value
@@ -338,7 +349,8 @@ class TambahResitViewModel(
                 editResitId = state.editResitId,
                 kategoriId = kategoriId,
                 isRebat = state.isRebat,
-                tarikh = state.tarikh.keLocalDate(),
+                tarikh = state.tarikh
+                    ?: sekarang().toLocalDateTime(TimeZone.currentSystemDefault()).date,
                 amaun = state.amaun.hitungEkspresi().toDoubleOrNull() ?: 0.0,
                 vendor = state.vendor,
                 nota = state.nota,

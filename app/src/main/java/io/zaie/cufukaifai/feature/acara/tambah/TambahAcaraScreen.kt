@@ -2,7 +2,6 @@ package io.zaie.cufukaifai.feature.acara.tambah
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -10,24 +9,29 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.zaie.cufukaifai.feature.acara.tambah.components.PilihTarikhCard
+import io.zaie.cufukaifai.feature.acara.tambah.components.AcaraForm
 import io.zaie.cufukaifai.ui.components.AppButton
 import io.zaie.cufukaifai.ui.components.AppTopBar
-import io.zaie.cufukaifai.ui.components.TetapanSwitch
 import io.zaie.cufukaifai.ui.theme.bottomFade
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TambahAcaraScreen(
+    notifikasiId: String? = null,
     onBack: () -> Unit,
     viewModel: TambahAcaraViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+
+    LaunchedEffect(notifikasiId) {
+        if (notifikasiId != null) {
+            viewModel.muatAcara(notifikasiId)
+        }
+    }
 
     LaunchedEffect(uiState.isSuccess) {
         if (uiState.isSuccess) onBack()
@@ -40,6 +44,7 @@ fun TambahAcaraScreen(
             .bottomFade(),
         topBar = {
             AppTopBar(
+                titleText = "Kemaskini Acara",
                 onPressNavIcon = onBack,
                 isLoading = uiState.isLoading,
                 scrollBehavior = topAppBarScrollBehavior
@@ -48,11 +53,12 @@ fun TambahAcaraScreen(
         bottomBar = {
             AppButton(
                 onPress = viewModel::simpan,
+                enabled = uiState.isFormValid && !uiState.isLoading,
                 isLoading = uiState.isLoading,
                 positionedAtBottom = true
             ) {
                 Text(
-                    text = "Simpan Acara",
+                    text = "Simpan Perubahan",
                     style = MaterialTheme.typography.labelLarge,
                 )
             }
@@ -63,98 +69,34 @@ fun TambahAcaraScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
-                .padding(top = innerPadding.calculateTopPadding())
+                .padding(top = innerPadding.calculateTopPadding() + 24.dp)
                 .padding(bottom = innerPadding.calculateBottomPadding() + 100.dp),
         ) {
-            Text(
-                text = "Cipta\nAcara Baru.",
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = "Setkan peringatan atau pengumuman untuk dipaparkan di Dashboard.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            Spacer(modifier = Modifier.height(40.dp))
-
-            OutlinedTextField(
-                value = uiState.tajuk,
-                onValueChange = viewModel::onTajukChange,
-                label = { Text("Tajuk") },
-                placeholder = { Text("Contoh: Deadline e-BE 2024") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                shape = MaterialTheme.shapes.medium,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            OutlinedTextField(
-                value = uiState.subTajuk,
-                onValueChange = viewModel::onSubTajukChange,
-                label = { Text("Sub Tajuk") },
-                placeholder = { Text("Ringkasan pendek untuk banner") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                shape = MaterialTheme.shapes.medium,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            OutlinedTextField(
-                value = uiState.kandungan,
-                onValueChange = viewModel::onKandunganChange,
-                label = { Text("Kandungan (Markdown)") },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 120.dp),
-                shape = MaterialTheme.shapes.medium,
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Text(
-                text = "Tempoh Acara",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            PilihTarikhCard(
+            AcaraForm(
+                tajuk = uiState.tajuk,
+                onTajukChange = viewModel::onTajukChange,
+                subTajuk = uiState.subTajuk,
+                onSubTajukChange = viewModel::onSubTajukChange,
+                kandungan = uiState.kandungan,
+                onKandunganChange = viewModel::onKandunganChange,
                 tarikhMula = uiState.tarikhMula,
                 tarikhAkhir = uiState.tarikhAkhir,
-                onTarikhMulaChange = viewModel::onTarikhMulaChange,
-                onTarikhAkhirChange = viewModel::onTarikhAkhirChange
+                onDatesSelected = { mula, akhir ->
+                    mula?.let { viewModel.onTarikhMulaChange(it) }
+                    akhir?.let { viewModel.onTarikhAkhirChange(it) }
+                },
+                hantarNotifikasi = uiState.hantarNotifikasiSistem,
+                onHantarNotifikasiChange = viewModel::onHantarNotifikasiSistemChange
             )
 
             if (uiState.error != null) {
-                Spacer(modifier = Modifier.height(8.dp))
-
+                Spacer(modifier = Modifier.height(16.dp))
                 Text(
                     text = uiState.error!!,
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall
                 )
             }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            TetapanSwitch(
-                tajuk = "Notifikasi Sistem",
-                subTajuk = "Hantar notifikasi ke panel notifikasi peranti",
-                checkedState = uiState.hantarNotifikasiSistem,
-                onCheckedChange = viewModel::onHantarNotifikasiSistemChange
-            )
-
-            Spacer(modifier = Modifier.height(32.dp))
         }
     }
 }

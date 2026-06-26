@@ -20,12 +20,14 @@ import io.zaie.cufukaifai.feature.pelepasan.tambahResit.TambahResitScreen
 import io.zaie.cufukaifai.feature.profil.KemaskiniProfilScreen
 import io.zaie.cufukaifai.feature.profil.butiranResit.ButiranResitScreen
 import io.zaie.cufukaifai.feature.profil.preview.DokumenPreviewScreen
+import io.zaie.cufukaifai.feature.profil.senaraiPekerjaan.SenaraiPekerjaanScreen
 import io.zaie.cufukaifai.feature.profil.senaraiResit.SenaraiResitScreen
 import io.zaie.cufukaifai.feature.profil.slipGaji.SenaraiSlipScreen
 import io.zaie.cufukaifai.feature.profil.slipGaji.butiranSlip.ButiranSlipScreen
 import io.zaie.cufukaifai.feature.profil.slipGaji.muatnaikSlip.MuatnaikSlipPreviewScreen
 import io.zaie.cufukaifai.feature.profil.slipGaji.muatnaikSlip.MuatnaikSlipScreen
 import io.zaie.cufukaifai.feature.profil.slipGaji.muatnaikSlip.MuatnaikSlipViewModel
+import io.zaie.cufukaifai.feature.profil.tambahPekerjaan.TambahPekerjaanScreen
 import io.zaie.cufukaifai.feature.startup.SplashScreen
 import io.zaie.cufukaifai.feature.suaikenal.SuaiKenalScreen
 import io.zaie.cufukaifai.feature.tetapan.TetapanScreen
@@ -168,7 +170,6 @@ fun CufukaifaiNavHost() {
                 ButiranPelepasanScreen(
                     kategoriId = key.kategoriId,
                     onBack = { backStack.removeLastOrNull() },
-                    onTambahResit = { kategoriId -> backStack.add(TambahResit(kategoriId)) },
                     onNavigateToButiranResit = { resitId -> backStack.add(ButiranResit(resitId)) },
                 )
             }
@@ -177,14 +178,6 @@ fun CufukaifaiNavHost() {
                 ButiranRebatScreen(
                     rebatId = key.rebatId,
                     onBack = { backStack.removeLastOrNull() },
-                    onTambahResit = { rebatId ->
-                        backStack.add(
-                            TambahResit(
-                                kategoriId = rebatId,
-                                isRebat = true
-                            )
-                        )
-                    },
                     onNavigateToButiranResit = { resitId -> backStack.add(ButiranResit(resitId)) },
                 )
             }
@@ -241,6 +234,23 @@ fun CufukaifaiNavHost() {
                 )
             }
 
+            entry<SenaraiPekerjaan> {
+                SenaraiPekerjaanScreen(
+                    onBack = { backStack.removeLastOrNull() },
+                    onButiranPekerjaan = { tahunId, id ->
+                        backStack.add(TambahPekerjaan(tahunId = tahunId, pekerjaanId = id))
+                    }
+                )
+            }
+
+            entry<TambahPekerjaan> { key ->
+                TambahPekerjaanScreen(
+                    tahunId = key.tahunId,
+                    pekerjaanId = key.pekerjaanId,
+                    onBack = { backStack.removeLastOrNull() }
+                )
+            }
+
             entry<ButiranResit> { key ->
                 ButiranResitScreen(
                     resitId = key.resitId,
@@ -259,7 +269,7 @@ fun CufukaifaiNavHost() {
                     onBack = { backStack.removeLastOrNull() },
                     onNavigateToButiran = { id -> backStack.add(ButiranAcara(id)) },
                     onNavigateToButiranResit = { id -> backStack.add(ButiranResit(id)) },
-                    onTambahAcara = { backStack.add(TambahAcara) }
+                    onEditAcara = { id -> backStack.add(TambahAcara(id)) }
                 )
             }
 
@@ -270,8 +280,9 @@ fun CufukaifaiNavHost() {
                 )
             }
 
-            entry<TambahAcara> {
+            entry<TambahAcara> { key ->
                 TambahAcaraScreen(
+                    notifikasiId = key.notifikasiId,
                     onBack = { backStack.removeLastOrNull() }
                 )
             }

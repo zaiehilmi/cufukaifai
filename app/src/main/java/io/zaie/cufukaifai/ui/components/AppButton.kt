@@ -30,6 +30,7 @@ fun AppButton(
     enabled: Boolean = true,
     isLoading: Boolean = false,
     positionedAtBottom: Boolean = false,
+    horizontalPadding: androidx.compose.ui.unit.Dp = 20.dp,
     component: @Composable (() -> Unit),
 ) {
     val bottomModifier = if (positionedAtBottom) modifier
@@ -47,7 +48,7 @@ fun AppButton(
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = horizontalPadding)
             .then(bottomModifier),
         shape = ButtonDefaults.shape,
         colors = ButtonDefaults.buttonColors(

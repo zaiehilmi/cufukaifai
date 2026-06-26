@@ -29,6 +29,22 @@ class PekerjaanRepositoryImpl(
         refreshTrigger.emit(Unit)
     }
 
+    override fun dapatkanSemua(): FlowResource<List<Pekerjaan>> =
+        refreshTrigger.flatMapLatest {
+            flow {
+                emit(Resource.Loading())
+                val result = dbManager.safeCall { client ->
+                    client
+                        .from(TABLE)
+                        .select()
+                        .decodeList<PekerjaanDto>()
+                        .map { it.toDomain() }
+                }
+
+                emit(result)
+            }
+        }
+
     override fun dapatkanSemua(tahunId: String): FlowResource<List<Pekerjaan>> =
         refreshTrigger.flatMapLatest {
             flow {

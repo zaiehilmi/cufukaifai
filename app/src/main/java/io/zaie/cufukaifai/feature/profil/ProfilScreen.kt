@@ -15,15 +15,13 @@ import io.zaie.cufukaifai.feature.suaikenal.model.UserProfile
 import io.zaie.cufukaifai.ui.components.AppMenuCard
 import io.zaie.cufukaifai.ui.components.AppMenuItem
 import io.zaie.cufukaifai.ui.components.AppTopBar
-import io.zaie.cufukaifai.ui.icons.FeatherFeather
-import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptFilled
-import io.zaie.cufukaifai.ui.icons.HeroiconsCog
-import io.zaie.cufukaifai.ui.icons.HeroiconsUserOutlined
+import io.zaie.cufukaifai.ui.icons.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfilScreen(
     onNavigateToEditProfil: () -> Unit,
+    onNavigateToSenaraiPekerjaan: () -> Unit,
     onNavigateToSenaraiSlip: () -> Unit,
     onNavigateToSenaraiResit: () -> Unit,
     onNavigateToTetapan: () -> Unit,
@@ -67,6 +65,12 @@ fun ProfilScreen(
             Spacer(modifier = Modifier.height(12.dp))
 
             AppMenuCard {
+                AppMenuItem(
+                    icon = FluentuiSystemIconsDocumentBriefcase,
+                    title = "Senarai Pekerjaan",
+                    subtitle = "Urus maklumat majikan",
+                    onPress = onNavigateToSenaraiPekerjaan,
+                )
                 AppMenuItem(
                     icon = FeatherFeather,
                     title = "Slip Gaji",

@@ -15,6 +15,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.feature.pelepasan.components.KesimpulanUtamaPelepasanCard
 import io.zaie.cufukaifai.feature.pelepasan.components.KesimpulanUtamaRebatCard
 import io.zaie.cufukaifai.feature.pelepasan.components.PelepasanTopBar
+import io.zaie.cufukaifai.feature.pelepasan.tambahResit.components.TambahResitBottomSheet
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptFilled
 import org.koin.androidx.compose.koinViewModel
 
@@ -24,12 +25,13 @@ fun PelepasanScreen(
     onTapKategori: (String) -> Unit,
     onTapRebat: (String) -> Unit,
     onNavigateToUrusKategori: () -> Unit,
-    onTambahResit: (String?) -> Unit,
     viewModel: PelepasanViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     val listState = rememberLazyListState()
+
+    var showAddResitSheet by remember { mutableStateOf(false) }
 
     // Bawa user ke atas bila tukar sorting atau buat carian
     LaunchedEffect(uiState.sortOption, uiState.query) {
@@ -59,7 +61,7 @@ fun PelepasanScreen(
             }
 
             ExtendedFloatingActionButton(
-                onClick = { onTambahResit(null) },
+                onClick = { showAddResitSheet = true },
                 expanded = isFabExtended,
                 icon = { Icon(FluentuiSystemIconsReceiptFilled, contentDescription = null) },
                 text = { Text("Tambah Resit") },
@@ -77,76 +79,86 @@ fun PelepasanScreen(
             ) {
                 LoadingIndicator()
             }
-            return@Scaffold
-        }
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .padding(innerPadding)
+                    .fillMaxSize()
+                    .navigationBarsPadding(),
+                contentPadding = PaddingValues(
+                    start = 20.dp,
+                    end = 20.dp,
+                    bottom = 100.dp
+                ),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                state = listState
+            ) {
+                if (uiState.flatItems.isEmpty()) {
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 60.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = "Tiada kategori dijumpai",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                            )
+                        }
+                    }
+                }
 
-        LazyColumn(
-            modifier = Modifier
-                .padding(innerPadding)
-                .fillMaxSize()
-                .navigationBarsPadding(),
-            contentPadding = PaddingValues(
-                start = 20.dp,
-                end = 20.dp,
-                bottom = 100.dp
-            ),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-            state = listState
-        ) {
-            if (uiState.flatItems.isEmpty()) {
-                item {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 60.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
+                items(
+                    items = uiState.flatItems,
+                    key = { it.item.id },
+                ) { flatItem ->
+                    KesimpulanUtamaPelepasanCard(
+                        item = flatItem.item,
+                        namaKumpulan = flatItem.groupNama,
+                        onPress = { onTapKategori(flatItem.item.id) },
+                    )
+                }
+
+                if (uiState.filteredRebat.isNotEmpty()) {
+                    item {
+                        Spacer(modifier = Modifier.height(24.dp))
+                        HorizontalDivider(
+                            modifier = Modifier.padding(bottom = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                        )
                         Text(
-                            text = "Tiada kategori dijumpai",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                            text = "Rebat Cukai",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        )
+                    }
+
+                    items(
+                        items = uiState.filteredRebat,
+                        key = { "rebat_${it.id}" }
+                    ) { item ->
+                        KesimpulanUtamaRebatCard(
+                            item = item,
+                            onPress = { onTapRebat(item.id) }
                         )
                     }
                 }
             }
-
-            items(
-                items = uiState.flatItems,
-                key = { it.item.id },
-            ) { flatItem ->
-                KesimpulanUtamaPelepasanCard(
-                    item = flatItem.item,
-                    namaKumpulan = flatItem.groupNama,
-                    onPress = { onTapKategori(flatItem.item.id) },
-                )
-            }
-
-            if (uiState.filteredRebat.isNotEmpty()) {
-                item {
-                    Spacer(modifier = Modifier.height(24.dp))
-                    HorizontalDivider(
-                        modifier = Modifier.padding(bottom = 16.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                    )
-                    Text(
-                        text = "Rebat Cukai",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(bottom = 8.dp)
-                    )
-                }
-
-                items(
-                    items = uiState.filteredRebat,
-                    key = { "rebat_${it.id}" }
-                ) { item ->
-                    KesimpulanUtamaRebatCard(
-                        item = item,
-                        onPress = { onTapRebat(item.id) }
-                    )
-                }
-            }
         }
+    }
+
+    if (showAddResitSheet) {
+        TambahResitBottomSheet(
+            kategoriId = null,
+            onDismiss = { showAddResitSheet = false },
+            onNavigateToTambahKategori = onNavigateToUrusKategori,
+            onSuccess = {
+                // Refresh automatik
+            }
+        )
     }
 }
