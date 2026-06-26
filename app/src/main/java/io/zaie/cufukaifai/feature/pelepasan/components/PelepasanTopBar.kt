@@ -33,7 +33,13 @@ import io.zaie.cufukaifai.ui.icons.HeroiconsMagnifyingGlass
 @Composable
 private fun PreviewComponent() {
     PelepasanTopBar(
-        sortOption = PelepasanSortOption.BAKI_TERBANYAK,
+        uiState = PelepasanUiState(
+            sortOption = PelepasanSortOption.BAKI_TERBANYAK,
+        ),
+        onQueryChange = {},
+        onSortOptionChange = {},
+        onTapKategori = {},
+        onTapRebat = {},
         onNavigateToUrusKategori = {}
     )
 }
@@ -41,20 +47,14 @@ private fun PreviewComponent() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PelepasanTopBar(
+    uiState: PelepasanUiState,
+    onQueryChange: (String) -> Unit,
+    onSortOptionChange: (PelepasanSortOption) -> Unit,
+    onTapKategori: (String) -> Unit,
+    onTapRebat: (String) -> Unit,
+    onNavigateToUrusKategori: () -> Unit,
     modifier: Modifier = Modifier,
-    sortOption: PelepasanSortOption,
-    setSortOption: (PelepasanSortOption) -> Unit = {},
-    searchQuery: String = "",
-    onQueryChange: (String) -> Unit = {},
     scrollBehavior: TopAppBarScrollBehavior? = null,
-    kategoriSize: Int = 0,
-    isLoading: Boolean = false,
-    tahun: Int? = null,
-    flatItems: List<PelepasanUiState.FlatItem> = emptyList(),
-    filteredRebat: List<KategoriRebat> = emptyList(),
-    onTapKategori: (String) -> Unit = {},
-    onTapRebat: (String) -> Unit = {},
-    onNavigateToUrusKategori: () -> Unit = {},
 ) {
     var searchActive by rememberSaveable { mutableStateOf(false) }
 
@@ -82,7 +82,7 @@ fun PelepasanTopBar(
             exit = fadeOut() + shrinkVertically()
         ) {
             PelepasanHeader(
-                tahun = tahun,
+                tahun = uiState.tahun,
                 scrollBehavior = scrollBehavior,
                 onNavigateToUrusKategori = onNavigateToUrusKategori
             )
@@ -95,7 +95,7 @@ fun PelepasanTopBar(
                 .padding(bottom = searchBarBottomPadding),
             inputField = {
                 PelepasanSearchField(
-                    searchQuery = searchQuery,
+                    searchQuery = uiState.query,
                     onQueryChange = onQueryChange,
                     searchActive = searchActive,
                     onSearchActiveChange = { searchActive = it }
@@ -109,9 +109,9 @@ fun PelepasanTopBar(
             ),
         ) {
             PelepasanSearchContent(
-                searchQuery = searchQuery,
-                flatItems = flatItems,
-                filteredRebat = filteredRebat,
+                searchQuery = uiState.query,
+                flatItems = uiState.flatItems,
+                filteredRebat = uiState.filteredRebat,
                 onTapKategori = {
                     onTapKategori(it)
                     searchActive = false
@@ -129,13 +129,13 @@ fun PelepasanTopBar(
             exit = fadeOut() + shrinkVertically()
         ) {
             PelepasanFooter(
-                kategoriSize = kategoriSize,
-                sortOption = sortOption,
-                setSortOption = setSortOption
+                kategoriSize = uiState.flatItems.size,
+                sortOption = uiState.sortOption,
+                onSortOptionChange = onSortOptionChange
             )
         }
 
-        AppLinearWavyProgressIndicator(isLoading = isLoading)
+        AppLinearWavyProgressIndicator(isLoading = uiState.isLoading)
     }
 }
 
@@ -340,7 +340,7 @@ private fun PelepasanSearchResultsList(
 private fun PelepasanFooter(
     kategoriSize: Int,
     sortOption: PelepasanSortOption,
-    setSortOption: (PelepasanSortOption) -> Unit
+    onSortOptionChange: (PelepasanSortOption) -> Unit
 ) {
     var showSortMenu by rememberSaveable { mutableStateOf(false) }
 
@@ -384,7 +384,7 @@ private fun PelepasanFooter(
                             )
                         },
                         onClick = {
-                            setSortOption(option)
+                            onSortOptionChange(option)
                             showSortMenu = false
                         },
                     )

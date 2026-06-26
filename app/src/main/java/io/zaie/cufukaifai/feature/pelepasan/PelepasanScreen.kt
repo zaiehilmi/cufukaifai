@@ -44,19 +44,13 @@ fun PelepasanScreen(
             .nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             PelepasanTopBar(
-                sortOption = uiState.sortOption,
-                setSortOption = viewModel::setSortOption,
-                searchQuery = uiState.query,
+                uiState = uiState,
                 onQueryChange = viewModel::setQuery,
-                scrollBehavior = scrollBehavior,
-                kategoriSize = uiState.flatItems.size,
-                isLoading = uiState.isLoading,
-                tahun = uiState.tahun,
-                flatItems = uiState.flatItems,
-                filteredRebat = uiState.filteredRebat,
+                onSortOptionChange = viewModel::setSortOption,
                 onTapKategori = onTapKategori,
                 onTapRebat = onTapRebat,
-                onNavigateToUrusKategori = onNavigateToUrusKategori
+                onNavigateToUrusKategori = onNavigateToUrusKategori,
+                scrollBehavior = scrollBehavior
             )
         },
         floatingActionButton = {
