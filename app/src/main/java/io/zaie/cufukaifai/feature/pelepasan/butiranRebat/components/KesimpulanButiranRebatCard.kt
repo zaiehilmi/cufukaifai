@@ -41,7 +41,7 @@ fun KesimpulanButiranRebatCard(
             Text(
                 text = jumlahTerkumpul.formatRM(),
                 style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
             )
 

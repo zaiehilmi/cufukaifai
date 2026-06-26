@@ -144,7 +144,7 @@ private fun PekerjaanInfo(
         Text(
             text = pekerjaan.namaMajikan,
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -171,8 +171,7 @@ private fun PekerjaanInfo(
                 text = "$tarikhMula — $tarikhTamat",
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                fontWeight = FontWeight.Medium
+                color = MaterialTheme.colorScheme.onSecondaryContainer
             )
         }
     }

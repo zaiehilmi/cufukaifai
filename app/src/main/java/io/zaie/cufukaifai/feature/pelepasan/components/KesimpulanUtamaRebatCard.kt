@@ -57,7 +57,7 @@ fun KesimpulanUtamaRebatCard(
                 Text(
                     text = item.jumlahTerkumpul.formatRM(),
                     style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary
                 )
             }

@@ -152,7 +152,7 @@ private fun PelepasanHeader(
             Text(
                 text = if (tahun != null) "Pelepasan $tahun" else "Pelepasan",
                 style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
             )
         },
@@ -308,7 +308,7 @@ private fun PelepasanSearchResultsList(
                 Text(
                     text = "Rebat Cukai",
                     style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                 )
@@ -376,7 +376,7 @@ private fun PelepasanFooter(
                                 text = option.label,
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = if (option == sortOption)
-                                    FontWeight.Bold else FontWeight.Normal,
+                                    FontWeight.SemiBold else FontWeight.Normal,
                                 color = if (option == sortOption)
                                     MaterialTheme.colorScheme.primary
                                 else

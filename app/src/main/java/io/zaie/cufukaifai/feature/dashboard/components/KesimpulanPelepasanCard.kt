@@ -62,7 +62,7 @@ fun KesimpulanPelepasanCard(
             Text(
                 text = totalDeduction.formatRM(),
                 style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
 
@@ -83,7 +83,7 @@ fun KesimpulanPelepasanCard(
                     Text(
                         text = "+ ${jumlahRebat.formatRM()} Rebat",
                         style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.secondary,
                     )
                 }
@@ -152,7 +152,7 @@ fun KesimpulanPelepasanCard(
                 Text(
                     text = totalPercent.formatPeratus(),
                     style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }

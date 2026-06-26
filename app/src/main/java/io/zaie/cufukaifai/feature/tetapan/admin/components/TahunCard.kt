@@ -73,7 +73,7 @@ fun TahunCard(
                     Text(
                         text = tahun.tahun.toString(),
                         style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = FontWeight.Bold,
                     )
                     Box(
                         modifier = Modifier
@@ -166,7 +166,7 @@ fun TahunCard(
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary
                     )
-                    Text("Finalisasikan Tahun ${tahun.tahun}?", fontWeight = FontWeight.Bold)
+                    Text("Finalisasikan Tahun ${tahun.tahun}?", fontWeight = FontWeight.SemiBold)
                 }
             },
             text = {
@@ -181,7 +181,7 @@ fun TahunCard(
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onErrorContainer,
                             modifier = Modifier.padding(12.dp),
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
                 }
@@ -203,7 +203,7 @@ fun TahunCard(
         AlertDialog(
             onDismissRequest = { deleteStep = 0 },
             shape = MaterialTheme.shapes.extraLarge,
-            title = { Text("Padam Tahun ${tahun.tahun}?", fontWeight = FontWeight.Bold) },
+            title = { Text("Padam Tahun ${tahun.tahun}?", fontWeight = FontWeight.SemiBold) },
             text = { Text("Semua data berkaitan tahun ${tahun.tahun} termasuk kategori dan resit akan turut dipadam. Tindakan ini tidak boleh diundur.") },
             confirmButton = {
                 TextButton(
@@ -226,7 +226,7 @@ fun TahunCard(
             title = {
                 Text(
                     "Pengesahan Terakhir",
-                    fontWeight = FontWeight.ExtraBold,
+                    fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.error
                 )
             },

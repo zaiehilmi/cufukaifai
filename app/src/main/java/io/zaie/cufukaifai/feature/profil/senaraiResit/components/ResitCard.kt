@@ -99,7 +99,7 @@ fun ResitCard(
             Text(
                 text = dataResit.amaun.formatRM(),
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

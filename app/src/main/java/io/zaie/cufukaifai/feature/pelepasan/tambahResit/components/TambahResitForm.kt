@@ -56,14 +56,6 @@ fun TambahResitForm(
             imeAction = ImeAction.Next
         )
 
-        // ── Tarikh ──
-        AppDateCard(
-            tarikh = tarikh,
-            onDateSelected = onTarikhSelected,
-            label = "Tarikh Resit",
-            hint = "Tekan untuk pilih tarikh"
-        )
-
         // ── Nota ──
         OutlinedTextField(
             value = nota,
@@ -78,6 +70,14 @@ fun TambahResitForm(
                 imeAction = ImeAction.Done,
             ),
             shape = MaterialTheme.shapes.large,
+        )
+
+        // ── Tarikh ──
+        AppDateCard(
+            tarikh = tarikh,
+            onDateSelected = onTarikhSelected,
+            label = "Tarikh Resit",
+            hint = "Tekan untuk pilih tarikh"
         )
     }
 }

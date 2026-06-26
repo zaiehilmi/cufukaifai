@@ -91,7 +91,7 @@ fun AcaraScreen(
                     text = uiState.selectedDate.keStringTarikh(pattern = "d MMMM")
                         .uppercase(),
                     style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.ExtraBold
+                    fontWeight = FontWeight.Bold
                 )
 
                 Text(
@@ -163,7 +163,7 @@ fun AcaraScreen(
                 Text(
                     text = "Padam Acara?",
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                 )
             },
             text = {
@@ -229,7 +229,7 @@ fun NotificationItem(
                 Text(
                     text = pemberitahuan.tajuk,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.SemiBold
                 )
                 Text(
                     text = pemberitahuan.subTajuk ?: pemberitahuan.kandungan,
@@ -318,7 +318,7 @@ fun ReceiptItem(
                 Text(
                     text = resit.amaun.formatRM(),
                     style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.SemiBold
                 )
             }
         }

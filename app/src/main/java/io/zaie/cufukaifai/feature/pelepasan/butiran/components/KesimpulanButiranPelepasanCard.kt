@@ -61,7 +61,7 @@ fun KesimpulanButiranPelepasanCard(
             Text(
                 text = "${(peratusan * 100).toInt()}%",
                 fontSize = 56.sp,
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.Bold,
                 color = if (peratusan >= 0.8f)
                     MaterialTheme.colorScheme.tertiary
                 else
@@ -158,7 +158,7 @@ private fun AmountLabel(
         Text(
             text = amount,
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onPrimaryContainer,
         )
     }

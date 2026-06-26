@@ -84,7 +84,7 @@ fun SplashScreen(
             Text(
                 text = "Cufukaifai",
                 style = MaterialTheme.typography.displaySmall,
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
             )
 

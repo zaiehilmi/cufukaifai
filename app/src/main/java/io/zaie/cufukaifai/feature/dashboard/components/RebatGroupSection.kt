@@ -70,7 +70,7 @@ private fun CompactPengecualianCard(
             Text(
                 text = item.nama,
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                 maxLines = 2
             )
@@ -83,7 +83,7 @@ private fun CompactPengecualianCard(
                 Text(
                     text = item.jumlahTerkumpul.formatRM(),
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.secondary
                 )
             }
