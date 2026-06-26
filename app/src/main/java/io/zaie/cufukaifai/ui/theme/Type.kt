@@ -8,16 +8,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import io.zaie.cufukaifai.R
 
-// ─────────────────────────────────────────────
-// Typography — Cufukaifai (Manrope STATIC)
-//
-// Menggunakan fail Static (.ttf berasingan) kerana Android kadangkala 
-// gagal memaparkan ketebalan penuh fail Variable pada sesetengah peranti.
-//
-// Berat telah dilaraskan semula (down-shifted) daripada versi Heavy 
-// untuk keseimbangan visual yang lebih baik.
-// ─────────────────────────────────────────────
-
 val ManropeFamily = FontFamily(
     Font(R.font.manrope_regular, FontWeight.Normal),
     Font(R.font.manrope_medium, FontWeight.Medium),
@@ -28,7 +18,6 @@ val ManropeFamily = FontFamily(
 
 val CufukaifaiTypography = Typography(
 
-    // ── Display (Guna Manrope Bold) ──
     displayLarge = TextStyle(
         fontFamily = ManropeFamily,
         fontWeight = FontWeight.Bold,
@@ -51,7 +40,6 @@ val CufukaifaiTypography = Typography(
         letterSpacing = (-0.5).sp,
     ),
 
-    // ── Headline (Guna Manrope Bold) ──
     headlineLarge = TextStyle(
         fontFamily = ManropeFamily,
         fontWeight = FontWeight.Bold,
@@ -97,7 +85,6 @@ val CufukaifaiTypography = Typography(
         letterSpacing = 0.1.sp,
     ),
 
-    // ── Body (Guna Manrope Medium - Lebih Selesa Dibaca) ──
     bodyLarge = TextStyle(
         fontFamily = ManropeFamily,
         fontWeight = FontWeight.Medium,
@@ -120,7 +107,6 @@ val CufukaifaiTypography = Typography(
         letterSpacing = 0.sp,
     ),
 
-    // ── Label (Guna Manrope Bold/SemiBold) ──
     labelLarge = TextStyle(
         fontFamily = ManropeFamily,
         fontWeight = FontWeight.Bold,

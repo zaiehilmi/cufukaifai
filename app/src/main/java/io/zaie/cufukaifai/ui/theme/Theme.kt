@@ -118,36 +118,32 @@ val CufukaifaiShapes = Shapes(
     extraLarge = RoundedCornerShape(32.dp),
 )
 
-// ── Main Theme Composable ──
 
 @Composable
 fun CufukaifaiTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color: on bila API >= 31, off untuk API lama
     dynamicColor: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val colorScheme: ColorScheme = when {
-        // ✅ Dynamic color — ambil dari wallpaper system
         dynamicColor -> {
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context)
             else dynamicLightColorScheme(context)
         }
-        // 🎨 Fallback — guna brand palette kita
+
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
     }
 
-    // Transparent status bar + edge-to-edge
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window
-            // Edge-to-edge: biar content masuk bawah status bar
-            WindowCompat.setDecorFitsSystemWindows(window, false)
-            // Status bar icon color ikut theme
-            WindowCompat.getInsetsController(window, view)
+            WindowCompat
+                .setDecorFitsSystemWindows(window, false)
+            WindowCompat
+                .getInsetsController(window, view)
                 .isAppearanceLightStatusBars = !darkTheme
         }
     }
@@ -160,26 +156,3 @@ fun CufukaifaiTheme(
         content = content,
     )
 }
-
-// ─────────────────────────────────────────────
-// Cara guna:
-//
-// Dalam MainActivity.kt atau NavHost root:
-//
-//   setContent {
-//       CufukaifaiTheme {
-//           // app content
-//       }
-//   }
-//
-// Untuk preview:
-//
-//   @Preview(uiMode = UI_MODE_NIGHT_YES)
-//   @Preview(uiMode = UI_MODE_NIGHT_NO)
-//   @Composable
-//   fun SomeScreenPreview() {
-//       CufukaifaiTheme {
-//           SomeScreen()
-//       }
-//   }
-// ─────────────────────────────────────────────
