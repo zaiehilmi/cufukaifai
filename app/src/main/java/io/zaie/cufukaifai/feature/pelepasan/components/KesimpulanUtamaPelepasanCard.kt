@@ -291,7 +291,7 @@ private fun PreviewComponent() {
                     jumlahDiguna = 9000.0,
                     isAutoClaim = true
                 ),
-                namaKumpulan = "Individu",
+                namaKumpulan = "INDIVIDU",
                 onPress = {}
             )
 

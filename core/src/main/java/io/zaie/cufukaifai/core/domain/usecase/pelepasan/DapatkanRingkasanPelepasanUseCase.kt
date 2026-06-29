@@ -79,10 +79,19 @@ class DapatkanRingkasanPelepasanUseCase(
                             .sumOf { it.amaun }
 
                         val jumlahAuto = if (domain.isAutoClaim) {
-                            allSlips.jumlahTerkumpul(bagiKategori = domain.kod)
+                            if (domain.kod.uppercase() == "SOCSO") {
+                                allSlips.jumlahTerkumpul("SOCSO")
+                            } else {
+                                domain.hadMaksimum
+                            }
                         } else 0.0
 
-                        val jumlahDiguna = (jumlahResit + jumlahAuto)
+                        val jumlahDiguna =
+                            if (domain.isAutoClaim && domain.kod.uppercase() != "SOCSO") {
+                                jumlahAuto
+                            } else {
+                                (jumlahResit + jumlahAuto)
+                            }
 
                         PelepasanItemModel(
                             id = domain.id,

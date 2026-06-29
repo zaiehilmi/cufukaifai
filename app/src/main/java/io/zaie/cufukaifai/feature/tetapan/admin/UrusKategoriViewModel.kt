@@ -215,7 +215,7 @@ class UrusKategoriViewModel(
             val kategori = KategoriPelepasan(
                 id = "",
                 tahunId = tId,
-                kod = kod,
+                kod = kod.uppercase().trim(),
                 nama = nama,
                 hadMaksimum = had,
                 aktif = true,
@@ -329,7 +329,10 @@ class UrusKategoriViewModel(
     fun kemaskiniKategori(kategori: KategoriPelepasan) {
         viewModelScope.launch {
             uiState.update { it.copy(updatingIds = it.updatingIds + kategori.id) }
-            val result = repository.kemaskini(kategori)
+            val cleanedKategori = kategori.copy(
+                kod = kategori.kod.uppercase().trim(),
+            )
+            val result = repository.kemaskini(cleanedKategori)
             if (result is Resource.Error) {
                 uiState.update { it.copy(error = result.error.asString()) }
             }

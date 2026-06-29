@@ -79,10 +79,19 @@ class DapatkanButiranPelepasanUseCase(
 
                 val jumlahResit = resitList.sumOf { it.amaun }
                 val jumlahAuto = if (kategori.isAutoClaim) {
-                    allSlips.jumlahTerkumpul(bagiKategori = kategori.kod)
+                    if (kategori.kod.uppercase() == "SOCSO") {
+                        allSlips.jumlahTerkumpul("SOCSO")
+                    } else {
+                        kategori.hadMaksimum
+                    }
                 } else 0.0
 
-                val jumlahDiguna = (jumlahResit + jumlahAuto)
+                val jumlahDiguna =
+                    if (kategori.isAutoClaim && kategori.kod.uppercase() != "SOCSO") {
+                        jumlahAuto
+                    } else {
+                        (jumlahResit + jumlahAuto)
+                    }
                 val baki = (kategori.hadMaksimum - jumlahDiguna).coerceAtLeast(0.0)
                 val peratusan =
                     if (kategori.hadMaksimum > 0) (jumlahDiguna / kategori.hadMaksimum).toFloat()
