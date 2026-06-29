@@ -3,7 +3,6 @@ package io.zaie.cufukaifai.feature.profil.slipGaji
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -12,25 +11,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.zaie.cufukaifai.core.model.enum.Bulan
 import io.zaie.cufukaifai.feature.profil.slipGaji.components.SlipDashboardCard
-import io.zaie.cufukaifai.feature.profil.slipGaji.components.SlipGajiCard
+import io.zaie.cufukaifai.feature.profil.slipGaji.components.SlipGajiGrid
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.components.TextHeaderSection
 import io.zaie.cufukaifai.ui.icons.FeatherPlus
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsBookCoinsOutlined
 import io.zaie.cufukaifai.ui.theme.bottomFade
 import org.koin.androidx.compose.koinViewModel
-
-// Model ringkas untuk display
-data class SlipGajiDisplay(
-    val id: String,
-    val namaMajikan: String,
-    val bulan: String,
-    val tahun: Int,
-    val gajiKasar: Double,
-    val adaDokumen: Boolean,
-)
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -62,20 +50,6 @@ fun SenaraiSlipScreen(
             snackbarHostState.showSnackbar(it)
             viewModel.clearError()
         }
-    }
-
-    val slipDisplayList = uiState.senaraiSlip.map { slip ->
-        val pekerjaan = uiState.senaraiPekerjaan.find { it.id == slip.pekerjaanId }
-        val namaBulan = Bulan.entries.find { it.nilai == slip.bulan }?.label ?: "Bulan"
-
-        SlipGajiDisplay(
-            id = slip.id,
-            namaMajikan = pekerjaan?.namaMajikan ?: "Majikan Tidak Diketahui",
-            bulan = namaBulan,
-            tahun = uiState.tahunDipilih?.tahun ?: 0,
-            gajiKasar = slip.gajiKasar,
-            adaDokumen = !slip.dokumenUrl.isNullOrBlank()
-        )
     }
 
     Scaffold(
@@ -114,7 +88,7 @@ fun SenaraiSlipScreen(
                 start = 20.dp,
                 end = 20.dp,
                 top = innerPadding.calculateTopPadding() + 16.dp,
-                bottom = innerPadding.calculateBottomPadding() + 32.dp
+                bottom = innerPadding.calculateBottomPadding() + 88.dp
             ),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -147,11 +121,18 @@ fun SenaraiSlipScreen(
                     )
                     Spacer(modifier = Modifier.height(20.dp))
                     TextHeaderSection(title = "SENARAI SLIP")
+                    Spacer(modifier = Modifier.height(12.dp))
+                    SlipGajiGrid(
+                        slips = uiState.senaraiSlip,
+                        pekerjaanList = uiState.senaraiPekerjaan,
+                        onPressSlip = onNavigateToButiran,
+                        tahunDipilih = uiState.tahunDipilih?.tahun
+                    )
                 }
             }
 
             // ── Empty state ──
-            if (!uiState.isLoading && slipDisplayList.isEmpty()) {
+            if (!uiState.isLoading && uiState.senaraiSlip.isEmpty()) {
                 item {
                     Box(
                         modifier = Modifier
@@ -179,17 +160,6 @@ fun SenaraiSlipScreen(
                         }
                     }
                 }
-            }
-
-            // ── Slip list ──
-            items(
-                items = slipDisplayList,
-                key = { it.id },
-            ) { slip ->
-                SlipGajiCard(
-                    slip = slip,
-                    onPress = { onNavigateToButiran(slip.id) }
-                )
             }
         }
     }
