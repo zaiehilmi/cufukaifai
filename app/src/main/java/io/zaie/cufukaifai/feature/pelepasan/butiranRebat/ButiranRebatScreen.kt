@@ -55,8 +55,8 @@ fun ButiranRebatScreen(
                 onClick = { showAddResitSheet = true },
                 icon = { Icon(FeatherPlus, null) },
                 text = { Text("Tambah Resit") },
-                containerColor = MaterialTheme.colorScheme.secondary,
-                contentColor = MaterialTheme.colorScheme.onSecondary,
+                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
             )
         }
     ) { innerPadding ->

@@ -112,8 +112,8 @@ fun UrusKategoriScreen(
                 },
                 icon = { Icon(imageVector = FeatherPlus, contentDescription = null) },
                 text = { Text(if (selectedTab == 0) "Tambah Kategori" else "Tambah Rebat") },
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
             )
         },
         contentColor = MaterialTheme.colorScheme.background,

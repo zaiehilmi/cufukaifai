@@ -51,7 +51,9 @@ fun SenaraiPekerjaanScreen(
                     onClick = { showAddSheet = true },
                     icon = { Icon(FeatherPlus, contentDescription = null) },
                     text = { Text("Tambah Pekerjaan") },
-                    shape = MaterialTheme.shapes.extraLarge
+                    shape = MaterialTheme.shapes.extraLarge,
+                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                 )
             }
         }

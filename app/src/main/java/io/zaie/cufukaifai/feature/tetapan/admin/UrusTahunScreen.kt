@@ -50,8 +50,8 @@ fun UrusTahunScreen(
                 onClick = { viewModel.resetForm(); showTambahSheet = true },
                 icon = { Icon(imageVector = FeatherPlus, contentDescription = null) },
                 text = { Text("Tambah Tahun") },
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
             )
         },
         snackbarHost = {

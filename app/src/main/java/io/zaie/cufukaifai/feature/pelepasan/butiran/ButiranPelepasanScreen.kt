@@ -80,8 +80,8 @@ fun ButiranPelepasanScreen(
                         )
                     },
                     text = { Text("Tambah Resit") },
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                 )
             }
         }

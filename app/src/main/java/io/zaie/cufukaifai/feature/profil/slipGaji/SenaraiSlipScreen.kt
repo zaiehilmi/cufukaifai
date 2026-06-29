@@ -76,8 +76,8 @@ fun SenaraiSlipScreen(
                     )
                 },
                 text = { Text("Tambah Slip") },
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
             )
         }
     ) { innerPadding ->
