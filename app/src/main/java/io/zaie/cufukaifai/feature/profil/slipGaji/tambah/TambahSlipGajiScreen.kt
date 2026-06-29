@@ -18,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.zaie.cufukaifai.feature.profil.senaraiPekerjaan.components.PekerjaanBottomSheet
 import io.zaie.cufukaifai.feature.profil.slipGaji.tambah.components.BulanGrid
 import io.zaie.cufukaifai.feature.profil.slipGaji.tambah.components.DokumenPickerSheet
 import io.zaie.cufukaifai.feature.profil.slipGaji.tambah.components.PekerjaanSelector
@@ -63,6 +64,7 @@ fun TambahSlipGajiScreen(
     }
 
     var showDokumenSheet by remember { mutableStateOf(false) }
+    var showTambahPekerjaanSheet by remember { mutableStateOf(false) }
 
     LaunchedEffect(uiState.error) {
         uiState.error?.let {
@@ -139,40 +141,8 @@ fun TambahSlipGajiScreen(
                         senaraiPekerjaan = uiState.senaraiPekerjaan,
                         pekerjaanDipilih = uiState.pekerjaanDipilih,
                         onPilihPekerjaan = viewModel::pilihPekerjaan,
-                        namaMajikan = uiState.namaMajikan,
-                        onNamaMajikanChange = viewModel::setNamaMajikan,
-                        noPendaftaran = uiState.noPendaftaran,
-                        onNoPendaftaranChange = viewModel::setNoPendaftaran,
-                        isTambahBaru = uiState.isTambahPekerjaanBaru
+                        onTambahBaru = { showTambahPekerjaanSheet = true }
                     )
-
-                    if (uiState.pekerjaanDipilih != null && !uiState.isTambahPekerjaanBaru) {
-                        val pekerjaanDipilih = uiState.pekerjaanDipilih!!
-                        Surface(
-                            tonalElevation = 2.dp,
-                            shape = MaterialTheme.shapes.medium,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(12.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        pekerjaanDipilih.namaMajikan,
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    pekerjaanDipilih.noPendaftaran?.let {
-                                        Text(it, style = MaterialTheme.typography.labelSmall)
-                                    }
-                                }
-                                TextButton(onClick = { viewModel.pilihPekerjaan(null) }) {
-                                    Text("Tukar")
-                                }
-                            }
-                        }
-                    }
                 }
             }
 
@@ -315,6 +285,17 @@ fun TambahSlipGajiScreen(
                 pdfLauncher.launch("application/pdf")
             },
             onDismiss = { showDokumenSheet = false },
+        )
+    }
+
+    if (showTambahPekerjaanSheet && uiState.tahunDipilih != null) {
+        PekerjaanBottomSheet(
+            tahunId = uiState.tahunDipilih!!.id,
+            onDismiss = { showTambahPekerjaanSheet = false },
+            onSuccess = {
+                showTambahPekerjaanSheet = false
+                // observePekerjaan akan trigger dan first item akan terpilih secara automatik
+            }
         )
     }
 }

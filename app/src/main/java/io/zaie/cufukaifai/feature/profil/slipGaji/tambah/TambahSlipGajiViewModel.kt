@@ -200,7 +200,33 @@ class TambahSlipGajiViewModel(
             pekerjaanRepo.dapatkanSemua(tahunId).collectLatest { res ->
                 when (res) {
                     is Resource.Success -> {
-                        uiState.update { it.copy(senaraiPekerjaan = res.data, isLoading = false) }
+                        val sortedPekerjaan = res.data.sortedWith(
+                            compareByDescending<Pekerjaan> { it.tarikhMula }
+                                .thenByDescending { it.createdAt }
+                        )
+
+                        uiState.update {
+                            it.copy(
+                                senaraiPekerjaan = sortedPekerjaan,
+                                isLoading = false,
+                                // Set default pekerjaan jika belum dipilih (dan bukan mode edit)
+                                pekerjaanDipilih = if (it.pekerjaanDipilih == null && it.editSlipId == null) {
+                                    sortedPekerjaan.firstOrNull()
+                                } else {
+                                    it.pekerjaanDipilih
+                                },
+                                namaMajikan = if (it.pekerjaanDipilih == null && it.editSlipId == null) {
+                                    sortedPekerjaan.firstOrNull()?.namaMajikan ?: ""
+                                } else {
+                                    it.namaMajikan
+                                },
+                                noPendaftaran = if (it.pekerjaanDipilih == null && it.editSlipId == null) {
+                                    sortedPekerjaan.firstOrNull()?.noPendaftaran ?: ""
+                                } else {
+                                    it.noPendaftaran
+                                }
+                            )
+                        }
                     }
 
                     is Resource.Error -> {
