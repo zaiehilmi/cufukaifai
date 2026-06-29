@@ -56,7 +56,7 @@ fun TambahAcaraDatePicker(
                     modifier = Modifier.padding(horizontal = 24.dp)
                 )
             },
-            showModeToggle = false,
+            showModeToggle = true,
             modifier = Modifier.fillMaxWidth()
         )
     }
