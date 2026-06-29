@@ -12,4 +12,21 @@ data class SlipGaji(
     val socso: Double,
     val dokumenUrl: String? = null,
     val createdAt: Instant
-)
+) {
+    /**
+     * Mengambil nilai caruman berdasarkan kod kategori pelepasan.
+     */
+    fun nilai(bagiKod: String): Double {
+        return when (bagiKod.uppercase()) {
+            "SOCSO" -> socso
+            "KWSP" -> kwsp
+            "PCB" -> pcb
+            "GAJI_KASAR" -> gajiKasar
+            else -> 0.0
+        }
+    }
+}
+
+fun List<SlipGaji>.jumlahTerkumpul(bagiKategori: String): Double {
+    return this.sumOf { it.nilai(bagiKod = bagiKategori) }
+}
