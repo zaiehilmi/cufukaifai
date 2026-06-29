@@ -1,7 +1,8 @@
-package io.zaie.cufukaifai.feature.profil.slipGaji.muatnaikSlip
+package io.zaie.cufukaifai.feature.profil.slipGaji.tambah
 
 import android.app.Application
 import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.zaie.cufukaifai.core.domain.model.Pekerjaan
@@ -61,10 +62,10 @@ data class UploadSlipUiState(
     val pendingCompressedBytes: ByteArray? = null,
 ) {
     val isFormValid: Boolean
-        get() = tahunDipilih != null &&
+        get() = (tahunDipilih != null &&
                 namaMajikan.isNotBlank() &&
                 bulanDipilih != null &&
-                gajiKasar.isNotBlank()
+                gajiKasar.isNotBlank())
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -136,12 +137,12 @@ data class UploadSlipUiState(
 }
 
 @KoinViewModel
-class MuatnaikSlipViewModel(
+class TambahSlipGajiViewModel(
     private val simpanSlipGajiUseCase: SimpanSlipGajiUseCase,
     private val dapatkanButiranSlipUseCase: DapatkanButiranSlipUseCase,
     private val pekerjaanRepo: PekerjaanRepository,
     private val tahunRepo: TahunTaksiranRepository,
-    private val application: Application
+    private val application: Application,
 ) : ViewModel() {
 
     val uiState: StateFlow<UploadSlipUiState>
@@ -289,11 +290,83 @@ class MuatnaikSlipViewModel(
     fun setPcb(value: String) =
         uiState.update { it.copy(pcb = value) }
 
-    fun setDokumen(uri: Uri?, nama: String?) =
-        uiState.update { it.copy(dokumenUri = uri, dokumenNama = nama) }
+    fun setDokumen(uri: Uri?) {
+        if (uri == null) {
+            clearDokumen()
+            return
+        }
+        val nama = dapatkanNamaFail(uri)
+        uiState.update {
+            it.copy(
+                dokumenUri = uri,
+                dokumenNama = nama,
+                existingDokumenUrl = null
+            )
+        }
+    }
+
+    private fun dapatkanNamaFail(uri: Uri): String? {
+        var result: String? = null
+        if (uri.scheme == "content") {
+            val cursor = application.contentResolver.query(uri, null, null, null, null)
+            try {
+                if (cursor != null && cursor.moveToFirst()) {
+                    val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    if (index != -1) {
+                        result = cursor.getString(index)
+                    }
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            } finally {
+                cursor?.close()
+            }
+        }
+        if (result == null) {
+            result = uri.path
+            val cut = result?.lastIndexOf('/') ?: -1
+            if (cut != -1) {
+                result = result?.substring(cut + 1)
+            }
+        }
+        return result
+    }
 
     fun clearDokumen() =
         uiState.update { it.copy(dokumenUri = null, dokumenNama = null, existingDokumenUrl = null) }
+
+    fun clearBorang() {
+        uiState.update {
+            it.copy(
+                pekerjaanDipilih = null,
+                namaMajikan = "",
+                noPendaftaran = "",
+                isTambahPekerjaanBaru = false,
+                bulanDipilih = null,
+                gajiKasar = "",
+                kwsp = "",
+                socsoEis = "",
+                pcb = "",
+                dokumenUri = null,
+                dokumenNama = null,
+                existingDokumenUrl = null,
+                urlAsal = null,
+                editSlipId = null
+            )
+        }
+    }
+
+    private fun clearSelepasSimpan() {
+        uiState.update {
+            it.copy(
+                dokumenUri = null,
+                dokumenNama = null,
+                existingDokumenUrl = null,
+                urlAsal = null,
+                editSlipId = null
+            )
+        }
+    }
 
     fun terusKePreview() {
         if (!uiState.value.isFormValid) return
@@ -396,6 +469,7 @@ class MuatnaikSlipViewModel(
             uiState.update { it.copy(isSubmitting = false) }
 
             if (result is Resource.Success) {
+                clearSelepasSimpan()
                 onSuccess()
             } else if (result is Resource.Error) {
                 uiState.update { it.copy(error = result.error.asString()) }

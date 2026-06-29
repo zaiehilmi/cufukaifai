@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.feature.acara.senarai
+package io.zaie.cufukaifai.feature.acara
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

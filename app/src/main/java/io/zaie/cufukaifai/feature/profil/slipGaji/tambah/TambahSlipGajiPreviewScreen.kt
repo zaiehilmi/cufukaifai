@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.feature.profil.slipGaji.muatnaikSlip
+package io.zaie.cufukaifai.feature.profil.slipGaji.tambah
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.core.util.bersihkanKeDouble
 import io.zaie.cufukaifai.core.util.formatRM
-import io.zaie.cufukaifai.feature.profil.slipGaji.muatnaikSlip.components.PreviewRow
+import io.zaie.cufukaifai.feature.profil.slipGaji.tambah.components.PreviewRow
 import io.zaie.cufukaifai.ui.components.AppButton
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.components.ImageCompressionDialog
@@ -23,10 +23,10 @@ import io.zaie.cufukaifai.ui.theme.bottomFade
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MuatnaikSlipPreviewScreen(
+fun TambahSlipGajiPreviewScreen(
     onBack: () -> Unit,
     onSaveSuccess: () -> Unit,
-    viewModel: MuatnaikSlipViewModel,
+    viewModel: TambahSlipGajiViewModel,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }

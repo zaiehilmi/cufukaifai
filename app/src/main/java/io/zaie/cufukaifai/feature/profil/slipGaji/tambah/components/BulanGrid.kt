@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.feature.profil.slipGaji.muatnaikSlip.components
+package io.zaie.cufukaifai.feature.profil.slipGaji.tambah.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

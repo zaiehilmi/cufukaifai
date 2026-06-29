@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.feature.profil.slipGaji.muatnaikSlip
+package io.zaie.cufukaifai.feature.profil.slipGaji.tambah
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -18,9 +18,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.zaie.cufukaifai.feature.profil.slipGaji.muatnaikSlip.components.BulanGrid
-import io.zaie.cufukaifai.feature.profil.slipGaji.muatnaikSlip.components.DokumenPickerSheet
-import io.zaie.cufukaifai.feature.profil.slipGaji.muatnaikSlip.components.PekerjaanSelector
+import io.zaie.cufukaifai.feature.profil.slipGaji.tambah.components.BulanGrid
+import io.zaie.cufukaifai.feature.profil.slipGaji.tambah.components.DokumenPickerSheet
+import io.zaie.cufukaifai.feature.profil.slipGaji.tambah.components.PekerjaanSelector
 import io.zaie.cufukaifai.ui.components.AppAmountField
 import io.zaie.cufukaifai.ui.components.AppButton
 import io.zaie.cufukaifai.ui.components.AppSnackbarHost
@@ -33,12 +33,12 @@ import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MuatnaikSlipScreen(
+fun TambahSlipGajiScreen(
     fromOnboarding: Boolean,
     slipId: String? = null,
     onBack: () -> Unit,
     onNavigateToPreview: () -> Unit,
-    viewModel: MuatnaikSlipViewModel = koinViewModel(),
+    viewModel: TambahSlipGajiViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -53,13 +53,13 @@ fun MuatnaikSlipScreen(
     val galleryLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
-        uri?.let { viewModel.setDokumen(it, "Slip Gaji.jpg") }
+        uri?.let { viewModel.setDokumen(it) }
     }
 
     val pdfLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
-        uri?.let { viewModel.setDokumen(it, "Slip Gaji.pdf") }
+        uri?.let { viewModel.setDokumen(it) }
     }
 
     var showDokumenSheet by remember { mutableStateOf(false) }
@@ -85,7 +85,7 @@ fun MuatnaikSlipScreen(
             .bottomFade(),
         topBar = {
             AppTopBar(
-                titleText = if (uiState.editSlipId != null) "Kemaskini Slip Gaji" else "Muatnaik Slip Gaji",
+                titleText = if (uiState.editSlipId != null) "Kemaskini" else "",
                 onPressNavIcon = onBack,
                 isLoading = uiState.isLoading,
                 scrollBehavior = topAppBarScrollBehavior

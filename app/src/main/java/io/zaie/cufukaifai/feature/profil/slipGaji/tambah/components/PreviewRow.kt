@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.feature.profil.slipGaji.muatnaikSlip.components
+package io.zaie.cufukaifai.feature.profil.slipGaji.tambah.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row

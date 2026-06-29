@@ -24,9 +24,9 @@ import io.zaie.cufukaifai.feature.profil.senaraiPekerjaan.SenaraiPekerjaanScreen
 import io.zaie.cufukaifai.feature.profil.senaraiResit.SenaraiResitScreen
 import io.zaie.cufukaifai.feature.profil.slipGaji.SenaraiSlipScreen
 import io.zaie.cufukaifai.feature.profil.slipGaji.butiranSlip.ButiranSlipScreen
-import io.zaie.cufukaifai.feature.profil.slipGaji.muatnaikSlip.MuatnaikSlipPreviewScreen
-import io.zaie.cufukaifai.feature.profil.slipGaji.muatnaikSlip.MuatnaikSlipScreen
-import io.zaie.cufukaifai.feature.profil.slipGaji.muatnaikSlip.MuatnaikSlipViewModel
+import io.zaie.cufukaifai.feature.profil.slipGaji.tambah.TambahSlipGajiPreviewScreen
+import io.zaie.cufukaifai.feature.profil.slipGaji.tambah.TambahSlipGajiScreen
+import io.zaie.cufukaifai.feature.profil.slipGaji.tambah.TambahSlipGajiViewModel
 import io.zaie.cufukaifai.feature.profil.tambahPekerjaan.TambahPekerjaanScreen
 import io.zaie.cufukaifai.feature.startup.SplashScreen
 import io.zaie.cufukaifai.feature.suaikenal.SuaiKenalScreen
@@ -44,7 +44,7 @@ fun CufukaifaiNavHost() {
     val backStack = rememberNavBackStack(Splash)
     val motionScheme = MaterialTheme.motionScheme
 
-    val muatnaikSlipVm: MuatnaikSlipViewModel = koinViewModel()
+    val tambahSlipGajiVm: TambahSlipGajiViewModel = koinViewModel()
 
     NavDisplay(
         backStack = backStack,
@@ -116,7 +116,7 @@ fun CufukaifaiNavHost() {
             }
 
             entry<MuatnaikSlip> { key ->
-                MuatnaikSlipScreen(
+                TambahSlipGajiScreen(
                     fromOnboarding = key.fromOnboarding,
                     slipId = key.slipId,
                     onBack = { backStack.removeLastOrNull() },
@@ -128,12 +128,12 @@ fun CufukaifaiNavHost() {
                             )
                         )
                     },
-                    viewModel = muatnaikSlipVm
+                    viewModel = tambahSlipGajiVm
                 )
             }
 
             entry<MuatnaikSlipPreview> { key ->
-                MuatnaikSlipPreviewScreen(
+                TambahSlipGajiPreviewScreen(
                     onBack = { backStack.removeLastOrNull() },
                     onSaveSuccess = {
                         if (key.fromOnboarding) {
@@ -141,10 +141,10 @@ fun CufukaifaiNavHost() {
                             backStack.add(Login(fromOnboarding = true))
                         } else {
                             backStack.removeLastOrNull() // buang Preview
-                            backStack.removeLastOrNull() // buang Muatnaik Form
+                            backStack.removeLastOrNull() // buang Form
                         }
                     },
-                    viewModel = muatnaikSlipVm,
+                    viewModel = tambahSlipGajiVm,
                 )
             }
 
