@@ -15,7 +15,9 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
+import io.zaie.cufukaifai.R.string.common_kembali
 import io.zaie.cufukaifai.ui.icons.FeatherChevronLeft
+import io.zaie.cufukaifai.ui.invoke
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -72,7 +74,7 @@ fun AppTopBar(
                     ) {
                         Icon(
                             imageVector = FeatherChevronLeft,
-                            contentDescription = "Kembali",
+                            contentDescription = common_kembali(),
                             tint = iconTint,
                             modifier = Modifier.size(28.dp)
                         )

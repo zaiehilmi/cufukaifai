@@ -16,9 +16,11 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.zaie.cufukaifai.R.string.*
 import io.zaie.cufukaifai.ui.components.AppButton
 import io.zaie.cufukaifai.ui.components.AppSnackbarHost
 import io.zaie.cufukaifai.ui.components.AppTopBar
+import io.zaie.cufukaifai.ui.invoke
 import io.zaie.cufukaifai.ui.theme.bottomFade
 import org.koin.androidx.compose.koinViewModel
 
@@ -68,7 +70,7 @@ fun LoginScreen(
                 positionedAtBottom = true
             ) {
                 Text(
-                    text = if (uiState.isLoading) "Menyambung..." else "Sambung",
+                    text = if (uiState.isLoading) login_btn_loading() else login_btn_connect(),
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.padding(vertical = 4.dp),
                 )
@@ -86,7 +88,7 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             Text(
-                text = "Sambung ke\nSupabase anda.",
+                text = login_title(),
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onBackground,
             )
@@ -94,7 +96,7 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Data anda kekal dalam database anda sendiri. Kami tak simpan apa-apa.",
+                text = login_desc(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -104,8 +106,8 @@ fun LoginScreen(
             OutlinedTextField(
                 value = uiState.url,
                 onValueChange = viewModel::setUrl,
-                label = { Text("Supabase URL") },
-                placeholder = { Text("https://xxxx.supabase.co") },
+                label = { Text(login_label_url()) },
+                placeholder = { Text(login_hint_url()) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 isError = uiState.error != null,
@@ -121,8 +123,8 @@ fun LoginScreen(
             OutlinedTextField(
                 value = uiState.anonKey,
                 onValueChange = viewModel::setAnonKey,
-                label = { Text("Publishable Key") },
-                placeholder = { Text("sb_publishable_xxxx") },
+                label = { Text(login_label_key()) },
+                placeholder = { Text(login_hint_key()) },
                 modifier = Modifier.fillMaxWidth(),
                 visualTransformation = PasswordVisualTransformation(),
                 isError = uiState.error != null,
@@ -136,7 +138,7 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Cari di dalam Supabase Dashboard → Project Settings → API",
+                text = login_info_api(),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
             )

@@ -17,8 +17,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.zaie.cufukaifai.R.string.pekerjaan_btn_tambah
+import io.zaie.cufukaifai.R.string.pekerjaan_title_tambah
 import io.zaie.cufukaifai.feature.profil.tambahPekerjaan.TambahPekerjaanViewModel
 import io.zaie.cufukaifai.ui.components.AppButton
+import io.zaie.cufukaifai.ui.invoke
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -58,7 +61,7 @@ fun PekerjaanBottomSheet(
                     .padding(bottom = 120.dp)
             ) {
                 Text(
-                    text = "Tambah Pekerjaan Baru",
+                    text = pekerjaan_title_tambah(),
                     style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.padding(bottom = 24.dp)
                 )
@@ -105,7 +108,7 @@ fun PekerjaanBottomSheet(
                     horizontalPadding = 24.dp,
                     modifier = Modifier.padding(bottom = 32.dp)
                 ) {
-                    Text("Tambah Pekerjaan")
+                    Text(pekerjaan_btn_tambah())
                 }
             }
         }

@@ -9,7 +9,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import io.zaie.cufukaifai.R.string.*
 import io.zaie.cufukaifai.ui.components.AppDateRangeCard
+import io.zaie.cufukaifai.ui.invoke
 import kotlinx.datetime.LocalDate
 
 @Composable
@@ -30,18 +32,18 @@ fun PekerjaanForm(
         OutlinedTextField(
             value = namaMajikan,
             onValueChange = onNamaMajikanChange,
-            label = { Text("Nama Majikan") },
+            label = { Text(pekerjaan_label_nama()) },
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("cth: Syarikat ABC Sdn Bhd") },
+            placeholder = { Text(pekerjaan_hint_nama()) },
             shape = MaterialTheme.shapes.large
         )
 
         OutlinedTextField(
             value = noPendaftaran,
             onValueChange = onNoPendaftaranChange,
-            label = { Text("No. Pendaftaran (SSM)") },
+            label = { Text(pekerjaan_label_ssm()) },
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("cth: 123456-X") },
+            placeholder = { Text(pekerjaan_hint_ssm()) },
             shape = MaterialTheme.shapes.large
         )
 
@@ -49,12 +51,12 @@ fun PekerjaanForm(
             tarikhMula = tarikhMula,
             tarikhAkhir = tarikhTamat,
             onDatesSelected = onDatesSelected,
-            label = "Tempoh Perkhidmatan",
-            hint = "Pilih tarikh mula dan tamat (jika ada)"
+            label = pekerjaan_label_tempoh(),
+            hint = pekerjaan_hint_tempoh()
         )
 
         Text(
-            text = "Biarkan 'Tarikh Tamat' kosong jika anda masih bekerja di sini.",
+            text = pekerjaan_info_tarikh_tamat(),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

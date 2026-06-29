@@ -1,3 +1,115 @@
 <resources>
     <string name="app_name">Cufukaifai</string>
+
+    <!-- Umum -->
+    <string name="common_kembali">Kembali</string>
+    <string name="common_batal">Batal</string>
+    <string name="common_simpan">Simpan</string>
+    <string name="common_tambah">Tambah</string>
+
+    <!-- Welcome -->
+    <string name="welcome_hero_title_1">Cukai</string>
+    <string name="welcome_hero_title_2">\nLebih\nMudah.</string>
+    <string name="welcome_hero_desc_1">Tak perlu plastik\nuntuk simpan resit.</string>
+    <string name="welcome_hero_desc_2">Semua pelepasan LHDN anda, tersusun rapi dalam poket.</string>
+    <string name="welcome_btn_start">Mula Sekarang</string>
+    <string name="welcome_btn_login">Log Masuk</string>
+
+    <!-- Login -->
+    <string name="login_btn_loading">Menyambung…</string>
+    <string name="login_btn_connect">Sambung</string>
+    <string name="login_title">Sambung ke\nSupabase anda.</string>
+    <string name="login_desc">Data anda kekal dalam database anda sendiri. Kami tak simpan apa-apa.</string>
+    <string name="login_label_url">Supabase URL</string>
+    <string name="login_hint_url">https://xxxx.supabase.co</string>
+    <string name="login_label_key">Publishable Key</string>
+    <string name="login_hint_key">sb_publishable_xxxx</string>
+    <string name="login_info_api">Cari di dalam Supabase Dashboard → Project Settings → API</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_label_perincian">PERINCIAN PELEPASAN</string>
+    <string name="dashboard_empty_title">Tiada Data Pelepasan</string>
+    <string name="dashboard_empty_desc">Sila pastikan Tahun Taksiran telah dikonfigurasi dengan Kategori Pelepasan.</string>
+
+    <!-- Tambah Slip Gaji Screen -->
+    <string name="tambah_slip_title_edit">Kemaskini</string>
+    <string name="tambah_slip_btn_confirm_edit">Sahkan Kemaskini</string>
+    <string name="tambah_slip_btn_confirm_preview">Sahkan &amp; Pratonton</string>
+    <string name="tambah_slip_section_tahun">Tahun Taksiran</string>
+    <string name="tambah_slip_section_majikan">Majikan / Pekerjaan</string>
+    <string name="tambah_slip_section_bulan">Bulan</string>
+    <string name="tambah_slip_section_nilai_gaji">Nilai Gaji</string>
+    <string name="tambah_slip_section_dokumen">Dokumen Slip</string>
+    <string name="tambah_slip_label_gaji_kasar">Gaji Kasar</string>
+    <string name="tambah_slip_label_kwsp">KWSP</string>
+    <string name="tambah_slip_label_socso_eis">SOCSO &amp; EIS</string>
+    <string name="tambah_slip_label_pcb">PCB / Cukai Potongan</string>
+    <string name="tambah_slip_text_dokumen_dipilih">Dokumen dipilih</string>
+    <string name="tambah_slip_text_slip_sedia_ada">Slip sedia ada</string>
+    <string name="tambah_slip_cd_buang_dokumen">Buang dokumen</string>
+    <string name="tambah_slip_text_lampirkan_slip">Lampirkan slip gaji</string>
+    <string name="tambah_slip_text_hint_dokumen">Gambar atau PDF • Pilihan</string>
+
+    <!-- Dokumen Picker Sheet -->
+    <string name="dokumen_sheet_title">Lampirkan Dokumen</string>
+    <string name="dokumen_sheet_desc">Pilih jenis dokumen yang nak dilampirkan.</string>
+    <string name="dokumen_btn_galeri">📷 Gambar dari Galeri</string>
+    <string name="dokumen_btn_pdf">📄 Dokumen PDF</string>
+
+    <!-- Pekerjaan -->
+    <string name="pekerjaan_placeholder_pilih">Pilih Majikan</string>
+    <string name="pekerjaan_btn_tambah_baru">+ Tambah Majikan Baru</string>
+    <string name="pekerjaan_title_tambah">Tambah Pekerjaan Baru</string>
+    <string name="pekerjaan_btn_tambah">Tambah Pekerjaan</string>
+    <string name="pekerjaan_label_nama">Nama Majikan</string>
+    <string name="pekerjaan_hint_nama">cth: Syarikat ABC Sdn Bhd</string>
+    <string name="pekerjaan_label_ssm">No. Pendaftaran (SSM)</string>
+    <string name="pekerjaan_hint_ssm">cth: 123456-X</string>
+    <string name="pekerjaan_label_tempoh">Tempoh Perkhidmatan</string>
+    <string name="pekerjaan_hint_tempoh">Pilih tarikh mula dan tamat (jika ada)</string>
+    <string name="pekerjaan_info_tarikh_tamat">Biarkan \'Tarikh Tamat\' kosong jika anda masih bekerja di sini.</string>
+
+    <!-- Acara -->
+    <string name="acara_title_edit">Kemaskini Acara</string>
+    <string name="acara_btn_save">Simpan Perubahan</string>
+    <string name="acara_label_tajuk">Tajuk</string>
+    <string name="acara_hint_tajuk">Contoh: Deadline e-BE 2024</string>
+    <string name="acara_label_subtajuk">Sub Tajuk</string>
+    <string name="acara_hint_subtajuk">Ringkasan pendek untuk banner</string>
+    <string name="acara_label_kandungan">Kandungan (Markdown)</string>
+    <string name="acara_label_tempoh">Tempoh Acara</string>
+    <string name="acara_label_notifikasi">Notifikasi Sistem</string>
+    <string name="acara_desc_notifikasi">Hantar notifikasi ke panel notifikasi peranti</string>
+
+    <!-- Profil -->
+    <string name="profil_title">Profil Saya</string>
+    <string name="profil_menu_peribadi">Maklumat Peribadi</string>
+    <string name="profil_menu_peribadi_desc">Status, tanggungan, OKU</string>
+    <string name="profil_menu_pekerjaan">Senarai Pekerjaan</string>
+    <string name="profil_menu_pekerjaan_desc">Urus maklumat majikan</string>
+    <string name="profil_menu_slip">Slip Gaji</string>
+    <string name="profil_menu_slip_desc">Urus slip gaji mengikut tahun</string>
+    <string name="profil_menu_resit">Arkib Resit</string>
+    <string name="profil_menu_resit_desc">Senarai semua resit yang dimuat naik</string>
+    <string name="profil_menu_tetapan">Tetapan</string>
+    <string name="profil_menu_tetapan_desc">Supabase, eksport rekod, admin</string>
+
+    <!-- Tetapan -->
+    <string name="tetapan_title">Tetapan</string>
+    <string name="tetapan_section_akaun">Akaun</string>
+    <string name="tetapan_menu_supabase">Supabase</string>
+    <string name="tetapan_menu_supabase_desc">Urus sambungan database anda</string>
+    <string name="tetapan_section_data">Data</string>
+    <string name="tetapan_menu_eksport">Eksport Rekod</string>
+    <string name="tetapan_menu_eksport_desc">Muat turun rekod pelepasan ikut tahun</string>
+    <string name="tetapan_section_pentadbir">Pentadbir</string>
+    <string name="tetapan_menu_admin">Panel Admin</string>
+    <string name="tetapan_menu_admin_desc">Urus tahun taksiran dan kategori pelepasan</string>
+    <string name="tetapan_btn_logout">Log Keluar</string>
+
+    <!-- Pelepasan -->
+    <string name="pelepasan_title">Pelepasan Cukai</string>
+    <string name="pelepasan_btn_tambah_resit">Tambah Resit</string>
+    <string name="pelepasan_label_had">Had: RM %s</string>
+    <string name="pelepasan_empty_resit">Tiada resit dilampirkan</string>
 </resources>

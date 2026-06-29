@@ -11,9 +11,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.zaie.cufukaifai.R.string.acara_btn_save
+import io.zaie.cufukaifai.R.string.acara_title_edit
 import io.zaie.cufukaifai.feature.acara.tambah.components.AcaraForm
 import io.zaie.cufukaifai.ui.components.AppButton
 import io.zaie.cufukaifai.ui.components.AppTopBar
+import io.zaie.cufukaifai.ui.invoke
 import io.zaie.cufukaifai.ui.theme.bottomFade
 import org.koin.androidx.compose.koinViewModel
 
@@ -44,7 +47,7 @@ fun TambahAcaraScreen(
             .bottomFade(),
         topBar = {
             AppTopBar(
-                titleText = "Kemaskini Acara",
+                titleText = acara_title_edit(),
                 onPressNavIcon = onBack,
                 isLoading = uiState.isLoading,
                 scrollBehavior = topAppBarScrollBehavior
@@ -58,7 +61,7 @@ fun TambahAcaraScreen(
                 positionedAtBottom = true
             ) {
                 Text(
-                    text = "Simpan Perubahan",
+                    text = acara_btn_save(),
                     style = MaterialTheme.typography.labelLarge,
                 )
             }

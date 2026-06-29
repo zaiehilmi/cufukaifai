@@ -9,6 +9,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import io.zaie.cufukaifai.R.string.*
 import io.zaie.cufukaifai.feature.profil.components.ProfilHeader
 import io.zaie.cufukaifai.feature.suaikenal.model.MaritalStatus
 import io.zaie.cufukaifai.feature.suaikenal.model.UserProfile
@@ -16,6 +17,7 @@ import io.zaie.cufukaifai.ui.components.AppMenuCard
 import io.zaie.cufukaifai.ui.components.AppMenuItem
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.*
+import io.zaie.cufukaifai.ui.invoke
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -35,7 +37,7 @@ fun ProfilScreen(
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        topBar = { AppTopBar() }
+        topBar = { AppTopBar(titleText = profil_title()) }
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -55,8 +57,8 @@ fun ProfilScreen(
             AppMenuCard {
                 AppMenuItem(
                     icon = HeroiconsUserOutlined,
-                    title = "Maklumat Peribadi",
-                    subtitle = "Status, tanggungan, OKU",
+                    title = profil_menu_peribadi(),
+                    subtitle = profil_menu_peribadi_desc(),
                     onPress = onNavigateToEditProfil,
                     showDivider = false,
                 )
@@ -67,20 +69,20 @@ fun ProfilScreen(
             AppMenuCard {
                 AppMenuItem(
                     icon = FluentuiSystemIconsDocumentBriefcase,
-                    title = "Senarai Pekerjaan",
-                    subtitle = "Urus maklumat majikan",
+                    title = profil_menu_pekerjaan(),
+                    subtitle = profil_menu_pekerjaan_desc(),
                     onPress = onNavigateToSenaraiPekerjaan,
                 )
                 AppMenuItem(
                     icon = FluentuiSystemIconsBookCoinsOutlined,
-                    title = "Slip Gaji",
-                    subtitle = "Urus slip gaji mengikut tahun",
+                    title = profil_menu_slip(),
+                    subtitle = profil_menu_slip_desc(),
                     onPress = onNavigateToSenaraiSlip,
                 )
                 AppMenuItem(
                     icon = FluentuiSystemIconsReceiptFilled,
-                    title = "Arkib Resit",
-                    subtitle = "Senarai semua resit yang dimuat naik",
+                    title = profil_menu_resit(),
+                    subtitle = profil_menu_resit_desc(),
                     onPress = onNavigateToSenaraiResit,
                     showDivider = false,
                 )
@@ -91,8 +93,8 @@ fun ProfilScreen(
             AppMenuCard {
                 AppMenuItem(
                     icon = HeroiconsCog,
-                    title = "Tetapan",
-                    subtitle = "Supabase, eksport rekod, admin",
+                    title = profil_menu_tetapan(),
+                    subtitle = profil_menu_tetapan_desc(),
                     onPress = onNavigateToTetapan,
                     showDivider = false,
                 )

@@ -8,6 +8,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import io.zaie.cufukaifai.R.string.*
 import io.zaie.cufukaifai.ui.components.AppMenuCard
 import io.zaie.cufukaifai.ui.components.AppMenuItem
 import io.zaie.cufukaifai.ui.components.AppSectionLabel
@@ -15,6 +16,7 @@ import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsPersonShield
 import io.zaie.cufukaifai.ui.icons.HeroiconsArrowDownTray
 import io.zaie.cufukaifai.ui.icons.HeroiconsCloud
+import io.zaie.cufukaifai.ui.invoke
 import io.zaie.cufukaifai.ui.theme.bottomFade
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -31,7 +33,7 @@ fun TetapanScreen(
             .bottomFade(),
         topBar = {
             AppTopBar(
-                titleText = "Tetapan",
+                titleText = tetapan_title(),
                 onPressNavIcon = onBack
             )
         }
@@ -47,13 +49,16 @@ fun TetapanScreen(
             Spacer(modifier = Modifier.height(4.dp))
 
             // ── Akaun section ──
-            AppSectionLabel(text = "Akaun", modifier = Modifier.padding(horizontal = 4.dp))
+            AppSectionLabel(
+                text = tetapan_section_akaun(),
+                modifier = Modifier.padding(horizontal = 4.dp)
+            )
 
             AppMenuCard {
                 AppMenuItem(
                     icon = HeroiconsCloud,
-                    title = "Supabase",
-                    subtitle = "Urus sambungan database anda",
+                    title = tetapan_menu_supabase(),
+                    subtitle = tetapan_menu_supabase_desc(),
                     onPress = onNavigateToSupabase,
                     showDivider = false,
                 )
@@ -62,13 +67,16 @@ fun TetapanScreen(
             Spacer(modifier = Modifier.height(4.dp))
 
             // ── Data section ──
-            AppSectionLabel(text = "Data", modifier = Modifier.padding(horizontal = 4.dp))
+            AppSectionLabel(
+                text = tetapan_section_data(),
+                modifier = Modifier.padding(horizontal = 4.dp)
+            )
 
             AppMenuCard {
                 AppMenuItem(
                     icon = HeroiconsArrowDownTray,
-                    title = "Eksport Rekod",
-                    subtitle = "Muat turun rekod pelepasan ikut tahun",
+                    title = tetapan_menu_eksport(),
+                    subtitle = tetapan_menu_eksport_desc(),
                     onPress = onNavigateToEksport,
                     showDivider = false,
                 )
@@ -77,13 +85,16 @@ fun TetapanScreen(
             Spacer(modifier = Modifier.height(4.dp))
 
             // ── Pentadbir section ──
-            AppSectionLabel(text = "Pentadbir", modifier = Modifier.padding(horizontal = 4.dp))
+            AppSectionLabel(
+                text = tetapan_section_pentadbir(),
+                modifier = Modifier.padding(horizontal = 4.dp)
+            )
 
             AppMenuCard {
                 AppMenuItem(
                     icon = FluentuiSystemIconsPersonShield,
-                    title = "Panel Admin",
-                    subtitle = "Urus tahun taksiran dan kategori pelepasan",
+                    title = tetapan_menu_admin(),
+                    subtitle = tetapan_menu_admin_desc(),
                     onPress = onNavigateToAdmin,
                     showDivider = false,
                 )

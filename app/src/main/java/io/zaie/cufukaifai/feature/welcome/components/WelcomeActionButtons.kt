@@ -7,7 +7,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import io.zaie.cufukaifai.R.string.welcome_btn_login
+import io.zaie.cufukaifai.R.string.welcome_btn_start
 import io.zaie.cufukaifai.ui.components.AppButton
+import io.zaie.cufukaifai.ui.invoke
 
 @Composable
 fun WelcomeActionButtons(
@@ -24,7 +27,7 @@ fun WelcomeActionButtons(
             onPress = onGetStarted,
         ) {
             Text(
-                text = "Mula Sekarang",
+                text = welcome_btn_start(),
                 style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier.padding(vertical = 4.dp),
             )
@@ -40,7 +43,7 @@ fun WelcomeActionButtons(
             shape = MaterialTheme.shapes.extraLarge,
         ) {
             Text(
-                text = "Log Masuk",
+                text = welcome_btn_login(),
                 style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier.padding(vertical = 4.dp),
             )

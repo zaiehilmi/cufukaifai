@@ -12,6 +12,8 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import io.zaie.cufukaifai.R.string.*
+import io.zaie.cufukaifai.ui.invoke
 
 @Composable
 fun WelcomeHero(
@@ -26,9 +28,9 @@ fun WelcomeHero(
                 withStyle(
                     SpanStyle(color = MaterialTheme.colorScheme.primary)
                 ) {
-                    append("Cukai")
+                    append(welcome_hero_title_1())
                 }
-                append("\nLebih\nMudah.")
+                append(welcome_hero_title_2())
             },
             style = MaterialTheme.typography.displaySmall,
             color = MaterialTheme.colorScheme.onBackground,
@@ -37,7 +39,7 @@ fun WelcomeHero(
         Spacer(modifier = Modifier.height(20.dp))
 
         Text(
-            text = "Tak perlu plastik\nuntuk simpan resit.",
+            text = welcome_hero_desc_1(),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -45,7 +47,7 @@ fun WelcomeHero(
         Spacer(modifier = Modifier.height(12.dp))
 
         Text(
-            text = "Semua pelepasan LHDN anda, tersusun rapi dalam poket.",
+            text = welcome_hero_desc_2(),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
         )

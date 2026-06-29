@@ -6,6 +6,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.zaie.cufukaifai.R.string.*
+import io.zaie.cufukaifai.ui.invoke
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -30,7 +32,7 @@ fun DokumenPickerSheet(
                 .padding(bottom = 32.dp),
         ) {
             Text(
-                text = "Lampirkan Dokumen",
+                text = dokumen_sheet_title(),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -38,7 +40,7 @@ fun DokumenPickerSheet(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = "Pilih jenis dokumen yang nak dilampirkan.",
+                text = dokumen_sheet_desc(),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -50,7 +52,7 @@ fun DokumenPickerSheet(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.extraLarge,
             ) {
-                Text("📷  Gambar dari Galeri")
+                Text(dokumen_btn_galeri())
             }
 
             Spacer(modifier = Modifier.height(10.dp))
@@ -64,7 +66,7 @@ fun DokumenPickerSheet(
                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                 ),
             ) {
-                Text("📄  Dokumen PDF")
+                Text(dokumen_btn_pdf())
             }
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -73,7 +75,7 @@ fun DokumenPickerSheet(
                 onClick = onDismiss,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("Batal")
+                Text(common_batal())
             }
         }
     }

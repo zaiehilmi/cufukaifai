@@ -18,8 +18,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.zaie.cufukaifai.R.string.dashboard_label_perincian
 import io.zaie.cufukaifai.feature.dashboard.components.*
 import io.zaie.cufukaifai.ui.components.TextHeaderSection
+import io.zaie.cufukaifai.ui.invoke
 import io.zaie.cufukaifai.util.RequestNotificationPermission
 import org.koin.androidx.compose.koinViewModel
 
@@ -116,7 +118,7 @@ fun DashboardScreen(
                 Spacer(modifier = Modifier.height(4.dp))
                 TextHeaderSection(
                     modifier = Modifier.padding(horizontal = 20.dp),
-                    title = "PERINCIAN PELEPASAN"
+                    title = dashboard_label_perincian()
                 )
             }
 

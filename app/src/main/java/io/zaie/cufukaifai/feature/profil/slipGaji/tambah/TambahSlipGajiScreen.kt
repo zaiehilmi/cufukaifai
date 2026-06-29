@@ -18,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.zaie.cufukaifai.R.string.*
 import io.zaie.cufukaifai.feature.profil.senaraiPekerjaan.components.PekerjaanBottomSheet
 import io.zaie.cufukaifai.feature.profil.slipGaji.tambah.components.BulanGrid
 import io.zaie.cufukaifai.feature.profil.slipGaji.tambah.components.DokumenPickerSheet
@@ -29,6 +30,7 @@ import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FeatherFilePlus
 import io.zaie.cufukaifai.ui.icons.FeatherTrash2
 import io.zaie.cufukaifai.ui.icons.HeroiconsPhoto
+import io.zaie.cufukaifai.ui.invoke
 import io.zaie.cufukaifai.ui.theme.bottomFade
 import org.koin.androidx.compose.koinViewModel
 
@@ -87,7 +89,7 @@ fun TambahSlipGajiScreen(
             .bottomFade(),
         topBar = {
             AppTopBar(
-                titleText = if (uiState.editSlipId != null) "Kemaskini" else "",
+                titleText = if (uiState.editSlipId != null) tambah_slip_title_edit() else "",
                 onPressNavIcon = onBack,
                 isLoading = uiState.isLoading,
                 scrollBehavior = topAppBarScrollBehavior
@@ -102,7 +104,7 @@ fun TambahSlipGajiScreen(
                 positionedAtBottom = true
             ) {
                 Text(
-                    text = if (uiState.editSlipId != null) "Sahkan Kemaskini" else "Sahkan & Pratonton",
+                    text = if (uiState.editSlipId != null) tambah_slip_btn_confirm_edit() else tambah_slip_btn_confirm_preview(),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold
                 )
@@ -121,7 +123,7 @@ fun TambahSlipGajiScreen(
         ) {
             // ── Section 1: Tahun Taksiran ──
             item {
-                SlipSection(title = "Tahun Taksiran") {
+                SlipSection(title = tambah_slip_section_tahun()) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         uiState.tahunList.forEach { tahun ->
                             FilterChip(
@@ -136,7 +138,7 @@ fun TambahSlipGajiScreen(
 
             // ── Section 2: Pekerjaan ──
             item {
-                SlipSection(title = "Majikan / Pekerjaan") {
+                SlipSection(title = tambah_slip_section_majikan()) {
                     PekerjaanSelector(
                         senaraiPekerjaan = uiState.senaraiPekerjaan,
                         pekerjaanDipilih = uiState.pekerjaanDipilih,
@@ -148,7 +150,7 @@ fun TambahSlipGajiScreen(
 
             // ── Section 3: Bulan ──
             item {
-                SlipSection(title = "Bulan") {
+                SlipSection(title = tambah_slip_section_bulan()) {
                     BulanGrid(
                         bulanDipilih = uiState.bulanDipilih,
                         onPilihBulan = viewModel::pilihBulan,
@@ -158,9 +160,9 @@ fun TambahSlipGajiScreen(
 
             // ── Section 4: Nilai Gaji ──
             item {
-                SlipSection(title = "Nilai Gaji") {
+                SlipSection(title = tambah_slip_section_nilai_gaji()) {
                     AppAmountField(
-                        label = "Gaji Kasar",
+                        label = tambah_slip_label_gaji_kasar(),
                         value = uiState.gajiKasar,
                         onValueChange = viewModel::setGajiKasar,
                         imeAction = ImeAction.Next,
@@ -168,21 +170,21 @@ fun TambahSlipGajiScreen(
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     AppAmountField(
-                        label = "KWSP",
+                        label = tambah_slip_label_kwsp(),
                         value = uiState.kwsp,
                         onValueChange = viewModel::setKwsp,
                         imeAction = ImeAction.Next,
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     AppAmountField(
-                        label = "SOCSO & EIS",
+                        label = tambah_slip_label_socso_eis(),
                         value = uiState.socsoEis,
                         onValueChange = viewModel::setSocsoEis,
                         imeAction = ImeAction.Next,
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     AppAmountField(
-                        label = "PCB / Cukai Potongan",
+                        label = tambah_slip_label_pcb(),
                         value = uiState.pcb,
                         onValueChange = viewModel::setPcb,
                         imeAction = ImeAction.Done,
@@ -192,7 +194,7 @@ fun TambahSlipGajiScreen(
 
             // ── Section 5: Dokumen ──
             item {
-                SlipSection(title = "Dokumen Slip") {
+                SlipSection(title = tambah_slip_section_dokumen()) {
                     if (uiState.dokumenUri != null || uiState.existingDokumenUrl != null) {
                         // Dokumen dah dipilih atau sedia ada
                         Row(
@@ -212,7 +214,7 @@ fun TambahSlipGajiScreen(
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
                                 text = if (uiState.dokumenUri != null) (uiState.dokumenNama
-                                    ?: "Dokumen dipilih") else "Slip sedia ada",
+                                    ?: tambah_slip_text_dokumen_dipilih()) else tambah_slip_text_slip_sedia_ada(),
                                 style = MaterialTheme.typography.bodyMedium,
                                 modifier = Modifier.weight(1f),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -223,7 +225,7 @@ fun TambahSlipGajiScreen(
                             ) {
                                 Icon(
                                     imageVector = FeatherTrash2,
-                                    contentDescription = "Buang dokumen",
+                                    contentDescription = tambah_slip_cd_buang_dokumen(),
                                     modifier = Modifier.size(16.dp),
                                 )
                             }
@@ -253,12 +255,12 @@ fun TambahSlipGajiScreen(
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                                 Text(
-                                    text = "Lampirkan slip gaji",
+                                    text = tambah_slip_text_lampirkan_slip(),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                                 Text(
-                                    text = "Gambar atau PDF • Optional",
+                                    text = tambah_slip_text_hint_dokumen(),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                                 )

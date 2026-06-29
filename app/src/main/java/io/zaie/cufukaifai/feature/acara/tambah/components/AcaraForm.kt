@@ -12,8 +12,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import io.zaie.cufukaifai.R.string.*
 import io.zaie.cufukaifai.ui.components.AppDateRangeCard
 import io.zaie.cufukaifai.ui.components.TetapanSwitch
+import io.zaie.cufukaifai.ui.invoke
 import kotlinx.datetime.LocalDate
 
 @Composable
@@ -38,8 +40,8 @@ fun AcaraForm(
         OutlinedTextField(
             value = tajuk,
             onValueChange = onTajukChange,
-            label = { Text("Tajuk") },
-            placeholder = { Text("Contoh: Deadline e-BE 2024") },
+            label = { Text(acara_label_tajuk()) },
+            placeholder = { Text(acara_hint_tajuk()) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             shape = MaterialTheme.shapes.large,
@@ -49,8 +51,8 @@ fun AcaraForm(
         OutlinedTextField(
             value = subTajuk,
             onValueChange = onSubTajukChange,
-            label = { Text("Sub Tajuk") },
-            placeholder = { Text("Ringkasan pendek untuk banner") },
+            label = { Text(acara_label_subtajuk()) },
+            placeholder = { Text(acara_hint_subtajuk()) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             shape = MaterialTheme.shapes.large,
@@ -60,7 +62,7 @@ fun AcaraForm(
         OutlinedTextField(
             value = kandungan,
             onValueChange = onKandunganChange,
-            label = { Text("Kandungan (Markdown)") },
+            label = { Text(acara_label_kandungan()) },
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 120.dp),
@@ -68,7 +70,7 @@ fun AcaraForm(
         )
 
         Text(
-            text = "Tempoh Acara",
+            text = acara_label_tempoh(),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
         )
@@ -80,8 +82,8 @@ fun AcaraForm(
         )
 
         TetapanSwitch(
-            tajuk = "Notifikasi Sistem",
-            subTajuk = "Hantar notifikasi ke panel notifikasi peranti",
+            tajuk = acara_label_notifikasi(),
+            subTajuk = acara_desc_notifikasi(),
             checkedState = hantarNotifikasi,
             onCheckedChange = onHantarNotifikasiChange
         )

@@ -5,7 +5,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import io.zaie.cufukaifai.R.string.pekerjaan_btn_tambah_baru
+import io.zaie.cufukaifai.R.string.pekerjaan_placeholder_pilih
 import io.zaie.cufukaifai.core.domain.model.Pekerjaan
+import io.zaie.cufukaifai.ui.invoke
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -25,10 +28,10 @@ fun PekerjaanSelector(
             modifier = Modifier.fillMaxWidth()
         ) {
             OutlinedTextField(
-                value = pekerjaanDipilih?.namaMajikan ?: "Pilih Majikan",
+                value = pekerjaanDipilih?.namaMajikan ?: pekerjaan_placeholder_pilih(),
                 onValueChange = {},
                 readOnly = true,
-                label = { Text("Pilih Majikan") },
+                label = { Text(pekerjaan_placeholder_pilih()) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                 modifier = Modifier
                     .menuAnchor(
@@ -68,7 +71,7 @@ fun PekerjaanSelector(
                 DropdownMenuItem(
                     text = {
                         Text(
-                            "+ Tambah Majikan Baru",
+                            pekerjaan_btn_tambah_baru(),
                             color = MaterialTheme.colorScheme.primary,
                             style = MaterialTheme.typography.labelLarge
                         )

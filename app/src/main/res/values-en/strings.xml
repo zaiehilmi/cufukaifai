@@ -1,0 +1,115 @@
+<resources>
+    <string name="app_name">Cufukaifai</string>
+
+    <!-- General -->
+    <string name="common_kembali">Back</string>
+    <string name="common_batal">Cancel</string>
+    <string name="common_simpan">Save</string>
+    <string name="common_tambah">Add</string>
+
+    <!-- Welcome -->
+    <string name="welcome_hero_title_1">Taxes</string>
+    <string name="welcome_hero_title_2">\nMade\nEasy.</string>
+    <string name="welcome_hero_desc_1">No need for plastic\nto store receipts.</string>
+    <string name="welcome_hero_desc_2">All your LHDN reliefs, neatly organized in your pocket.</string>
+    <string name="welcome_btn_start">Get Started</string>
+    <string name="welcome_btn_login">Log In</string>
+
+    <!-- Login -->
+    <string name="login_btn_loading">Connecting...</string>
+    <string name="login_btn_connect">Connect</string>
+    <string name="login_title">Connect to\nyour Supabase.</string>
+    <string name="login_desc">Your data stays in your own database. We don\'t save anything.</string>
+    <string name="login_label_url">Supabase URL</string>
+    <string name="login_hint_url">https://xxxx.supabase.co</string>
+    <string name="login_label_key">Publishable Key</string>
+    <string name="login_hint_key">sb_publishable_xxxx</string>
+    <string name="login_info_api">Find in Supabase Dashboard → Project Settings → API</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_label_perincian">RELIEF DETAILS</string>
+    <string name="dashboard_empty_title">No Relief Data</string>
+    <string name="dashboard_empty_desc">Please ensure the Assessment Year has been configured with Relief Categories.</string>
+
+    <!-- Add Payslip Screen -->
+    <string name="tambah_slip_title_edit">Update</string>
+    <string name="tambah_slip_btn_confirm_edit">Confirm Update</string>
+    <string name="tambah_slip_btn_confirm_preview">Confirm &amp; Preview</string>
+    <string name="tambah_slip_section_tahun">Assessment Year</string>
+    <string name="tambah_slip_section_majikan">Employer / Occupation</string>
+    <string name="tambah_slip_section_bulan">Month</string>
+    <string name="tambah_slip_section_nilai_gaji">Salary Details</string>
+    <string name="tambah_slip_section_dokumen">Payslip Document</string>
+    <string name="tambah_slip_label_gaji_kasar">Gross Salary</string>
+    <string name="tambah_slip_label_kwsp">EPF</string>
+    <string name="tambah_slip_label_socso_eis">SOCSO &amp; EIS</string>
+    <string name="tambah_slip_label_pcb">MTD / Tax Deduction</string>
+    <string name="tambah_slip_text_dokumen_dipilih">Document selected</string>
+    <string name="tambah_slip_text_slip_sedia_ada">Existing payslip</string>
+    <string name="tambah_slip_cd_buang_dokumen">Remove document</string>
+    <string name="tambah_slip_text_lampirkan_slip">Attach payslip</string>
+    <string name="tambah_slip_text_hint_dokumen">Image or PDF • Optional</string>
+
+    <!-- Document Picker Sheet -->
+    <string name="dokumen_sheet_title">Attach Document</string>
+    <string name="dokumen_sheet_desc">Select the type of document to attach.</string>
+    <string name="dokumen_btn_galeri">📷 Image from Gallery</string>
+    <string name="dokumen_btn_pdf">📄 PDF Document</string>
+
+    <!-- Employer -->
+    <string name="pekerjaan_placeholder_pilih">Select Employer</string>
+    <string name="pekerjaan_btn_tambah_baru">+ Add New Employer</string>
+    <string name="pekerjaan_title_tambah">Add New Occupation</string>
+    <string name="pekerjaan_btn_tambah">Add Occupation</string>
+    <string name="pekerjaan_label_nama">Employer Name</string>
+    <string name="pekerjaan_hint_nama">e.g.: Syarikat ABC Sdn Bhd</string>
+    <string name="pekerjaan_label_ssm">Registration No. (SSM)</string>
+    <string name="pekerjaan_hint_ssm">e.g.: 123456-X</string>
+    <string name="pekerjaan_label_tempoh">Service Period</string>
+    <string name="pekerjaan_hint_tempoh">Select start and end dates (if any)</string>
+    <string name="pekerjaan_info_tarikh_tamat">Leave \'End Date\' empty if you are still working here.</string>
+
+    <!-- Event -->
+    <string name="acara_title_edit">Update Event</string>
+    <string name="acara_btn_save">Save Changes</string>
+    <string name="acara_label_tajuk">Title</string>
+    <string name="acara_hint_tajuk">Example: e-BE 2024 Deadline</string>
+    <string name="acara_label_subtajuk">Sub Title</string>
+    <string name="acara_hint_subtajuk">Short summary for banner</string>
+    <string name="acara_label_kandungan">Content (Markdown)</string>
+    <string name="acara_label_tempoh">Event Period</string>
+    <string name="acara_label_notifikasi">System Notification</string>
+    <string name="acara_desc_notifikasi">Send notification to device notification panel</string>
+
+    <!-- Profile -->
+    <string name="profil_title">My Profile</string>
+    <string name="profil_menu_peribadi">Personal Information</string>
+    <string name="profil_menu_peribadi_desc">Status, dependents, OKU</string>
+    <string name="profil_menu_pekerjaan">Employment List</string>
+    <string name="profil_menu_pekerjaan_desc">Manage employer information</string>
+    <string name="profil_menu_slip">Payslip</string>
+    <string name="profil_menu_slip_desc">Manage payslips by year</string>
+    <string name="profil_menu_resit">Receipt Archive</string>
+    <string name="profil_menu_resit_desc">List of all uploaded receipts</string>
+    <string name="profil_menu_tetapan">Settings</string>
+    <string name="profil_menu_tetapan_desc">Supabase, export records, admin</string>
+
+    <!-- Settings -->
+    <string name="tetapan_title">Settings</string>
+    <string name="tetapan_section_akaun">Account</string>
+    <string name="tetapan_menu_supabase">Supabase</string>
+    <string name="tetapan_menu_supabase_desc">Manage your database connection</string>
+    <string name="tetapan_section_data">Data</string>
+    <string name="tetapan_menu_eksport">Export Records</string>
+    <string name="tetapan_menu_eksport_desc">Download relief records by year</string>
+    <string name="tetapan_section_pentadbir">Admin</string>
+    <string name="tetapan_menu_admin">Admin Panel</string>
+    <string name="tetapan_menu_admin_desc">Manage assessment years and relief categories</string>
+    <string name="tetapan_btn_logout">Log Out</string>
+
+    <!-- Relief -->
+    <string name="pelepasan_title">Tax Relief</string>
+    <string name="pelepasan_btn_tambah_resit">Add Receipt</string>
+    <string name="pelepasan_label_had">Limit: RM %s</string>
+    <string name="pelepasan_empty_resit">No receipts attached</string>
+</resources>

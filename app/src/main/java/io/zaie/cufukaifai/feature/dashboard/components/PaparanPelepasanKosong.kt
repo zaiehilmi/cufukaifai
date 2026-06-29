@@ -9,7 +9,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import io.zaie.cufukaifai.R.string.dashboard_empty_desc
+import io.zaie.cufukaifai.R.string.dashboard_empty_title
 import io.zaie.cufukaifai.ui.icons.HeroiconsPuzzlePieceOutlined
+import io.zaie.cufukaifai.ui.invoke
 
 @Composable
 fun PaparanPelepasanKosong(
@@ -29,12 +32,12 @@ fun PaparanPelepasanKosong(
             tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
         )
         Text(
-            text = "Tiada Data Pelepasan",
+            text = dashboard_empty_title(),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-            text = "Sila pastikan Tahun Taksiran telah dikonfigurasi dengan Kategori Pelepasan.",
+            text = dashboard_empty_desc(),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
             textAlign = TextAlign.Center,
