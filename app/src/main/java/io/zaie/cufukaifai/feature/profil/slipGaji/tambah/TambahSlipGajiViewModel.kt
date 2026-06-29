@@ -15,6 +15,7 @@ import io.zaie.cufukaifai.core.model.TahunTaksiranModel
 import io.zaie.cufukaifai.core.model.enum.Bulan
 import io.zaie.cufukaifai.core.util.ImageUtils
 import io.zaie.cufukaifai.core.util.hitungEkspresi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -148,6 +149,8 @@ class TambahSlipGajiViewModel(
     val uiState: StateFlow<UploadSlipUiState>
         field = MutableStateFlow(UploadSlipUiState())
 
+    private var pekerjaanJob: Job? = null
+
     init {
         observeData()
     }
@@ -169,9 +172,8 @@ class TambahSlipGajiViewModel(
                             )
                         }
 
-                        val selectedTahunId = uiState.value.tahunDipilih?.id
-                        if (selectedTahunId != null) {
-                            observePekerjaan(selectedTahunId)
+                        if (uiState.value.tahunDipilih != null) {
+                            observePekerjaan()
                         } else {
                             uiState.update { it.copy(isLoading = false) }
                         }
@@ -194,13 +196,23 @@ class TambahSlipGajiViewModel(
         }
     }
 
-    private fun observePekerjaan(tahunId: String) {
+    private fun observePekerjaan() {
         uiState.update { it.copy(isLoading = true) }
-        viewModelScope.launch {
-            pekerjaanRepo.dapatkanSemua(tahunId).collectLatest { res ->
+        pekerjaanJob?.cancel()
+        pekerjaanJob = viewModelScope.launch {
+            pekerjaanRepo.dapatkanSemua().collectLatest { res ->
                 when (res) {
                     is Resource.Success -> {
-                        val sortedPekerjaan = res.data.sortedWith(
+                        val currentTahun = uiState.value.tahunDipilih
+                        val filteredPekerjaan = if (currentTahun == null) res.data else {
+                            res.data.filter { p ->
+                                val mula = p.tarikhMula?.year ?: 0
+                                val tamat = p.tarikhTamat?.year ?: Int.MAX_VALUE
+                                currentTahun.tahun in mula..tamat || p.tahunId == currentTahun.id
+                            }
+                        }
+
+                        val sortedPekerjaan = filteredPekerjaan.sortedWith(
                             compareByDescending<Pekerjaan> { it.tarikhMula }
                                 .thenByDescending { it.createdAt }
                         )
@@ -278,7 +290,7 @@ class TambahSlipGajiViewModel(
 
     fun pilihTahun(tahun: TahunTaksiranModel) {
         uiState.update { it.copy(tahunDipilih = tahun, pekerjaanDipilih = null) }
-        observePekerjaan(tahun.id)
+        observePekerjaan()
     }
 
     fun pilihPekerjaan(pekerjaan: Pekerjaan?) {
