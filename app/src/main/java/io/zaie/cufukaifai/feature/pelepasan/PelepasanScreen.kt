@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -29,14 +30,31 @@ fun PelepasanScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
-    val listState = rememberLazyListState()
+    val listState = rememberLazyListState(
+        initialFirstVisibleItemIndex = viewModel.scrollIndex,
+        initialFirstVisibleItemScrollOffset = viewModel.scrollOffset
+    )
+
+    DisposableEffect(Unit) {
+        onDispose {
+            viewModel.scrollIndex = listState.firstVisibleItemIndex
+            viewModel.scrollOffset = listState.firstVisibleItemScrollOffset
+        }
+    }
 
     var showAddResitSheet by remember { mutableStateOf(false) }
 
-    // Bawa user ke atas bila tukar sorting atau buat carian
+    var lastSortOption by rememberSaveable { mutableStateOf(uiState.sortOption) }
+    var lastQuery by rememberSaveable { mutableStateOf(uiState.query) }
+
+    // Bawa user ke atas HANYA bila tukar sorting atau buat carian secara manual
     LaunchedEffect(uiState.sortOption, uiState.query) {
-        if (uiState.flatItems.isNotEmpty()) {
-            listState.animateScrollToItem(0)
+        if (uiState.sortOption != lastSortOption || uiState.query != lastQuery) {
+            if (uiState.flatItems.isNotEmpty()) {
+                listState.animateScrollToItem(0)
+            }
+            lastSortOption = uiState.sortOption
+            lastQuery = uiState.query
         }
     }
 

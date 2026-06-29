@@ -3,8 +3,10 @@ package io.zaie.cufukaifai.feature.profil.senaraiResit
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,6 +30,18 @@ fun SenaraiResitScreen(
 
     val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
+    val listState = rememberLazyListState(
+        initialFirstVisibleItemIndex = viewModel.scrollIndex,
+        initialFirstVisibleItemScrollOffset = viewModel.scrollOffset
+    )
+
+    DisposableEffect(Unit) {
+        onDispose {
+            viewModel.scrollIndex = listState.firstVisibleItemIndex
+            viewModel.scrollOffset = listState.firstVisibleItemScrollOffset
+        }
+    }
+
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
@@ -44,6 +58,7 @@ fun SenaraiResitScreen(
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
+            state = listState,
             contentPadding = PaddingValues(
                 top = innerPadding.calculateTopPadding(),
                 start = 20.dp,

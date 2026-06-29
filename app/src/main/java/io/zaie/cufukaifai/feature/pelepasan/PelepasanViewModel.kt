@@ -85,6 +85,9 @@ class PelepasanViewModel(
     private val userPrefsRepo: UserPreferencesDataStore
 ) : ViewModel() {
 
+    var scrollIndex = 0
+    var scrollOffset = 0
+
     val uiState: StateFlow<PelepasanUiState>
         field = MutableStateFlow(PelepasanUiState())
 

@@ -34,6 +34,9 @@ class AcaraViewModel(
     private val dapatkanKalendarAcaraUseCase: DapatkanKalendarAcaraUseCase
 ) : ViewModel() {
 
+    var scrollIndex = 0
+    var scrollOffset = 0
+
     val uiState: StateFlow<CalendarUiState>
         field = MutableStateFlow(
             CalendarUiState(

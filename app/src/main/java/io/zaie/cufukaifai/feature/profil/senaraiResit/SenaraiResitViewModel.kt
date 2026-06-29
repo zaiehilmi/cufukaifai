@@ -19,6 +19,9 @@ class SenaraiResitViewModel(
     private val resitRepository: ResitRepository
 ) : ViewModel() {
 
+    var scrollIndex = 0
+    var scrollOffset = 0
+
     val uiState: StateFlow<SenaraiResitUiState>
         field = MutableStateFlow(SenaraiResitUiState())
 

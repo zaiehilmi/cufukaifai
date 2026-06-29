@@ -4,11 +4,9 @@ package io.zaie.cufukaifai.feature.profil.slipGaji
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -46,6 +44,18 @@ fun SenaraiSlipScreen(
     val snackbarHostState = remember { SnackbarHostState() }
 
     val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+
+    val listState = rememberLazyListState(
+        initialFirstVisibleItemIndex = viewModel.scrollIndex,
+        initialFirstVisibleItemScrollOffset = viewModel.scrollOffset
+    )
+
+    DisposableEffect(Unit) {
+        onDispose {
+            viewModel.scrollIndex = listState.firstVisibleItemIndex
+            viewModel.scrollOffset = listState.firstVisibleItemScrollOffset
+        }
+    }
 
     LaunchedEffect(uiState.error) {
         uiState.error?.let {
@@ -99,6 +109,7 @@ fun SenaraiSlipScreen(
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
+            state = listState,
             contentPadding = PaddingValues(
                 start = 20.dp,
                 end = 20.dp,

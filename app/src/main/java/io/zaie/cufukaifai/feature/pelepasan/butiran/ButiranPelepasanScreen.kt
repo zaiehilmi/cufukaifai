@@ -3,6 +3,7 @@ package io.zaie.cufukaifai.feature.pelepasan.butiran
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -39,6 +40,18 @@ fun ButiranPelepasanScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showAddResitSheet by remember { mutableStateOf(false) }
 
+    val listState = rememberLazyListState(
+        initialFirstVisibleItemIndex = viewModel.scrollIndex,
+        initialFirstVisibleItemScrollOffset = viewModel.scrollOffset
+    )
+
+    DisposableEffect(Unit) {
+        onDispose {
+            viewModel.scrollIndex = listState.firstVisibleItemIndex
+            viewModel.scrollOffset = listState.firstVisibleItemScrollOffset
+        }
+    }
+
     LaunchedEffect(kategoriId) {
         viewModel.loadData(kategoriId)
     }
@@ -73,7 +86,7 @@ fun ButiranPelepasanScreen(
             }
         }
     ) { innerPadding ->
-        if (uiState.isLoading) {
+        if (uiState.isLoading && uiState.kategori == null) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -87,6 +100,7 @@ fun ButiranPelepasanScreen(
 
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
+                state = listState,
                 contentPadding = PaddingValues(
                     top = innerPadding.calculateTopPadding(),
                     bottom = innerPadding.calculateBottomPadding() + 80.dp

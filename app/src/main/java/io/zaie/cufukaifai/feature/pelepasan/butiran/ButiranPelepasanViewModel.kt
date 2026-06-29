@@ -28,6 +28,9 @@ class ButiranPelepasanViewModel(
     private val dapatkanButiranPelepasanUseCase: DapatkanButiranPelepasanUseCase
 ) : ViewModel() {
 
+    var scrollIndex = 0
+    var scrollOffset = 0
+
     val uiState: StateFlow<ButiranPelepasanUiState>
         field = MutableStateFlow(ButiranPelepasanUiState())
 

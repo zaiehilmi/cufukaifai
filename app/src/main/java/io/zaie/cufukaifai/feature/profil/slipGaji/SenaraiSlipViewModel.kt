@@ -42,6 +42,9 @@ class SenaraiSlipViewModel(
     private val appSession: AppSession,
 ) : ViewModel() {
 
+    var scrollIndex = 0
+    var scrollOffset = 0
+
     private var dataJob: Job? = null
     val uiState: StateFlow<SenaraiSlipUiState>
         field = MutableStateFlow(SenaraiSlipUiState(isLoading = true))

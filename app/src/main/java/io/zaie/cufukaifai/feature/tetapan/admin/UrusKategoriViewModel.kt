@@ -37,6 +37,9 @@ class UrusKategoriViewModel(
     private val appSession: AppSession
 ) : ViewModel() {
 
+    var scrollIndex = 0
+    var scrollOffset = 0
+
     val uiState: StateFlow<UrusKategoriUiState>
         field = MutableStateFlow(UrusKategoriUiState())
 
