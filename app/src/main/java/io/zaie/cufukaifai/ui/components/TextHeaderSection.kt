@@ -1,4 +1,4 @@
-package io.zaie.cufukaifai.feature.dashboard.components
+package io.zaie.cufukaifai.ui.components
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text

@@ -9,7 +9,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.zaie.cufukaifai.core.util.formatRM
 import io.zaie.cufukaifai.feature.profil.slipGaji.SlipGajiDisplay
-import io.zaie.cufukaifai.ui.icons.FeatherFeather
+import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsBookCoinsOutlined
 
 @Composable
 fun SlipGajiCard(
@@ -34,7 +34,7 @@ fun SlipGajiCard(
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Icon(
-                imageVector = FeatherFeather,
+                imageVector = FluentuiSystemIconsBookCoinsOutlined,
                 contentDescription = null,
                 tint = if (slip.adaDokumen)
                     MaterialTheme.colorScheme.primary

@@ -15,10 +15,12 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.core.model.enum.Bulan
+import io.zaie.cufukaifai.feature.profil.slipGaji.components.SlipDashboardCard
 import io.zaie.cufukaifai.feature.profil.slipGaji.components.SlipGajiCard
 import io.zaie.cufukaifai.ui.components.AppTopBar
-import io.zaie.cufukaifai.ui.icons.FeatherFeather
+import io.zaie.cufukaifai.ui.components.TextHeaderSection
 import io.zaie.cufukaifai.ui.icons.FeatherPlus
+import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsBookCoinsOutlined
 import io.zaie.cufukaifai.ui.theme.bottomFade
 import org.koin.androidx.compose.koinViewModel
 
@@ -126,6 +128,17 @@ fun SenaraiSlipScreen(
                 Spacer(modifier = Modifier.height(4.dp))
             }
 
+            if (uiState.senaraiSlip.isNotEmpty()) {
+                item {
+                    SlipDashboardCard(
+                        summary = uiState.summary,
+                        tahun = uiState.tahunDipilih?.tahun ?: 0
+                    )
+                    Spacer(modifier = Modifier.height(20.dp))
+                    TextHeaderSection(title = "SENARAI SLIP")
+                }
+            }
+
             // ── Empty state ──
             if (!uiState.isLoading && slipDisplayList.isEmpty()) {
                 item {
@@ -140,7 +153,7 @@ fun SenaraiSlipScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Icon(
-                                imageVector = FeatherFeather,
+                                imageVector = FluentuiSystemIconsBookCoinsOutlined,
                                 contentDescription = null,
                                 modifier = Modifier.size(48.dp),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),

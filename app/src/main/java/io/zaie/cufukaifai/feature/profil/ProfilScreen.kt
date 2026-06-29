@@ -72,7 +72,7 @@ fun ProfilScreen(
                     onPress = onNavigateToSenaraiPekerjaan,
                 )
                 AppMenuItem(
-                    icon = FeatherFeather,
+                    icon = FluentuiSystemIconsBookCoinsOutlined,
                     title = "Slip Gaji",
                     subtitle = "Urus slip gaji mengikut tahun",
                     onPress = onNavigateToSenaraiSlip,

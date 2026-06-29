@@ -16,12 +16,21 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
 
+data class SlipSummary(
+    val totalGajiKasar: Double = 0.0,
+    val totalKWSP: Double = 0.0,
+    val totalSocso: Double = 0.0,
+    val totalPCB: Double = 0.0,
+    val totalGajiBersih: Double = 0.0,
+)
+
 data class SenaraiSlipUiState(
     val isLoading: Boolean = false,
     val tahunList: List<TahunTaksiranModel> = emptyList(),
     val tahunDipilih: TahunTaksiranModel? = null,
     val senaraiPekerjaan: List<Pekerjaan> = emptyList(),
     val senaraiSlip: List<SlipGaji> = emptyList(),
+    val summary: SlipSummary = SlipSummary(),
     val error: String? = null,
 )
 
@@ -101,10 +110,24 @@ class SenaraiSlipViewModel(
             dapatkanSenaraiSlipUseCase(tahunId).collect { res ->
                 when (res) {
                     is Resource.Success -> {
+                        val slips = res.data.senaraiSlip
+                        val totalGajiKasar = slips.sumOf { it.gajiKasar }
+                        val totalKWSP = slips.sumOf { it.kwsp }
+                        val totalSocso = slips.sumOf { it.socso }
+                        val totalPCB = slips.sumOf { it.pcb }
+                        val totalGajiBersih = totalGajiKasar - totalKWSP - totalSocso - totalPCB
+
                         uiState.update {
                             it.copy(
                                 senaraiPekerjaan = res.data.senaraiPekerjaan,
-                                senaraiSlip = res.data.senaraiSlip,
+                                senaraiSlip = slips,
+                                summary = SlipSummary(
+                                    totalGajiKasar = totalGajiKasar,
+                                    totalKWSP = totalKWSP,
+                                    totalSocso = totalSocso,
+                                    totalPCB = totalPCB,
+                                    totalGajiBersih = totalGajiBersih
+                                ),
                                 isLoading = false
                             )
                         }
