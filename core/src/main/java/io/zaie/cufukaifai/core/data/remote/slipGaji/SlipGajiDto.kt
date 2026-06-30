@@ -6,6 +6,7 @@ import kotlin.time.Instant
 @Serializable
 data class SlipGajiDto(
     val id: String? = null,
+    val tahun_id: String,
     val pekerjaan_id: String,
     val bulan: Int,
     val gaji_kasar: Double = 0.00,

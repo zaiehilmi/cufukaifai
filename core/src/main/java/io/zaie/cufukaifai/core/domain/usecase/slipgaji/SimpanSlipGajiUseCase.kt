@@ -68,6 +68,7 @@ class SimpanSlipGajiUseCase(
         // 2. Upload dokumen jika ada yang baru
         bytes?.let { b ->
             val uploadResult = slipRepo.muatNaikFail(
+                namaMajikan = namaMajikan,
                 tahun = tahunValue,
                 bulan = bulan,
                 namaFail = dokumenNama ?: "slip_gaji.jpg",
@@ -84,6 +85,7 @@ class SimpanSlipGajiUseCase(
         // 3. Simpan Slip Gaji (Tambah atau Kemaskini)
         val slipGaji = SlipGaji(
             id = editSlipId ?: "",
+            tahunId = tahunId,
             pekerjaanId = pekerjaanId,
             bulan = bulan,
             gajiKasar = gajiKasar,

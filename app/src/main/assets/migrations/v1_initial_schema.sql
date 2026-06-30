@@ -47,6 +47,7 @@ CREATE TABLE IF NOT EXISTS pekerjaan (
 
 CREATE TABLE IF NOT EXISTS slip_gaji (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    tahun_id UUID REFERENCES tahun_taksiran(id) ON DELETE CASCADE,
     pekerjaan_id UUID REFERENCES pekerjaan(id) ON DELETE CASCADE,
     bulan INT NOT NULL,
     gaji_kasar DECIMAL DEFAULT 0.00,

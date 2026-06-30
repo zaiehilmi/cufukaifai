@@ -18,7 +18,6 @@ import io.zaie.cufukaifai.feature.profil.slipGaji.components.SlipMiniDashboard
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FeatherPlus
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsBookCoinsOutlined
-import io.zaie.cufukaifai.ui.theme.bottomFade
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(
@@ -29,7 +28,7 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun SenaraiSlipScreen(
     onBack: () -> Unit,
-    onTambahSlip: () -> Unit,
+    onTambahSlip: (String?) -> Unit,
     onNavigateToButiran: (String) -> Unit,
     viewModel: SenaraiSlipViewModel = koinViewModel()
 ) {
@@ -43,14 +42,16 @@ fun SenaraiSlipScreen(
         initialFirstVisibleItemScrollOffset = viewModel.scrollOffset
     )
 
-    val currentVisibleYear by remember {
+    val currentVisibleYearData by remember {
         derivedStateOf {
             val firstVisibleItemIndex = listState.firstVisibleItemIndex
             // Setiap tahun ada 3 item: Header (0), Dashboard (1), Grid (2)
             val yearIndex = firstVisibleItemIndex / 3
-            uiState.senaraiTahunData.getOrNull(yearIndex)?.tahun?.tahun?.toString()
+            uiState.senaraiTahunData.getOrNull(yearIndex)
         }
     }
+
+    val currentVisibleYear = currentVisibleYearData?.tahun?.tahun?.toString()
 
     DisposableEffect(Unit) {
         onDispose {
@@ -80,8 +81,8 @@ fun SenaraiSlipScreen(
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
-            .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection)
-            .bottomFade(80.dp),
+            .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection),
+//            .bottomFade(80.dp),
         topBar = {
             AppTopBar(
                 titleText = if (currentVisibleYear != null) "Slip Gaji $currentVisibleYear" else "Slip Gaji",
@@ -93,7 +94,9 @@ fun SenaraiSlipScreen(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                onClick = onTambahSlip,
+                onClick = {
+                    onTambahSlip(currentVisibleYearData?.tahun?.id)
+                },
                 icon = {
                     Icon(
                         imageVector = FeatherPlus,

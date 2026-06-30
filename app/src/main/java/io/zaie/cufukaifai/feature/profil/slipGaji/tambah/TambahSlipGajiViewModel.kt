@@ -150,6 +150,7 @@ class TambahSlipGajiViewModel(
         field = MutableStateFlow(UploadSlipUiState())
 
     private var pekerjaanJob: Job? = null
+    private var pendingTahunId: String? = null
 
     init {
         observeData()
@@ -164,10 +165,17 @@ class TambahSlipGajiViewModel(
                         val mapped = res.data.map { domain ->
                             TahunTaksiranModel.fromDomain(domain)
                         }
+
+                        val initialTahun = if (pendingTahunId != null) {
+                            mapped.find { it.id == pendingTahunId } ?: mapped.firstOrNull()
+                        } else {
+                            uiState.value.tahunDipilih ?: mapped.firstOrNull()
+                        }
+
                         uiState.update {
                             it.copy(
                                 tahunList = mapped,
-                                tahunDipilih = it.tahunDipilih ?: mapped.firstOrNull(),
+                                tahunDipilih = initialTahun,
                                 isLoading = mapped.isNotEmpty()
                             )
                         }
@@ -250,6 +258,14 @@ class TambahSlipGajiViewModel(
                     }
                 }
             }
+        }
+    }
+
+    fun setTahunId(id: String) {
+        pendingTahunId = id
+        val tahun = uiState.value.tahunList.find { it.id == id }
+        if (tahun != null) {
+            pilihTahun(tahun)
         }
     }
 

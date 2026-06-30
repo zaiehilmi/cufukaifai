@@ -71,6 +71,26 @@ class SlipGajiRepositoryImpl(
             }
         }
 
+    override fun dapatkanBagiTahun(tahunId: String): FlowResource<List<SlipGaji>> =
+        refreshTrigger.flatMapLatest {
+            flow {
+                emit(Resource.Loading())
+                val result = dbManager.safeCall { client ->
+                    client
+                        .from(TABLE)
+                        .select {
+                            filter {
+                                SlipGajiDto::tahun_id eq tahunId
+                            }
+                        }
+                        .decodeList<SlipGajiDto>()
+                        .map { it.toDomain() }
+                }
+
+                emit(result)
+            }
+        }
+
     override fun dapatkan(id: String): FlowResource<SlipGaji?> = refreshTrigger.flatMapLatest {
         flow {
             emit(Resource.Loading())
@@ -131,6 +151,7 @@ class SlipGajiRepositoryImpl(
         }
 
     override suspend fun muatNaikFail(
+        namaMajikan: String,
         tahun: Int,
         bulan: Int,
         namaFail: String,
@@ -144,7 +165,7 @@ class SlipGajiRepositoryImpl(
                 "Bulan_$bulan"
             }
 
-            val path = "$tahun/bulan_$bulan ($namaBulan).$ext"
+            val path = "$tahun/$namaMajikan/bulan_$bulan ($namaBulan).$ext"
 
             val bucket = client.storage.from(BUCKET)
             bucket.upload(path, bytes) {

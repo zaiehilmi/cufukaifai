@@ -7,6 +7,7 @@ import io.zaie.cufukaifai.core.domain.model.utils.Resource
 interface SlipGajiRepository {
     fun dapatkanSemua(): FlowResource<List<SlipGaji>>
     fun dapatkanSemua(pekerjaanId: String): FlowResource<List<SlipGaji>>
+    fun dapatkanBagiTahun(tahunId: String): FlowResource<List<SlipGaji>>
     fun dapatkan(id: String): FlowResource<SlipGaji?>
     suspend fun tambah(slipGaji: SlipGaji): Resource<Unit>
     suspend fun kemaskini(slipGaji: SlipGaji): Resource<Unit>
@@ -14,6 +15,7 @@ interface SlipGajiRepository {
 
     /** @return url fail yang disimpan */
     suspend fun muatNaikFail(
+        namaMajikan: String,
         tahun: Int,
         bulan: Int,
         namaFail: String,

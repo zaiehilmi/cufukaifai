@@ -119,6 +119,7 @@ fun CufukaifaiNavHost() {
                 TambahSlipGajiScreen(
                     fromOnboarding = key.fromOnboarding,
                     slipId = key.slipId,
+                    tahunId = key.tahunId,
                     onBack = { backStack.removeLastOrNull() },
                     onNavigateToPreview = {
                         backStack.add(
@@ -203,8 +204,8 @@ fun CufukaifaiNavHost() {
             entry<SenaraiSlip> {
                 SenaraiSlipScreen(
                     onBack = { backStack.removeLastOrNull() },
-                    onTambahSlip = {
-                        backStack.add(MuatnaikSlip(fromOnboarding = false))
+                    onTambahSlip = { tahunId ->
+                        backStack.add(MuatnaikSlip(fromOnboarding = false, tahunId = tahunId))
                     },
                     onNavigateToButiran = { id ->
                         backStack.add(ButiranSlip(id))

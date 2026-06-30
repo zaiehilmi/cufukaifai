@@ -27,7 +27,8 @@ data object SuaiKenal : CufukaifaiNavKey
 @Serializable
 data class MuatnaikSlip(
     val fromOnboarding: Boolean = false,
-    val slipId: String? = null
+    val slipId: String? = null,
+    val tahunId: String? = null
 ) : CufukaifaiNavKey
 
 // SlipPreview perlu tahu sama ada dari onboarding atau profile

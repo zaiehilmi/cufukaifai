@@ -4,6 +4,7 @@ import kotlin.time.Instant
 
 data class SlipGaji(
     val id: String,
+    val tahunId: String,
     val pekerjaanId: String,
     val bulan: Int,
     val gajiKasar: Double,

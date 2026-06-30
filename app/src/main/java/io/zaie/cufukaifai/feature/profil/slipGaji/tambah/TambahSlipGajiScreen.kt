@@ -39,6 +39,7 @@ import org.koin.androidx.compose.koinViewModel
 fun TambahSlipGajiScreen(
     fromOnboarding: Boolean,
     slipId: String? = null,
+    tahunId: String? = null,
     onBack: () -> Unit,
     onNavigateToPreview: () -> Unit,
     viewModel: TambahSlipGajiViewModel = koinViewModel(),
@@ -47,9 +48,11 @@ fun TambahSlipGajiScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
-    LaunchedEffect(slipId) {
+    LaunchedEffect(slipId, tahunId) {
         if (slipId != null) {
             viewModel.muatSlip(slipId)
+        } else if (tahunId != null) {
+            viewModel.setTahunId(tahunId)
         }
     }
 

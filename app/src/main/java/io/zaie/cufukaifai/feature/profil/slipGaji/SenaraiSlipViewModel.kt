@@ -90,9 +90,7 @@ class SenaraiSlipViewModel(
 
                 val yearDataList = domainTahunList.map { domainTahun ->
                     val tahunModel = TahunTaksiranModel.fromDomain(domainTahun)
-                    val pekerjaanIdsForThisYear =
-                        allPekerjaan.filter { it.tahunId == domainTahun.id }.map { it.id }
-                    val slipsForYear = allSlips.filter { it.pekerjaanId in pekerjaanIdsForThisYear }
+                    val slipsForYear = allSlips.filter { it.tahunId == domainTahun.id }
 
                     val totalGajiKasar = slipsForYear.sumOf { it.gajiKasar }
                     val totalKWSP = slipsForYear.sumOf { it.kwsp }

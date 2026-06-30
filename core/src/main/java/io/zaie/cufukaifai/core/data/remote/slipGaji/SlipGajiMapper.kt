@@ -6,6 +6,7 @@ import io.zaie.cufukaifai.core.util.sekarang
 fun SlipGajiDto.toDomain(): SlipGaji {
     return SlipGaji(
         id = id ?: "",
+        tahunId = tahun_id,
         pekerjaanId = pekerjaan_id,
         bulan = bulan,
         gajiKasar = gaji_kasar,
@@ -20,6 +21,7 @@ fun SlipGajiDto.toDomain(): SlipGaji {
 fun SlipGaji.toDto(): SlipGajiDto {
     return SlipGajiDto(
         id = id.ifBlank { null },
+        tahun_id = tahunId,
         pekerjaan_id = pekerjaanId,
         bulan = bulan,
         gaji_kasar = gajiKasar,
