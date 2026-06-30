@@ -7,11 +7,11 @@ import io.zaie.cufukaifai.core.domain.model.Pekerjaan
 import io.zaie.cufukaifai.core.domain.model.SlipGaji
 import io.zaie.cufukaifai.core.domain.model.TahunTaksiran
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
+import io.zaie.cufukaifai.core.domain.repository.PekerjaanRepository
+import io.zaie.cufukaifai.core.domain.repository.SlipGajiRepository
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
-import io.zaie.cufukaifai.core.domain.usecase.slipgaji.DapatkanSenaraiSlipUseCase
 import io.zaie.cufukaifai.core.model.TahunTaksiranModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
@@ -24,20 +24,25 @@ data class SlipSummary(
     val totalGajiBersih: Double = 0.0,
 )
 
+data class YearData(
+    val tahun: TahunTaksiranModel,
+    val slips: List<SlipGaji>,
+    val summary: SlipSummary
+)
+
 data class SenaraiSlipUiState(
     val isLoading: Boolean = false,
-    val tahunList: List<TahunTaksiranModel> = emptyList(),
-    val tahunDipilih: TahunTaksiranModel? = null,
+    val senaraiTahunData: List<YearData> = emptyList(),
     val senaraiPekerjaan: List<Pekerjaan> = emptyList(),
-    val senaraiSlip: List<SlipGaji> = emptyList(),
-    val summary: SlipSummary = SlipSummary(),
+    val tahunAktif: TahunTaksiranModel? = null,
     val error: String? = null,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @KoinViewModel
 class SenaraiSlipViewModel(
-    private val dapatkanSenaraiSlipUseCase: DapatkanSenaraiSlipUseCase,
+    private val pekerjaanRepo: PekerjaanRepository,
+    private val slipRepo: SlipGajiRepository,
     private val tahunRepo: TahunTaksiranRepository,
     private val appSession: AppSession,
 ) : ViewModel() {
@@ -45,116 +50,91 @@ class SenaraiSlipViewModel(
     var scrollIndex = 0
     var scrollOffset = 0
 
-    private var dataJob: Job? = null
     val uiState: StateFlow<SenaraiSlipUiState>
         field = MutableStateFlow(SenaraiSlipUiState(isLoading = true))
 
-    private var domainTahunList: List<TahunTaksiran> = emptyList()
-
     init {
-        observeTahun()
+        muatSemuaData()
     }
 
-    private fun observeTahun() {
+    private fun muatSemuaData() {
         viewModelScope.launch {
             combine(
                 tahunRepo.getTahunList(),
+                pekerjaanRepo.dapatkanSemua(),
+                slipRepo.dapatkanSemua(),
                 appSession.tahunAktif
-            ) { res, sessionTahun ->
-                Pair(res, sessionTahun)
-            }.collectLatest { (res, sessionTahun) ->
-                when (res) {
-                    is Resource.Success -> {
-                        domainTahunList = res.data
-                        val mapped = res.data.map { domain ->
-                            TahunTaksiranModel.fromDomain(domain)
-                        }
+            ) { tahunRes, pekerjaanRes, slipRes, sessionTahun ->
+                DataPack(tahunRes, pekerjaanRes, slipRes, sessionTahun)
+            }.collectLatest { pack ->
+                val isLoading = pack.tahunRes is Resource.Loading ||
+                        pack.pekerjaanRes is Resource.Loading ||
+                        pack.slipRes is Resource.Loading
 
-                        val domainAktif =
-                            res.data.find { it.id == sessionTahun?.id } ?: res.data.firstOrNull()
-
-                        if (domainAktif != null && domainAktif.id != sessionTahun?.id) {
-                            appSession.setTahunAktif(domainAktif)
-                        }
-
-                        val modelAktif = domainAktif?.let { TahunTaksiranModel.fromDomain(it) }
-
-                        uiState.update {
-                            it.copy(
-                                tahunList = mapped,
-                                tahunDipilih = modelAktif,
-                                isLoading = modelAktif != null
-                            )
-                        }
-
-                        if (modelAktif != null) {
-                            muatData(modelAktif.id)
-                        } else {
-                            uiState.update { it.copy(isLoading = false) }
-                        }
-                    }
-
-                    is Resource.Error -> {
-                        uiState.update { it.copy(isLoading = false, error = res.error.asString()) }
-                    }
-
-                    is Resource.Loading -> {
-                        uiState.update { it.copy(isLoading = true) }
-                    }
+                if (isLoading) {
+                    uiState.update { it.copy(isLoading = true) }
+                    return@collectLatest
                 }
-            }
-        }
-    }
 
+                if (pack.tahunRes is Resource.Error || pack.pekerjaanRes is Resource.Error || pack.slipRes is Resource.Error) {
+                    val error = (pack.tahunRes as? Resource.Error)?.error?.asString()
+                        ?: (pack.pekerjaanRes as? Resource.Error)?.error?.asString()
+                        ?: (pack.slipRes as? Resource.Error)?.error?.asString()
+                    uiState.update { it.copy(isLoading = false, error = error) }
+                    return@collectLatest
+                }
 
-    private fun muatData(tahunId: String) {
-        dataJob?.cancel()
-        dataJob = viewModelScope.launch {
-            dapatkanSenaraiSlipUseCase(tahunId).collect { res ->
-                when (res) {
-                    is Resource.Success -> {
-                        val slips = res.data.senaraiSlip
-                        val totalGajiKasar = slips.sumOf { it.gajiKasar }
-                        val totalKWSP = slips.sumOf { it.kwsp }
-                        val totalSocso = slips.sumOf { it.socso }
-                        val totalPCB = slips.sumOf { it.pcb }
-                        val totalGajiBersih = totalGajiKasar - totalKWSP - totalSocso - totalPCB
+                val domainTahunList = (pack.tahunRes as Resource.Success).data
+                val allPekerjaan = (pack.pekerjaanRes as Resource.Success).data
+                val allSlips = (pack.slipRes as Resource.Success).data
 
-                        uiState.update {
-                            it.copy(
-                                senaraiPekerjaan = res.data.senaraiPekerjaan,
-                                senaraiSlip = slips,
-                                summary = SlipSummary(
-                                    totalGajiKasar = totalGajiKasar,
-                                    totalKWSP = totalKWSP,
-                                    totalSocso = totalSocso,
-                                    totalPCB = totalPCB,
-                                    totalGajiBersih = totalGajiBersih
-                                ),
-                                isLoading = false
-                            )
-                        }
-                    }
+                val yearDataList = domainTahunList.map { domainTahun ->
+                    val tahunModel = TahunTaksiranModel.fromDomain(domainTahun)
+                    val pekerjaanIdsForThisYear =
+                        allPekerjaan.filter { it.tahunId == domainTahun.id }.map { it.id }
+                    val slipsForYear = allSlips.filter { it.pekerjaanId in pekerjaanIdsForThisYear }
 
-                    is Resource.Loading -> uiState.update { it.copy(isLoading = true) }
-                    is Resource.Error -> uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            error = res.error.asString()
+                    val totalGajiKasar = slipsForYear.sumOf { it.gajiKasar }
+                    val totalKWSP = slipsForYear.sumOf { it.kwsp }
+                    val totalSocso = slipsForYear.sumOf { it.socso }
+                    val totalPCB = slipsForYear.sumOf { it.pcb }
+                    val totalGajiBersih = totalGajiKasar - totalKWSP - totalSocso - totalPCB
+
+                    YearData(
+                        tahun = tahunModel,
+                        slips = slipsForYear,
+                        summary = SlipSummary(
+                            totalGajiKasar = totalGajiKasar,
+                            totalKWSP = totalKWSP,
+                            totalSocso = totalSocso,
+                            totalPCB = totalPCB,
+                            totalGajiBersih = totalGajiBersih
                         )
-                    }
+                    )
+                }.sortedBy { it.tahun.tahun }
+
+                val modelAktif = pack.sessionTahun?.let { TahunTaksiranModel.fromDomain(it) }
+                    ?: yearDataList.firstOrNull()?.tahun
+
+                uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        senaraiTahunData = yearDataList,
+                        senaraiPekerjaan = allPekerjaan,
+                        tahunAktif = modelAktif
+                    )
                 }
             }
-        }
-    }
-
-    fun pilihTahun(tahun: TahunTaksiranModel) {
-        val domain = domainTahunList.find { it.id == tahun.id }
-        if (domain != null) {
-            appSession.setTahunAktif(domain)
         }
     }
 
     fun clearError() =
         uiState.update { it.copy(error = null) }
 }
+
+private data class DataPack(
+    val tahunRes: Resource<List<TahunTaksiran>>,
+    val pekerjaanRes: Resource<List<Pekerjaan>>,
+    val slipRes: Resource<List<SlipGaji>>,
+    val sessionTahun: TahunTaksiran?
+)
