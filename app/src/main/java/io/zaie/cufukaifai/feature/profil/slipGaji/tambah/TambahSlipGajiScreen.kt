@@ -34,7 +34,7 @@ import io.zaie.cufukaifai.ui.invoke
 import io.zaie.cufukaifai.ui.theme.bottomFade
 import org.koin.androidx.compose.koinViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun TambahSlipGajiScreen(
     fromOnboarding: Boolean,
@@ -102,8 +102,8 @@ fun TambahSlipGajiScreen(
         bottomBar = {
             AppButton(
                 onPress = viewModel::terusKePreview,
-                enabled = uiState.isFormValid,
-                isLoading = uiState.isLoading,
+                enabled = uiState.isFormValid && !uiState.isLoading,
+                isLoading = false,
                 positionedAtBottom = true
             ) {
                 Text(
@@ -114,167 +114,180 @@ fun TambahSlipGajiScreen(
             }
         }
     ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                top = innerPadding.calculateTopPadding() + 20.dp,
-                bottom = innerPadding.calculateBottomPadding() + 100.dp,
-                start = 20.dp,
-                end = 20.dp
-            ),
-            verticalArrangement = Arrangement.spacedBy(24.dp)
-        ) {
-            // ── Section 1: Tahun Taksiran ──
-            item {
-                SlipSection(title = tambah_slip_section_tahun()) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        uiState.tahunList.forEach { tahun ->
-                            FilterChip(
-                                selected = uiState.tahunDipilih?.id == tahun.id,
-                                onClick = { viewModel.pilihTahun(tahun) },
-                                label = { Text(tahun.tahun.toString()) }
-                            )
-                        }
-                    }
-                }
+        if (uiState.isLoading && uiState.tahunList.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                contentAlignment = Alignment.Center
+            ) {
+                LoadingIndicator()
             }
-
-            // ── Section 2: Pekerjaan ──
-            item {
-                SlipSection(title = tambah_slip_section_majikan()) {
-                    PekerjaanSelector(
-                        senaraiPekerjaan = uiState.senaraiPekerjaan,
-                        pekerjaanDipilih = uiState.pekerjaanDipilih,
-                        onPilihPekerjaan = viewModel::pilihPekerjaan,
-                        onTambahBaru = { showTambahPekerjaanSheet = true }
-                    )
-                }
-            }
-
-            // ── Section 3: Bulan ──
-            item {
-                SlipSection(title = tambah_slip_section_bulan()) {
-                    BulanGrid(
-                        bulanDipilih = uiState.bulanDipilih,
-                        onPilihBulan = viewModel::pilihBulan,
-                    )
-                }
-            }
-
-            // ── Section 4: Nilai Gaji ──
-            item {
-                SlipSection(title = tambah_slip_section_nilai_gaji()) {
-                    AppAmountField(
-                        label = tambah_slip_label_gaji_kasar(),
-                        value = uiState.gajiKasar,
-                        onValueChange = viewModel::setGajiKasar,
-                        imeAction = ImeAction.Next,
-                        isRequired = true,
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    AppAmountField(
-                        label = tambah_slip_label_kwsp(),
-                        value = uiState.kwsp,
-                        onValueChange = viewModel::setKwsp,
-                        imeAction = ImeAction.Next,
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    AppAmountField(
-                        label = tambah_slip_label_socso_eis(),
-                        value = uiState.socsoEis,
-                        onValueChange = viewModel::setSocsoEis,
-                        imeAction = ImeAction.Next,
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    AppAmountField(
-                        label = tambah_slip_label_pcb(),
-                        value = uiState.pcb,
-                        onValueChange = viewModel::setPcb,
-                        imeAction = ImeAction.Done,
-                    )
-                }
-            }
-
-            // ── Section 5: Dokumen ──
-            item {
-                SlipSection(title = tambah_slip_section_dokumen()) {
-                    if (uiState.dokumenUri != null || uiState.existingDokumenUrl != null) {
-                        // Dokumen dah dipilih atau sedia ada
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(MaterialTheme.shapes.medium)
-                                .background(MaterialTheme.colorScheme.surfaceVariant)
-                                .padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(
-                                imageVector = HeroiconsPhoto,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp),
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Text(
-                                text = if (uiState.dokumenUri != null) (uiState.dokumenNama
-                                    ?: tambah_slip_text_dokumen_dipilih()) else tambah_slip_text_slip_sedia_ada(),
-                                style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.weight(1f),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            IconButton(
-                                onClick = viewModel::clearDokumen,
-                                modifier = Modifier.size(24.dp),
-                            ) {
-                                Icon(
-                                    imageVector = FeatherTrash2,
-                                    contentDescription = tambah_slip_cd_buang_dokumen(),
-                                    modifier = Modifier.size(16.dp),
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    top = innerPadding.calculateTopPadding() + 20.dp,
+                    bottom = innerPadding.calculateBottomPadding() + 100.dp,
+                    start = 20.dp,
+                    end = 20.dp
+                ),
+                verticalArrangement = Arrangement.spacedBy(24.dp)
+            ) {
+                // ── Section 1: Tahun Taksiran ──
+                item {
+                    SlipSection(title = tambah_slip_section_tahun()) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            uiState.tahunList.forEach { tahun ->
+                                FilterChip(
+                                    selected = uiState.tahunDipilih?.id == tahun.id,
+                                    onClick = { viewModel.pilihTahun(tahun) },
+                                    label = { Text(tahun.tahun.toString()) }
                                 )
                             }
                         }
-                    } else {
-                        // Pilih dokumen
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(MaterialTheme.shapes.large)
-                                .border(
-                                    width = 1.dp,
-                                    color = MaterialTheme.colorScheme.outlineVariant,
-                                    shape = MaterialTheme.shapes.large,
-                                )
-                                .clickable { showDokumenSheet = true }
-                                .padding(vertical = 20.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                    }
+                }
+
+                // ── Section 2: Pekerjaan ──
+                item {
+                    SlipSection(title = tambah_slip_section_majikan()) {
+                        PekerjaanSelector(
+                            senaraiPekerjaan = uiState.senaraiPekerjaan,
+                            pekerjaanDipilih = uiState.pekerjaanDipilih,
+                            onPilihPekerjaan = viewModel::pilihPekerjaan,
+                            onTambahBaru = { showTambahPekerjaanSheet = true }
+                        )
+                    }
+                }
+
+                // ── Section 3: Bulan ──
+                item {
+                    SlipSection(title = tambah_slip_section_bulan()) {
+                        BulanGrid(
+                            bulanDipilih = uiState.bulanDipilih,
+                            onPilihBulan = viewModel::pilihBulan,
+                        )
+                    }
+                }
+
+                // ── Section 4: Nilai Gaji ──
+                item {
+                    SlipSection(title = tambah_slip_section_nilai_gaji()) {
+                        AppAmountField(
+                            label = tambah_slip_label_gaji_kasar(),
+                            value = uiState.gajiKasar,
+                            onValueChange = viewModel::setGajiKasar,
+                            imeAction = ImeAction.Next,
+                            isRequired = true,
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        AppAmountField(
+                            label = tambah_slip_label_kwsp(),
+                            value = uiState.kwsp,
+                            onValueChange = viewModel::setKwsp,
+                            imeAction = ImeAction.Next,
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        AppAmountField(
+                            label = tambah_slip_label_socso_eis(),
+                            value = uiState.socsoEis,
+                            onValueChange = viewModel::setSocsoEis,
+                            imeAction = ImeAction.Next,
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        AppAmountField(
+                            label = tambah_slip_label_pcb(),
+                            value = uiState.pcb,
+                            onValueChange = viewModel::setPcb,
+                            imeAction = ImeAction.Done,
+                        )
+                    }
+                }
+
+                // ── Section 5: Dokumen ──
+                item {
+                    SlipSection(title = tambah_slip_section_dokumen()) {
+                        if (uiState.dokumenUri != null || uiState.existingDokumenUrl != null) {
+                            // Dokumen dah dipilih atau sedia ada
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(MaterialTheme.shapes.medium)
+                                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                                    .padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Icon(
-                                    imageVector = FeatherFilePlus,
+                                    imageVector = HeroiconsPhoto,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(20.dp),
                                 )
+                                Spacer(modifier = Modifier.width(10.dp))
                                 Text(
-                                    text = tambah_slip_text_lampirkan_slip(),
+                                    text = if (uiState.dokumenUri != null) (uiState.dokumenNama
+                                        ?: tambah_slip_text_dokumen_dipilih()) else tambah_slip_text_slip_sedia_ada(),
                                     style = MaterialTheme.typography.bodyMedium,
+                                    modifier = Modifier.weight(1f),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
-                                Text(
-                                    text = tambah_slip_text_hint_dokumen(),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                                )
+                                IconButton(
+                                    onClick = viewModel::clearDokumen,
+                                    modifier = Modifier.size(24.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = FeatherTrash2,
+                                        contentDescription = tambah_slip_cd_buang_dokumen(),
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                }
+                            }
+                        } else {
+                            // Pilih dokumen
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(MaterialTheme.shapes.large)
+                                    .border(
+                                        width = 1.dp,
+                                        color = MaterialTheme.colorScheme.outlineVariant,
+                                        shape = MaterialTheme.shapes.large,
+                                    )
+                                    .clickable { showDokumenSheet = true }
+                                    .padding(vertical = 20.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = FeatherFilePlus,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    Text(
+                                        text = tambah_slip_text_lampirkan_slip(),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    Text(
+                                        text = tambah_slip_text_hint_dokumen(),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                                            alpha = 0.5f
+                                        ),
+                                    )
+                                }
                             }
                         }
                     }
                 }
-            }
 
-            item {
-                Spacer(modifier = Modifier.height(24.dp))
+                item {
+                    Spacer(modifier = Modifier.height(24.dp))
+                }
             }
         }
     }

@@ -50,9 +50,7 @@ fun SenaraiSlipScreen(
             uiState.senaraiTahunData.getOrNull(yearIndex)
         }
     }
-
-    val currentVisibleYear = currentVisibleYearData?.tahun?.tahun?.toString()
-
+    
     DisposableEffect(Unit) {
         onDispose {
             viewModel.scrollIndex = listState.firstVisibleItemIndex
@@ -82,10 +80,9 @@ fun SenaraiSlipScreen(
         modifier = Modifier
             .fillMaxSize()
             .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection),
-//            .bottomFade(80.dp),
         topBar = {
             AppTopBar(
-                titleText = if (currentVisibleYear != null) "Slip Gaji $currentVisibleYear" else "Slip Gaji",
+                titleText = "Slip Gaji",
                 onPressNavIcon = onBack,
                 isLoading = uiState.isLoading,
                 scrollBehavior = topAppBarScrollBehavior
