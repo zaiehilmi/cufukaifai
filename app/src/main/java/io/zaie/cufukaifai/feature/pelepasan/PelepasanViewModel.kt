@@ -126,23 +126,39 @@ class PelepasanViewModel(
             } else if (resTahun is Resource.Error) {
                 flowOf(Resource.Error(resTahun.error))
             } else {
-                flowOf(Resource.Loading())
+                // Jangan paksa Resource.Loading() di sini jika kita sudah ada data
+                // supaya tidak berlaku "stuck loading" semasa menunggu session data
+                if (uiState.value.allGroups.isEmpty()) {
+                    flowOf(Resource.Loading())
+                } else {
+                    flowOf(Resource.Success(null))
+                }
             }
         }
             .flatMapLatest { it }
             .onEach { res ->
                 when (res) {
                     is Resource.Loading -> {
-                        uiState.update { it.copy(isLoading = true) }
+                        if (uiState.value.allGroups.isEmpty()) {
+                            uiState.update { it.copy(isLoading = true) }
+                        }
                     }
 
                     is Resource.Success -> {
-                        uiState.update {
-                            it.copy(
-                                allGroups = res.data?.groups ?: emptyList(),
-                                rebat = res.data?.rebat ?: emptyList(),
-                                isLoading = false
-                            )
+                        val data = res.data
+                        if (data != null) {
+                            uiState.update {
+                                it.copy(
+                                    allGroups = data.groups,
+                                    rebat = data.rebat,
+                                    isLoading = false
+                                )
+                            }
+                        } else if (uiState.value.tahun != null) {
+                            // Jika data null tapi tahun ada, mungkin flow session belum sedia
+                            // Jangan set isLoading = false dulu
+                        } else {
+                            uiState.update { it.copy(isLoading = false) }
                         }
                     }
 

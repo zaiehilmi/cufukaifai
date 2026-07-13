@@ -44,15 +44,21 @@ class DapatkanRingkasanPelepasanUseCase(
 
             if (pekerjaanRes is Resource.Success) {
                 val pekerjaanIds = pekerjaanRes.data.map { it.id }
-                combine(
-                    pekerjaanIds.map { slipRepo.dapatkanSemua(it) }
-                ) { slipResources ->
-                    val allSlips = slipResources
-                        .filterIsInstance<Resource.Success<List<SlipGaji>>>()
-                        .flatMap { it.data }
+                if (pekerjaanIds.isEmpty()) {
+                    flowOf(calculateRingkasan(kategoriRes, rebatRes, resitRes, emptyList()))
+                } else {
+                    combine(
+                        pekerjaanIds.map { slipRepo.dapatkanSemua(it) }
+                    ) { slipResources ->
+                        val allSlips = slipResources
+                            .filterIsInstance<Resource.Success<List<SlipGaji>>>()
+                            .flatMap { it.data }
 
-                    calculateRingkasan(kategoriRes, rebatRes, resitRes, allSlips)
+                        calculateRingkasan(kategoriRes, rebatRes, resitRes, allSlips)
+                    }
                 }
+            } else if (pekerjaanRes is Resource.Loading) {
+                flowOf(Resource.Loading())
             } else {
                 flowOf(calculateRingkasan(kategoriRes, rebatRes, resitRes, emptyList()))
             }

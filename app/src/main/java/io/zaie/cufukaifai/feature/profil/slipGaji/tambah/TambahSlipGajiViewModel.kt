@@ -157,7 +157,11 @@ class TambahSlipGajiViewModel(
     }
 
     private fun observeData() {
-        uiState.update { it.copy(isLoading = true) }
+        // Hanya tunjuk loading jika senarai tahun masih kosong
+        if (uiState.value.tahunList.isEmpty()) {
+            uiState.update { it.copy(isLoading = true) }
+        }
+
         viewModelScope.launch {
             tahunRepo.getTahunList().collectLatest { res ->
                 when (res) {
@@ -166,21 +170,21 @@ class TambahSlipGajiViewModel(
                             TahunTaksiranModel.fromDomain(domain)
                         }
 
-                        val initialTahun = if (pendingTahunId != null) {
-                            mapped.find { it.id == pendingTahunId } ?: mapped.firstOrNull()
-                        } else {
-                            uiState.value.tahunDipilih ?: mapped.firstOrNull()
-                        }
-
-                        uiState.update {
-                            it.copy(
+                        var currentTahun: TahunTaksiranModel? = null
+                        uiState.update { state ->
+                            val initialTahun = if (pendingTahunId != null) {
+                                mapped.find { it.id == pendingTahunId } ?: mapped.firstOrNull()
+                            } else {
+                                state.tahunDipilih ?: mapped.firstOrNull()
+                            }
+                            currentTahun = initialTahun
+                            state.copy(
                                 tahunList = mapped,
                                 tahunDipilih = initialTahun,
-                                isLoading = mapped.isNotEmpty()
                             )
                         }
 
-                        if (uiState.value.tahunDipilih != null) {
+                        if (currentTahun != null) {
                             observePekerjaan()
                         } else {
                             uiState.update { it.copy(isLoading = false) }
@@ -197,7 +201,9 @@ class TambahSlipGajiViewModel(
                     }
 
                     is Resource.Loading -> {
-                        uiState.update { it.copy(isLoading = true) }
+                        if (uiState.value.tahunList.isEmpty()) {
+                            uiState.update { it.copy(isLoading = true) }
+                        }
                     }
                 }
             }
@@ -205,7 +211,11 @@ class TambahSlipGajiViewModel(
     }
 
     private fun observePekerjaan() {
-        uiState.update { it.copy(isLoading = true) }
+        // Jangan set isLoading = true jika kita sudah ada data pekerjaan untuk elak flicker
+        if (uiState.value.senaraiPekerjaan.isEmpty()) {
+            uiState.update { it.copy(isLoading = true) }
+        }
+
         pekerjaanJob?.cancel()
         pekerjaanJob = viewModelScope.launch {
             pekerjaanRepo.dapatkanSemua().collectLatest { res ->
@@ -254,7 +264,10 @@ class TambahSlipGajiViewModel(
                     }
 
                     is Resource.Loading -> {
-                        uiState.update { it.copy(isLoading = true) }
+                        // Hanya update isLoading jika perlu
+                        if (uiState.value.senaraiPekerjaan.isEmpty()) {
+                            uiState.update { it.copy(isLoading = true) }
+                        }
                     }
                 }
             }
