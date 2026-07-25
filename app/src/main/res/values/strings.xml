@@ -53,8 +53,8 @@
     <!-- Dokumen Picker Sheet -->
     <string name="dokumen_sheet_title">Lampirkan Dokumen</string>
     <string name="dokumen_sheet_desc">Pilih jenis dokumen yang nak dilampirkan.</string>
-    <string name="dokumen_btn_galeri">📷 Gambar dari Galeri</string>
-    <string name="dokumen_btn_pdf">📄 Dokumen PDF</string>
+    <string name="dokumen_btn_galeri">Gambar dari Galeri</string>
+    <string name="dokumen_btn_pdf">Dokumen PDF</string>
 
     <!-- Pekerjaan -->
     <string name="pekerjaan_placeholder_pilih">Pilih Majikan</string>
