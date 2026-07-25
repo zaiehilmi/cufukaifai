@@ -259,7 +259,10 @@ fun UrusKategoriScreen(
 
     if (showTambahSheet) {
         if (selectedTab == 0) {
-            val kodSediaAda = uiState.sejarahKategori.keys.toList().sorted()
+            val kodSediaAda = uiState.sejarahKategori.keys
+                .filter { it.uppercase() != "SOCSO" }
+                .toList()
+                .sorted()
             TambahKategoriSheet(
                 onDismiss = {
                     showTambahSheet = false
@@ -267,6 +270,7 @@ fun UrusKategoriScreen(
                 },
                 kategoriToEdit = editingKategori,
                 kodSediaAda = kodSediaAda,
+                sejarahKategori = uiState.sejarahKategori,
                 onSimpan = { nama, kod, had, deskripsi, contohItem, isAutoClaim ->
                     if (editingKategori == null) {
                         viewModel.tambahKategori(

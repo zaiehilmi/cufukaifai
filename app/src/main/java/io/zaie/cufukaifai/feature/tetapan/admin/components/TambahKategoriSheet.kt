@@ -18,6 +18,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.zaie.cufukaifai.core.domain.model.KategoriPelepasan
 import io.zaie.cufukaifai.ui.icons.FeatherPlus
+import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsPersonShield
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -25,6 +26,7 @@ fun TambahKategoriSheet(
     onDismiss: () -> Unit,
     kategoriToEdit: KategoriPelepasan? = null,
     kodSediaAda: List<String> = emptyList(),
+    sejarahKategori: Map<String, List<KategoriPelepasan>> = emptyMap(),
     onSimpan: (nama: String, kod: String, had: Double, deskripsi: String, contohItem: List<String>, isAutoClaim: Boolean) -> Unit
 ) {
     var formNama by rememberSaveable { mutableStateOf(kategoriToEdit?.nama ?: "") }
@@ -72,6 +74,37 @@ fun TambahKategoriSheet(
                 fontWeight = FontWeight.Bold,
             )
 
+            if (kategoriToEdit == null) {
+                Text(
+                    text = "Pilihan Pantas",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                AssistChip(
+                    onClick = {
+                        formNama = "PERKESO (SOCSO)"
+                        formKod = "SOCSO"
+                        formHad = "350.00"
+                        formIsAutoClaim = true
+                        isCustomKod = true
+                    },
+                    label = { Text("PERKESO / SOCSO") },
+                    leadingIcon = {
+                        Icon(
+                            FluentuiSystemIconsPersonShield,
+                            null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    },
+                    shape = MaterialTheme.shapes.medium,
+                    colors = AssistChipDefaults.assistChipColors(
+                        labelColor = MaterialTheme.colorScheme.primary,
+                        leadingIconContentColor = MaterialTheme.colorScheme.primary
+                    )
+                )
+            }
+
             if (kodSediaAda.isNotEmpty()) {
                 Text(
                     text = "Guna Kod Sedia Ada",
@@ -89,6 +122,23 @@ fun TambahKategoriSheet(
                             onClick = {
                                 isCustomKod = false
                                 formKod = kod
+
+                                // Auto-populate dari sejarah terbaru
+                                val terbaru = sejarahKategori[kod]
+                                    ?.sortedByDescending { it.createdAt }
+                                    ?.firstOrNull()
+
+                                if (terbaru != null) {
+                                    formNama = terbaru.nama
+                                    formHad = terbaru.hadMaksimum.toString()
+                                    formDeskripsi = terbaru.deskripsiRingkas ?: ""
+                                    formContohItem = terbaru.contohItem?.joinToString(", ") ?: ""
+                                    formIsAutoClaim = terbaru.isAutoClaim
+                                }
+
+                                if (kod.uppercase() == "SOCSO") {
+                                    formIsAutoClaim = true
+                                }
                             },
                             label = {
                                 Text(
@@ -122,7 +172,13 @@ fun TambahKategoriSheet(
             if (isCustomKod || kodSediaAda.isEmpty()) {
                 OutlinedTextField(
                     value = formKod,
-                    onValueChange = { formKod = it.uppercase() },
+                    onValueChange = {
+                        val kod = it.uppercase()
+                        formKod = kod
+                        if (kod.trim() == "SOCSO") {
+                            formIsAutoClaim = true
+                        }
+                    },
                     label = { Text("Kod Kategori *") },
                     placeholder = { Text("Contoh: GAYA_HIDUP") },
                     modifier = Modifier.fillMaxWidth(),
@@ -191,9 +247,15 @@ fun TambahKategoriSheet(
                 shape = MaterialTheme.shapes.medium,
             )
 
+            val isSocso = formKod.uppercase().trim() == "SOCSO"
             ListItem(
                 headlineContent = { Text("Auto-claim") },
-                supportingContent = { Text("Tanda jika item ini dikira secara automatik (cth: Individu RM9,000)") },
+                supportingContent = {
+                    Text(
+                        if (isSocso) "Untuk PERKESO, kiraan ini dituntut secara automatik melalui slip gaji yang anda masukkan."
+                        else "Tanda jika item ini dikira secara automatik oleh sistem (cth: Individu RM9,000)"
+                    )
+                },
                 trailingContent = {
                     Switch(
                         checked = formIsAutoClaim,
