@@ -5,13 +5,14 @@ import io.zaie.cufukaifai.core.domain.model.SlipGaji
 import io.zaie.cufukaifai.core.domain.model.jumlahTerkumpul
 import io.zaie.cufukaifai.core.domain.model.utils.FlowResource
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
-import io.zaie.cufukaifai.core.domain.repository.*
+import io.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
+import io.zaie.cufukaifai.core.domain.repository.KategoriRebatRepository
+import io.zaie.cufukaifai.core.domain.repository.ResitRepository
+import io.zaie.cufukaifai.core.domain.repository.SlipGajiRepository
 import io.zaie.cufukaifai.core.model.PelepasanGroupModel
 import io.zaie.cufukaifai.core.model.PelepasanItemModel
 import io.zaie.cufukaifai.core.util.formatKod
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import org.koin.core.annotation.Factory
 
 data class RingkasanPelepasan(
@@ -28,7 +29,6 @@ class DapatkanRingkasanPelepasanUseCase(
     private val kategoriRepo: KategoriPelepasanRepository,
     private val rebatRepo: KategoriRebatRepository,
     private val resitRepo: ResitRepository,
-    private val pekerjaanRepo: PekerjaanRepository,
     private val slipRepo: SlipGajiRepository
 ) {
     operator fun invoke(tahunId: String): FlowResource<RingkasanPelepasan> {
@@ -36,31 +36,14 @@ class DapatkanRingkasanPelepasanUseCase(
             kategoriRepo.dapatkanMengikutTahun(tahunId),
             rebatRepo.getKategoriRebat(tahunId),
             resitRepo.dapatkanSemua(),
-            pekerjaanRepo.dapatkanSemua(tahunId)
-        ) { kategoriRes, rebatRes, resitRes, pekerjaanRes ->
-            Triple(kategoriRes, rebatRes, resitRes) to pekerjaanRes
-        }.flatMapLatest { (triple, pekerjaanRes) ->
-            val (kategoriRes, rebatRes, resitRes) = triple
-
-            if (pekerjaanRes is Resource.Success) {
-                val pekerjaanIds = pekerjaanRes.data.map { it.id }
-                if (pekerjaanIds.isEmpty()) {
-                    flowOf(calculateRingkasan(kategoriRes, rebatRes, resitRes, emptyList()))
-                } else {
-                    combine(
-                        pekerjaanIds.map { slipRepo.dapatkanSemua(it) }
-                    ) { slipResources ->
-                        val allSlips = slipResources
-                            .filterIsInstance<Resource.Success<List<SlipGaji>>>()
-                            .flatMap { it.data }
-
-                        calculateRingkasan(kategoriRes, rebatRes, resitRes, allSlips)
-                    }
-                }
-            } else if (pekerjaanRes is Resource.Loading) {
-                flowOf(Resource.Loading())
+            slipRepo.dapatkanBagiTahun(tahunId)
+        ) { kategoriRes, rebatRes, resitRes, slipRes ->
+            if (slipRes is Resource.Success) {
+                calculateRingkasan(kategoriRes, rebatRes, resitRes, slipRes.data)
+            } else if (slipRes is Resource.Loading) {
+                Resource.Loading()
             } else {
-                flowOf(calculateRingkasan(kategoriRes, rebatRes, resitRes, emptyList()))
+                calculateRingkasan(kategoriRes, rebatRes, resitRes, emptyList())
             }
         }
     }

@@ -8,7 +8,6 @@ import io.zaie.cufukaifai.core.domain.model.utils.DataError
 import io.zaie.cufukaifai.core.domain.model.utils.FlowResource
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
-import io.zaie.cufukaifai.core.domain.repository.PekerjaanRepository
 import io.zaie.cufukaifai.core.domain.repository.ResitRepository
 import io.zaie.cufukaifai.core.domain.repository.SlipGajiRepository
 import kotlinx.coroutines.flow.combine
@@ -29,38 +28,25 @@ data class ButiranPelepasan(
 class DapatkanButiranPelepasanUseCase(
     private val kategoriRepo: KategoriPelepasanRepository,
     private val resitRepo: ResitRepository,
-    private val pekerjaanRepo: PekerjaanRepository,
     private val slipRepo: SlipGajiRepository
 ) {
     operator fun invoke(kategoriId: String): FlowResource<ButiranPelepasan> {
-        return combine(
-            kategoriRepo.dapatkan(kategoriId),
-            resitRepo.dapatkanSemua(kategoriId)
-        ) { katRes, resitRes ->
-            katRes to resitRes
-        }.flatMapLatest { (katRes, resitRes) ->
+        return kategoriRepo.dapatkan(kategoriId).flatMapLatest { katRes ->
             if (katRes is Resource.Success && katRes.data != null) {
                 val kategori = katRes.data
                 val tahunId = kategori.tahunId
 
-                pekerjaanRepo.dapatkanSemua(tahunId).flatMapLatest { pekerjaanRes ->
-                    if (pekerjaanRes is Resource.Success) {
-                        val pekerjaanIds = pekerjaanRes.data.map { it.id }
-                        combine(
-                            pekerjaanIds.map { slipRepo.dapatkanSemua(it) }
-                        ) { slipResources ->
-                            val allSlips = slipResources
-                                .filterIsInstance<Resource.Success<List<SlipGaji>>>()
-                                .flatMap { it.data }
-
-                            calculateButiran(katRes, resitRes, allSlips)
-                        }
-                    } else {
-                        flowOf(calculateButiran(katRes, resitRes, emptyList()))
-                    }
+                combine(
+                    resitRepo.dapatkanSemua(kategoriId),
+                    slipRepo.dapatkanBagiTahun(tahunId)
+                ) { resitRes, slipRes ->
+                    val allSlips = if (slipRes is Resource.Success) slipRes.data else emptyList()
+                    calculateButiran(katRes, resitRes, allSlips)
                 }
+            } else if (katRes is Resource.Loading) {
+                flowOf(Resource.Loading())
             } else {
-                flowOf(calculateButiran(katRes, resitRes, emptyList()))
+                flowOf(calculateButiran(katRes, Resource.Success(emptyList()), emptyList()))
             }
         }
     }
