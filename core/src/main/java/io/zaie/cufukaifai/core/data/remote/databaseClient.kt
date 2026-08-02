@@ -98,21 +98,21 @@ class SupabaseClientManager(
                                             ) // Buang jika body kosong
                                             .trim()
 
-                                        if (result.isNotBlank()) {
-                                            val isResponse =
-                                                lines.any { it.trim().startsWith("RESPONSE:") }
-                                            if (isResponse) {
-                                                Log.d(
-                                                    "Supabase-HTTP",
-                                                    "┌── RESPONSE ───────────────────────\n$result\n└──────────────────────────────────"
-                                                )
-                                            } else {
-                                                Log.d(
-                                                    "Supabase-HTTP",
-                                                    "┌── REQUEST ────────────────────────\n$result\n└──────────────────────────────────"
-                                                )
-                                            }
-                                        }
+//                                        if (result.isNotBlank()) {
+//                                            val isResponse =
+//                                                lines.any { it.trim().startsWith("RESPONSE:") }
+//                                            if (isResponse) {
+//                                                Log.d(
+//                                                    "Supabase-HTTP",
+//                                                    "┌── RESPONSE ───────────────────────\n$result\n└──────────────────────────────────"
+//                                                )
+//                                            } else {
+//                                                Log.d(
+//                                                    "Supabase-HTTP",
+//                                                    "┌── REQUEST ────────────────────────\n$result\n└──────────────────────────────────"
+//                                                )
+//                                            }
+//                                        }
                                     }
                                 }
                                 level = LogLevel.ALL
