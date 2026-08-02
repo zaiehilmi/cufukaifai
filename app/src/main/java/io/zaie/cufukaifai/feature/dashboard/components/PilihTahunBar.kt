@@ -77,7 +77,7 @@ fun PilihTahunBar(
                 tahunList.forEachIndexed { index, tahun ->
                     val isSelected = tahun.id == tahunAktif?.id
                     val buttonShapes = when {
-                        tahunList.size == 1 -> ToggleButtonDefaults.shapes()
+                        tahunList.size == 1 -> ToggleButtonDefaults.shapesFor(ButtonDefaults.MinHeight)
                         index == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
                         index == (tahunList.size - 1) -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                         else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
