@@ -19,7 +19,3 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
-
-# attempt supaya dynamic color tak diganggu
--keep class androidx.compose.material3.** { *; }
--keep class android.res.** { *; }
