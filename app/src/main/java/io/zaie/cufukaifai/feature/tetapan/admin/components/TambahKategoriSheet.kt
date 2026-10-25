@@ -249,7 +249,6 @@ fun TambahKategoriSheet(
 
             val isSocso = formKod.uppercase().trim() == "SOCSO"
             ListItem(
-                headlineContent = { Text("Auto-claim") },
                 supportingContent = {
                     Text(
                         if (isSocso) "Untuk PERKESO, kiraan ini dituntut secara automatik melalui slip gaji yang anda masukkan."
@@ -264,7 +263,9 @@ fun TambahKategoriSheet(
                 },
                 colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                 modifier = Modifier.padding(horizontal = 0.dp)
-            )
+            ) {
+                Text("Auto-claim")
+            }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),

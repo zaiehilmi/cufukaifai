@@ -49,11 +49,7 @@ fun TambahSlipGajiScreen(
     val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
     LaunchedEffect(slipId, tahunId) {
-        if (slipId != null) {
-            viewModel.muatSlip(slipId)
-        } else if (tahunId != null) {
-            viewModel.setTahunId(tahunId)
-        }
+        viewModel.mulakan(slipId, tahunId)
     }
 
     val galleryLauncher = rememberLauncherForActivityResult(

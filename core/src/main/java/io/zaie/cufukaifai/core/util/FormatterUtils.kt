@@ -53,3 +53,16 @@ fun Float.formatPeratus(): String {
 fun String.bersihkanKeDouble(): Double {
     return this.filter { it.isDigit() || it == '.' }.toDoubleOrNull() ?: 0.0
 }
+
+/**
+ * Format Double untuk dipaparkan dalam TextField input.
+ * Membuang .0 jika ia adalah nombor bulat.
+ */
+fun Double?.formatInput(): String {
+    if (this == null) return ""
+    return if (this % 1.0 == 0.0) {
+        this.toLong().toString()
+    } else {
+        this.toString()
+    }
+}

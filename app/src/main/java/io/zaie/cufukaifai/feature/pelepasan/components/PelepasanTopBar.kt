@@ -276,22 +276,16 @@ private fun PelepasanSearchResultsList(
         if (flatItems.isEmpty() && filteredRebat.isEmpty()) {
             item {
                 ListItem(
-                    headlineContent = { Text("Tiada hasil dijumpai untuk \"$searchQuery\"") },
                     supportingContent = { Text("Cuba gunakan kata kunci berbeza") },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-                )
+                ) {
+                    Text("Tiada hasil dijumpai untuk \"$searchQuery\"")
+                }
             }
         }
 
         items(flatItems, key = { it.item.id }) { flatItem ->
             ListItem(
-                headlineContent = {
-                    Text(
-                        text = flatItem.item.nama,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                },
                 supportingContent = {
                     Text(
                         text = flatItem.item.kod.formatKod(),
@@ -300,7 +294,13 @@ private fun PelepasanSearchResultsList(
                 },
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                 modifier = Modifier.clickable { onTapKategori(flatItem.item.id) }
-            )
+            ) {
+                Text(
+                    text = flatItem.item.nama,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
         }
 
         if (filteredRebat.isNotEmpty()) {
@@ -315,13 +315,6 @@ private fun PelepasanSearchResultsList(
             }
             items(filteredRebat, key = { "rebat_${it.id}" }) { rebat ->
                 ListItem(
-                    headlineContent = {
-                        Text(
-                            text = rebat.nama,
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    },
                     supportingContent = {
                         Text(
                             text = "Rebat Cukai",
@@ -330,7 +323,13 @@ private fun PelepasanSearchResultsList(
                     },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     modifier = Modifier.clickable { onTapRebat(rebat.id) }
-                )
+                ) {
+                    Text(
+                        text = rebat.nama,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
             }
         }
     }

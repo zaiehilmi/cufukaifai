@@ -14,6 +14,7 @@ import io.zaie.cufukaifai.core.domain.usecase.slipgaji.SimpanSlipGajiUseCase
 import io.zaie.cufukaifai.core.model.TahunTaksiranModel
 import io.zaie.cufukaifai.core.model.enum.Bulan
 import io.zaie.cufukaifai.core.util.ImageUtils
+import io.zaie.cufukaifai.core.util.formatInput
 import io.zaie.cufukaifai.core.util.hitungEkspresi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,120 +23,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
-
-data class UploadSlipUiState(
-    // Tahun
-    val tahunList: List<TahunTaksiranModel> = emptyList(),
-    val tahunDipilih: TahunTaksiranModel? = null,
-
-    // Pekerjaan
-    val senaraiPekerjaan: List<Pekerjaan> = emptyList(),
-    val pekerjaanDipilih: Pekerjaan? = null,
-    val namaMajikan: String = "",
-    val noPendaftaran: String = "",
-    val isTambahPekerjaanBaru: Boolean = false,
-
-    // Bulan
-    val bulanDipilih: Bulan? = null,
-
-    // Nilai gaji
-    val gajiKasar: String = "",
-    val kwsp: String = "",
-    val socsoEis: String = "",
-    val pcb: String = "",
-
-    // Dokumen
-    val dokumenUri: Uri? = null,
-    val dokumenNama: String? = null,
-
-    // State
-    val isLoading: Boolean = false,
-    val isSubmitting: Boolean = false,
-    val isReadyToPreview: Boolean = false,
-    val error: String? = null,
-    val editSlipId: String? = null,
-    val existingDokumenUrl: String? = null,
-    val urlAsal: String? = null,
-
-    // Image Compression
-    val showCompressionDialog: Boolean = false,
-    val pendingOriginalBytes: ByteArray? = null,
-    val pendingCompressedBytes: ByteArray? = null,
-) {
-    val isFormValid: Boolean
-        get() = (tahunDipilih != null &&
-                namaMajikan.isNotBlank() &&
-                bulanDipilih != null &&
-                gajiKasar.isNotBlank())
-
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (javaClass != other?.javaClass) return false
-
-        other as UploadSlipUiState
-
-        if (tahunList != other.tahunList) return false
-        if (tahunDipilih != other.tahunDipilih) return false
-        if (senaraiPekerjaan != other.senaraiPekerjaan) return false
-        if (pekerjaanDipilih != other.pekerjaanDipilih) return false
-        if (namaMajikan != other.namaMajikan) return false
-        if (noPendaftaran != other.noPendaftaran) return false
-        if (isTambahPekerjaanBaru != other.isTambahPekerjaanBaru) return false
-        if (bulanDipilih != other.bulanDipilih) return false
-        if (gajiKasar != other.gajiKasar) return false
-        if (kwsp != other.kwsp) return false
-        if (socsoEis != other.socsoEis) return false
-        if (pcb != other.pcb) return false
-        if (dokumenUri != other.dokumenUri) return false
-        if (dokumenNama != other.dokumenNama) return false
-        if (isLoading != other.isLoading) return false
-        if (isSubmitting != other.isSubmitting) return false
-        if (isReadyToPreview != other.isReadyToPreview) return false
-        if (error != other.error) return false
-        if (editSlipId != other.editSlipId) return false
-        if (existingDokumenUrl != other.existingDokumenUrl) return false
-        if (urlAsal != other.urlAsal) return false
-        if (showCompressionDialog != other.showCompressionDialog) return false
-        if (pendingOriginalBytes != null) {
-            if (other.pendingOriginalBytes == null) return false
-            if (!pendingOriginalBytes.contentEquals(other.pendingOriginalBytes)) return false
-        } else if (other.pendingOriginalBytes != null) return false
-        if (pendingCompressedBytes != null) {
-            if (other.pendingCompressedBytes == null) return false
-            if (!pendingCompressedBytes.contentEquals(other.pendingCompressedBytes)) return false
-        } else if (other.pendingCompressedBytes != null) return false
-
-        return true
-    }
-
-    override fun hashCode(): Int {
-        var result = tahunList.hashCode()
-        result = 31 * result + (tahunDipilih?.hashCode() ?: 0)
-        result = 31 * result + senaraiPekerjaan.hashCode()
-        result = 31 * result + (pekerjaanDipilih?.hashCode() ?: 0)
-        result = 31 * result + namaMajikan.hashCode()
-        result = 31 * result + noPendaftaran.hashCode()
-        result = 31 * result + isTambahPekerjaanBaru.hashCode()
-        result = 31 * result + (bulanDipilih?.hashCode() ?: 0)
-        result = 31 * result + gajiKasar.hashCode()
-        result = 31 * result + kwsp.hashCode()
-        result = 31 * result + socsoEis.hashCode()
-        result = 31 * result + pcb.hashCode()
-        result = 31 * result + (dokumenUri?.hashCode() ?: 0)
-        result = 31 * result + (dokumenNama?.hashCode() ?: 0)
-        result = 31 * result + isLoading.hashCode()
-        result = 31 * result + isSubmitting.hashCode()
-        result = 31 * result + isReadyToPreview.hashCode()
-        result = 31 * result + (error?.hashCode() ?: 0)
-        result = 31 * result + (editSlipId?.hashCode() ?: 0)
-        result = 31 * result + (existingDokumenUrl?.hashCode() ?: 0)
-        result = 31 * result + (urlAsal?.hashCode() ?: 0)
-        result = 31 * result + showCompressionDialog.hashCode()
-        result = 31 * result + (pendingOriginalBytes?.contentHashCode() ?: 0)
-        result = 31 * result + (pendingCompressedBytes?.contentHashCode() ?: 0)
-        return result
-    }
-}
 
 @KoinViewModel
 class TambahSlipGajiViewModel(
@@ -146,11 +33,124 @@ class TambahSlipGajiViewModel(
     private val application: Application,
 ) : ViewModel() {
 
+    data class UploadSlipUiState(
+        // Tahun
+        val tahunList: List<TahunTaksiranModel> = emptyList(),
+        val tahunDipilih: TahunTaksiranModel? = null,
+
+        // Pekerjaan
+        val senaraiPekerjaan: List<Pekerjaan> = emptyList(),
+        val pekerjaanDipilih: Pekerjaan? = null,
+        val namaMajikan: String = "",
+        val noPendaftaran: String = "",
+        val isTambahPekerjaanBaru: Boolean = false,
+
+        // Bulan
+        val bulanDipilih: Bulan? = null,
+
+        // Nilai gaji
+        val gajiKasar: String = "",
+        val kwsp: String = "",
+        val socsoEis: String = "",
+        val pcb: String = "",
+
+        // Dokumen
+        val dokumenUri: Uri? = null,
+        val dokumenNama: String? = null,
+
+        // State
+        val isLoading: Boolean = false,
+        val isSubmitting: Boolean = false,
+        val isReadyToPreview: Boolean = false,
+        val error: String? = null,
+        val editSlipId: String? = null,
+        val existingDokumenUrl: String? = null,
+        val urlAsal: String? = null,
+
+        // Image Compression
+        val showCompressionDialog: Boolean = false,
+        val pendingOriginalBytes: ByteArray? = null,
+        val pendingCompressedBytes: ByteArray? = null,
+    ) {
+        val isFormValid: Boolean
+            get() = (tahunDipilih != null &&
+                    namaMajikan.isNotBlank() &&
+                    bulanDipilih != null &&
+                    gajiKasar.isNotBlank())
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) return true
+            if (javaClass != other?.javaClass) return false
+
+            other as UploadSlipUiState
+
+            if (tahunList != other.tahunList) return false
+            if (tahunDipilih != other.tahunDipilih) return false
+            if (senaraiPekerjaan != other.senaraiPekerjaan) return false
+            if (pekerjaanDipilih != other.pekerjaanDipilih) return false
+            if (namaMajikan != other.namaMajikan) return false
+            if (noPendaftaran != other.noPendaftaran) return false
+            if (isTambahPekerjaanBaru != other.isTambahPekerjaanBaru) return false
+            if (bulanDipilih != other.bulanDipilih) return false
+            if (gajiKasar != other.gajiKasar) return false
+            if (kwsp != other.kwsp) return false
+            if (socsoEis != other.socsoEis) return false
+            if (pcb != other.pcb) return false
+            if (dokumenUri != other.dokumenUri) return false
+            if (dokumenNama != other.dokumenNama) return false
+            if (isLoading != other.isLoading) return false
+            if (isSubmitting != other.isSubmitting) return false
+            if (isReadyToPreview != other.isReadyToPreview) return false
+            if (error != other.error) return false
+            if (editSlipId != other.editSlipId) return false
+            if (existingDokumenUrl != other.existingDokumenUrl) return false
+            if (urlAsal != other.urlAsal) return false
+            if (showCompressionDialog != other.showCompressionDialog) return false
+            if (pendingOriginalBytes != null) {
+                if (other.pendingOriginalBytes == null) return false
+                if (!pendingOriginalBytes.contentEquals(other.pendingOriginalBytes)) return false
+            } else if (other.pendingOriginalBytes != null) return false
+            if (pendingCompressedBytes != null) {
+                if (other.pendingCompressedBytes == null) return false
+                if (!pendingCompressedBytes.contentEquals(other.pendingCompressedBytes)) return false
+            } else if (other.pendingCompressedBytes != null) return false
+
+            return true
+        }
+
+        override fun hashCode(): Int {
+            var result = tahunList.hashCode()
+            result = 31 * result + tahunDipilih.hashCode()
+            result = 31 * result + senaraiPekerjaan.hashCode()
+            result = 31 * result + pekerjaanDipilih.hashCode()
+            result = 31 * result + namaMajikan.hashCode()
+            result = 31 * result + noPendaftaran.hashCode()
+            result = 31 * result + isTambahPekerjaanBaru.hashCode()
+            result = 31 * result + bulanDipilih.hashCode()
+            result = 31 * result + gajiKasar.hashCode()
+            result = 31 * result + kwsp.hashCode()
+            result = 31 * result + socsoEis.hashCode()
+            result = 31 * result + pcb.hashCode()
+            result = 31 * result + dokumenUri.hashCode()
+            result = 31 * result + dokumenNama.hashCode()
+            result = 31 * result + isLoading.hashCode()
+            result = 31 * result + isSubmitting.hashCode()
+            result = 31 * result + isReadyToPreview.hashCode()
+            result = 31 * result + error.hashCode()
+            result = 31 * result + editSlipId.hashCode()
+            result = 31 * result + existingDokumenUrl.hashCode()
+            result = 31 * result + urlAsal.hashCode()
+            result = 31 * result + showCompressionDialog.hashCode()
+            result = 31 * result + (pendingOriginalBytes?.contentHashCode() ?: 0)
+            result = 31 * result + (pendingCompressedBytes?.contentHashCode() ?: 0)
+            return result
+        }
+    }
+
     val uiState: StateFlow<UploadSlipUiState>
         field = MutableStateFlow(UploadSlipUiState())
 
     private var pekerjaanJob: Job? = null
-    private var pendingTahunId: String? = null
 
     init {
         observeData()
@@ -172,10 +172,9 @@ class TambahSlipGajiViewModel(
 
                         var currentTahun: TahunTaksiranModel? = null
                         uiState.update { state ->
-                            val initialTahun = if (pendingTahunId != null) {
-                                mapped.find { it.id == pendingTahunId } ?: mapped.firstOrNull()
-                            } else {
-                                state.tahunDipilih ?: mapped.firstOrNull()
+                            val initialTahun = when {
+                                state.editSlipId != null -> state.tahunDipilih // Kekalkan jika dalam mod edit
+                                else -> state.tahunDipilih ?: mapped.firstOrNull()
                             }
                             currentTahun = initialTahun
                             state.copy(
@@ -274,29 +273,59 @@ class TambahSlipGajiViewModel(
         }
     }
 
-    fun setTahunId(id: String) {
-        pendingTahunId = id
+    fun mulakan(slipId: String?, tahunId: String?) {
+        // Reset state awal
+        uiState.update {
+            it.copy(
+                editSlipId = slipId,
+                isLoading = true,
+                tahunDipilih = if (tahunId != null) it.tahunList.find { t -> t.id == tahunId } else it.tahunDipilih,
+                pekerjaanDipilih = null,
+                namaMajikan = "",
+                noPendaftaran = "",
+                isTambahPekerjaanBaru = false,
+                bulanDipilih = null,
+                gajiKasar = "",
+                kwsp = "",
+                socsoEis = "",
+                pcb = "",
+                dokumenUri = null,
+                dokumenNama = null,
+                existingDokumenUrl = null,
+                urlAsal = null
+            )
+        }
+
+        if (slipId != null) {
+            muatSlip(slipId)
+        } else if (tahunId != null) {
+            setTahunId(tahunId)
+        } else {
+            uiState.update { it.copy(isLoading = false) }
+        }
+    }
+
+    private fun setTahunId(id: String) {
         val tahun = uiState.value.tahunList.find { it.id == id }
         if (tahun != null) {
             pilihTahun(tahun)
         }
+        uiState.update { it.copy(isLoading = false) }
     }
 
-    fun muatSlip(id: String) {
+    private fun muatSlip(id: String) {
         viewModelScope.launch {
-            uiState.update { it.copy(isLoading = true) }
             when (val res = dapatkanButiranSlipUseCase(id)) {
                 is Resource.Success -> {
                     val data = res.data
                     uiState.update {
                         it.copy(
                             isLoading = false,
-                            editSlipId = data.slip.id,
                             bulanDipilih = Bulan.entries.find { b -> b.nilai == data.slip.bulan },
-                            gajiKasar = data.slip.gajiKasar.toString(),
-                            kwsp = data.slip.kwsp.toString(),
-                            socsoEis = data.slip.socso.toString(),
-                            pcb = data.slip.pcb.toString(),
+                            gajiKasar = data.slip.gajiKasar.formatInput(),
+                            kwsp = data.slip.kwsp.formatInput(),
+                            socsoEis = data.slip.socso.formatInput(),
+                            pcb = data.slip.pcb.formatInput(),
                             existingDokumenUrl = data.slip.dokumenUrl,
                             urlAsal = data.slip.dokumenUrl,
                             dokumenNama = data.slip.dokumenUrl?.substringAfterLast("/"),
@@ -306,6 +335,7 @@ class TambahSlipGajiViewModel(
                             tahunDipilih = TahunTaksiranModel.fromDomain(data.tahun)
                         )
                     }
+                    observePekerjaan()
                 }
 
                 is Resource.Error -> {
@@ -402,26 +432,6 @@ class TambahSlipGajiViewModel(
     fun clearDokumen() =
         uiState.update { it.copy(dokumenUri = null, dokumenNama = null, existingDokumenUrl = null) }
 
-    fun clearBorang() {
-        uiState.update {
-            it.copy(
-                pekerjaanDipilih = null,
-                namaMajikan = "",
-                noPendaftaran = "",
-                isTambahPekerjaanBaru = false,
-                bulanDipilih = null,
-                gajiKasar = "",
-                kwsp = "",
-                socsoEis = "",
-                pcb = "",
-                dokumenUri = null,
-                dokumenNama = null,
-                existingDokumenUrl = null,
-                urlAsal = null,
-                editSlipId = null
-            )
-        }
-    }
 
     private fun clearSelepasSimpan() {
         uiState.update {
