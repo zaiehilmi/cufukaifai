@@ -1,9 +1,8 @@
 package io.zaie.cufukaifai.feature.startup
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -22,6 +21,7 @@ import kotlinx.coroutines.delay
 import org.koin.androidx.compose.koinViewModel
 import kotlin.time.Duration.Companion.milliseconds
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SplashScreen(
     onNavigateToWelcome: () -> Unit,
@@ -29,26 +29,19 @@ fun SplashScreen(
     viewModel: SplashViewModel = koinViewModel(),
 ) {
     val destination by viewModel.destination.collectAsStateWithLifecycle()
+    val motionScheme = MaterialTheme.motionScheme
 
-    // Spring animation untuk logo
     val scale = remember { Animatable(0.8f) }
     val alpha = remember { Animatable(0f) }
 
     LaunchedEffect(Unit) {
-        // Animate masuk
         alpha.animateTo(
             targetValue = 1f,
-            animationSpec = spring(
-                dampingRatio = Spring.DampingRatioMediumBouncy,
-                stiffness = Spring.StiffnessMedium,
-            ),
+            animationSpec = motionScheme.defaultEffectsSpec(),
         )
         scale.animateTo(
             targetValue = 1f,
-            animationSpec = spring(
-                dampingRatio = Spring.DampingRatioMediumBouncy,
-                stiffness = Spring.StiffnessLow,
-            ),
+            animationSpec = motionScheme.slowSpatialSpec(),
         )
     }
 

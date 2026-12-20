@@ -60,7 +60,6 @@ fun ProfilScreen(
                     title = profil_menu_peribadi(),
                     subtitle = profil_menu_peribadi_desc(),
                     onPress = onNavigateToEditProfil,
-                    showDivider = false,
                 )
             }
 
@@ -72,19 +71,24 @@ fun ProfilScreen(
                     title = profil_menu_pekerjaan(),
                     subtitle = profil_menu_pekerjaan_desc(),
                     onPress = onNavigateToSenaraiPekerjaan,
+                    index = 0,
+                    count = 3,
                 )
                 AppMenuItem(
                     icon = FluentuiSystemIconsBookCoinsOutlined,
                     title = profil_menu_slip(),
                     subtitle = profil_menu_slip_desc(),
                     onPress = onNavigateToSenaraiSlip,
+                    index = 1,
+                    count = 3,
                 )
                 AppMenuItem(
                     icon = FluentuiSystemIconsReceiptFilled,
                     title = profil_menu_resit(),
                     subtitle = profil_menu_resit_desc(),
                     onPress = onNavigateToSenaraiResit,
-                    showDivider = false,
+                    index = 2,
+                    count = 3,
                 )
             }
 
@@ -96,7 +100,6 @@ fun ProfilScreen(
                     title = profil_menu_tetapan(),
                     subtitle = profil_menu_tetapan_desc(),
                     onPress = onNavigateToTetapan,
-                    showDivider = false,
                 )
             }
 

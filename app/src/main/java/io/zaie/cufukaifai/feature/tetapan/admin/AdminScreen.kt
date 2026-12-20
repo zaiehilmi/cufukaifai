@@ -59,14 +59,16 @@ fun AdminScreen(
                     title = "Tahun Taksiran",
                     subtitle = "Tambah, finalize atau archive tahun taksiran",
                     onPress = onNavigateToUrusTahun,
-                    showDivider = true,
+                    index = 0,
+                    count = 2,
                 )
                 AppMenuItem(
                     icon = HeroiconsPuzzlePieceOutlined,
                     title = "Kategori & Pengecualian",
                     subtitle = "Tambah, edit dan susun pelepasan atau pengecualian",
                     onPress = onNavigateToUrusKategori,
-                    showDivider = false,
+                    index = 1,
+                    count = 2,
                 )
             }
 

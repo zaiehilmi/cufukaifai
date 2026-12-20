@@ -33,10 +33,13 @@ fun AppButton(
     horizontalPadding: androidx.compose.ui.unit.Dp = 20.dp,
     component: @Composable (() -> Unit),
 ) {
-    val bottomModifier = if (positionedAtBottom) modifier
-        .padding(bottom = 24.dp)
-        .navigationBarsPadding()
-    else modifier
+    val bottomModifier = if (positionedAtBottom) {
+        Modifier
+            .navigationBarsPadding()
+            .padding(bottom = 24.dp)
+    } else {
+        Modifier
+    }
 
     val loadingIndicatorColor =
         if (enabled) MaterialTheme.colorScheme.onPrimary
@@ -44,22 +47,16 @@ fun AppButton(
 
     Button(
         onClick = onPress,
+        shapes = ButtonDefaults.shapes(),
         enabled = enabled,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .navigationBarsPadding()
             .padding(horizontal = horizontalPadding)
             .then(bottomModifier),
-        shape = ButtonDefaults.shape,
         colors = ButtonDefaults.buttonColors(
             disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
             disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
         ),
-        elevation = ButtonDefaults.buttonElevation(
-            defaultElevation = 2.dp,
-            pressedElevation = 0.dp,
-            disabledElevation = 0.dp
-        )
     ) {
         if (isLoading) {
             LoadingIndicator(

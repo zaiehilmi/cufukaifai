@@ -119,6 +119,7 @@ val CufukaifaiShapes = Shapes(
 )
 
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun CufukaifaiTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -140,15 +141,13 @@ fun CufukaifaiTheme(
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window
-            WindowCompat
-                .setDecorFitsSystemWindows(window, false)
-            WindowCompat
-                .getInsetsController(window, view)
-                .isAppearanceLightStatusBars = !darkTheme
+            val controller = WindowCompat.getInsetsController(window, view)
+            controller.isAppearanceLightStatusBars = !darkTheme
+            controller.isAppearanceLightNavigationBars = !darkTheme
         }
     }
 
-    MaterialTheme(
+    MaterialExpressiveTheme(
         colorScheme = colorScheme,
         typography = CufukaifaiTypography,
         shapes = CufukaifaiShapes,

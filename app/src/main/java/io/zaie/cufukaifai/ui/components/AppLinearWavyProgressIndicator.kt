@@ -1,7 +1,6 @@
 package io.zaie.cufukaifai.ui.components
 
 import androidx.compose.animation.*
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -34,10 +33,14 @@ fun AppLinearWavyProgressIndicator(
     color: Color = MaterialTheme.colorScheme.primary,
     trackColor: Color = Color.Transparent,
 ) {
+    val motionScheme = MaterialTheme.motionScheme
+
     AnimatedVisibility(
         visible = isLoading,
-        enter = expandVertically(animationSpec = tween(400)) + fadeIn(animationSpec = tween(400)),
-        exit = shrinkVertically(animationSpec = tween(400)) + fadeOut(animationSpec = tween(400))
+        enter = expandVertically(animationSpec = motionScheme.defaultSpatialSpec()) +
+            fadeIn(animationSpec = motionScheme.defaultEffectsSpec()),
+        exit = shrinkVertically(animationSpec = motionScheme.defaultSpatialSpec()) +
+            fadeOut(animationSpec = motionScheme.defaultEffectsSpec()),
     ) {
         Box(
             modifier = modifier

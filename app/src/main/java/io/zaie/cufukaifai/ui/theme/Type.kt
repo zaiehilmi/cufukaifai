@@ -1,5 +1,6 @@
 package io.zaie.cufukaifai.ui.theme
 
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -16,116 +17,142 @@ val ManropeFamily = FontFamily(
     Font(R.font.manrope_extrabold, FontWeight.ExtraBold),
 )
 
+private val BaseDisplayLarge = TextStyle(
+    fontFamily = ManropeFamily,
+    fontWeight = FontWeight.Bold,
+    fontSize = 57.sp,
+    lineHeight = 64.sp,
+    letterSpacing = (-1.0).sp,
+)
+private val BaseDisplayMedium = TextStyle(
+    fontFamily = ManropeFamily,
+    fontWeight = FontWeight.Bold,
+    fontSize = 45.sp,
+    lineHeight = 52.sp,
+    letterSpacing = (-0.5).sp,
+)
+private val BaseDisplaySmall = TextStyle(
+    fontFamily = ManropeFamily,
+    fontWeight = FontWeight.Bold,
+    fontSize = 36.sp,
+    lineHeight = 44.sp,
+    letterSpacing = (-0.5).sp,
+)
+private val BaseHeadlineLarge = TextStyle(
+    fontFamily = ManropeFamily,
+    fontWeight = FontWeight.Bold,
+    fontSize = 32.sp,
+    lineHeight = 40.sp,
+    letterSpacing = (-0.5).sp,
+)
+private val BaseHeadlineMedium = TextStyle(
+    fontFamily = ManropeFamily,
+    fontWeight = FontWeight.Bold,
+    fontSize = 28.sp,
+    lineHeight = 36.sp,
+    letterSpacing = (-0.5).sp,
+)
+private val BaseHeadlineSmall = TextStyle(
+    fontFamily = ManropeFamily,
+    fontWeight = FontWeight.Bold,
+    fontSize = 24.sp,
+    lineHeight = 32.sp,
+    letterSpacing = 0.sp,
+)
+private val BaseTitleLarge = TextStyle(
+    fontFamily = ManropeFamily,
+    fontWeight = FontWeight.Bold,
+    fontSize = 22.sp,
+    lineHeight = 28.sp,
+    letterSpacing = 0.sp,
+)
+private val BaseTitleMedium = TextStyle(
+    fontFamily = ManropeFamily,
+    fontWeight = FontWeight.SemiBold,
+    fontSize = 16.sp,
+    lineHeight = 24.sp,
+    letterSpacing = 0.1.sp,
+)
+private val BaseTitleSmall = TextStyle(
+    fontFamily = ManropeFamily,
+    fontWeight = FontWeight.SemiBold,
+    fontSize = 14.sp,
+    lineHeight = 20.sp,
+    letterSpacing = 0.1.sp,
+)
+private val BaseBodyLarge = TextStyle(
+    fontFamily = ManropeFamily,
+    fontWeight = FontWeight.Medium,
+    fontSize = 16.sp,
+    lineHeight = 24.sp,
+    letterSpacing = 0.1.sp,
+)
+private val BaseBodyMedium = TextStyle(
+    fontFamily = ManropeFamily,
+    fontWeight = FontWeight.Medium,
+    fontSize = 14.sp,
+    lineHeight = 20.sp,
+    letterSpacing = 0.1.sp,
+)
+private val BaseBodySmall = TextStyle(
+    fontFamily = ManropeFamily,
+    fontWeight = FontWeight.Medium,
+    fontSize = 12.sp,
+    lineHeight = 16.sp,
+    letterSpacing = 0.sp,
+)
+private val BaseLabelLarge = TextStyle(
+    fontFamily = ManropeFamily,
+    fontWeight = FontWeight.Bold,
+    fontSize = 14.sp,
+    lineHeight = 20.sp,
+    letterSpacing = 0.1.sp,
+)
+private val BaseLabelMedium = TextStyle(
+    fontFamily = ManropeFamily,
+    fontWeight = FontWeight.Bold,
+    fontSize = 12.sp,
+    lineHeight = 16.sp,
+    letterSpacing = 0.1.sp,
+)
+private val BaseLabelSmall = TextStyle(
+    fontFamily = ManropeFamily,
+    fontWeight = FontWeight.SemiBold,
+    fontSize = 11.sp,
+    lineHeight = 16.sp,
+    letterSpacing = 0.1.sp,
+)
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 val CufukaifaiTypography = Typography(
-
-    displayLarge = TextStyle(
-        fontFamily = ManropeFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 57.sp,
-        lineHeight = 64.sp,
-        letterSpacing = (-1.0).sp,
-    ),
-    displayMedium = TextStyle(
-        fontFamily = ManropeFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 45.sp,
-        lineHeight = 52.sp,
-        letterSpacing = (-0.5).sp,
-    ),
-    displaySmall = TextStyle(
-        fontFamily = ManropeFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 36.sp,
-        lineHeight = 44.sp,
-        letterSpacing = (-0.5).sp,
-    ),
-
-    headlineLarge = TextStyle(
-        fontFamily = ManropeFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 32.sp,
-        lineHeight = 40.sp,
-        letterSpacing = (-0.5).sp,
-    ),
-    headlineMedium = TextStyle(
-        fontFamily = ManropeFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 28.sp,
-        lineHeight = 36.sp,
-        letterSpacing = (-0.5).sp,
-    ),
-    headlineSmall = TextStyle(
-        fontFamily = ManropeFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 24.sp,
-        lineHeight = 32.sp,
-        letterSpacing = 0.sp,
-    ),
-
-    // ── Title (Guna Manrope Bold/SemiBold) ──
-    titleLarge = TextStyle(
-        fontFamily = ManropeFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 22.sp,
-        lineHeight = 28.sp,
-        letterSpacing = 0.sp,
-    ),
-    titleMedium = TextStyle(
-        fontFamily = ManropeFamily,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 16.sp,
-        lineHeight = 24.sp,
-        letterSpacing = 0.1.sp,
-    ),
-    titleSmall = TextStyle(
-        fontFamily = ManropeFamily,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        letterSpacing = 0.1.sp,
-    ),
-
-    bodyLarge = TextStyle(
-        fontFamily = ManropeFamily,
-        fontWeight = FontWeight.Medium,
-        fontSize = 16.sp,
-        lineHeight = 24.sp,
-        letterSpacing = 0.1.sp,
-    ),
-    bodyMedium = TextStyle(
-        fontFamily = ManropeFamily,
-        fontWeight = FontWeight.Medium,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        letterSpacing = 0.1.sp,
-    ),
-    bodySmall = TextStyle(
-        fontFamily = ManropeFamily,
-        fontWeight = FontWeight.Medium,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.sp,
-    ),
-
-    labelLarge = TextStyle(
-        fontFamily = ManropeFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        letterSpacing = 0.1.sp,
-    ),
-    labelMedium = TextStyle(
-        fontFamily = ManropeFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.1.sp,
-    ),
-    labelSmall = TextStyle(
-        fontFamily = ManropeFamily,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 11.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.1.sp,
-    ),
+    displayLarge = BaseDisplayLarge,
+    displayMedium = BaseDisplayMedium,
+    displaySmall = BaseDisplaySmall,
+    headlineLarge = BaseHeadlineLarge,
+    headlineMedium = BaseHeadlineMedium,
+    headlineSmall = BaseHeadlineSmall,
+    titleLarge = BaseTitleLarge,
+    titleMedium = BaseTitleMedium,
+    titleSmall = BaseTitleSmall,
+    bodyLarge = BaseBodyLarge,
+    bodyMedium = BaseBodyMedium,
+    bodySmall = BaseBodySmall,
+    labelLarge = BaseLabelLarge,
+    labelMedium = BaseLabelMedium,
+    labelSmall = BaseLabelSmall,
+    displayLargeEmphasized = BaseDisplayLarge.copy(fontWeight = FontWeight.ExtraBold),
+    displayMediumEmphasized = BaseDisplayMedium.copy(fontWeight = FontWeight.ExtraBold),
+    displaySmallEmphasized = BaseDisplaySmall.copy(fontWeight = FontWeight.ExtraBold),
+    headlineLargeEmphasized = BaseHeadlineLarge.copy(fontWeight = FontWeight.ExtraBold),
+    headlineMediumEmphasized = BaseHeadlineMedium.copy(fontWeight = FontWeight.ExtraBold),
+    headlineSmallEmphasized = BaseHeadlineSmall.copy(fontWeight = FontWeight.ExtraBold),
+    titleLargeEmphasized = BaseTitleLarge.copy(fontWeight = FontWeight.ExtraBold),
+    titleMediumEmphasized = BaseTitleMedium.copy(fontWeight = FontWeight.Bold),
+    titleSmallEmphasized = BaseTitleSmall.copy(fontWeight = FontWeight.Bold),
+    bodyLargeEmphasized = BaseBodyLarge.copy(fontWeight = FontWeight.SemiBold),
+    bodyMediumEmphasized = BaseBodyMedium.copy(fontWeight = FontWeight.SemiBold),
+    bodySmallEmphasized = BaseBodySmall.copy(fontWeight = FontWeight.SemiBold),
+    labelLargeEmphasized = BaseLabelLarge.copy(fontWeight = FontWeight.ExtraBold),
+    labelMediumEmphasized = BaseLabelMedium.copy(fontWeight = FontWeight.ExtraBold),
+    labelSmallEmphasized = BaseLabelSmall.copy(fontWeight = FontWeight.Bold),
 )

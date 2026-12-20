@@ -60,7 +60,6 @@ fun TetapanScreen(
                     title = tetapan_menu_supabase(),
                     subtitle = tetapan_menu_supabase_desc(),
                     onPress = onNavigateToSupabase,
-                    showDivider = false,
                 )
             }
 
@@ -78,7 +77,6 @@ fun TetapanScreen(
                     title = tetapan_menu_eksport(),
                     subtitle = tetapan_menu_eksport_desc(),
                     onPress = onNavigateToEksport,
-                    showDivider = false,
                 )
             }
 
@@ -96,7 +94,6 @@ fun TetapanScreen(
                     title = tetapan_menu_admin(),
                     subtitle = tetapan_menu_admin_desc(),
                     onPress = onNavigateToAdmin,
-                    showDivider = false,
                 )
             }
 
