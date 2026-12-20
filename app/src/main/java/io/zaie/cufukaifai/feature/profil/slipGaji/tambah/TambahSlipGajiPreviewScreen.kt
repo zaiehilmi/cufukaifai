@@ -21,7 +21,7 @@ import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.components.ImageCompressionDialog
 import io.zaie.cufukaifai.ui.theme.bottomFade
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun TambahSlipGajiPreviewScreen(
     onBack: () -> Unit,
@@ -70,10 +70,10 @@ fun TambahSlipGajiPreviewScreen(
 
                 OutlinedButton(
                     onClick = onBack,
+                    shapes = ButtonDefaults.shapes(),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 20.dp),
-                    shape = MaterialTheme.shapes.extraLarge,
                 ) {
                     Text(
                         text = "Edit Semula",

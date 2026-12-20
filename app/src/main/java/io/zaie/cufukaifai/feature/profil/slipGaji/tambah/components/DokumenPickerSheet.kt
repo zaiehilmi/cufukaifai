@@ -9,7 +9,7 @@ import androidx.compose.ui.unit.dp
 import io.zaie.cufukaifai.R.string.*
 import io.zaie.cufukaifai.ui.invoke
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun DokumenPickerSheet(
     onAmbilGambar: () -> Unit,
@@ -50,8 +50,8 @@ fun DokumenPickerSheet(
 
             Button(
                 onClick = onAmbilGambar,
+                shapes = ButtonDefaults.shapes(),
                 modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.extraLarge,
             ) {
                 Text("Ambil Gambar (Kamera)")
             }
@@ -60,22 +60,18 @@ fun DokumenPickerSheet(
 
             FilledTonalButton(
                 onClick = onPickGambar,
+                shapes = ButtonDefaults.shapes(),
                 modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.extraLarge,
             ) {
                 Text(dokumen_btn_galeri())
             }
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            Button(
+            FilledTonalButton(
                 onClick = onPickPdf,
+                shapes = ButtonDefaults.shapes(),
                 modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.extraLarge,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                ),
             ) {
                 Text(dokumen_btn_pdf())
             }

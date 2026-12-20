@@ -18,6 +18,7 @@ private fun PreviewComponent() {
     )
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun Banner(
     modifier: Modifier = Modifier,
@@ -59,7 +60,10 @@ fun Banner(
                     )
             }
 
-            IconButton(onClick = onDismiss) {
+            IconButton(
+                onClick = onDismiss,
+                shapes = IconButtonDefaults.shapes(),
+            ) {
                 Icon(
                     imageVector = FeatherX,
                     contentDescription = "Tutup",

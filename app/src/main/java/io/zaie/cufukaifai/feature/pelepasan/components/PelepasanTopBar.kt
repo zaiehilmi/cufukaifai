@@ -123,10 +123,13 @@ fun PelepasanTopBar(
             )
         }
 
+        val motionScheme = MaterialTheme.motionScheme
         AnimatedVisibility(
             visible = !searchActive,
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically()
+            enter = fadeIn(animationSpec = motionScheme.defaultEffectsSpec()) +
+                expandVertically(animationSpec = motionScheme.defaultSpatialSpec()),
+            exit = fadeOut(animationSpec = motionScheme.defaultEffectsSpec()) +
+                shrinkVertically(animationSpec = motionScheme.defaultSpatialSpec()),
         ) {
             PelepasanFooter(
                 kategoriSize = uiState.flatItems.size,
@@ -139,7 +142,7 @@ fun PelepasanTopBar(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun PelepasanHeader(
     tahun: Int?,
@@ -151,8 +154,7 @@ private fun PelepasanHeader(
         title = {
             Text(
                 text = if (tahun != null) "Pelepasan $tahun" else "Pelepasan",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.headlineSmallEmphasized,
                 color = MaterialTheme.colorScheme.primary,
             )
         },
@@ -161,7 +163,10 @@ private fun PelepasanHeader(
             scrolledContainerColor = Color.Transparent,
         ),
         actions = {
-            IconButton(onClick = onNavigateToUrusKategori) {
+            IconButton(
+                onClick = onNavigateToUrusKategori,
+                shapes = IconButtonDefaults.shapes(),
+            ) {
                 Icon(
                     imageVector = HeroiconsAdjustmentsHorizontal,
                     contentDescription = "Urus Kategori",

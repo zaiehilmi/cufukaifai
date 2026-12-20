@@ -20,6 +20,7 @@ import io.zaie.cufukaifai.ui.icons.FeatherX
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptSparklesOutlined
 import io.zaie.cufukaifai.ui.icons.HeroiconsPhoto
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun GambarResitSection(
     gambarUri: Uri?,
@@ -162,16 +163,16 @@ fun GambarResitSection(
                             pendingCameraUri = uri
                             cameraLauncher.launch(uri)
                         },
+                        shapes = ButtonDefaults.shapes(),
                         modifier = Modifier.weight(1f),
-                        shape = MaterialTheme.shapes.extraLarge,
                     ) {
                         Text("Kamera")
                     }
 
                     OutlinedButton(
                         onClick = { galleryLauncher.launch("image/*") },
+                        shapes = ButtonDefaults.shapes(),
                         modifier = Modifier.weight(1f),
-                        shape = MaterialTheme.shapes.extraLarge,
                     ) {
                         Text("Galeri")
                     }

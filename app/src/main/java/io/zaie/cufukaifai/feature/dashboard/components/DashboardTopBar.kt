@@ -32,7 +32,7 @@ private fun PreviewComponent() {
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun DashboardTopBar(
     scrollBehavior: TopAppBarScrollBehavior? = null,
@@ -45,22 +45,22 @@ fun DashboardTopBar(
 ) {
     Surface(
         color = MaterialTheme.colorScheme.background,
-        modifier = Modifier
-            .fillMaxWidth()
-            .statusBarsPadding()
+        modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             TopAppBar(
                 title = {
                     Text(
                         text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.headlineSmallEmphasized,
                         color = MaterialTheme.colorScheme.primary,
                     )
                 },
                 actions = {
-                    IconButton(onClick = onNavigateToKalendar) {
+                    IconButton(
+                        onClick = onNavigateToKalendar,
+                        shapes = IconButtonDefaults.shapes(),
+                    ) {
                         Icon(
                             imageVector = HeroiconsCalendar,
                             contentDescription = "Acara",

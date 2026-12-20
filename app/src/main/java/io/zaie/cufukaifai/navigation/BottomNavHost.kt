@@ -40,12 +40,14 @@ private val bottomNavItems = listOf(
     ),
 )
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun BottomNavHost(
     onNavigate: (CufukaifaiNavKey) -> Unit,
 ) {
     var selectedTab by rememberSaveable { mutableStateOf(BottomNavTab.Dashboard) }
     var showNavBar by remember { mutableStateOf(true) }
+    val motionScheme = MaterialTheme.motionScheme
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         showNavBar = true
@@ -56,8 +58,14 @@ fun BottomNavHost(
         bottomBar = {
             AnimatedVisibility(
                 visible = showNavBar,
-                enter = slideInVertically(initialOffsetY = { it }),
-                exit = slideOutVertically(targetOffsetY = { it }),
+                enter = slideInVertically(
+                    animationSpec = motionScheme.fastSpatialSpec(),
+                    initialOffsetY = { it },
+                ),
+                exit = slideOutVertically(
+                    animationSpec = motionScheme.fastSpatialSpec(),
+                    targetOffsetY = { it },
+                ),
             ) {
                 BottomBar(
                     selected = selectedTab,
