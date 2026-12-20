@@ -63,6 +63,9 @@ class EkstrakTeksImejUseCase(
                             Log.w(tag, "ML Kit OCR gagal: ${e.message}")
                             if (cont.isActive) cont.resume(null)
                         }
+                        .addOnCanceledListener {
+                            if (cont.isActive) cont.resume(null)
+                        }
                 }
             } finally {
                 recognizer.close()

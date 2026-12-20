@@ -11,6 +11,7 @@ targets:
 dependencies:
   apm:
     - DietrichGebert/ponytail/skills/ponytail
+    - DietrichGebert/ponytail/skills/ponytail-review
     - git: mattpocock/skills
       skills:
         - grill-me

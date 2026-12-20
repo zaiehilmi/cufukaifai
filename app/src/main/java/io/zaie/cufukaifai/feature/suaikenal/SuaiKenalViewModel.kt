@@ -5,8 +5,6 @@ import androidx.lifecycle.viewModelScope
 import io.zaie.cufukaifai.core.domain.model.ProfilPengguna
 import io.zaie.cufukaifai.core.domain.model.StatusPerkahwinan
 import io.zaie.cufukaifai.core.domain.repository.ProfilPenggunaRepository
-import io.zaie.cufukaifai.feature.suaikenal.model.MaritalStatus
-import io.zaie.cufukaifai.feature.suaikenal.model.UserProfile
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -15,7 +13,7 @@ import org.koin.core.annotation.KoinViewModel
 
 data class OnboardingUiState(
     val step: OnboardingStep = OnboardingStep.MARITAL_STATUS,
-    val profile: UserProfile = UserProfile(),
+    val profile: ProfilPengguna = ProfilPengguna(),
     val showSalarySlipSheet: Boolean = false,
     val isComplete: Boolean = false,
 )
@@ -35,13 +33,13 @@ class SuaiKenalViewModel(
     val uiState: StateFlow<OnboardingUiState>
         field = MutableStateFlow(OnboardingUiState())
 
-    fun setMaritalStatus(status: MaritalStatus) {
-        uiState.update { it.copy(profile = it.profile.copy(maritalStatus = status)) }
+    fun setMaritalStatus(status: StatusPerkahwinan) {
+        uiState.update { it.copy(profile = it.profile.copy(statusPerkahwinan = status)) }
     }
 
     fun setChildCount(count: Int) {
         val clamped = count.coerceIn(0, 20)
-        uiState.update { it.copy(profile = it.profile.copy(childCount = clamped)) }
+        uiState.update { it.copy(profile = it.profile.copy(bilanganAnak = clamped)) }
     }
 
     fun setOku(isOku: Boolean) {
@@ -82,15 +80,7 @@ class SuaiKenalViewModel(
     }
 
     fun simpanProfilOnboarding(onSelesai: () -> Unit = {}) {
-        val current = uiState.value.profile
-        val profil = ProfilPengguna(
-            statusPerkahwinan = when (current.maritalStatus) {
-                MaritalStatus.SINGLE -> StatusPerkahwinan.BUJANG
-                MaritalStatus.MARRIED -> StatusPerkahwinan.BERKAHWIN
-            },
-            bilanganAnak = current.childCount,
-            isOku = current.isOku,
-        )
+        val profil = uiState.value.profile
         viewModelScope.launch {
             profilRepo.simpanProfil(bagiTahunId = null, profil = profil)
             onSelesai()
@@ -102,7 +92,6 @@ class SuaiKenalViewModel(
             uiState.update {
                 it.copy(
                     showSalarySlipSheet = false,
-                    profile = it.profile.copy(hasSalarySlip = false),
                     isComplete = true,
                 )
             }
@@ -114,7 +103,6 @@ class SuaiKenalViewModel(
             uiState.update {
                 it.copy(
                     showSalarySlipSheet = false,
-                    profile = it.profile.copy(hasSalarySlip = true),
                     isComplete = true,
                 )
             }

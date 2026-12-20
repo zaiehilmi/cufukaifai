@@ -302,7 +302,9 @@ class TambahSlipGajiViewModel(
                 dokumenUri = null,
                 dokumenNama = null,
                 existingDokumenUrl = null,
-                urlAsal = null
+                urlAsal = null,
+                isScanning = false,
+                medanDariGambar = emptySet(),
             )
         }
 
@@ -502,7 +504,9 @@ class TambahSlipGajiViewModel(
                 dokumenNama = null,
                 existingDokumenUrl = null,
                 urlAsal = null,
-                editSlipId = null
+                editSlipId = null,
+                isScanning = false,
+                medanDariGambar = emptySet(),
             )
         }
     }

@@ -5,14 +5,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import io.zaie.cufukaifai.core.domain.model.StatusPerkahwinan
 import io.zaie.cufukaifai.feature.suaikenal.components.SuaiKenalOption
 import io.zaie.cufukaifai.feature.suaikenal.components.SuaiKenalStepContent
-import io.zaie.cufukaifai.feature.suaikenal.model.MaritalStatus
 
 @Composable
 fun StatusPerkahwinanStep(
-    selected: MaritalStatus,
-    onSelect: (MaritalStatus) -> Unit,
+    selected: StatusPerkahwinan,
+    onSelect: (StatusPerkahwinan) -> Unit,
 ) {
     SuaiKenalStepContent(
         title = "Apa status perkahwinan anda?",
@@ -20,14 +20,14 @@ fun StatusPerkahwinanStep(
     ) {
         SuaiKenalOption(
             label = "Bujang",
-            isSelected = selected == MaritalStatus.SINGLE,
-            onClick = { onSelect(MaritalStatus.SINGLE) },
+            isSelected = selected == StatusPerkahwinan.BUJANG,
+            onClick = { onSelect(StatusPerkahwinan.BUJANG) },
         )
         Spacer(modifier = Modifier.height(10.dp))
         SuaiKenalOption(
             label = "Berkahwin",
-            isSelected = selected == MaritalStatus.MARRIED,
-            onClick = { onSelect(MaritalStatus.MARRIED) },
+            isSelected = selected == StatusPerkahwinan.BERKAHWIN,
+            onClick = { onSelect(StatusPerkahwinan.BERKAHWIN) },
         )
     }
 }

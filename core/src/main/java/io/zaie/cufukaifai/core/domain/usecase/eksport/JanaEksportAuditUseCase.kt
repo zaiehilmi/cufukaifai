@@ -26,7 +26,10 @@ import io.zaie.cufukaifai.core.domain.repository.SlipGajiRepository
 import io.zaie.cufukaifai.core.domain.usecase.pelepasan.DapatkanRingkasanPelepasanUseCase
 import io.zaie.cufukaifai.core.domain.usecase.pelepasan.RingkasanPelepasan
 import io.zaie.cufukaifai.core.util.sekarang
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
@@ -67,7 +70,6 @@ private data class DataAuditTahunan(
 @Factory
 class JanaEksportAuditUseCase(
     private val context: Context,
-    private val dapatkanRingkasanPelepasanUseCase: DapatkanRingkasanPelepasanUseCase,
     private val kategoriRepo: KategoriPelepasanRepository,
     private val rebatRepo: KategoriRebatRepository,
     private val resitRepo: ResitRepository,
@@ -82,10 +84,11 @@ class JanaEksportAuditUseCase(
         format: JenisEksport,
     ): Resource<HasilEksport> = withContext(Dispatchers.IO) {
         try {
-            val data = kumpulDataAudit(bagiTahun)
-                ?: return@withContext Resource.Error(
-                    DataError.Network("Gagal mendapatkan data tahun ${bagiTahun.tahun} untuk dieksport.")
-                )
+            val dataRes = kumpulDataAudit(bagiTahun)
+            if (dataRes is Resource.Error) {
+                return@withContext Resource.Error(dataRes.error)
+            }
+            val data = (dataRes as Resource.Success).data
 
             val eksportDir = File(context.cacheDir, "eksport").apply { mkdirs() }
 
@@ -114,34 +117,50 @@ class JanaEksportAuditUseCase(
             }
 
             Resource.Success(hasil)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e(tag, "Gagal menjana eksport: ${e.message}", e)
             Resource.Error(DataError.Network("Gagal menjana eksport: ${e.message ?: "Ralat tidak diketahui"}"))
         }
     }
 
-    private suspend fun kumpulDataAudit(tahun: TahunTaksiran): DataAuditTahunan? {
-        val ringkasanRes = dapatkanRingkasanPelepasanUseCase(tahun.id)
-            .first { it !is Resource.Loading }
-        if (ringkasanRes !is Resource.Success) return null
+    private suspend fun kumpulDataAudit(tahun: TahunTaksiran): Resource<DataAuditTahunan> = coroutineScope {
+        val kategoriDeferred = async { kategoriRepo.dapatkanMengikutTahun(tahun.id).first { it !is Resource.Loading } }
+        val rebatDeferred = async { rebatRepo.getKategoriRebat(tahun.id).first { it !is Resource.Loading } }
+        val resitDeferred = async { resitRepo.dapatkanSemua().first { it !is Resource.Loading } }
+        val slipDeferred = async { slipRepo.dapatkanBagiTahun(tahun.id).first { it !is Resource.Loading } }
+        val pekerjaanDeferred = async { pekerjaanRepo.dapatkanSemua().first { it !is Resource.Loading } }
+        val profilDeferred = async { profilRepo.dapatkanProfil(bagiTahunId = tahun.id).first() }
 
-        val kategoriRes = kategoriRepo.dapatkanMengikutTahun(tahun.id)
-            .first { it !is Resource.Loading }
-        val rebatRes = rebatRepo.getKategoriRebat(tahun.id)
-            .first { it !is Resource.Loading }
-        val resitRes = resitRepo.dapatkanSemua()
-            .first { it !is Resource.Loading }
-        val slipRes = slipRepo.dapatkanBagiTahun(tahun.id)
-            .first { it !is Resource.Loading }
-        val pekerjaanRes = pekerjaanRepo.dapatkanSemua()
-            .first { it !is Resource.Loading }
-        val profil = profilRepo.dapatkanProfil(bagiTahunId = tahun.id).first()
+        val kategoriRes = kategoriDeferred.await()
+        val rebatRes = rebatDeferred.await()
+        val resitRes = resitDeferred.await()
+        val slipRes = slipDeferred.await()
+        val pekerjaanRes = pekerjaanDeferred.await()
+        val profil = profilDeferred.await()
 
-        val kategoriList = (kategoriRes as? Resource.Success)?.data.orEmpty()
-        val rebatList = (rebatRes as? Resource.Success)?.data.orEmpty()
-        val allResit = (resitRes as? Resource.Success)?.data.orEmpty()
-        val slipList = (slipRes as? Resource.Success)?.data.orEmpty().sortedBy { it.bulan }
-        val pekerjaanList = (pekerjaanRes as? Resource.Success)?.data.orEmpty()
+        val firstError = listOf(kategoriRes, rebatRes, resitRes, slipRes, pekerjaanRes)
+            .filterIsInstance<Resource.Error>()
+            .firstOrNull()
+        if (firstError != null) {
+            return@coroutineScope Resource.Error(firstError.error)
+        }
+
+        val kategoriList = (kategoriRes as Resource.Success).data
+        val rebatList = (rebatRes as Resource.Success).data
+        val allResit = (resitRes as Resource.Success).data
+        val slipList = (slipRes as Resource.Success).data.sortedBy { it.bulan }
+        val pekerjaanList = (pekerjaanRes as Resource.Success).data
+
+        val ringkasan = DapatkanRingkasanPelepasanUseCase.hitungRingkasan(
+            tahunId = tahun.id,
+            kategoriList = kategoriList,
+            rebatList = rebatList,
+            resitList = allResit,
+            allSlips = slipList,
+            profil = profil,
+        )
 
         val kategoriMap = kategoriList.associateBy { it.id }
         val rebatMap = rebatList.associateBy { it.id }
@@ -150,15 +169,17 @@ class JanaEksportAuditUseCase(
                 (resit.rebatId != null && resit.rebatId in rebatMap)
         }.sortedBy { it.tarikh }
 
-        return DataAuditTahunan(
-            tahun = tahun,
-            profil = profil,
-            ringkasan = ringkasanRes.data,
-            kategoriMap = kategoriMap,
-            rebatMap = rebatMap,
-            resitTahunIni = resitTahunIni,
-            slipGajiList = slipList,
-            pekerjaanMap = pekerjaanList.associateBy { it.id },
+        Resource.Success(
+            DataAuditTahunan(
+                tahun = tahun,
+                profil = profil,
+                ringkasan = ringkasan,
+                kategoriMap = kategoriMap,
+                rebatMap = rebatMap,
+                resitTahunIni = resitTahunIni,
+                slipGajiList = slipList,
+                pekerjaanMap = pekerjaanList.associateBy { it.id },
+            )
         )
     }
 
@@ -447,78 +468,60 @@ class JanaEksportAuditUseCase(
     private fun janaZipAudit(data: DataAuditTahunan, tempDir: File, zipFile: File): Int {
         val pdfTemp = File(tempDir, "Ringkasan_eFiling_${data.tahun.tahun}.pdf")
         val csvTemp = File(tempDir, "Rekod_Cufukaifai_${data.tahun.tahun}.csv")
-        janaPdf(data, pdfTemp)
-        janaCsv(data, csvTemp)
-
         var bilLampiran = 0
         val usedPaths = mutableSetOf<String>()
 
-        ZipOutputStream(BufferedOutputStream(FileOutputStream(zipFile))).use { zos ->
-            // 1. Fail ringkasan di folder utama
-            tambahFailKeZip(zos, pdfTemp.name, pdfTemp.readBytes(), usedPaths)
-            tambahFailKeZip(zos, csvTemp.name, csvTemp.readBytes(), usedPaths)
+        try {
+            janaPdf(data, pdfTemp)
+            janaCsv(data, csvTemp)
 
-            // 2. Resit disusun mengikut Kod Kategori (cth: GAYA_HIDUP/, PERUBATAN/, REBAT/ZAKAT/)
-            data.resitTahunIni.forEachIndexed { idx, resit ->
-                val url = resit.gambarUrl?.takeIf { it.isNotBlank() } ?: return@forEachIndexed
-                val bytes = muatTurunFail(url) ?: return@forEachIndexed
-                val ext = ekstrakSambungan(url, defaultExt = "jpg")
-                val folder = when {
-                    resit.kategoriId != null -> sanitizeSegment(
-                        data.kategoriMap[resit.kategoriId]?.kod ?: "LAIN_LAIN"
-                    ).uppercase()
+            ZipOutputStream(BufferedOutputStream(FileOutputStream(zipFile))).use { zos ->
+                // 1. Fail ringkasan di folder utama
+                tambahFailKeZip(zos, pdfTemp.name, pdfTemp.readBytes(), usedPaths)
+                tambahFailKeZip(zos, csvTemp.name, csvTemp.readBytes(), usedPaths)
 
-                    resit.rebatId != null -> "REBAT/" + sanitizeSegment(
-                        data.rebatMap[resit.rebatId]?.nama ?: "REBAT"
-                    ).uppercase()
+                // 2. Resit disusun mengikut Kod Kategori (cth: GAYA_HIDUP/, PERUBATAN/, REBAT/ZAKAT/)
+                data.resitTahunIni.forEachIndexed { idx, resit ->
+                    val url = resit.gambarUrl?.takeIf { it.isNotBlank() } ?: return@forEachIndexed
+                    val bytes = muatTurunFail(url) ?: return@forEachIndexed
+                    val ext = ekstrakSambungan(url, defaultExt = "jpg")
+                    val folder = when {
+                        resit.kategoriId != null -> sanitizeSegment(
+                            data.kategoriMap[resit.kategoriId]?.kod ?: "LAIN_LAIN"
+                        ).uppercase()
 
-                    else -> "LAIN_LAIN"
+                        resit.rebatId != null -> "REBAT/" + sanitizeSegment(
+                            data.rebatMap[resit.rebatId]?.nama ?: "REBAT"
+                        ).uppercase()
+
+                        else -> "LAIN_LAIN"
+                    }
+                    val vendorClean = sanitizeSegment(resit.vendor ?: "resit").take(30)
+                    val namaFail = "${resit.tarikh}_${vendorClean}_RM${formatDecimal(resit.amaun)}_${idx + 1}.$ext"
+                    tambahFailKeZip(zos, "$folder/$namaFail", bytes, usedPaths)
+                    bilLampiran++
                 }
-                val vendorClean = sanitizeSegment(resit.vendor ?: "resit").take(30)
-                val namaFail = "${resit.tarikh}_${vendorClean}_RM${formatDecimal(resit.amaun)}_${idx + 1}.$ext"
-                tambahFailKeZip(zos, "$folder/$namaFail", bytes, usedPaths)
-                bilLampiran++
-            }
 
-            // 3. Slip Gaji dalam folder SLIP_GAJI/
-            data.slipGajiList.forEach { slip ->
-                val url = slip.dokumenUrl?.takeIf { it.isNotBlank() } ?: return@forEach
-                val bytes = muatTurunFail(url) ?: return@forEach
-                val ext = ekstrakSambungan(url, defaultExt = "pdf")
-                val majikan = sanitizeSegment(
-                    data.pekerjaanMap[slip.pekerjaanId]?.namaMajikan ?: "majikan"
-                ).take(30)
-                val bulanStr = slip.bulan.toString().padStart(2, '0')
-                val namaFail = "${data.tahun.tahun}_${bulanStr}_${majikan}.$ext"
-                tambahFailKeZip(zos, "SLIP_GAJI/$namaFail", bytes, usedPaths)
-                bilLampiran++
+                // 3. Slip Gaji dalam folder SLIP_GAJI/
+                data.slipGajiList.forEach { slip ->
+                    val url = slip.dokumenUrl?.takeIf { it.isNotBlank() } ?: return@forEach
+                    val bytes = muatTurunFail(url) ?: return@forEach
+                    val ext = ekstrakSambungan(url, defaultExt = "pdf")
+                    val majikan = sanitizeSegment(
+                        data.pekerjaanMap[slip.pekerjaanId]?.namaMajikan ?: "majikan"
+                    ).take(30)
+                    val bulanStr = slip.bulan.toString().padStart(2, '0')
+                    val namaFail = "${data.tahun.tahun}_${bulanStr}_${majikan}.$ext"
+                    tambahFailKeZip(zos, "SLIP_GAJI/$namaFail", bytes, usedPaths)
+                    bilLampiran++
+                }
             }
+        } finally {
+            pdfTemp.delete()
+            csvTemp.delete()
         }
 
         return bilLampiran
-    }
-
-    private fun tambahFailKeZip(
-        zos: ZipOutputStream,
-        entryPath: String,
-        bytes: ByteArray,
-        usedPaths: MutableSet<String>,
-    ) {
-        var finalPath = entryPath
-        var counter = 1
-        while (finalPath in usedPaths) {
-            val dot = entryPath.lastIndexOf('.')
-            finalPath = if (dot > 0) {
-                "${entryPath.substring(0, dot)}_$counter${entryPath.substring(dot)}"
-            } else {
-                "${entryPath}_$counter"
-            }
-            counter++
-        }
-        usedPaths.add(finalPath)
-        zos.putNextEntry(ZipEntry(finalPath))
-        zos.write(bytes)
-        zos.closeEntry()
     }
 
     private fun muatTurunFail(urlString: String): ByteArray? {
@@ -535,30 +538,55 @@ class JanaEksportAuditUseCase(
         }
     }
 
-    private fun ekstrakSambungan(url: String, defaultExt: String): String {
-        val clean = url.substringBefore('?').substringAfterLast('/')
-        val ext = clean.substringAfterLast('.', "").lowercase()
-        return if (ext in setOf("jpg", "jpeg", "png", "webp", "pdf")) ext else defaultExt
+    companion object {
+        internal fun tambahFailKeZip(
+            zos: ZipOutputStream,
+            entryPath: String,
+            bytes: ByteArray,
+            usedPaths: MutableSet<String>,
+        ) {
+            var finalPath = entryPath
+            var counter = 1
+            while (finalPath in usedPaths) {
+                val dot = entryPath.lastIndexOf('.')
+                finalPath = if (dot > 0) {
+                    "${entryPath.substring(0, dot)}_$counter${entryPath.substring(dot)}"
+                } else {
+                    "${entryPath}_$counter"
+                }
+                counter++
+            }
+            usedPaths.add(finalPath)
+            zos.putNextEntry(ZipEntry(finalPath))
+            zos.write(bytes)
+            zos.closeEntry()
+        }
+
+        internal fun ekstrakSambungan(url: String, defaultExt: String): String {
+            val clean = url.substringBefore('?').substringAfterLast('/')
+            val ext = clean.substringAfterLast('.', "").lowercase()
+            return if (ext in setOf("jpg", "jpeg", "png", "webp", "pdf")) ext else defaultExt
+        }
+
+        internal fun sanitizeSegment(raw: String): String {
+            return raw.trim()
+                .replace(Regex("[^a-zA-Z0-9_-]+"), "_")
+                .trim('_')
+                .ifBlank { "fail" }
+        }
+
+        internal fun csvEscape(value: String): String {
+            val escaped = value.replace("\"", "\"\"")
+            return "\"$escaped\""
+        }
+
+        private fun formatRm(amount: Double): String =
+            String.format(Locale.US, "RM %.2f", amount)
+
+        private fun formatDecimal(amount: Double): String =
+            String.format(Locale.US, "%.2f", amount)
+
+        private fun truncate(text: String, maxLen: Int): String =
+            if (text.length <= maxLen) text else text.take(maxLen - 1) + "…"
     }
-
-    private fun sanitizeSegment(raw: String): String {
-        return raw.trim()
-            .replace(Regex("[^a-zA-Z0-9_-]+"), "_")
-            .trim('_')
-            .ifBlank { "fail" }
-    }
-
-    private fun csvEscape(value: String): String {
-        val escaped = value.replace("\"", "\"\"")
-        return "\"$escaped\""
-    }
-
-    private fun formatRm(amount: Double): String =
-        String.format(Locale.US, "RM %.2f", amount)
-
-    private fun formatDecimal(amount: Double): String =
-        String.format(Locale.US, "%.2f", amount)
-
-    private fun truncate(text: String, maxLen: Int): String =
-        if (text.length <= maxLen) text else text.take(maxLen - 1) + "…"
 }

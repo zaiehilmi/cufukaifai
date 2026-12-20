@@ -66,76 +66,14 @@ class DapatkanRingkasanPelepasanUseCase(
             }
 
             kategoriRes is Resource.Success && rebatRes is Resource.Success && resitRes is Resource.Success -> {
-                val kategoriAktif = kategoriRes.data.filter { it.aktif }
-                val kategoriDinamik = PelepasanDinamikFactory.janaKategori(
-                    bagiTahunId = tahunId,
-                    profil = profil,
-                    kodSediaAda = kategoriAktif.map { it.kod }.toSet(),
-                )
-                val semuaKategori = kategoriDinamik + kategoriAktif
-
-                val items = semuaKategori
-                    .map { domain ->
-                        val jumlahResit = resitRes.data
-                            .filter { it.kategoriId == domain.id }
-                            .sumOf { it.amaun }
-
-                        val jumlahAuto = if (domain.isAutoClaim) {
-                            if (domain.kod.uppercase() == "SOCSO") {
-                                allSlips.jumlahTerkumpul("SOCSO")
-                            } else {
-                                domain.hadMaksimum
-                            }
-                        } else 0.0
-
-                        val jumlahDiguna =
-                            if (domain.isAutoClaim && domain.kod.uppercase() != "SOCSO") {
-                                jumlahAuto
-                            } else {
-                                (jumlahResit + jumlahAuto)
-                            }
-
-                        PelepasanItemModel(
-                            id = domain.id,
-                            kod = domain.kod,
-                            nama = domain.nama,
-                            hadMaksimum = domain.hadMaksimum,
-                            jumlahDiguna = jumlahDiguna,
-                            isAutoClaim = domain.isAutoClaim,
-                            deskripsi = domain.deskripsiRingkas ?: "",
-                            contohItem = domain.contohItem ?: emptyList()
-                        )
-                    }
-
-                val totalRebat = resitRes.data
-                    .filter { resit ->
-                        rebatRes.data.any { it.id == resit.rebatId }
-                    }
-                    .sumOf { it.amaun }
-
-                val groups = items
-                    .filter { it.hadMaksimum > 0 }
-                    .groupBy { it.kod }
-                    .map { (kod, groupItems) ->
-                        PelepasanGroupModel(
-                            nama = kod.formatKod(),
-                            items = groupItems
-                        )
-                    }
-                    .sortedBy { it.nama }
-
                 Resource.Success(
-                    RingkasanPelepasan(
-                        groups = groups,
-                        rebat = rebatRes.data.map { domain ->
-                            val total = resitRes.data
-                                .filter { it.rebatId == domain.id }
-                                .sumOf { it.amaun }
-                            domain.copy(jumlahTerkumpul = total)
-                        },
-                        jumlahDigunaKeseluruhan = items.sumOf { it.jumlahDiguna },
-                        hadMaksimumKeseluruhan = items.sumOf { it.hadMaksimum },
-                        jumlahRebatKeseluruhan = totalRebat
+                    hitungRingkasan(
+                        tahunId = tahunId,
+                        kategoriList = kategoriRes.data,
+                        rebatList = rebatRes.data,
+                        resitList = resitRes.data,
+                        allSlips = allSlips,
+                        profil = profil,
                     )
                 )
             }
@@ -147,6 +85,88 @@ class DapatkanRingkasanPelepasanUseCase(
                 io.zaie.cufukaifai.core.domain.model.utils.DataError.Network(
                     "Ralat tidak diketahui"
                 )
+            )
+        }
+    }
+
+    companion object {
+        fun hitungRingkasan(
+            tahunId: String,
+            kategoriList: List<io.zaie.cufukaifai.core.domain.model.KategoriPelepasan>,
+            rebatList: List<KategoriRebat>,
+            resitList: List<io.zaie.cufukaifai.core.domain.model.Resit>,
+            allSlips: List<SlipGaji>,
+            profil: ProfilPengguna,
+        ): RingkasanPelepasan {
+            val kategoriAktif = kategoriList.filter { it.aktif }
+            val kategoriDinamik = PelepasanDinamikFactory.janaKategori(
+                bagiTahunId = tahunId,
+                profil = profil,
+                kodSediaAda = kategoriAktif.map { it.kod }.toSet(),
+            )
+            val semuaKategori = kategoriDinamik + kategoriAktif
+
+            val items = semuaKategori
+                .map { domain ->
+                    val jumlahResit = resitList
+                        .filter { it.kategoriId == domain.id }
+                        .sumOf { it.amaun }
+
+                    val jumlahAuto = if (domain.isAutoClaim) {
+                        if (domain.kod.uppercase() == "SOCSO") {
+                            allSlips.jumlahTerkumpul("SOCSO")
+                        } else {
+                            domain.hadMaksimum
+                        }
+                    } else 0.0
+
+                    val jumlahDiguna =
+                        if (domain.isAutoClaim && domain.kod.uppercase() != "SOCSO") {
+                            jumlahAuto
+                        } else {
+                            (jumlahResit + jumlahAuto)
+                        }
+
+                    PelepasanItemModel(
+                        id = domain.id,
+                        kod = domain.kod,
+                        nama = domain.nama,
+                        hadMaksimum = domain.hadMaksimum,
+                        jumlahDiguna = jumlahDiguna,
+                        isAutoClaim = domain.isAutoClaim,
+                        deskripsi = domain.deskripsiRingkas ?: "",
+                        contohItem = domain.contohItem ?: emptyList()
+                    )
+                }
+
+            val totalRebat = resitList
+                .filter { resit ->
+                    rebatList.any { it.id == resit.rebatId }
+                }
+                .sumOf { it.amaun }
+
+            val groups = items
+                .filter { it.hadMaksimum > 0 }
+                .groupBy { it.kod }
+                .map { (kod, groupItems) ->
+                    PelepasanGroupModel(
+                        nama = kod.formatKod(),
+                        items = groupItems
+                    )
+                }
+                .sortedBy { it.nama }
+
+            return RingkasanPelepasan(
+                groups = groups,
+                rebat = rebatList.map { domain ->
+                    val total = resitList
+                        .filter { it.rebatId == domain.id }
+                        .sumOf { it.amaun }
+                    domain.copy(jumlahTerkumpul = total)
+                },
+                jumlahDigunaKeseluruhan = items.sumOf { it.jumlahDiguna },
+                hadMaksimumKeseluruhan = items.sumOf { it.hadMaksimum },
+                jumlahRebatKeseluruhan = totalRebat
             )
         }
     }

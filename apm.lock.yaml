@@ -24,6 +24,27 @@ dependencies:
   - path: LICENSE
     source: LICENSE
     hash: sha256:fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab
+- repo_url: dietrichgebert/ponytail
+  materialization_repo_url: DietrichGebert/ponytail
+  name: ponytail-review
+  host: github.com
+  resolved_commit: c01848810e995f356b91dfcf5d1d24fa8c5dda67
+  version: unknown
+  virtual_path: skills/ponytail-review
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/ponytail-review
+  - .agents/skills/ponytail-review/LICENSE
+  - .agents/skills/ponytail-review/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/ponytail-review/LICENSE: sha256:fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab
+    .agents/skills/ponytail-review/SKILL.md: sha256:d8cd6b9566e0c92907a6fd9a503860a4e332548f4a2c078aba63ab213d5a89da
+  content_hash: sha256:73ee2db162b3b30c97fb2dd8f90c418f5791ca13bd1e9a5b0fdbe10991e1ab65
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab
 - repo_url: mattpocock/skills
   name: mattpocock-skills
   host: github.com
@@ -376,6 +397,33 @@ deployments:
   - dietrichgebert/ponytail/skills/ponytail
   active_owner: dietrichgebert/ponytail/skills/ponytail
   content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/ponytail-review
+  runtime: null
+  scope: project
+  owners:
+  - dietrichgebert/ponytail/skills/ponytail-review
+  active_owner: dietrichgebert/ponytail/skills/ponytail-review
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/ponytail-review/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - dietrichgebert/ponytail/skills/ponytail-review
+  active_owner: dietrichgebert/ponytail/skills/ponytail-review
+  content_hash: sha256:fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/ponytail-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - dietrichgebert/ponytail/skills/ponytail-review
+  active_owner: dietrichgebert/ponytail/skills/ponytail-review
+  content_hash: sha256:d8cd6b9566e0c92907a6fd9a503860a4e332548f4a2c078aba63ab213d5a89da
 - kind: project-relative
   target: antigravity
   value: .agents/skills/ponytail/LICENSE
