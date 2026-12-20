@@ -28,7 +28,7 @@ import java.util.Locale
 @Composable
 private fun PreviewComponent() {
     KalendarBulanan(
-        selectedDate = sekarang().toLocalDateTime(TimeZone.currentSystemDefault()).date,
+        selectedDate = sekarang().toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date,
         onDateSelected = {},
         events = mapOf()
     )
@@ -131,7 +131,7 @@ fun KalendarBulanan(
                     val date = LocalDate(currentYear, currentMonth, dayNumber)
                     val isSelected = date == selectedDate
                     val today =
-                        sekarang().toLocalDateTime(TimeZone.currentSystemDefault()).date
+                        sekarang().toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date
                     val isToday = date == today
                     val eventCount = events[date] ?: 0
 

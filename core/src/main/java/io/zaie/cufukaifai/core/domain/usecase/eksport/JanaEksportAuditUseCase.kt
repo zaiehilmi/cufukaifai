@@ -32,7 +32,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import org.koin.core.annotation.Factory
 import java.io.BufferedOutputStream
@@ -235,7 +235,7 @@ class JanaEksportAuditUseCase(
             }
         }
 
-        val tarikhJana = sekarang().toLocalDateTime(TimeZone.currentSystemDefault()).date.toString()
+        val tarikhJana = sekarang().toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date.toString()
 
         // ── Header ──
         canvas.drawText("CUFUKAIFAI — RINGKASAN e-FILING LHDN", margin, y + 16f, titlePaint)

@@ -11,7 +11,7 @@ import io.zaie.cufukaifai.core.domain.repository.PemberitahuanRepository
 import io.zaie.cufukaifai.core.util.sekarang
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import org.koin.core.annotation.Single
 
@@ -27,7 +27,7 @@ class PemberitahuanRepositoryImpl(
 
     override fun getPemberitahuanAktif(): FlowResource<List<Pemberitahuan>> = flow {
         emit(Resource.Loading())
-        val today = sekarang().toLocalDateTime(TimeZone.currentSystemDefault()).date
+        val today = sekarang().toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date
 
         val result = dbManager.safeCall { client ->
             client

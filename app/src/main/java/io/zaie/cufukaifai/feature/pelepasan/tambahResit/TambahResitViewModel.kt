@@ -21,7 +21,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import org.koin.core.annotation.KoinViewModel
 
@@ -412,7 +412,7 @@ class TambahResitViewModel(
                 kategoriId = kategoriId,
                 isRebat = state.isRebat,
                 tarikh = state.tarikh
-                    ?: sekarang().toLocalDateTime(TimeZone.currentSystemDefault()).date,
+                    ?: sekarang().toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date,
                 amaun = state.amaun.hitungEkspresi().toDoubleOrNull() ?: 0.0,
                 vendor = state.vendor,
                 nota = state.nota,

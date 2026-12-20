@@ -8,6 +8,7 @@ plugins {
 android {
     namespace = "io.zaie.cufukaifai"
     compileSdk = 37
+    compileSdkMinor = 1
 
     defaultConfig {
         applicationId = "io.zaie.cufukaifai"
@@ -35,12 +36,6 @@ android {
     }
     buildFeatures {
         compose = true
-    }
-}
-
-kotlin {    // TODO: buang masa dah guna android studio next release
-    compilerOptions {
-        freeCompilerArgs.add("-Xexplicit-backing-fields")
     }
 }
 

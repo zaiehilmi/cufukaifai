@@ -18,7 +18,7 @@ import io.zaie.cufukaifai.core.domain.model.SlipGaji
 import io.zaie.cufukaifai.core.model.enum.Bulan
 import io.zaie.cufukaifai.core.util.formatRM
 import io.zaie.cufukaifai.core.util.sekarang
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 
@@ -30,7 +30,7 @@ fun SlipGajiGrid(
     modifier: Modifier = Modifier,
     tahunDipilih: Int? = null,
 ) {
-    val currentDateTime = remember { sekarang().toLocalDateTime(TimeZone.currentSystemDefault()) }
+    val currentDateTime = remember { sekarang().toLocalDateTime(TimeZoneContext.System.currentTimeZone()) }
     val isCurrentYear = tahunDipilih == null || tahunDipilih == currentDateTime.year
     val currentMonthValue = currentDateTime.month.number
 

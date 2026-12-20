@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import org.koin.core.annotation.KoinViewModel
 
@@ -41,7 +41,7 @@ class AcaraViewModel(
         field = MutableStateFlow(
             CalendarUiState(
                 selectedDate = sekarang()
-                    .toLocalDateTime(TimeZone.currentSystemDefault()).date
+                    .toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date
             )
         )
 
