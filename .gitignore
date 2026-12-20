@@ -25,3 +25,7 @@ app/release-base64.txt
 credential JANGAN COMMIT.txt
 *.jks
 *.keystore
+
+
+# APM dependencies
+apm_modules/
