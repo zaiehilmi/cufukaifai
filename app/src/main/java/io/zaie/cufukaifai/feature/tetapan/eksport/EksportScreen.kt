@@ -1,19 +1,26 @@
 package io.zaie.cufukaifai.feature.tetapan.eksport
 
-
+import android.content.Intent
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.feature.tetapan.eksport.components.EksportFormatCard
 import io.zaie.cufukaifai.ui.components.AppButton
+import io.zaie.cufukaifai.ui.components.AppLinearWavyProgressIndicator
 import io.zaie.cufukaifai.ui.components.AppSection
+import io.zaie.cufukaifai.ui.components.AppSnackbarHost
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsDocumentCsv
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsDocumentPdf
@@ -34,6 +41,40 @@ fun EksportScreen(
     viewModel: EksportViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(uiState.ralat) {
+        uiState.ralat?.let {
+            snackbarHostState.showSnackbar(it)
+            viewModel.clearRalat()
+        }
+    }
+
+    LaunchedEffect(uiState.hasilEksport) {
+        val hasil = uiState.hasilEksport ?: return@LaunchedEffect
+        val uri = FileProvider.getUriForFile(
+            context,
+            "${context.packageName}.fileprovider",
+            hasil.fail,
+        )
+        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+            type = hasil.mimeType
+            putExtra(Intent.EXTRA_STREAM, uri)
+            putExtra(Intent.EXTRA_SUBJECT, hasil.fail.nameWithoutExtension)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        context.startActivity(
+            Intent.createChooser(shareIntent, "Simpan atau Kongsi ${hasil.fail.name}")
+        )
+        val mesej = if (hasil.bilFailLampiran > 0) {
+            "Pakej audit dijana (${hasil.bilFailLampiran} lampiran disertakan)."
+        } else {
+            "Fail ${hasil.fail.name} berjaya dijana."
+        }
+        snackbarHostState.showSnackbar(mesej)
+        viewModel.selesaiKongsi()
+    }
 
     Scaffold(
         modifier = Modifier
@@ -42,15 +83,19 @@ fun EksportScreen(
         topBar = {
             AppTopBar(
                 titleText = "Eksport Rekod",
-                onPressNavIcon = onBack
+                onPressNavIcon = onBack,
+                isLoading = uiState.isExporting,
             )
         },
+        snackbarHost = { AppSnackbarHost(snackbarHostState) },
         bottomBar = {
             AppButton(
                 onPress = {
                     viewModel.mulakanEksport()
                 },
-                enabled = !uiState.isLoading && uiState.tahunDipilih != null
+                enabled = !uiState.isLoading && !uiState.isExporting && uiState.tahunDipilih != null,
+                isLoading = uiState.isExporting,
+                positionedAtBottom = true,
             ) {
                 Icon(
                     imageVector = uiState.formatDipilih.icon,
@@ -58,7 +103,11 @@ fun EksportScreen(
                     modifier = Modifier.size(18.dp),
                 )
                 Text(
-                    text = "  Eksport ${uiState.formatDipilih.label} — ${uiState.tahunDipilih?.tahun ?: ""}",
+                    text = if (uiState.isExporting) {
+                        "  Menjana ${uiState.formatDipilih.label}..."
+                    } else {
+                        "  Eksport ${uiState.formatDipilih.label} — ${uiState.tahunDipilih?.tahun ?: ""}"
+                    },
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.padding(vertical = 4.dp),
                 )
@@ -76,7 +125,7 @@ fun EksportScreen(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = "Muat turun rekod pelepasan dan resit anda dalam format pilihan.",
+                text = "Muat turun ringkasan e-Filing LHDN atau pakej audit lengkap (PDF + resit tersusun mengikut kategori) untuk simpanan 7 tahun.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -84,10 +133,15 @@ fun EksportScreen(
             // ── Pilih Tahun ──
             AppSection(title = "Tahun Taksiran") {
                 if (uiState.isLoading && uiState.tahunList.isEmpty()) {
-                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    AppLinearWavyProgressIndicator(
+                        isLoading = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 } else {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         uiState.tahunList.forEach { tahun ->
@@ -119,7 +173,7 @@ fun EksportScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(100.dp))
         }
     }
 }

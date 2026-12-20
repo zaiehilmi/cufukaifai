@@ -5,20 +5,27 @@ import androidx.lifecycle.viewModelScope
 import io.zaie.cufukaifai.core.domain.model.TahunTaksiran
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
+import io.zaie.cufukaifai.core.domain.usecase.eksport.HasilEksport
+import io.zaie.cufukaifai.core.domain.usecase.eksport.JanaEksportAuditUseCase
+import io.zaie.cufukaifai.core.domain.usecase.eksport.JenisEksport
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
 
 data class EksportUiState(
     val isLoading: Boolean = true,
+    val isExporting: Boolean = false,
     val tahunList: List<TahunTaksiran> = emptyList(),
     val tahunDipilih: TahunTaksiran? = null,
     val formatDipilih: EksportFormat = EksportFormat.PDF,
-    val ralat: String? = null
+    val hasilEksport: HasilEksport? = null,
+    val ralat: String? = null,
 )
 
 @KoinViewModel
 class EksportViewModel(
-    private val tahunRepo: TahunTaksiranRepository
+    private val tahunRepo: TahunTaksiranRepository,
+    private val janaEksportAuditUseCase: JanaEksportAuditUseCase,
 ) : ViewModel() {
 
     val uiState: StateFlow<EksportUiState>
@@ -68,10 +75,47 @@ class EksportViewModel(
     }
 
     fun mulakanEksport() {
-        val tahun = uiState.value.tahunDipilih ?: return
-        val format = uiState.value.formatDipilih
+        val state = uiState.value
+        val tahun = state.tahunDipilih ?: return
+        if (state.isExporting) return
 
-        // TODO: Implementasi logic eksport (PDF/CSV/ZIP)
-        // Ini biasanya akan panggil function dalam repository atau use case
+        val jenis = when (state.formatDipilih) {
+            EksportFormat.PDF -> JenisEksport.PDF
+            EksportFormat.CSV -> JenisEksport.CSV
+            EksportFormat.ZIP -> JenisEksport.ZIP
+        }
+
+        viewModelScope.launch {
+            uiState.update { it.copy(isExporting = true, ralat = null, hasilEksport = null) }
+            when (val res = janaEksportAuditUseCase(bagiTahun = tahun, format = jenis)) {
+                is Resource.Success -> {
+                    uiState.update {
+                        it.copy(
+                            isExporting = false,
+                            hasilEksport = res.data,
+                        )
+                    }
+                }
+
+                is Resource.Error -> {
+                    uiState.update {
+                        it.copy(
+                            isExporting = false,
+                            ralat = res.error.asString(),
+                        )
+                    }
+                }
+
+                is Resource.Loading -> Unit
+            }
+        }
+    }
+
+    fun selesaiKongsi() {
+        uiState.update { it.copy(hasilEksport = null) }
+    }
+
+    fun clearRalat() {
+        uiState.update { it.copy(ralat = null) }
     }
 }

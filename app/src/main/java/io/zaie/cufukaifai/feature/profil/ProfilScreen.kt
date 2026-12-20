@@ -7,17 +7,18 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.R.string.*
 import io.zaie.cufukaifai.feature.profil.components.ProfilHeader
-import io.zaie.cufukaifai.feature.suaikenal.model.MaritalStatus
-import io.zaie.cufukaifai.feature.suaikenal.model.UserProfile
 import io.zaie.cufukaifai.ui.components.AppMenuCard
 import io.zaie.cufukaifai.ui.components.AppMenuItem
 import io.zaie.cufukaifai.ui.components.AppTopBar
 import io.zaie.cufukaifai.ui.icons.*
 import io.zaie.cufukaifai.ui.invoke
+import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -27,13 +28,9 @@ fun ProfilScreen(
     onNavigateToSenaraiSlip: () -> Unit,
     onNavigateToSenaraiResit: () -> Unit,
     onNavigateToTetapan: () -> Unit,
+    viewModel: ProfilViewModel = koinViewModel(),
 ) {
-    // TODO: ambil dari ViewModel / DataStore kemudian
-    val profile = UserProfile(
-        maritalStatus = MaritalStatus.SINGLE,
-        childCount = 0,
-        isOku = false,
-    )
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -49,7 +46,10 @@ fun ProfilScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             // ── Avatar + summary ──
-            ProfilHeader(profile = profile)
+            ProfilHeader(
+                profile = uiState.profil,
+                tahunAktif = uiState.tahunAktif?.tahun,
+            )
 
             Spacer(modifier = Modifier.height(28.dp))
 

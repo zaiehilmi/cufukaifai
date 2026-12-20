@@ -33,6 +33,7 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.exifinterface)
     implementation(libs.androidx.tink)
+    implementation(libs.mlkit.text.recognition)
 
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.core)

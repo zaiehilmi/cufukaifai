@@ -12,6 +12,7 @@ import io.zaie.cufukaifai.ui.invoke
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DokumenPickerSheet(
+    onAmbilGambar: () -> Unit,
     onPickGambar: () -> Unit,
     onPickPdf: () -> Unit,
     onDismiss: () -> Unit,
@@ -48,6 +49,16 @@ fun DokumenPickerSheet(
             Spacer(modifier = Modifier.height(20.dp))
 
             Button(
+                onClick = onAmbilGambar,
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.extraLarge,
+            ) {
+                Text("Ambil Gambar (Kamera)")
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            FilledTonalButton(
                 onClick = onPickGambar,
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.extraLarge,

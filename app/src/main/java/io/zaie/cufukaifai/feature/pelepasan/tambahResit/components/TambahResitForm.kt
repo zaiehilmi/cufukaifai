@@ -12,6 +12,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import io.zaie.cufukaifai.ui.components.AppAmountField
 import io.zaie.cufukaifai.ui.components.AppDateCard
+import io.zaie.cufukaifai.ui.components.DiambilDariGambarBadge
 import kotlinx.datetime.LocalDate
 
 @Composable
@@ -24,6 +25,7 @@ fun TambahResitForm(
     onTarikhSelected: (LocalDate?) -> Unit,
     nota: String,
     onNotaChange: (String) -> Unit,
+    medanDariGambar: Set<String> = emptySet(),
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -33,28 +35,38 @@ fun TambahResitForm(
         Spacer(modifier = Modifier.height(4.dp))
 
         // ── Vendor ──
-        OutlinedTextField(
-            value = vendor,
-            onValueChange = onVendorChange,
-            label = { Text("Nama Kedai / Vendor *") },
-            placeholder = { Text("Contoh: Popular Bookstore") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(
-                capitalization = KeyboardCapitalization.Words,
-                imeAction = ImeAction.Next,
-            ),
-            shape = MaterialTheme.shapes.large,
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if ("vendor" in medanDariGambar) {
+                DiambilDariGambarBadge()
+            }
+            OutlinedTextField(
+                value = vendor,
+                onValueChange = onVendorChange,
+                label = { Text("Nama Kedai / Vendor *") },
+                placeholder = { Text("Contoh: Popular Bookstore") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Words,
+                    imeAction = ImeAction.Next,
+                ),
+                shape = MaterialTheme.shapes.large,
+            )
+        }
 
         // ── Amaun ──
-        AppAmountField(
-            label = "Amaun",
-            value = amaun,
-            onValueChange = onAmaunChange,
-            isRequired = true,
-            imeAction = ImeAction.Next
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if ("amaun" in medanDariGambar) {
+                DiambilDariGambarBadge()
+            }
+            AppAmountField(
+                label = "Amaun",
+                value = amaun,
+                onValueChange = onAmaunChange,
+                isRequired = true,
+                imeAction = ImeAction.Next
+            )
+        }
 
         // ── Nota ──
         OutlinedTextField(
@@ -73,11 +85,16 @@ fun TambahResitForm(
         )
 
         // ── Tarikh ──
-        AppDateCard(
-            tarikh = tarikh,
-            onDateSelected = onTarikhSelected,
-            label = "Tarikh Resit",
-            hint = "Tekan untuk pilih tarikh"
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if ("tarikh" in medanDariGambar) {
+                DiambilDariGambarBadge()
+            }
+            AppDateCard(
+                tarikh = tarikh,
+                onDateSelected = onTarikhSelected,
+                label = "Tarikh Resit",
+                hint = "Tekan untuk pilih tarikh"
+            )
+        }
     }
 }

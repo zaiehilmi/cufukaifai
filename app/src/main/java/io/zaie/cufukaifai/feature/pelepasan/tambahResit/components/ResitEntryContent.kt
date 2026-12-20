@@ -43,6 +43,17 @@ fun ResitEntryContent(
         }
 
         item {
+            GambarResitSection(
+                gambarUri = uiState.gambarUri,
+                existingGambarUrl = uiState.existingGambarUrl,
+                gambarNama = uiState.gambarNama,
+                isScanning = uiState.isScanning,
+                onGambarSelected = onGambarSelected,
+                onClearGambar = onClearGambar,
+            )
+        }
+
+        item {
             TambahResitForm(
                 vendor = uiState.vendor,
                 onVendorChange = onVendorChange,
@@ -52,16 +63,7 @@ fun ResitEntryContent(
                 onTarikhSelected = onTarikhSelected,
                 nota = uiState.nota,
                 onNotaChange = onNotaChange,
-            )
-        }
-
-        item {
-            GambarResitSection(
-                gambarUri = uiState.gambarUri,
-                existingGambarUrl = uiState.existingGambarUrl,
-                gambarNama = uiState.gambarNama,
-                onGambarSelected = onGambarSelected,
-                onClearGambar = onClearGambar,
+                medanDariGambar = uiState.medanDariGambar,
             )
         }
     }

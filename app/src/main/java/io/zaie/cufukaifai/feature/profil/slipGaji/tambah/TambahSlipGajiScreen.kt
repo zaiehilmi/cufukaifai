@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -25,8 +26,11 @@ import io.zaie.cufukaifai.feature.profil.slipGaji.tambah.components.DokumenPicke
 import io.zaie.cufukaifai.feature.profil.slipGaji.tambah.components.PekerjaanSelector
 import io.zaie.cufukaifai.ui.components.AppAmountField
 import io.zaie.cufukaifai.ui.components.AppButton
+import io.zaie.cufukaifai.ui.components.AppLinearWavyProgressIndicator
 import io.zaie.cufukaifai.ui.components.AppSnackbarHost
 import io.zaie.cufukaifai.ui.components.AppTopBar
+import io.zaie.cufukaifai.ui.components.DiambilDariGambarBadge
+import io.zaie.cufukaifai.ui.components.ciptaUriKamera
 import io.zaie.cufukaifai.ui.icons.FeatherFilePlus
 import io.zaie.cufukaifai.ui.icons.FeatherTrash2
 import io.zaie.cufukaifai.ui.icons.HeroiconsPhoto
@@ -45,11 +49,21 @@ fun TambahSlipGajiScreen(
     viewModel: TambahSlipGajiViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
 
     LaunchedEffect(slipId, tahunId) {
         viewModel.mulakan(slipId, tahunId)
+    }
+
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture()
+    ) { success: Boolean ->
+        if (success) {
+            pendingCameraUri?.let { viewModel.setDokumen(it) }
+        }
     }
 
     val galleryLauncher = rememberLauncherForActivityResult(
@@ -170,6 +184,9 @@ fun TambahSlipGajiScreen(
                 // ── Section 4: Nilai Gaji ──
                 item {
                     SlipSection(title = tambah_slip_section_nilai_gaji()) {
+                        if ("gajiKasar" in uiState.medanDariGambar) {
+                            DiambilDariGambarBadge(modifier = Modifier.padding(bottom = 4.dp))
+                        }
                         AppAmountField(
                             label = tambah_slip_label_gaji_kasar(),
                             value = uiState.gajiKasar,
@@ -178,6 +195,9 @@ fun TambahSlipGajiScreen(
                             isRequired = true,
                         )
                         Spacer(modifier = Modifier.height(12.dp))
+                        if ("kwsp" in uiState.medanDariGambar) {
+                            DiambilDariGambarBadge(modifier = Modifier.padding(bottom = 4.dp))
+                        }
                         AppAmountField(
                             label = tambah_slip_label_kwsp(),
                             value = uiState.kwsp,
@@ -185,6 +205,9 @@ fun TambahSlipGajiScreen(
                             imeAction = ImeAction.Next,
                         )
                         Spacer(modifier = Modifier.height(12.dp))
+                        if ("socso" in uiState.medanDariGambar) {
+                            DiambilDariGambarBadge(modifier = Modifier.padding(bottom = 4.dp))
+                        }
                         AppAmountField(
                             label = tambah_slip_label_socso_eis(),
                             value = uiState.socsoEis,
@@ -192,6 +215,9 @@ fun TambahSlipGajiScreen(
                             imeAction = ImeAction.Next,
                         )
                         Spacer(modifier = Modifier.height(12.dp))
+                        if ("pcb" in uiState.medanDariGambar) {
+                            DiambilDariGambarBadge(modifier = Modifier.padding(bottom = 4.dp))
+                        }
                         AppAmountField(
                             label = tambah_slip_label_pcb(),
                             value = uiState.pcb,
@@ -238,6 +264,18 @@ fun TambahSlipGajiScreen(
                                         modifier = Modifier.size(16.dp),
                                     )
                                 }
+                            }
+                            if (uiState.isScanning) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                AppLinearWavyProgressIndicator(
+                                    isLoading = true,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                Text(
+                                    text = "Membaca maklumat slip dari gambar...",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
                             }
                         } else {
                             // Pilih dokumen
@@ -290,6 +328,12 @@ fun TambahSlipGajiScreen(
 
     if (showDokumenSheet) {
         DokumenPickerSheet(
+            onAmbilGambar = {
+                showDokumenSheet = false
+                val uri = ciptaUriKamera(context, prefix = "slip")
+                pendingCameraUri = uri
+                cameraLauncher.launch(uri)
+            },
             onPickGambar = {
                 showDokumenSheet = false
                 galleryLauncher.launch("image/*")

@@ -1,11 +1,16 @@
 package io.zaie.cufukaifai.feature.suaikenal
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import io.zaie.cufukaifai.core.domain.model.ProfilPengguna
+import io.zaie.cufukaifai.core.domain.model.StatusPerkahwinan
+import io.zaie.cufukaifai.core.domain.repository.ProfilPenggunaRepository
 import io.zaie.cufukaifai.feature.suaikenal.model.MaritalStatus
 import io.zaie.cufukaifai.feature.suaikenal.model.UserProfile
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
 
 data class OnboardingUiState(
@@ -23,7 +28,9 @@ enum class OnboardingStep(val index: Int, val total: Int = 4) {
 }
 
 @KoinViewModel
-class SuaiKenalViewModel : ViewModel() {
+class SuaiKenalViewModel(
+    private val profilRepo: ProfilPenggunaRepository,
+) : ViewModel() {
 
     val uiState: StateFlow<OnboardingUiState>
         field = MutableStateFlow(OnboardingUiState())
@@ -74,23 +81,43 @@ class SuaiKenalViewModel : ViewModel() {
         uiState.update { it.copy(showSalarySlipSheet = false) }
     }
 
+    fun simpanProfilOnboarding(onSelesai: () -> Unit = {}) {
+        val current = uiState.value.profile
+        val profil = ProfilPengguna(
+            statusPerkahwinan = when (current.maritalStatus) {
+                MaritalStatus.SINGLE -> StatusPerkahwinan.BUJANG
+                MaritalStatus.MARRIED -> StatusPerkahwinan.BERKAHWIN
+            },
+            bilanganAnak = current.childCount,
+            isOku = current.isOku,
+        )
+        viewModelScope.launch {
+            profilRepo.simpanProfil(bagiTahunId = null, profil = profil)
+            onSelesai()
+        }
+    }
+
     fun skipSalarySlip() {
-        uiState.update {
-            it.copy(
-                showSalarySlipSheet = false,
-                profile = it.profile.copy(hasSalarySlip = false),
-                isComplete = true,
-            )
+        simpanProfilOnboarding {
+            uiState.update {
+                it.copy(
+                    showSalarySlipSheet = false,
+                    profile = it.profile.copy(hasSalarySlip = false),
+                    isComplete = true,
+                )
+            }
         }
     }
 
     fun confirmSalarySlipUploaded() {
-        uiState.update {
-            it.copy(
-                showSalarySlipSheet = false,
-                profile = it.profile.copy(hasSalarySlip = true),
-                isComplete = true,
-            )
+        simpanProfilOnboarding {
+            uiState.update {
+                it.copy(
+                    showSalarySlipSheet = false,
+                    profile = it.profile.copy(hasSalarySlip = true),
+                    isComplete = true,
+                )
+            }
         }
     }
 }

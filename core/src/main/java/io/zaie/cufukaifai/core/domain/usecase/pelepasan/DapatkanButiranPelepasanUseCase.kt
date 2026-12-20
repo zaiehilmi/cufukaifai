@@ -8,11 +8,13 @@ import io.zaie.cufukaifai.core.domain.model.utils.DataError
 import io.zaie.cufukaifai.core.domain.model.utils.FlowResource
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
+import io.zaie.cufukaifai.core.domain.repository.ProfilPenggunaRepository
 import io.zaie.cufukaifai.core.domain.repository.ResitRepository
 import io.zaie.cufukaifai.core.domain.repository.SlipGajiRepository
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import org.koin.core.annotation.Factory
 
 data class ButiranPelepasan(
@@ -28,9 +30,24 @@ data class ButiranPelepasan(
 class DapatkanButiranPelepasanUseCase(
     private val kategoriRepo: KategoriPelepasanRepository,
     private val resitRepo: ResitRepository,
-    private val slipRepo: SlipGajiRepository
+    private val slipRepo: SlipGajiRepository,
+    private val profilRepo: ProfilPenggunaRepository,
 ) {
     operator fun invoke(kategoriId: String): FlowResource<ButiranPelepasan> {
+        if (PelepasanDinamikFactory.isDinamikId(kategoriId)) {
+            val tahunId = PelepasanDinamikFactory.ekstrakTahunId(kategoriId)
+                ?: return flowOf(Resource.Error(DataError.NotFound))
+            return profilRepo.dapatkanProfil(bagiTahunId = tahunId).map { profil ->
+                val kategori = PelepasanDinamikFactory.dapatkanKategori(kategoriId, profil)
+                    ?: return@map Resource.Error(DataError.NotFound)
+                calculateButiran(
+                    katRes = Resource.Success(kategori),
+                    resitRes = Resource.Success(emptyList()),
+                    allSlips = emptyList(),
+                )
+            }
+        }
+
         return kategoriRepo.dapatkan(kategoriId).flatMapLatest { katRes ->
             if (katRes is Resource.Success && katRes.data != null) {
                 val kategori = katRes.data

@@ -16,12 +16,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import io.zaie.cufukaifai.feature.suaikenal.components.SlipGajiSheet
 import io.zaie.cufukaifai.feature.suaikenal.components.steps.OkuStep
 import io.zaie.cufukaifai.feature.suaikenal.components.steps.StatusPerkahwinanStep
 import io.zaie.cufukaifai.feature.suaikenal.components.steps.TanggunganAnakStep
 import io.zaie.cufukaifai.ui.icons.FeatherChevronLeft
+import org.koin.androidx.compose.koinViewModel
 
 // Warna background untuk setiap step — makin dalam makin gelap
 private val stepBackgrounds = mapOf(
@@ -45,7 +45,7 @@ private fun Lala() {
 fun SuaiKenalScreen(
     onOnboardingComplete: () -> Unit,
     onNavigateToUploadSlip: () -> Unit,
-    viewModel: SuaiKenalViewModel = viewModel(),
+    viewModel: SuaiKenalViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -171,6 +171,7 @@ fun SuaiKenalScreen(
         if (uiState.showSalarySlipSheet) {
             SlipGajiSheet(
                 onUploadNow = {
+                    viewModel.simpanProfilOnboarding()
                     viewModel.dismissSalarySlipSheet()
                     onNavigateToUploadSlip()
                 },

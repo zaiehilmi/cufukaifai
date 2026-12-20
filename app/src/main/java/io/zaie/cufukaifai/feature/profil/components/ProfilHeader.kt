@@ -10,13 +10,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.zaie.cufukaifai.feature.suaikenal.model.MaritalStatus
-import io.zaie.cufukaifai.feature.suaikenal.model.UserProfile
+import io.zaie.cufukaifai.core.domain.model.ProfilPengguna
+import io.zaie.cufukaifai.core.domain.model.StatusPerkahwinan
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsPerson
 
 @Composable
 fun ProfilHeader(
-    profile: UserProfile,
+    profile: ProfilPengguna,
+    tahunAktif: Int? = null,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -32,18 +33,22 @@ fun ProfilHeader(
         )
         Column {
             Text(
-                text = when (profile.maritalStatus) {
-                    MaritalStatus.SINGLE -> "Bujang"
-                    MaritalStatus.MARRIED -> "Berkahwin"
+                text = when (profile.statusPerkahwinan) {
+                    StatusPerkahwinan.BUJANG -> "Bujang"
+                    StatusPerkahwinan.BERKAHWIN -> "Berkahwin"
                 },
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
                 text = buildList {
-                    if (profile.childCount > 0) add("${profile.childCount} anak")
+                    if (tahunAktif != null) add("TA $tahunAktif")
+                    if (profile.statusPerkahwinan == StatusPerkahwinan.BERKAHWIN && profile.pasanganTiadaPendapatan) {
+                        add("Pasangan tiada pendapatan")
+                    }
+                    if (profile.bilanganAnak > 0) add("${profile.bilanganAnak} anak")
                     if (profile.isOku) add("OKU")
-                    if (isEmpty()) add("Tiada tanggungan")
+                    if (size <= (if (tahunAktif != null) 1 else 0)) add("Tiada tanggungan")
                 }.joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

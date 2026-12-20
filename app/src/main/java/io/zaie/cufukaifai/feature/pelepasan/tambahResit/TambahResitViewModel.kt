@@ -12,6 +12,7 @@ import io.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
 import io.zaie.cufukaifai.core.domain.repository.KategoriRebatRepository
 import io.zaie.cufukaifai.core.domain.repository.ResitRepository
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
+import io.zaie.cufukaifai.core.domain.usecase.imbas.EkstrakTeksImejUseCase
 import io.zaie.cufukaifai.core.domain.usecase.resit.SimpanResitUseCase
 import io.zaie.cufukaifai.core.util.ImageUtils
 import io.zaie.cufukaifai.core.util.hitungEkspresi
@@ -46,6 +47,10 @@ data class TambahResitUiState(
     val showCompressionDialog: Boolean = false,
     val pendingOriginalBytes: ByteArray? = null,
     val pendingCompressedBytes: ByteArray? = null,
+
+    // Pengesanan Teks Imej (ML Kit)
+    val isScanning: Boolean = false,
+    val medanDariGambar: Set<String> = emptySet(),
 ) {
     val isFormValid: Boolean
         get() = vendor.isNotBlank() &&
@@ -84,6 +89,8 @@ data class TambahResitUiState(
             if (other.pendingCompressedBytes == null) return false
             if (!pendingCompressedBytes.contentEquals(other.pendingCompressedBytes)) return false
         } else if (other.pendingCompressedBytes != null) return false
+        if (isScanning != other.isScanning) return false
+        if (medanDariGambar != other.medanDariGambar) return false
 
         return true
     }
@@ -108,6 +115,8 @@ data class TambahResitUiState(
         result = 31 * result + showCompressionDialog.hashCode()
         result = 31 * result + (pendingOriginalBytes?.contentHashCode() ?: 0)
         result = 31 * result + (pendingCompressedBytes?.contentHashCode() ?: 0)
+        result = 31 * result + isScanning.hashCode()
+        result = 31 * result + medanDariGambar.hashCode()
         return result
     }
 }
@@ -116,6 +125,7 @@ data class TambahResitUiState(
 @KoinViewModel
 class TambahResitViewModel(
     private val simpanResitUseCase: SimpanResitUseCase,
+    private val ekstrakTeksImejUseCase: EkstrakTeksImejUseCase,
     private val repository: ResitRepository,
     private val kategoriRepo: KategoriPelepasanRepository,
     private val rebatRepo: KategoriRebatRepository,
@@ -254,22 +264,74 @@ class TambahResitViewModel(
         uiState.update { it.copy(selectedKategoriId = kategoriId, isRebat = isRebat) }
 
     fun setVendor(value: String) =
-        uiState.update { it.copy(vendor = value) }
+        uiState.update { it.copy(vendor = value, medanDariGambar = it.medanDariGambar - "vendor") }
 
     fun setAmaun(value: String) =
-        uiState.update { it.copy(amaun = value) }
+        uiState.update { it.copy(amaun = value, medanDariGambar = it.medanDariGambar - "amaun") }
 
     fun setTarikh(value: LocalDate?) =
-        uiState.update { it.copy(tarikh = value) }
+        uiState.update { it.copy(tarikh = value, medanDariGambar = it.medanDariGambar - "tarikh") }
 
     fun setNota(value: String) =
         uiState.update { it.copy(nota = value) }
 
-    fun setGambar(uri: Uri?, nama: String?) =
+    fun setGambar(uri: Uri?, nama: String?) {
         uiState.update { it.copy(gambarUri = uri, gambarNama = nama) }
+        if (uri != null) {
+            imbasResitDariGambar(uri)
+        }
+    }
+
+    private fun imbasResitDariGambar(uri: Uri) {
+        viewModelScope.launch {
+            uiState.update { it.copy(isScanning = true) }
+            when (val res = ekstrakTeksImejUseCase.imbasResit(uri)) {
+                is Resource.Success -> {
+                    val hasil = res.data
+                    uiState.update { state ->
+                        val medanBaru = state.medanDariGambar.toMutableSet()
+                        val vendorBaru = if (state.vendor.isBlank() || "vendor" in state.medanDariGambar) {
+                            hasil.vendor?.also { medanBaru.add("vendor") } ?: state.vendor
+                        } else {
+                            state.vendor
+                        }
+                        val amaunBaru = if (state.amaun.isBlank() || "amaun" in state.medanDariGambar) {
+                            hasil.amaun?.also { medanBaru.add("amaun") } ?: state.amaun
+                        } else {
+                            state.amaun
+                        }
+                        val tarikhBaru = if (state.tarikh == null || "tarikh" in state.medanDariGambar) {
+                            hasil.tarikh?.also { medanBaru.add("tarikh") } ?: state.tarikh
+                        } else {
+                            state.tarikh
+                        }
+
+                        state.copy(
+                            isScanning = false,
+                            vendor = vendorBaru,
+                            amaun = amaunBaru,
+                            tarikh = tarikhBaru,
+                            medanDariGambar = medanBaru,
+                        )
+                    }
+                }
+
+                else -> {
+                    uiState.update { it.copy(isScanning = false) }
+                }
+            }
+        }
+    }
 
     fun clearGambar() =
-        uiState.update { it.copy(gambarUri = null, gambarNama = null, existingGambarUrl = null) }
+        uiState.update {
+            it.copy(
+                gambarUri = null,
+                gambarNama = null,
+                existingGambarUrl = null,
+                medanDariGambar = emptySet(),
+            )
+        }
 
     fun clearError() =
         uiState.update { it.copy(error = null) }

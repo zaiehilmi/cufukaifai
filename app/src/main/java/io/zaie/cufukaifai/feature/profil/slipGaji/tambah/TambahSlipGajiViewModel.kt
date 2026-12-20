@@ -9,6 +9,7 @@ import io.zaie.cufukaifai.core.domain.model.Pekerjaan
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.PekerjaanRepository
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
+import io.zaie.cufukaifai.core.domain.usecase.imbas.EkstrakTeksImejUseCase
 import io.zaie.cufukaifai.core.domain.usecase.slipgaji.DapatkanButiranSlipUseCase
 import io.zaie.cufukaifai.core.domain.usecase.slipgaji.SimpanSlipGajiUseCase
 import io.zaie.cufukaifai.core.model.TahunTaksiranModel
@@ -28,6 +29,7 @@ import org.koin.core.annotation.KoinViewModel
 class TambahSlipGajiViewModel(
     private val simpanSlipGajiUseCase: SimpanSlipGajiUseCase,
     private val dapatkanButiranSlipUseCase: DapatkanButiranSlipUseCase,
+    private val ekstrakTeksImejUseCase: EkstrakTeksImejUseCase,
     private val pekerjaanRepo: PekerjaanRepository,
     private val tahunRepo: TahunTaksiranRepository,
     private val application: Application,
@@ -71,6 +73,10 @@ class TambahSlipGajiViewModel(
         val showCompressionDialog: Boolean = false,
         val pendingOriginalBytes: ByteArray? = null,
         val pendingCompressedBytes: ByteArray? = null,
+
+        // Pengesanan Teks Imej (ML Kit)
+        val isScanning: Boolean = false,
+        val medanDariGambar: Set<String> = emptySet(),
     ) {
         val isFormValid: Boolean
             get() = (tahunDipilih != null &&
@@ -114,6 +120,8 @@ class TambahSlipGajiViewModel(
                 if (other.pendingCompressedBytes == null) return false
                 if (!pendingCompressedBytes.contentEquals(other.pendingCompressedBytes)) return false
             } else if (other.pendingCompressedBytes != null) return false
+            if (isScanning != other.isScanning) return false
+            if (medanDariGambar != other.medanDariGambar) return false
 
             return true
         }
@@ -143,6 +151,8 @@ class TambahSlipGajiViewModel(
             result = 31 * result + showCompressionDialog.hashCode()
             result = 31 * result + (pendingOriginalBytes?.contentHashCode() ?: 0)
             result = 31 * result + (pendingCompressedBytes?.contentHashCode() ?: 0)
+            result = 31 * result + isScanning.hashCode()
+            result = 31 * result + medanDariGambar.hashCode()
             return result
         }
     }
@@ -376,16 +386,16 @@ class TambahSlipGajiViewModel(
         uiState.update { it.copy(bulanDipilih = bulan) }
 
     fun setGajiKasar(value: String) =
-        uiState.update { it.copy(gajiKasar = value) }
+        uiState.update { it.copy(gajiKasar = value, medanDariGambar = it.medanDariGambar - "gajiKasar") }
 
     fun setKwsp(value: String) =
-        uiState.update { it.copy(kwsp = value) }
+        uiState.update { it.copy(kwsp = value, medanDariGambar = it.medanDariGambar - "kwsp") }
 
     fun setSocsoEis(value: String) =
-        uiState.update { it.copy(socsoEis = value) }
+        uiState.update { it.copy(socsoEis = value, medanDariGambar = it.medanDariGambar - "socso") }
 
     fun setPcb(value: String) =
-        uiState.update { it.copy(pcb = value) }
+        uiState.update { it.copy(pcb = value, medanDariGambar = it.medanDariGambar - "pcb") }
 
     fun setDokumen(uri: Uri?) {
         if (uri == null) {
@@ -399,6 +409,51 @@ class TambahSlipGajiViewModel(
                 dokumenNama = nama,
                 existingDokumenUrl = null
             )
+        }
+        val mimeType = application.contentResolver.getType(uri)
+        val isImage = mimeType?.startsWith("image/") == true ||
+            nama?.lowercase()?.let { it.endsWith(".jpg") || it.endsWith(".jpeg") || it.endsWith(".png") } == true
+        if (isImage) {
+            imbasSlipDariGambar(uri)
+        }
+    }
+
+    private fun imbasSlipDariGambar(uri: Uri) {
+        viewModelScope.launch {
+            uiState.update { it.copy(isScanning = true) }
+            when (val res = ekstrakTeksImejUseCase.imbasSlipGaji(uri)) {
+                is Resource.Success -> {
+                    val hasil = res.data
+                    uiState.update { state ->
+                        val medanBaru = state.medanDariGambar.toMutableSet()
+                        val gajiBaru = if (state.gajiKasar.isBlank() || "gajiKasar" in state.medanDariGambar) {
+                            hasil.gajiKasar?.also { medanBaru.add("gajiKasar") } ?: state.gajiKasar
+                        } else state.gajiKasar
+                        val kwspBaru = if (state.kwsp.isBlank() || "kwsp" in state.medanDariGambar) {
+                            hasil.kwsp?.also { medanBaru.add("kwsp") } ?: state.kwsp
+                        } else state.kwsp
+                        val socsoBaru = if (state.socsoEis.isBlank() || "socso" in state.medanDariGambar) {
+                            hasil.socso?.also { medanBaru.add("socso") } ?: state.socsoEis
+                        } else state.socsoEis
+                        val pcbBaru = if (state.pcb.isBlank() || "pcb" in state.medanDariGambar) {
+                            hasil.pcb?.also { medanBaru.add("pcb") } ?: state.pcb
+                        } else state.pcb
+
+                        state.copy(
+                            isScanning = false,
+                            gajiKasar = gajiBaru,
+                            kwsp = kwspBaru,
+                            socsoEis = socsoBaru,
+                            pcb = pcbBaru,
+                            medanDariGambar = medanBaru,
+                        )
+                    }
+                }
+
+                else -> {
+                    uiState.update { it.copy(isScanning = false) }
+                }
+            }
         }
     }
 
@@ -430,7 +485,14 @@ class TambahSlipGajiViewModel(
     }
 
     fun clearDokumen() =
-        uiState.update { it.copy(dokumenUri = null, dokumenNama = null, existingDokumenUrl = null) }
+        uiState.update {
+            it.copy(
+                dokumenUri = null,
+                dokumenNama = null,
+                existingDokumenUrl = null,
+                medanDariGambar = emptySet(),
+            )
+        }
 
 
     private fun clearSelepasSimpan() {

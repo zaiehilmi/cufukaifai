@@ -1,12 +1,14 @@
 package io.zaie.cufukaifai.core.domain.usecase.pelepasan
 
 import io.zaie.cufukaifai.core.domain.model.KategoriRebat
+import io.zaie.cufukaifai.core.domain.model.ProfilPengguna
 import io.zaie.cufukaifai.core.domain.model.SlipGaji
 import io.zaie.cufukaifai.core.domain.model.jumlahTerkumpul
 import io.zaie.cufukaifai.core.domain.model.utils.FlowResource
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
 import io.zaie.cufukaifai.core.domain.repository.KategoriRebatRepository
+import io.zaie.cufukaifai.core.domain.repository.ProfilPenggunaRepository
 import io.zaie.cufukaifai.core.domain.repository.ResitRepository
 import io.zaie.cufukaifai.core.domain.repository.SlipGajiRepository
 import io.zaie.cufukaifai.core.model.PelepasanGroupModel
@@ -29,30 +31,34 @@ class DapatkanRingkasanPelepasanUseCase(
     private val kategoriRepo: KategoriPelepasanRepository,
     private val rebatRepo: KategoriRebatRepository,
     private val resitRepo: ResitRepository,
-    private val slipRepo: SlipGajiRepository
+    private val slipRepo: SlipGajiRepository,
+    private val profilRepo: ProfilPenggunaRepository,
 ) {
     operator fun invoke(tahunId: String): FlowResource<RingkasanPelepasan> {
         return combine(
             kategoriRepo.dapatkanMengikutTahun(tahunId),
             rebatRepo.getKategoriRebat(tahunId),
             resitRepo.dapatkanSemua(),
-            slipRepo.dapatkanBagiTahun(tahunId)
-        ) { kategoriRes, rebatRes, resitRes, slipRes ->
+            slipRepo.dapatkanBagiTahun(tahunId),
+            profilRepo.dapatkanProfil(bagiTahunId = tahunId),
+        ) { kategoriRes, rebatRes, resitRes, slipRes, profil ->
             if (slipRes is Resource.Success) {
-                calculateRingkasan(kategoriRes, rebatRes, resitRes, slipRes.data)
+                calculateRingkasan(tahunId, kategoriRes, rebatRes, resitRes, slipRes.data, profil)
             } else if (slipRes is Resource.Loading) {
                 Resource.Loading()
             } else {
-                calculateRingkasan(kategoriRes, rebatRes, resitRes, emptyList())
+                calculateRingkasan(tahunId, kategoriRes, rebatRes, resitRes, emptyList(), profil)
             }
         }
     }
 
     private fun calculateRingkasan(
+        tahunId: String,
         kategoriRes: Resource<List<io.zaie.cufukaifai.core.domain.model.KategoriPelepasan>>,
         rebatRes: Resource<List<KategoriRebat>>,
         resitRes: Resource<List<io.zaie.cufukaifai.core.domain.model.Resit>>,
-        allSlips: List<SlipGaji>
+        allSlips: List<SlipGaji>,
+        profil: ProfilPengguna,
     ): Resource<RingkasanPelepasan> {
         return when {
             kategoriRes is Resource.Loading || rebatRes is Resource.Loading || resitRes is Resource.Loading -> {
@@ -60,8 +66,15 @@ class DapatkanRingkasanPelepasanUseCase(
             }
 
             kategoriRes is Resource.Success && rebatRes is Resource.Success && resitRes is Resource.Success -> {
-                val items = kategoriRes.data
-                    .filter { it.aktif }
+                val kategoriAktif = kategoriRes.data.filter { it.aktif }
+                val kategoriDinamik = PelepasanDinamikFactory.janaKategori(
+                    bagiTahunId = tahunId,
+                    profil = profil,
+                    kodSediaAda = kategoriAktif.map { it.kod }.toSet(),
+                )
+                val semuaKategori = kategoriDinamik + kategoriAktif
+
+                val items = semuaKategori
                     .map { domain ->
                         val jumlahResit = resitRes.data
                             .filter { it.kategoriId == domain.id }
