@@ -1,23 +1,33 @@
 package io.zaie.cufukaifai.feature.tetapan
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.R.string.*
 import io.zaie.cufukaifai.ui.components.AppMenuCard
 import io.zaie.cufukaifai.ui.components.AppMenuItem
 import io.zaie.cufukaifai.ui.components.AppSectionLabel
 import io.zaie.cufukaifai.ui.components.AppTopBar
+import io.zaie.cufukaifai.ui.components.TetapanSwitch
 import io.zaie.cufukaifai.ui.icons.FluentuiSystemIconsPersonShield
 import io.zaie.cufukaifai.ui.icons.HeroiconsArrowDownTray
 import io.zaie.cufukaifai.ui.icons.HeroiconsCloud
 import io.zaie.cufukaifai.ui.invoke
 import io.zaie.cufukaifai.ui.theme.bottomFade
+import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -26,7 +36,15 @@ fun TetapanScreen(
     onNavigateToSupabase: () -> Unit,
     onNavigateToEksport: () -> Unit,
     onNavigateToAdmin: () -> Unit,
+    viewModel: TetapanViewModel = koinViewModel(),
 ) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { _ ->
+        viewModel.tukarPeringatanPelepasan(true)
+    }
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
@@ -60,6 +78,38 @@ fun TetapanScreen(
                     title = tetapan_menu_supabase(),
                     subtitle = tetapan_menu_supabase_desc(),
                     onPress = onNavigateToSupabase,
+                )
+            }
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            // ── Notifikasi section ──
+            AppSectionLabel(
+                text = tetapan_section_notifikasi(),
+                modifier = Modifier.padding(horizontal = 4.dp)
+            )
+
+            AppMenuCard {
+                TetapanSwitch(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                    tajuk = tetapan_menu_peringatan_pelepasan(),
+                    subTajuk = tetapan_menu_peringatan_pelepasan_desc(),
+                    checkedState = uiState.peringatanPelepasanAktif,
+                    onCheckedChange = { aktif ->
+                        if (!aktif) {
+                            viewModel.tukarPeringatanPelepasan(false)
+                            return@TetapanSwitch
+                        }
+                        val sudahDibenarkan = ContextCompat.checkSelfPermission(
+                            context,
+                            Manifest.permission.POST_NOTIFICATIONS
+                        ) == PackageManager.PERMISSION_GRANTED
+                        if (sudahDibenarkan) {
+                            viewModel.tukarPeringatanPelepasan(true)
+                        } else {
+                            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                    }
                 )
             }
 

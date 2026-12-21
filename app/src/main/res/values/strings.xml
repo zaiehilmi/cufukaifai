@@ -99,6 +99,9 @@
     <string name="tetapan_section_akaun">Akaun</string>
     <string name="tetapan_menu_supabase">Supabase</string>
     <string name="tetapan_menu_supabase_desc">Urus sambungan database anda</string>
+    <string name="tetapan_section_notifikasi">Notifikasi</string>
+    <string name="tetapan_menu_peringatan_pelepasan">Peringatan Pelepasan Cukai</string>
+    <string name="tetapan_menu_peringatan_pelepasan_desc">Terima peringatan berkala untuk rekod resit dan pelepasan cukai</string>
     <string name="tetapan_section_data">Data</string>
     <string name="tetapan_menu_eksport">Eksport Rekod</string>
     <string name="tetapan_menu_eksport_desc">Muat turun rekod pelepasan ikut tahun</string>

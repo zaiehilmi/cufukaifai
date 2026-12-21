@@ -3,8 +3,10 @@ package io.zaie.cufukaifai.core.data.local
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import io.zaie.cufukaifai.core.domain.model.ProfilPengguna
@@ -27,6 +29,8 @@ class UserPreferencesDataStore(
         private val KEY_PELEPASAN_SORT_OPTION = stringPreferencesKey("pelepasan_sort_option")
         private val KEY_VERSI_MIGRASI_TERAKHIR = intPreferencesKey("versi_migrasi_terakhir")
         private val KEY_PROFIL_TERKINI = stringPreferencesKey("profil_pengguna_terkini")
+        private val KEY_PERINGATAN_PELEPASAN_AKTIF = booleanPreferencesKey("peringatan_pelepasan_aktif")
+        private val KEY_AKTIVITI_SUPABASE_TERAKHIR_MS = longPreferencesKey("aktiviti_supabase_terakhir_ms")
 
         private fun profilKeyBagi(tahunId: String) =
             stringPreferencesKey("profil_pengguna_$tahunId")
@@ -90,6 +94,28 @@ class UserPreferencesDataStore(
     suspend fun savePelepasanSortOption(option: PelepasanSortOption) {
         context.userPrefsDataStore.edit { prefs ->
             prefs[KEY_PELEPASAN_SORT_OPTION] = option.name
+        }
+    }
+
+    val peringatanPelepasanAktif: Flow<Boolean> =
+        context.userPrefsDataStore.data.map { prefs ->
+            prefs[KEY_PERINGATAN_PELEPASAN_AKTIF] ?: false
+        }
+
+    suspend fun simpanPeringatanPelepasanAktif(aktif: Boolean) {
+        context.userPrefsDataStore.edit { prefs ->
+            prefs[KEY_PERINGATAN_PELEPASAN_AKTIF] = aktif
+        }
+    }
+
+    val aktivitiSupabaseTerakhirMs: Flow<Long> =
+        context.userPrefsDataStore.data.map { prefs ->
+            prefs[KEY_AKTIVITI_SUPABASE_TERAKHIR_MS] ?: 0L
+        }
+
+    suspend fun simpanAktivitiSupabaseTerakhirMs(masaMs: Long) {
+        context.userPrefsDataStore.edit { prefs ->
+            prefs[KEY_AKTIVITI_SUPABASE_TERAKHIR_MS] = masaMs
         }
     }
 }
