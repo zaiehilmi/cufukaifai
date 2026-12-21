@@ -128,27 +128,32 @@ class JanaEksportAuditUseCase(
     private suspend fun kumpulDataAudit(tahun: TahunTaksiran): Resource<DataAuditTahunan> = coroutineScope {
         val kategoriDeferred = async { kategoriRepo.dapatkanMengikutTahun(tahun.id).first { it !is Resource.Loading } }
         val rebatDeferred = async { rebatRepo.getKategoriRebat(tahun.id).first { it !is Resource.Loading } }
-        val resitDeferred = async { resitRepo.dapatkanSemua().first { it !is Resource.Loading } }
         val slipDeferred = async { slipRepo.dapatkanBagiTahun(tahun.id).first { it !is Resource.Loading } }
         val pekerjaanDeferred = async { pekerjaanRepo.dapatkanSemua().first { it !is Resource.Loading } }
         val profilDeferred = async { profilRepo.dapatkanProfil(bagiTahunId = tahun.id).first() }
 
         val kategoriRes = kategoriDeferred.await()
         val rebatRes = rebatDeferred.await()
-        val resitRes = resitDeferred.await()
         val slipRes = slipDeferred.await()
         val pekerjaanRes = pekerjaanDeferred.await()
         val profil = profilDeferred.await()
 
-        val firstError = listOf(kategoriRes, rebatRes, resitRes, slipRes, pekerjaanRes)
+        val earlyError = listOf(kategoriRes, rebatRes, slipRes, pekerjaanRes)
             .filterIsInstance<Resource.Error>()
             .firstOrNull()
-        if (firstError != null) {
-            return@coroutineScope Resource.Error(firstError.error)
+        if (earlyError != null) {
+            return@coroutineScope Resource.Error(earlyError.error)
         }
 
         val kategoriList = (kategoriRes as Resource.Success).data
         val rebatList = (rebatRes as Resource.Success).data
+        val resitRes = resitRepo.dapatkanBagiKategoriDanRebat(
+            kategoriIds = kategoriList.map { it.id },
+            rebatIds = rebatList.map { it.id },
+        ).first { it !is Resource.Loading }
+        if (resitRes is Resource.Error) {
+            return@coroutineScope Resource.Error(resitRes.error)
+        }
         val allResit = (resitRes as Resource.Success).data
         val slipList = (slipRes as Resource.Success).data.sortedBy { it.bulan }
         val pekerjaanList = (pekerjaanRes as Resource.Success).data
@@ -576,7 +581,9 @@ class JanaEksportAuditUseCase(
         }
 
         internal fun csvEscape(value: String): String {
-            val escaped = value.replace("\"", "\"\"")
+            val first = value.firstOrNull()
+            val safe = if (first != null && first in charArrayOf('=', '+', '-', '@')) "'$value" else value
+            val escaped = safe.replace("\"", "\"\"")
             return "\"$escaped\""
         }
 

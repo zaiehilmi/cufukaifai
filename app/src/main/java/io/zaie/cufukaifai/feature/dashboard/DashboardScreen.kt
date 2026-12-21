@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.zaie.cufukaifai.R.string.dashboard_label_perincian
 import io.zaie.cufukaifai.feature.dashboard.components.*
-import io.zaie.cufukaifai.ui.components.TextHeaderSection
+import io.zaie.cufukaifai.ui.components.AppSectionLabel
 import io.zaie.cufukaifai.ui.invoke
 import io.zaie.cufukaifai.util.RequestNotificationPermission
 import org.koin.androidx.compose.koinViewModel
@@ -116,9 +116,9 @@ fun DashboardScreen(
             // ── Section label ──
             item {
                 Spacer(modifier = Modifier.height(4.dp))
-                TextHeaderSection(
+                AppSectionLabel(
                     modifier = Modifier.padding(horizontal = 20.dp),
-                    title = dashboard_label_perincian()
+                    text = dashboard_label_perincian()
                 )
             }
 

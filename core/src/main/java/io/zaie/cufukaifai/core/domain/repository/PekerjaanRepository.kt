@@ -8,7 +8,7 @@ interface PekerjaanRepository {
     fun dapatkanSemua(): FlowResource<List<Pekerjaan>>
     fun dapatkanSemua(tahunId: String): FlowResource<List<Pekerjaan>>
     fun dapatkan(id: String): FlowResource<Pekerjaan?>
-    suspend fun tambah(pekerjaan: Pekerjaan): Resource<Unit>
+    suspend fun tambah(pekerjaan: Pekerjaan): Resource<Pekerjaan>
     suspend fun kemaskini(pekerjaan: Pekerjaan): Resource<Unit>
     suspend fun padam(id: String): Resource<Unit>
 }

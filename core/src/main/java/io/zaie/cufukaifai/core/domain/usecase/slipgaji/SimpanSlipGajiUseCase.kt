@@ -6,8 +6,6 @@ import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.PekerjaanRepository
 import io.zaie.cufukaifai.core.domain.repository.SlipGajiRepository
 import io.zaie.cufukaifai.core.util.sekarang
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.first
 import org.koin.core.annotation.Factory
 
 @Factory
@@ -48,14 +46,8 @@ class SimpanSlipGajiUseCase(
             if (resPekerjaan is Resource.Error) {
                 return Resource.Error(io.zaie.cufukaifai.core.domain.model.utils.DataError.Network("Gagal simpan majikan"))
             }
-
-            // Fetch yang terbaru untuk dapatkan ID
-            val all = pekerjaanRepo.dapatkanSemua(tahunId)
-                .filter { it is Resource.Success }
-                .first()
-
-            if (all is Resource.Success<List<Pekerjaan>>) {
-                pekerjaanId = all.data.find { it.namaMajikan == namaMajikan }?.id
+            if (resPekerjaan is Resource.Success) {
+                pekerjaanId = resPekerjaan.data.id
             }
         }
 
@@ -68,6 +60,7 @@ class SimpanSlipGajiUseCase(
         // 2. Upload dokumen jika ada yang baru
         bytes?.let { b ->
             val uploadResult = slipRepo.muatNaikFail(
+                pekerjaanId = pekerjaanId,
                 namaMajikan = namaMajikan,
                 tahun = tahunValue,
                 bulan = bulan,

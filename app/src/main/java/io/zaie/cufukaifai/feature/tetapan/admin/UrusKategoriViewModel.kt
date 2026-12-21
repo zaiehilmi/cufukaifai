@@ -2,6 +2,7 @@ package io.zaie.cufukaifai.feature.tetapan.admin
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.zaie.cufukaifai.core.data.remote.enum.TahunStatus
 import io.zaie.cufukaifai.core.data.session.AppSession
 import io.zaie.cufukaifai.core.domain.model.KategoriPelepasan
 import io.zaie.cufukaifai.core.domain.model.KategoriRebat
@@ -9,6 +10,7 @@ import io.zaie.cufukaifai.core.domain.model.TahunTaksiran
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
 import io.zaie.cufukaifai.core.domain.repository.KategoriRebatRepository
+import io.zaie.cufukaifai.core.domain.repository.ResitRepository
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.util.sekarang
 import kotlinx.coroutines.Job
@@ -33,6 +35,7 @@ data class UrusKategoriUiState(
 class UrusKategoriViewModel(
     private val repository: KategoriPelepasanRepository,
     private val rebatRepository: KategoriRebatRepository,
+    private val resitRepository: ResitRepository,
     private val tahunRepository: TahunTaksiranRepository,
     private val appSession: AppSession
 ) : ViewModel() {
@@ -201,6 +204,15 @@ class UrusKategoriViewModel(
         uiState.update { it.copy(filterAktif = aktif) }
     }
 
+    private fun sekatJikaDikunci(): Boolean {
+        val tahun = uiState.value.tahunList.find { it.id == uiState.value.selectedTahunId }
+        if (tahun != null && tahun.status != TahunStatus.DRAFT) {
+            uiState.update { it.copy(error = "Tahun ${tahun.tahun} telah difinalisasi/diarkibkan dan tidak boleh diubah.") }
+            return true
+        }
+        return false
+    }
+
     fun tambahKategori(
         nama: String,
         kod: String,
@@ -210,6 +222,7 @@ class UrusKategoriViewModel(
         isAutoClaim: Boolean = false,
         tahunId: String? = null
     ) {
+        if (sekatJikaDikunci()) return
         val tId = tahunId ?: uiState.value.selectedTahunId ?: return
         viewModelScope.launch {
             val kategori = KategoriPelepasan(
@@ -239,6 +252,7 @@ class UrusKategoriViewModel(
         deskripsi: String,
         tahunId: String? = null
     ) {
+        if (sekatJikaDikunci()) return
         val tId = tahunId ?: uiState.value.selectedTahunId ?: return
         viewModelScope.launch {
             val rebat = KategoriRebat(
@@ -259,6 +273,7 @@ class UrusKategoriViewModel(
     }
 
     fun salinKategoriDariTahun(dariTahunId: String) {
+        if (sekatJikaDikunci()) return
         val keTahunId = uiState.value.selectedTahunId ?: return
         uiState.update { it.copy(isLoading = true) }
         viewModelScope.launch {
@@ -294,6 +309,7 @@ class UrusKategoriViewModel(
     }
 
     fun kemaskiniRebat(rebat: KategoriRebat) {
+        if (sekatJikaDikunci()) return
         viewModelScope.launch {
             uiState.update { it.copy(updatingIds = it.updatingIds + rebat.id) }
             val result = rebatRepository.kemaskini(rebat)
@@ -305,6 +321,7 @@ class UrusKategoriViewModel(
     }
 
     fun toggleAktifRebat(rebat: KategoriRebat) {
+        if (sekatJikaDikunci()) return
         viewModelScope.launch {
             uiState.update { it.copy(updatingIds = it.updatingIds + rebat.id) }
             val updated = rebat.copy(aktif = !rebat.aktif)
@@ -317,8 +334,13 @@ class UrusKategoriViewModel(
     }
 
     fun padamRebat(id: String) {
+        if (sekatJikaDikunci()) return
         val tId = uiState.value.selectedTahunId
         viewModelScope.launch {
+            val resitRes = resitRepository.dapatkanSemuaRebat(id).first { it !is Resource.Loading }
+            if (resitRes is Resource.Success) {
+                resitRes.data.mapNotNull { it.gambarUrl }.forEach { resitRepository.padamFail(it) }
+            }
             val result = rebatRepository.padam(id)
             if (result is Resource.Success && tId != null) {
                 muatRebat(tId)
@@ -327,6 +349,7 @@ class UrusKategoriViewModel(
     }
 
     fun kemaskiniKategori(kategori: KategoriPelepasan) {
+        if (sekatJikaDikunci()) return
         viewModelScope.launch {
             uiState.update { it.copy(updatingIds = it.updatingIds + kategori.id) }
             val cleanedKategori = kategori.copy(
@@ -341,6 +364,7 @@ class UrusKategoriViewModel(
     }
 
     fun toggleAktif(kategori: KategoriPelepasan) {
+        if (sekatJikaDikunci()) return
         viewModelScope.launch {
             uiState.update { it.copy(updatingIds = it.updatingIds + kategori.id) }
             val updated = kategori.copy(aktif = !kategori.aktif)
@@ -353,8 +377,13 @@ class UrusKategoriViewModel(
     }
 
     fun padamKategori(id: String) {
+        if (sekatJikaDikunci()) return
         val tId = uiState.value.selectedTahunId
         viewModelScope.launch {
+            val resitRes = resitRepository.dapatkanSemua(id).first { it !is Resource.Loading }
+            if (resitRes is Resource.Success) {
+                resitRes.data.mapNotNull { it.gambarUrl }.forEach { resitRepository.padamFail(it) }
+            }
             val result = repository.padam(id)
             if (result is Resource.Success && tId != null) {
                 muatKategori(tId)

@@ -9,12 +9,16 @@ import io.zaie.cufukaifai.core.domain.model.utils.FlowResource
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.PemberitahuanRepository
 import io.zaie.cufukaifai.core.util.sekarang
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import org.koin.core.annotation.Single
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @Single
 class PemberitahuanRepositoryImpl(
     private val dbManager: SupabaseClientManager,
@@ -25,7 +29,12 @@ class PemberitahuanRepositoryImpl(
         private const val TABLE = "pemberitahuan"
     }
 
-    override fun getPemberitahuanAktif(): FlowResource<List<Pemberitahuan>> = flow {
+    private val refreshTrigger = MutableSharedFlow<Unit>(replay = 1).apply { tryEmit(Unit) }
+
+    override fun getPemberitahuanAktif(): FlowResource<List<Pemberitahuan>> =
+        refreshTrigger.flatMapLatest { aktif() }
+
+    private fun aktif(): FlowResource<List<Pemberitahuan>> = flow {
         emit(Resource.Loading())
         val today = sekarang().toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date
 
@@ -53,7 +62,7 @@ class PemberitahuanRepositoryImpl(
                 }
                 .decodeSingle<PemberitahuanDto>()
                 .toDomain()
-        }
+        }.also { if (it is Resource.Success) refreshTrigger.emit(Unit) }
 
     override suspend fun kemaskiniPemberitahuan(
         id: String,
@@ -69,7 +78,7 @@ class PemberitahuanRepositoryImpl(
             }
             .decodeSingle<PemberitahuanDto>()
             .toDomain()
-    }
+    }.also { if (it is Resource.Success) refreshTrigger.emit(Unit) }
 
     override suspend fun padamPemberitahuan(id: String): Resource<Unit> =
         dbManager.safeCall { client ->
@@ -80,7 +89,8 @@ class PemberitahuanRepositoryImpl(
                         PemberitahuanDto::id eq id
                     }
                 }
-        }
+            Unit
+        }.also { if (it is Resource.Success) refreshTrigger.emit(Unit) }
 
     override suspend fun markAsRead(id: String) {
         localDataStore.markAsRead(id)

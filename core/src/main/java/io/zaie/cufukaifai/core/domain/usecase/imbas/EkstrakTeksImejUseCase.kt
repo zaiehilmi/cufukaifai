@@ -123,7 +123,8 @@ class EkstrakTeksImejUseCase(
             )
             val kwsp = cariNilaiSelepasKataKunci(
                 lines,
-                listOf("EMPLOYEE EPF", "EPF EMPLOYEE", "KWSP PEKERJA", "EPF", "KWSP")
+                listOf("EMPLOYEE EPF", "EPF EMPLOYEE", "KWSP PEKERJA", "EPF", "KWSP"),
+                excludeWords = listOf("EMPLOYER", "MAJIKAN")
             )
             val socsoVal = cariNilaiSelepasKataKunci(
                 lines,
@@ -189,11 +190,15 @@ class EkstrakTeksImejUseCase(
             return semuaAmaun.maxOrNull()?.let(::formatAmaun)
         }
 
-        private fun cariNilaiSelepasKataKunci(lines: List<String>, keywords: List<String>): Double? {
+        private fun cariNilaiSelepasKataKunci(
+            lines: List<String>,
+            keywords: List<String>,
+            excludeWords: List<String> = emptyList(),
+        ): Double? {
             for (keyword in keywords) {
                 for (i in lines.indices) {
                     val upper = lines[i].uppercase()
-                    if (keyword in upper) {
+                    if (keyword in upper && excludeWords.none { it in upper }) {
                         val sameLine = ekstrakSemuaAmaun(lines[i]).firstOrNull { it > 0.0 }
                         if (sameLine != null) return sameLine
                         val nextLine = lines.getOrNull(i + 1)?.let { ekstrakSemuaAmaun(it).firstOrNull { v -> v > 0.0 } }

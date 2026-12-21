@@ -10,6 +10,8 @@
 /.idea/deploymentTargetSelector.xml
 /.idea/planningMode.xml
 /.idea/dataSources
+/.idea/dataSources.xml
+/.idea/dataSources.local.xml
 .DS_Store
 /build
 /captures

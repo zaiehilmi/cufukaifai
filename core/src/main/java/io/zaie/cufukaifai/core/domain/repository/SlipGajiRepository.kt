@@ -15,6 +15,7 @@ interface SlipGajiRepository {
 
     /** @return url fail yang disimpan */
     suspend fun muatNaikFail(
+        pekerjaanId: String,
         namaMajikan: String,
         tahun: Int,
         bulan: Int,

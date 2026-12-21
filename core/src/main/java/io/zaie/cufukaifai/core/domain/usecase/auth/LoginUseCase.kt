@@ -26,12 +26,19 @@ class LoginUseCase(
                 anonKey = anonKey.trim(),
             )
 
-            supabaseClientManager.testConnection()
-
-            // Jalankan migrasi selepas berjaya connect
             delay(1000.milliseconds)
+            if (!supabaseClientManager.testConnection()) {
+                credentialRepository.clearCredentials()
+                return Resource.Error(
+                    io.zaie.cufukaifai.core.domain.model.utils.DataError.Network(
+                        "Tidak dapat menyambung. Semak URL dan key Supabase anda."
+                    )
+                )
+            }
+
             val migrationResult = migrationManager.checkAndRunMigrations()
             if (migrationResult is Resource.Error) {
+                credentialRepository.clearCredentials()
                 Resource.Error(
                     io.zaie.cufukaifai.core.domain.model.utils.DataError.Network(
                         "Berjaya connect tapi migrasi database gagal. Pastikan skrip SQL Gateway telah dijalankan di konsol Supabase."

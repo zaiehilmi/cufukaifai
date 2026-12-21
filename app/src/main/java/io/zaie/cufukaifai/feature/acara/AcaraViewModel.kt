@@ -76,7 +76,6 @@ class AcaraViewModel(
     fun padamPemberitahuan(id: String) {
         viewModelScope.launch {
             pemberitahuanRepo.padamPemberitahuan(id)
-            muatData()
         }
     }
 }
