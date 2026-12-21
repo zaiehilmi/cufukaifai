@@ -7,13 +7,14 @@ import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.functions.Functions
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.postgrest.from
+import io.github.jan.supabase.storage.DownloadStatus
 import io.github.jan.supabase.storage.Storage
+import io.github.jan.supabase.storage.downloadAuthenticatedAsFlow
+import io.github.jan.supabase.storage.storage
 import io.ktor.client.engine.okhttp.OkHttp
-import io.ktor.client.plugins.logging.LogLevel
-import io.ktor.client.plugins.logging.Logger
-import io.ktor.client.plugins.logging.Logging
 import io.zaie.cufukaifai.core.data.local.CredentialDataStore
 import io.zaie.cufukaifai.core.domain.model.utils.DataError
+import io.zaie.cufukaifai.core.domain.model.utils.FlowResource
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -56,68 +57,6 @@ class SupabaseClientManager(
                         install(Postgrest)
                         install(Functions)
                         install(Storage)
-
-                        httpConfig {
-                            install(Logging) {
-                                logger = object : Logger {
-                                    override fun log(message: String) {
-                                        val lines = message.lines()
-                                        val output = StringBuilder()
-                                        var inBody = false
-
-                                        lines.forEach { line ->
-                                            val t = line.trim()
-                                            when {
-                                                t.startsWith("REQUEST:") || t.startsWith("METHOD:") ||
-                                                        t.startsWith("RESPONSE:") || t.startsWith("FROM:") -> {
-                                                    output.append(t).append("\n")
-                                                }
-
-                                                t.startsWith("BODY START") || t.startsWith("Body:") -> {
-                                                    inBody = true
-                                                    output.append("BODY START\n")
-                                                }
-
-                                                t.startsWith("BODY END") -> {
-                                                    inBody = false
-                                                    output.append("BODY END\n")
-                                                }
-
-                                                inBody -> {
-                                                    if (t.isNotBlank() && t != "None") {
-                                                        output.append(line).append("\n")
-                                                    }
-                                                }
-                                            }
-                                        }
-
-                                        val result = output.toString().trim()
-                                            .replace(
-                                                "BODY START\nBODY END",
-                                                ""
-                                            ) // Buang jika body kosong
-                                            .trim()
-
-//                                        if (result.isNotBlank()) {
-//                                            val isResponse =
-//                                                lines.any { it.trim().startsWith("RESPONSE:") }
-//                                            if (isResponse) {
-//                                                Log.d(
-//                                                    "Supabase-HTTP",
-//                                                    "┌── RESPONSE ───────────────────────\n$result\n└──────────────────────────────────"
-//                                                )
-//                                            } else {
-//                                                Log.d(
-//                                                    "Supabase-HTTP",
-//                                                    "┌── REQUEST ────────────────────────\n$result\n└──────────────────────────────────"
-//                                                )
-//                                            }
-//                                        }
-                                    }
-                                }
-                                level = LogLevel.ALL
-                            }
-                        }
                     }
                     Log.i(tag, "SupabaseClient kini sedia.")
                 } else {
@@ -173,4 +112,36 @@ suspend fun <T> SupabaseClientManager.safeCall(
         else -> DataError.Network(e.message ?: "Unknown error")
     }
     Resource.Error(error)
+}
+
+fun SupabaseClientManager.downloadWithProgress(
+    bucketName: String,
+    path: String,
+): FlowResource<ByteArray> = flow {
+    val currentClient = withTimeoutOrNull(5000.milliseconds) {
+        client.value ?: client.filterNotNull().first()
+    }
+    if (currentClient == null) {
+        emit(Resource.Error(DataError.ClientNotReady))
+        return@flow
+    }
+    val bucket = currentClient.storage.from(bucketName)
+    try {
+        bucket.downloadAuthenticatedAsFlow(path).collect { status ->
+            when (status) {
+                is DownloadStatus.ByteData -> emit(Resource.Success(status.data))
+                is DownloadStatus.Progress -> {
+                    val progress = if (status.contentLength > 0L) {
+                        (status.totalBytesReceived.toFloat() / status.contentLength).coerceIn(0f, 1f)
+                    } else null
+                    emit(Resource.Loading(progress))
+                }
+                else -> emit(Resource.Error(DataError.NotFound))
+            }
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        emit(Resource.Error(DataError.Network(e.message ?: "Ralat muat turun")))
+    }
 }

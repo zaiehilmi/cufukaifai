@@ -89,12 +89,13 @@ class DapatkanButiranPelepasanUseCase(
                     }
                 } else 0.0
 
-                val jumlahDiguna =
+                val jumlahDiguna = (
                     if (kategori.isAutoClaim && kategori.kod.uppercase() != "SOCSO") {
                         jumlahAuto
                     } else {
-                        (jumlahResit + jumlahAuto)
+                        jumlahResit + jumlahAuto
                     }
+                    ).coerceAtMost(kategori.hadMaksimum)
                 val baki = (kategori.hadMaksimum - jumlahDiguna).coerceAtLeast(0.0)
                 val peratusan =
                     if (kategori.hadMaksimum > 0) (jumlahDiguna / kategori.hadMaksimum).toFloat()

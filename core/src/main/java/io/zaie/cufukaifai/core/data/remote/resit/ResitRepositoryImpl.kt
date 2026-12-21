@@ -1,13 +1,11 @@
 package io.zaie.cufukaifai.core.data.remote.resit
 
 import io.github.jan.supabase.postgrest.from
-import io.github.jan.supabase.storage.DownloadStatus
-import io.github.jan.supabase.storage.downloadAuthenticatedAsFlow
 import io.github.jan.supabase.storage.storage
 import io.zaie.cufukaifai.core.data.remote.SupabaseClientManager
+import io.zaie.cufukaifai.core.data.remote.downloadWithProgress
 import io.zaie.cufukaifai.core.data.remote.safeCall
 import io.zaie.cufukaifai.core.domain.model.Resit
-import io.zaie.cufukaifai.core.domain.model.utils.DataError
 import io.zaie.cufukaifai.core.domain.model.utils.FlowResource
 import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.ResitRepository
@@ -86,6 +84,39 @@ class ResitRepositoryImpl(
                 emit(result)
             }
         }
+
+    override fun dapatkanBagiKategoriDanRebat(
+        kategoriIds: List<String>,
+        rebatIds: List<String>,
+    ): FlowResource<List<Resit>> {
+        if (kategoriIds.isEmpty() && rebatIds.isEmpty()) {
+            return flowOf(Resource.Success(emptyList()))
+        }
+        return refreshTrigger.flatMapLatest {
+            flow {
+                emit(Resource.Loading())
+                val result = dbManager.safeCall { client ->
+                    client
+                        .from(TABLE)
+                        .select {
+                            filter {
+                                or {
+                                    if (kategoriIds.isNotEmpty()) {
+                                        ResitDto::kategori_id isIn kategoriIds
+                                    }
+                                    if (rebatIds.isNotEmpty()) {
+                                        ResitDto::kategori_rebat_id isIn rebatIds
+                                    }
+                                }
+                            }
+                        }
+                        .decodeList<ResitDto>()
+                        .map { it.toDomain() }
+                }
+                emit(result)
+            }
+        }
+    }
 
     override fun dapatkan(id: String): FlowResource<Resit?> = refreshTrigger.flatMapLatest {
         flow {
@@ -174,37 +205,8 @@ class ResitRepositoryImpl(
         emit(result)
     }
 
-    override fun muatTurunFailDenganProgress(path: String): FlowResource<ByteArray> = flow {
-        val currentClient = dbManager.client.filterNotNull().first()
-        val bucket = currentClient.storage.from(BUCKET)
-
-        try {
-            bucket.downloadAuthenticatedAsFlow(path).collect { status ->
-                when (status) {
-                    is DownloadStatus.ByteData -> {
-                        emit(Resource.Success(status.data))
-                    }
-
-                    is DownloadStatus.Progress -> {
-                        val progress = status.totalBytesReceived.toFloat() / status.contentLength
-                        emit(Resource.Loading(progress))
-                    }
-
-                    else -> {
-                        emit(Resource.Error(DataError.NotFound))
-                    }
-                }
-            }
-        } catch (e: Exception) {
-            emit(
-                Resource.Error(
-                    DataError.Network(
-                        e.message ?: "Ralat muat turun"
-                    )
-                )
-            )
-        }
-    }
+    override fun muatTurunFailDenganProgress(path: String): FlowResource<ByteArray> =
+        dbManager.downloadWithProgress(BUCKET, path)
 
     override suspend fun padamFail(url: String): Resource<Unit> =
         dbManager.safeCall { client ->

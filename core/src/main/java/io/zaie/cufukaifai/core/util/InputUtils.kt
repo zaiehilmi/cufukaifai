@@ -49,7 +49,7 @@ fun String.hitungEkspresi(): String {
             fun parse(): Double {
                 nextChar()
                 val x = parseExpression()
-                if (pos < clean.length) return 0.0 // Ralat sintaks
+                if (pos < clean.length) throw IllegalArgumentException()
                 return x
             }
 
@@ -84,11 +84,13 @@ fun String.hitungEkspresi(): String {
                     val part = clean.substring(startPos, pos)
                     x = part.toDoubleOrNull() ?: 0.0
                 } else {
-                    return 0.0
+                    throw IllegalArgumentException()
                 }
                 return x
             }
         }.parse()
+
+        if (!result.isFinite()) return ""
 
         // Guna DecimalFormat supaya sentiasa guna titik (.) bukan koma (,)
         val symbols = DecimalFormatSymbols(Locale.US)

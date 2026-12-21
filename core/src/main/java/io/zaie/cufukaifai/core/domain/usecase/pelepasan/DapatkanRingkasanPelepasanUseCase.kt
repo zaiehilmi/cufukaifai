@@ -15,6 +15,8 @@ import io.zaie.cufukaifai.core.model.PelepasanGroupModel
 import io.zaie.cufukaifai.core.model.PelepasanItemModel
 import io.zaie.cufukaifai.core.util.formatKod
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import org.koin.core.annotation.Factory
 
 data class RingkasanPelepasan(
@@ -38,16 +40,42 @@ class DapatkanRingkasanPelepasanUseCase(
         return combine(
             kategoriRepo.dapatkanMengikutTahun(tahunId),
             rebatRepo.getKategoriRebat(tahunId),
-            resitRepo.dapatkanSemua(),
-            slipRepo.dapatkanBagiTahun(tahunId),
-            profilRepo.dapatkanProfil(bagiTahunId = tahunId),
-        ) { kategoriRes, rebatRes, resitRes, slipRes, profil ->
-            if (slipRes is Resource.Success) {
-                calculateRingkasan(tahunId, kategoriRes, rebatRes, resitRes, slipRes.data, profil)
-            } else if (slipRes is Resource.Loading) {
-                Resource.Loading()
-            } else {
-                calculateRingkasan(tahunId, kategoriRes, rebatRes, resitRes, emptyList(), profil)
+        ) { kategoriRes, rebatRes ->
+            Pair(kategoriRes, rebatRes)
+        }.flatMapLatest { (kategoriRes, rebatRes) ->
+            when {
+                kategoriRes is Resource.Loading || rebatRes is Resource.Loading -> {
+                    flowOf(Resource.Loading())
+                }
+
+                kategoriRes is Resource.Error -> flowOf(Resource.Error(kategoriRes.error))
+                rebatRes is Resource.Error -> flowOf(Resource.Error(rebatRes.error))
+                kategoriRes is Resource.Success && rebatRes is Resource.Success -> {
+                    combine(
+                        resitRepo.dapatkanBagiKategoriDanRebat(
+                            kategoriIds = kategoriRes.data.map { it.id },
+                            rebatIds = rebatRes.data.map { it.id },
+                        ),
+                        slipRepo.dapatkanBagiTahun(tahunId),
+                        profilRepo.dapatkanProfil(bagiTahunId = tahunId),
+                    ) { resitRes, slipRes, profil ->
+                        if (slipRes is Resource.Success) {
+                            calculateRingkasan(tahunId, kategoriRes, rebatRes, resitRes, slipRes.data, profil)
+                        } else if (slipRes is Resource.Loading) {
+                            Resource.Loading()
+                        } else {
+                            calculateRingkasan(tahunId, kategoriRes, rebatRes, resitRes, emptyList(), profil)
+                        }
+                    }
+                }
+
+                else -> flowOf(
+                    Resource.Error(
+                        io.zaie.cufukaifai.core.domain.model.utils.DataError.Network(
+                            "Ralat tidak diketahui"
+                        )
+                    )
+                )
             }
         }
     }
@@ -132,7 +160,7 @@ class DapatkanRingkasanPelepasanUseCase(
                         kod = domain.kod,
                         nama = domain.nama,
                         hadMaksimum = domain.hadMaksimum,
-                        jumlahDiguna = jumlahDiguna,
+                        jumlahDiguna = jumlahDiguna.coerceAtMost(domain.hadMaksimum),
                         isAutoClaim = domain.isAutoClaim,
                         deskripsi = domain.deskripsiRingkas ?: "",
                         contohItem = domain.contohItem ?: emptyList()

@@ -4,6 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.zaie.cufukaifai.core.data.remote.enum.TahunStatus
 import io.zaie.cufukaifai.core.domain.model.TahunTaksiran
+import io.zaie.cufukaifai.core.domain.model.utils.Resource
+import io.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
+import io.zaie.cufukaifai.core.domain.repository.KategoriRebatRepository
+import io.zaie.cufukaifai.core.domain.repository.ResitRepository
+import io.zaie.cufukaifai.core.domain.repository.SlipGajiRepository
 import io.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import io.zaie.cufukaifai.core.model.CreateTahunRequest
 import io.zaie.cufukaifai.core.util.sekarang
@@ -33,6 +38,10 @@ data class UrusTahunUiState(
 @KoinViewModel
 class UrusTahunViewModel(
     private val repository: TahunTaksiranRepository,
+    private val kategoriRepo: KategoriPelepasanRepository,
+    private val rebatRepo: KategoriRebatRepository,
+    private val resitRepo: ResitRepository,
+    private val slipRepo: SlipGajiRepository,
 ) : ViewModel() {
 
     val uiState: StateFlow<UrusTahunUiState>
@@ -144,7 +153,6 @@ class UrusTahunViewModel(
                 onSuccess = {
                     uiState.update { it.copy(isSubmitting = false) }
                     resetForm()
-                    loadTahunList()
                     onSuccess()
                 },
                 onError = { error ->
@@ -176,7 +184,7 @@ class UrusTahunViewModel(
             uiState.update { it.copy(error = null) }
             val result = repository.updateStatus(id, status)
             result.fold(
-                onSuccess = { loadTahunList() },
+                onSuccess = {},
                 onError = { error ->
                     uiState.update {
                         it.copy(error = error.asString())
@@ -188,9 +196,22 @@ class UrusTahunViewModel(
 
     fun deleteTahun(id: String) {
         viewModelScope.launch {
+            val katRes = kategoriRepo.dapatkanMengikutTahun(id).first { it !is Resource.Loading }
+            val rebRes = rebatRepo.getKategoriRebat(id).first { it !is Resource.Loading }
+            val katIds = (katRes as? Resource.Success)?.data?.map { it.id }.orEmpty()
+            val rebIds = (rebRes as? Resource.Success)?.data?.map { it.id }.orEmpty()
+            val resitRes = resitRepo.dapatkanBagiKategoriDanRebat(katIds, rebIds)
+                .first { it !is Resource.Loading }
+            if (resitRes is Resource.Success) {
+                resitRes.data.mapNotNull { it.gambarUrl }.forEach { resitRepo.padamFail(it) }
+            }
+            val slipRes = slipRepo.dapatkanBagiTahun(id).first { it !is Resource.Loading }
+            if (slipRes is Resource.Success) {
+                slipRes.data.mapNotNull { it.dokumenUrl }.forEach { slipRepo.padamFail(it) }
+            }
             val result = repository.deleteTahun(id)
             result.fold(
-                onSuccess = { loadTahunList() },
+                onSuccess = {},
                 onError = { error ->
                     uiState.update {
                         it.copy(error = error.asString())

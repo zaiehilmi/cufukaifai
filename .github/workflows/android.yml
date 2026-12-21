@@ -73,6 +73,9 @@ jobs:
       - name: Beri kebenaran laksana (execute) untuk gradlew
         run: chmod +x gradlew
 
+      - name: Jalankan Ujian Unit
+        run: ./gradlew testDebugUnitTest
+
       - name: Decode Keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}

@@ -8,6 +8,10 @@ interface ResitRepository {
     fun dapatkanSemua(): FlowResource<List<Resit>>
     fun dapatkanSemua(kategoriId: String): FlowResource<List<Resit>>
     fun dapatkanSemuaRebat(rebatId: String): FlowResource<List<Resit>>
+    fun dapatkanBagiKategoriDanRebat(
+        kategoriIds: List<String>,
+        rebatIds: List<String>,
+    ): FlowResource<List<Resit>>
     fun dapatkan(id: String): FlowResource<Resit?>
     suspend fun tambah(resit: Resit): Resource<Unit>
     suspend fun kemaskini(resit: Resit): Resource<Unit>

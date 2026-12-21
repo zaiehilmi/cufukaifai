@@ -4,6 +4,7 @@
 DROP TABLE IF EXISTS app_migrations CASCADE;
 
 -- 2. Buang semua jadual aplikasi (Ikut turutan foreign key)
+DROP TABLE IF EXISTS kategori_rebat CASCADE;
 DROP TABLE IF EXISTS kategori_pengecualian CASCADE;
 DROP TABLE IF EXISTS slip_gaji CASCADE;
 DROP TABLE IF EXISTS pekerjaan CASCADE;

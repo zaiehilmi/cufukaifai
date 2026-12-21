@@ -28,7 +28,7 @@ data class TetapanSupabaseUiState(
 @KoinViewModel
 class TetapanSupabaseViewModel(
     private val credentialRepository: CredentialRepository,
-    private val migrationManager: MigrationManager
+    private val migrationManager: MigrationManager,
 ) : ViewModel() {
 
     val uiState: StateFlow<TetapanSupabaseUiState>
@@ -65,6 +65,7 @@ class TetapanSupabaseViewModel(
         viewModelScope.launch {
             try {
                 uiState.update { it.copy(isLoading = true, error = null) }
+                val lama = credentialRepository.credentials.first()
                 credentialRepository.saveCredentials(uiState.value.url, uiState.value.anonKey)
 
                 // Beri sedikit masa untuk client initialize
@@ -72,10 +73,11 @@ class TetapanSupabaseViewModel(
 
                 val migrationResult = migrationManager.checkAndRunMigrations()
                 if (migrationResult is Resource.Error) {
+                    credentialRepository.saveCredentials(lama.url, lama.anonKey)
                     uiState.update {
                         it.copy(
                             isLoading = false,
-                            error = "Kelayakan (credential) disimpan tetapi migrasi gagal. Pastikan fungsi SQL 'jalankan_migrasi' telah dimasukkan."
+                            error = "Migrasi gagal, kelayakan lama dikekalkan. Pastikan fungsi SQL 'jalankan_migrasi' telah dimasukkan."
                         )
                     }
                     return@launch

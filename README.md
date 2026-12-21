@@ -67,3 +67,13 @@ Kalau ada update baru yang tambah table atau lajur (column) baru:
   network call membabi-buta setiap kali buka app.
 - **Security Definer:** Function `jalankan_migrasi` tu guna `security definer` supaya dia ada kuasa
   nak buat table walaupun guna *anon key*.
+
+## 🔒 Keselamatan
+
+- Anon key tertanam dalam app, jadi sesiapa yang memilikinya boleh memanggil `jalankan_migrasi`
+  (menjalankan SQL dengan kuasa pemilik). Selepas migrasi pertama siap, jalankan
+  `supabase/kunci_selepas_setup.sql` untuk menarik balik kebenaran itu. Jalankan semula `GRANT`
+  di dalamnya sebelum anda kemas kini app yang ada migrasi baharu.
+- Polisi RLS `Allow all for anon` dan bucket `resit` / `slip_gaji` adalah awam kerana app tiada
+  login pengguna. Jangan kongsi URL atau key Supabase anda. Penutupan penuh memerlukan
+  Supabase Auth (belum ada).

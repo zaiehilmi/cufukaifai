@@ -84,12 +84,15 @@ class PekerjaanRepositoryImpl(
         }
     }
 
-    override suspend fun tambah(pekerjaan: Pekerjaan): Resource<Unit> =
+    override suspend fun tambah(pekerjaan: Pekerjaan): Resource<Pekerjaan> =
         dbManager.safeCall { client ->
             client
                 .from(TABLE)
-                .insert(pekerjaan.toDto())
-            Unit
+                .insert(pekerjaan.toDto()) {
+                    select()
+                }
+                .decodeSingle<PekerjaanDto>()
+                .toDomain()
         }.also { res ->
             if (res is Resource.Success) refresh()
         }

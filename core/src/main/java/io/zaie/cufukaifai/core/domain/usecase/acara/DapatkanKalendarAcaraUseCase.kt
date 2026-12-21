@@ -51,9 +51,11 @@ class DapatkanKalendarAcaraUseCase(
                     val dots = mutableMapOf<LocalDate, Int>()
                     notifications.forEach { notif ->
                         var current = notif.tarikhMula
-                        while (current <= notif.tarikhAkhir) {
+                        var days = 0
+                        while (current <= notif.tarikhAkhir && days < 366) {
                             dots[current] = (dots[current] ?: 0) + 1
                             current = current.plus(1, DateTimeUnit.DAY)
+                            days++
                         }
                     }
                     receipts.forEach { resit ->

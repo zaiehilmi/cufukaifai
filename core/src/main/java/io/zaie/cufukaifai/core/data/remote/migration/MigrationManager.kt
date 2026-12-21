@@ -64,7 +64,7 @@ class MigrationManager(
                 return Resource.Error(io.zaie.cufukaifai.core.domain.model.utils.DataError.Network("Skrip migrasi tidak dijumpai"))
             }
 
-            Log.d(tag, "Menjalankan migrasi versi ${migration.version} ($migration.fileName)...")
+            Log.d(tag, "Menjalankan migrasi versi ${migration.version} (${migration.fileName})...")
             val result = supabaseClientManager.safeCall { client ->
                 client.postgrest.rpc(
                     function = "jalankan_migrasi",

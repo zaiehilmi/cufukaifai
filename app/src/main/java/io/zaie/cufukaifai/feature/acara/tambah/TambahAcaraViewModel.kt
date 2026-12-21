@@ -7,6 +7,7 @@ import io.zaie.cufukaifai.core.domain.model.utils.Resource
 import io.zaie.cufukaifai.core.domain.repository.PemberitahuanRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -53,6 +54,25 @@ class TambahAcaraViewModel(
     fun muatAcara(id: String) {
         viewModelScope.launch {
             uiState.update { it.copy(isLoading = true) }
+            val res = repo.getPemberitahuanAktif().first { it !is Resource.Loading }
+            val item = (res as? Resource.Success)?.data?.find { it.id == id }
+            if (item == null) {
+                uiState.update { it.copy(isLoading = false, error = "Acara tidak dijumpai.") }
+                return@launch
+            }
+            uiState.update {
+                it.copy(
+                    isLoading = false,
+                    editId = item.id,
+                    tajuk = item.tajuk,
+                    subTajuk = item.subTajuk.orEmpty(),
+                    kandungan = item.kandungan,
+                    tarikhMula = item.tarikhMula,
+                    tarikhAkhir = item.tarikhAkhir,
+                    jenis = item.jenis.name,
+                    hantarNotifikasiSistem = item.hantarNotifikasiSistem,
+                )
+            }
         }
     }
 
@@ -75,7 +95,10 @@ class TambahAcaraViewModel(
                 hantar_notifikasi_sistem = state.hantarNotifikasiSistem
             )
 
-            when (val res = repo.tambahPemberitahuan(dto)) {
+            val saved = state.editId
+                ?.let { repo.kemaskiniPemberitahuan(it, dto) }
+                ?: repo.tambahPemberitahuan(dto)
+            when (val res = saved) {
                 is Resource.Success -> uiState.update {
                     it.copy(
                         isLoading = false,

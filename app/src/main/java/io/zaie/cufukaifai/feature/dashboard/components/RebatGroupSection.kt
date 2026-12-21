@@ -14,7 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.zaie.cufukaifai.core.domain.model.KategoriRebat
 import io.zaie.cufukaifai.core.util.formatRM
-import io.zaie.cufukaifai.ui.components.TextHeaderSection
+import io.zaie.cufukaifai.ui.components.AppSectionLabel
 
 @Composable
 fun RebatGroupSection(
@@ -28,9 +28,9 @@ fun RebatGroupSection(
             .then(modifier),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        TextHeaderSection(
+        AppSectionLabel(
             modifier = Modifier.padding(horizontal = 20.dp),
-            title = "Perincian rebat"
+            text = "Perincian rebat"
         )
 
         LazyRow(

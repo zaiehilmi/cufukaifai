@@ -22,7 +22,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koin.core.annotation.KoinViewModel
 
 @KoinViewModel
@@ -82,7 +84,7 @@ class TambahSlipGajiViewModel(
             get() = (tahunDipilih != null &&
                     namaMajikan.isNotBlank() &&
                     bulanDipilih != null &&
-                    gajiKasar.isNotBlank())
+                    (gajiKasar.hitungEkspresi().toDoubleOrNull() ?: 0.0) > 0.0)
 
         override fun equals(other: Any?): Boolean {
             if (this === other) return true
@@ -556,30 +558,36 @@ class TambahSlipGajiViewModel(
 
     fun submit(onSuccess: () -> Unit) {
         val state = uiState.value
-        if (!state.isFormValid) return
+        if (!state.isFormValid || state.isSubmitting) return
+        uiState.update { it.copy(isSubmitting = true) }
 
         viewModelScope.launch {
-            state.dokumenUri?.let { uri ->
-                val bytes = application.contentResolver.openInputStream(uri)
-                    ?.use { it.readBytes() }
-
-                val mimeType = application.contentResolver.getType(uri)
-                val isImage = mimeType?.startsWith("image/") ?: true
-
-                if (bytes != null && ImageUtils.isMoreThanMb(bytes) && isImage) {
-                    val compressed = ImageUtils.compressImage(bytes)
-                    uiState.update {
-                        it.copy(
-                            showCompressionDialog = true,
-                            pendingOriginalBytes = bytes,
-                            pendingCompressedBytes = compressed
-                        )
-                    }
-                } else {
-                    simpanData(bytes, onSuccess)
-                }
-            } ?: run {
+            val uri = state.dokumenUri
+            if (uri == null) {
                 simpanData(null, onSuccess)
+                return@launch
+            }
+            val resolver = application.contentResolver
+            val (bytes, compressed) = withContext(Dispatchers.IO) {
+                val raw = resolver.openInputStream(uri)?.use { it.readBytes() }
+                val isImage = resolver.getType(uri)?.startsWith("image/") ?: true
+                val kecil = if (raw != null && ImageUtils.isMoreThanMb(raw) && isImage) {
+                    ImageUtils.compressImage(raw)
+                } else null
+                raw to kecil
+            }
+
+            if (bytes != null && compressed != null) {
+                uiState.update {
+                    it.copy(
+                        isSubmitting = false,
+                        showCompressionDialog = true,
+                        pendingOriginalBytes = bytes,
+                        pendingCompressedBytes = compressed
+                    )
+                }
+            } else {
+                simpanData(bytes, onSuccess)
             }
         }
     }
