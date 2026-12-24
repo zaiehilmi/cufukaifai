@@ -1,0 +1,200 @@
+package com.zaie.cufukaifai.feature.dashboard
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.zaie.cufukaifai.core.data.session.AppSession
+import com.zaie.cufukaifai.core.domain.model.KategoriRebat
+import com.zaie.cufukaifai.core.domain.model.Pemberitahuan
+import com.zaie.cufukaifai.core.domain.model.TahunTaksiran
+import com.zaie.cufukaifai.core.domain.model.utils.Resource
+import com.zaie.cufukaifai.core.domain.repository.PemberitahuanRepository
+import com.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
+import com.zaie.cufukaifai.core.domain.usecase.pelepasan.DapatkanRingkasanPelepasanUseCase
+import com.zaie.cufukaifai.core.domain.usecase.pemberitahuan.ProsesNotifikasiUseCase
+import com.zaie.cufukaifai.core.model.PelepasanGroupModel
+import com.zaie.cufukaifai.core.model.TahunTaksiranModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import org.koin.core.annotation.KoinViewModel
+
+data class DashboardGroupUiModel(
+    val model: PelepasanGroupModel,
+    val isExpanded: Boolean = true,
+)
+
+data class DashboardUiState(
+    val isLoading: Boolean = true,
+    val tahunList: List<TahunTaksiranModel> = emptyList(),
+    val tahunAktif: TahunTaksiranModel? = null,
+    val reliefGroups: List<DashboardGroupUiModel> = emptyList(),
+    val rebatList: List<KategoriRebat> = emptyList(),
+    val jumlahDigunaKeseluruhan: Double = 0.0,
+    val hadMaksimumKeseluruhan: Double = 0.0,
+    val jumlahRebatKeseluruhan: Double = 0.0,
+    val showDeadlineBanner: Boolean = false,
+    val pemberitahuanAktif: List<Pemberitahuan> = emptyList(),
+    val readPemberitahuanIds: Set<String> = emptySet(),
+    val notifiedPemberitahuanIds: Set<String> = emptySet(),
+) {
+    val unreadPemberitahuan: Pemberitahuan?
+        get() = pemberitahuanAktif.firstOrNull { it.id !in readPemberitahuanIds }
+}
+
+@KoinViewModel
+class DashboardViewModel(
+    private val tahunTaksiranRepo: TahunTaksiranRepository,
+    private val dapatkanRingkasanPelepasanUseCase: DapatkanRingkasanPelepasanUseCase,
+    private val prosesNotifikasiUseCase: ProsesNotifikasiUseCase,
+    private val pemberitahuanRepo: PemberitahuanRepository,
+    private val appSession: AppSession
+) : ViewModel() {
+
+    val uiState: StateFlow<DashboardUiState>
+        field = MutableStateFlow(DashboardUiState())
+
+    private var muatDataJob: Job? = null
+    private var domainTahunList: List<TahunTaksiran> = emptyList()
+
+    init {
+        observeTahun()
+        observePemberitahuan()
+    }
+
+    private fun observePemberitahuan() {
+        viewModelScope.launch {
+            prosesNotifikasiUseCase().collect { res ->
+                if (res is Resource.Success) {
+                    val data = res.data
+                    uiState.update {
+                        it.copy(
+                            pemberitahuanAktif = data.active,
+                            readPemberitahuanIds = data.readIds,
+                            notifiedPemberitahuanIds = data.notifiedIds
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private fun observeTahun() {
+        viewModelScope.launch {
+            combine(
+                tahunTaksiranRepo.getTahunList(),
+                appSession.tahunAktif
+            ) { resource, sessionTahun ->
+                Pair(resource, sessionTahun)
+            }.collect { (resource, sessionTahun) ->
+                when (resource) {
+                    is Resource.Success -> {
+                        domainTahunList = resource.data
+                        val mappedTahun = resource.data.map { domain ->
+                            TahunTaksiranModel.fromDomain(domain)
+                        }
+
+                        val domainAktif = resource.data.find { it.id == sessionTahun?.id }
+                            ?: resource.data.firstOrNull()
+
+                        if (domainAktif != sessionTahun) {
+                            appSession.setTahunAktif(domainAktif)
+                        }
+
+                        val modelAktif = domainAktif?.let { TahunTaksiranModel.fromDomain(it) }
+
+                        uiState.update {
+                            it.copy(
+                                tahunList = mappedTahun,
+                                tahunAktif = modelAktif,
+                                isLoading = modelAktif != null,
+                                reliefGroups = if (modelAktif == null) emptyList() else it.reliefGroups,
+                            )
+                        }
+
+                        modelAktif?.let { muatDataPelepasan(it.id) } ?: run {
+                            muatDataJob?.cancel()
+                        }
+                    }
+
+                    is Resource.Error -> {
+                        setLoading(false)
+                    }
+
+                    is Resource.Loading -> {
+                        if (uiState.value.tahunList.isEmpty()) {
+                            setLoading(true)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun muatDataPelepasan(tahunId: String) {
+        muatDataJob?.cancel()
+        muatDataJob = viewModelScope.launch {
+            dapatkanRingkasanPelepasanUseCase(tahunId).collect { res ->
+                when (res) {
+                    is Resource.Success -> {
+                        val data = res.data
+                        uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                reliefGroups = data.groups.map { group ->
+                                    DashboardGroupUiModel(model = group, isExpanded = true)
+                                },
+                                rebatList = data.rebat.filter { r -> r.jumlahTerkumpul > 0 },
+                                jumlahDigunaKeseluruhan = data.jumlahDigunaKeseluruhan,
+                                hadMaksimumKeseluruhan = data.hadMaksimumKeseluruhan,
+                                jumlahRebatKeseluruhan = data.jumlahRebatKeseluruhan,
+                                showDeadlineBanner = true
+                            )
+                        }
+                    }
+
+                    is Resource.Error -> {
+                        setLoading(false)
+                    }
+
+                    is Resource.Loading -> {
+                        setLoading(true)
+                    }
+                }
+            }
+        }
+    }
+
+    fun pilihTahun(tahun: TahunTaksiranModel) {
+        val domain = domainTahunList.find { it.id == tahun.id }
+        if (domain != null) {
+            appSession.setTahunAktif(domain)
+        }
+    }
+
+    fun toggleGroup(groupNama: String) {
+        uiState.update { state ->
+            state.copy(
+                reliefGroups = state.reliefGroups.map { group ->
+                    if (group.model.nama == groupNama) group.copy(isExpanded = !group.isExpanded)
+                    else group
+                }
+            )
+        }
+    }
+
+    fun dismissBanner() {
+        uiState.value.unreadPemberitahuan?.let {
+            viewModelScope.launch {
+                pemberitahuanRepo.markAsRead(it.id)
+            }
+        }
+        uiState.update { it.copy(showDeadlineBanner = false) }
+    }
+
+    private fun setLoading(loading: Boolean) {
+        uiState.update { it.copy(isLoading = loading) }
+    }
+}

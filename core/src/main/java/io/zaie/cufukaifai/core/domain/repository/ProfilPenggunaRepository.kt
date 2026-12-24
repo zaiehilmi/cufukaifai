@@ -1,9 +1,0 @@
-package io.zaie.cufukaifai.core.domain.repository
-
-import io.zaie.cufukaifai.core.domain.model.ProfilPengguna
-import kotlinx.coroutines.flow.Flow
-
-interface ProfilPenggunaRepository {
-    fun dapatkanProfil(bagiTahunId: String?): Flow<ProfilPengguna>
-    suspend fun simpanProfil(bagiTahunId: String?, profil: ProfilPengguna)
-}

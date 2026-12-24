@@ -1,0 +1,159 @@
+package com.zaie.cufukaifai.feature.tetapan.tetapanSupabase
+
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zaie.cufukaifai.feature.tetapan.components.DisconnectSupabaseDialog
+import com.zaie.cufukaifai.ui.components.AppButton
+import com.zaie.cufukaifai.ui.components.AppTopBar
+import com.zaie.cufukaifai.ui.theme.bottomFade
+import org.koin.androidx.compose.koinViewModel
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TetapanSupabaseScreen(
+    onBack: () -> Unit,
+    onDisconnect: () -> Unit,
+    viewModel: TetapanSupabaseViewModel = koinViewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var showDisconnectDialog by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(uiState.isSaved) {
+        if (uiState.isSaved) {
+            onBack()
+            viewModel.resetSavedState()
+        }
+    }
+
+    Scaffold(
+        modifier = Modifier
+            .fillMaxSize()
+            .bottomFade(),
+        topBar = {
+            AppTopBar(
+                titleText = "Supabase",
+                onPressNavIcon = onBack
+            )
+        },
+        bottomBar = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 24.dp), // Kurangkan padding sikit
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                AppButton(
+                    onPress = { viewModel.simpan() },
+                    enabled = uiState.isFormValid && !uiState.isLoading,
+                    isLoading = uiState.isLoading,
+                ) {
+                    Text(
+                        text = "Simpan Perubahan",
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.padding(vertical = 4.dp),
+                    )
+                }
+
+                OutlinedButton(
+                    onClick = { showDisconnectDialog = true },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp),
+                    shape = MaterialTheme.shapes.extraLarge,
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error,
+                    ),
+                ) {
+                    Text(
+                        text = "Putuskan Sambungan",
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.padding(vertical = 4.dp),
+                    )
+                }
+            }
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .padding(innerPadding)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Text(
+                text = "Kemaskini sambungan Supabase anda.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            if (uiState.error != null) {
+                Text(
+                    text = uiState.error!!,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.labelSmall,
+                )
+            }
+
+            OutlinedTextField(
+                value = uiState.url,
+                onValueChange = { viewModel.onUrlChange(it) },
+                label = { Text("Supabase URL") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Uri,
+                    imeAction = ImeAction.Next,
+                ),
+                shape = MaterialTheme.shapes.medium,
+            )
+
+            OutlinedTextField(
+                value = uiState.anonKey,
+                onValueChange = { viewModel.onAnonKeyChange(it) },
+                label = { Text("Publishable Key") },
+                placeholder = { Text("sb_publishable_xxxx") },
+                modifier = Modifier.fillMaxWidth(),
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Password,
+                    imeAction = ImeAction.Done,
+                ),
+                shape = MaterialTheme.shapes.medium,
+            )
+
+            Text(
+                text = "Jumpa dalam Supabase Dashboard → Project Settings → API",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+        }
+    }
+
+    if (showDisconnectDialog) {
+        DisconnectSupabaseDialog(
+            onConfirm = {
+                showDisconnectDialog = false
+                viewModel.putusSambungan()
+                onDisconnect()
+            },
+            onDismiss = { showDisconnectDialog = false }
+        )
+    }
+}

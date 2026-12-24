@@ -19,6 +19,8 @@ jobs:
   build:
     name: Proses Binaan
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout Projek
@@ -142,6 +144,15 @@ jobs:
         with:
           name: ${{ env.NEW_FILE_NAME }}
           path: ${{ env.ARTIFACT_PATH }}
+
+      - name: Cipta GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "$ARTIFACT_PATH" \
+            --title "Cufukaifai $GITHUB_REF_NAME" \
+            --generate-notes
 
       - name: Bersihkan Keystore
         if: always()

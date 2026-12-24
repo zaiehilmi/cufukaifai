@@ -6,12 +6,12 @@ plugins {
 }
 
 android {
-    namespace = "io.zaie.cufukaifai"
+    namespace = "com.zaie.cufukaifai"
     compileSdk = 37
     compileSdkMinor = 1
 
     defaultConfig {
-        applicationId = "io.zaie.cufukaifai"
+        applicationId = "com.zaie.cufukaifai"
         minSdk = 33
         targetSdk = 37
         versionCode = project.findProperty("versionCode")?.toString()?.toInt() ?: 1

@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "io.zaie.cufukaifai.core"
+    namespace = "com.zaie.cufukaifai.core"
     compileSdk = 37
     compileSdkMinor = 1
 

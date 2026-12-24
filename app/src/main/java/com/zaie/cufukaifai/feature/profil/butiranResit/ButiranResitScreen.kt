@@ -1,0 +1,184 @@
+package com.zaie.cufukaifai.feature.profil.butiranResit
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zaie.cufukaifai.core.util.formatRM
+import com.zaie.cufukaifai.core.util.keStringTarikh
+import com.zaie.cufukaifai.ui.components.AppTopBar
+import com.zaie.cufukaifai.ui.components.PratontonImej
+import com.zaie.cufukaifai.ui.icons.FeatherEdit2
+import com.zaie.cufukaifai.ui.icons.FeatherTrash2
+import com.zaie.cufukaifai.ui.icons.HeroiconsCalendar
+import com.zaie.cufukaifai.ui.theme.bottomFade
+import org.koin.androidx.compose.koinViewModel
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun ButiranResitScreen(
+    resitId: String,
+    onBack: () -> Unit,
+    onEdit: (String) -> Unit,
+    onPreview: (String, String) -> Unit,
+    viewModel: ButiranResitViewModel = koinViewModel()
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(resitId) {
+        viewModel.loadResit(resitId)
+    }
+
+    LaunchedEffect(uiState.isDeleted) {
+        if (uiState.isDeleted) {
+            onBack()
+        }
+    }
+
+    Scaffold(
+        modifier = Modifier.bottomFade(),
+        topBar = {
+            AppTopBar(
+                titleText = "Butiran Resit",
+                onPressNavIcon = onBack,
+                actions = {
+                    IconButton(onClick = { onEdit(resitId) }) {
+                        Icon(FeatherEdit2, contentDescription = "Edit")
+                    }
+                    IconButton(onClick = { showDeleteDialog = true }) {
+                        Icon(
+                            FeatherTrash2,
+                            contentDescription = "Padam",
+                            tint = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+            )
+        }
+    ) { innerPadding ->
+        if (showDeleteDialog) {
+            AlertDialog(
+                onDismissRequest = { showDeleteDialog = false },
+                shape = MaterialTheme.shapes.extraLarge,
+                title = {
+                    Text(
+                        text = "Padam Resit?",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                },
+                text = {
+                    Text(
+                        text = "Rekod resit ini akan dipadamkan secara kekal.",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            showDeleteDialog = false
+                            viewModel.padamResit()
+                        },
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = MaterialTheme.colorScheme.error,
+                        ),
+                    ) { Text("Padam") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showDeleteDialog = false }) { Text("Batal") }
+                },
+            )
+        }
+
+        if (uiState.isLoading && uiState.resit == null) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding), contentAlignment = Alignment.Center
+            ) {
+                LoadingIndicator()
+            }
+        } else {
+            uiState.resit?.let { resit ->
+                Column(
+                    modifier = Modifier
+                        .padding(innerPadding)
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    PratontonImej(
+                        gambar = resit.gambarUrl,
+                        keteranganTiadaGambar = "Tiada gambar resit",
+                        onPress = {
+                            resit.gambarUrl?.let { onPreview(it, resit.vendor ?: "Resit") }
+                        }
+                    )
+
+                    // Maklumat
+                    Text(
+                        text = resit.vendor ?: "Tiada Nama Vendor",
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            HeroiconsCalendar,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Text(
+                            text = resit.tarikh.keStringTarikh(),
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    }
+
+                    HorizontalDivider()
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Jumlah", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            text = resit.amaun.formatRM(),
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+
+                    if (!resit.nota.isNullOrBlank()) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text("Nota", style = MaterialTheme.typography.titleSmall)
+                        Surface(
+                            tonalElevation = 2.dp,
+                            shape = MaterialTheme.shapes.medium,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = resit.nota!!,
+                                modifier = Modifier.padding(12.dp),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

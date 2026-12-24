@@ -1,0 +1,442 @@
+package com.zaie.cufukaifai.feature.pelepasan.tambahResit
+
+import android.app.Application
+import android.net.Uri
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.zaie.cufukaifai.core.data.session.AppSession
+import com.zaie.cufukaifai.core.domain.model.KategoriPelepasan
+import com.zaie.cufukaifai.core.domain.model.KategoriRebat
+import com.zaie.cufukaifai.core.domain.model.utils.Resource
+import com.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
+import com.zaie.cufukaifai.core.domain.repository.KategoriRebatRepository
+import com.zaie.cufukaifai.core.domain.repository.ResitRepository
+import com.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
+import com.zaie.cufukaifai.core.domain.usecase.imbas.EkstrakTeksImejUseCase
+import com.zaie.cufukaifai.core.domain.usecase.resit.SimpanResitUseCase
+import com.zaie.cufukaifai.core.util.ImageUtils
+import com.zaie.cufukaifai.core.util.hitungEkspresi
+import com.zaie.cufukaifai.core.util.sekarang
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.toLocalDateTime
+import org.koin.core.annotation.KoinViewModel
+
+data class TambahResitUiState(
+    val vendor: String = "",
+    val amaun: String = "",
+    val tarikh: LocalDate? = null,
+    val nota: String = "",
+    val gambarUri: Uri? = null,
+    val gambarNama: String? = null,
+    val isSubmitting: Boolean = false,
+    val error: String? = null,
+    val selectedKategoriId: String? = null,
+    val isRebat: Boolean = false,
+    val senaraiKategori: List<KategoriPelepasan> = emptyList(),
+    val senaraiRebat: List<KategoriRebat> = emptyList(),
+    val isLoadingKategori: Boolean = false,
+    val editResitId: String? = null,
+    val existingGambarUrl: String? = null,
+    val urlAsal: String? = null,
+
+    // Image Compression
+    val showCompressionDialog: Boolean = false,
+    val pendingOriginalBytes: ByteArray? = null,
+    val pendingCompressedBytes: ByteArray? = null,
+
+    // Pengesanan Teks Imej (ML Kit)
+    val isScanning: Boolean = false,
+    val medanDariGambar: Set<String> = emptySet(),
+) {
+    val isFormValid: Boolean
+        get() = vendor.isNotBlank() &&
+                (amaun.hitungEkspresi().toDoubleOrNull() ?: 0.0) > 0.0 &&
+                tarikh != null &&
+                selectedKategoriId != null
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as TambahResitUiState
+
+        if (vendor != other.vendor) return false
+        if (amaun != other.amaun) return false
+        if (tarikh != other.tarikh) return false
+        if (nota != other.nota) return false
+        if (gambarUri != other.gambarUri) return false
+        if (gambarNama != other.gambarNama) return false
+        if (isSubmitting != other.isSubmitting) return false
+        if (error != other.error) return false
+        if (selectedKategoriId != other.selectedKategoriId) return false
+        if (isRebat != other.isRebat) return false
+        if (senaraiKategori != other.senaraiKategori) return false
+        if (senaraiRebat != other.senaraiRebat) return false
+        if (isLoadingKategori != other.isLoadingKategori) return false
+        if (editResitId != other.editResitId) return false
+        if (existingGambarUrl != other.existingGambarUrl) return false
+        if (urlAsal != other.urlAsal) return false
+        if (showCompressionDialog != other.showCompressionDialog) return false
+        if (pendingOriginalBytes != null) {
+            if (other.pendingOriginalBytes == null) return false
+            if (!pendingOriginalBytes.contentEquals(other.pendingOriginalBytes)) return false
+        } else if (other.pendingOriginalBytes != null) return false
+        if (pendingCompressedBytes != null) {
+            if (other.pendingCompressedBytes == null) return false
+            if (!pendingCompressedBytes.contentEquals(other.pendingCompressedBytes)) return false
+        } else if (other.pendingCompressedBytes != null) return false
+        if (isScanning != other.isScanning) return false
+        if (medanDariGambar != other.medanDariGambar) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = vendor.hashCode()
+        result = 31 * result + amaun.hashCode()
+        result = 31 * result + tarikh.hashCode()
+        result = 31 * result + nota.hashCode()
+        result = 31 * result + (gambarUri?.hashCode() ?: 0)
+        result = 31 * result + (gambarNama?.hashCode() ?: 0)
+        result = 31 * result + isSubmitting.hashCode()
+        result = 31 * result + (error?.hashCode() ?: 0)
+        result = 31 * result + (selectedKategoriId?.hashCode() ?: 0)
+        result = 31 * result + isRebat.hashCode()
+        result = 31 * result + senaraiKategori.hashCode()
+        result = 31 * result + senaraiRebat.hashCode()
+        result = 31 * result + isLoadingKategori.hashCode()
+        result = 31 * result + (editResitId?.hashCode() ?: 0)
+        result = 31 * result + (existingGambarUrl?.hashCode() ?: 0)
+        result = 31 * result + (urlAsal?.hashCode() ?: 0)
+        result = 31 * result + showCompressionDialog.hashCode()
+        result = 31 * result + (pendingOriginalBytes?.contentHashCode() ?: 0)
+        result = 31 * result + (pendingCompressedBytes?.contentHashCode() ?: 0)
+        result = 31 * result + isScanning.hashCode()
+        result = 31 * result + medanDariGambar.hashCode()
+        return result
+    }
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@KoinViewModel
+class TambahResitViewModel(
+    private val simpanResitUseCase: SimpanResitUseCase,
+    private val ekstrakTeksImejUseCase: EkstrakTeksImejUseCase,
+    private val repository: ResitRepository,
+    private val kategoriRepo: KategoriPelepasanRepository,
+    private val rebatRepo: KategoriRebatRepository,
+    private val tahunTaksiranRepo: TahunTaksiranRepository,
+    private val appSession: AppSession,
+    application: Application
+) : AndroidViewModel(application) {
+
+    val uiState: StateFlow<TambahResitUiState>
+        field = MutableStateFlow(TambahResitUiState())
+
+    init {
+        muatKategori()
+    }
+
+    private fun muatKategori() {
+        viewModelScope.launch {
+            uiState.update { it.copy(isLoadingKategori = true) }
+
+            combine(
+                tahunTaksiranRepo.getTahunList(),
+                appSession.tahunAktif
+            ) { resTahun, sessionTahun ->
+                if (resTahun is Resource.Success) {
+                    val domainAktif = resTahun.data.find { it.id == sessionTahun?.id }
+                        ?: resTahun.data.firstOrNull()
+                    if (domainAktif != sessionTahun) {
+                        appSession.setTahunAktif(domainAktif)
+                    }
+                    if (domainAktif != null) {
+                        combine(
+                            kategoriRepo.dapatkanMengikutTahun(domainAktif.id),
+                            rebatRepo.getKategoriRebat(domainAktif.id)
+                        ) { katRes, rebRes -> Pair(katRes, rebRes) }
+                    } else {
+                        flow {
+                            emit(
+                                Pair(
+                                    Resource.Success(emptyList<KategoriPelepasan>()),
+                                    Resource.Success(emptyList<KategoriRebat>())
+                                )
+                            )
+                        }
+                    }
+                } else if (resTahun is Resource.Error) {
+                    flow {
+                        emit(
+                            Pair(
+                                Resource.Error(resTahun.error),
+                                Resource.Success(emptyList())
+                            )
+                        )
+                    }
+                } else {
+                    flow { emit(Pair(Resource.Loading(), Resource.Loading())) }
+                }
+            }.flatMapLatest { it }
+                .collect { (katResource, rebResource) ->
+                    when {
+                        katResource is Resource.Success && rebResource is Resource.Success -> {
+                            uiState.update {
+                                it.copy(
+                                    senaraiKategori = katResource.data.filter { k -> k.aktif },
+                                    senaraiRebat = rebResource.data.filter { p -> p.aktif },
+                                    isLoadingKategori = false
+                                )
+                            }
+                        }
+
+                        katResource is Resource.Error -> {
+                            uiState.update {
+                                it.copy(
+                                    isLoadingKategori = false,
+                                    error = katResource.error.asString()
+                                )
+                            }
+                        }
+
+                        rebResource is Resource.Error -> {
+                            uiState.update {
+                                it.copy(
+                                    isLoadingKategori = false,
+                                    error = rebResource.error.asString()
+                                )
+                            }
+                        }
+
+                        else -> {
+                            uiState.update { it.copy(isLoadingKategori = true) }
+                        }
+                    }
+                }
+        }
+    }
+
+    fun muatResit(id: String) {
+        viewModelScope.launch {
+            repository.dapatkan(id).collect { resource ->
+                when (resource) {
+                    is Resource.Success -> {
+                        resource.data?.let { resit ->
+                            uiState.update {
+                                it.copy(
+                                    editResitId = resit.id,
+                                    vendor = resit.vendor ?: "",
+                                    amaun = resit.amaun.toString(),
+                                    tarikh = resit.tarikh,
+                                    nota = resit.nota ?: "",
+                                    selectedKategoriId = resit.kategoriId ?: resit.rebatId,
+                                    isRebat = resit.rebatId != null,
+                                    existingGambarUrl = resit.gambarUrl,
+                                    urlAsal = resit.gambarUrl,
+                                    gambarNama = resit.gambarUrl?.substringAfterLast("/")
+                                )
+                            }
+                        }
+                    }
+
+                    is Resource.Error -> {
+                        uiState.update { it.copy(error = resource.error.asString()) }
+                    }
+
+                    else -> {}
+                }
+            }
+        }
+    }
+
+    fun setInitialKategori(kategoriId: String?, isRebat: Boolean = false) {
+        if (!kategoriId.isNullOrBlank() && uiState.value.selectedKategoriId == null) {
+            uiState.update { it.copy(selectedKategoriId = kategoriId, isRebat = isRebat) }
+        }
+    }
+
+    fun setKategori(kategoriId: String, isRebat: Boolean) =
+        uiState.update { it.copy(selectedKategoriId = kategoriId, isRebat = isRebat) }
+
+    fun setVendor(value: String) =
+        uiState.update { it.copy(vendor = value, medanDariGambar = it.medanDariGambar - "vendor") }
+
+    fun setAmaun(value: String) =
+        uiState.update { it.copy(amaun = value, medanDariGambar = it.medanDariGambar - "amaun") }
+
+    fun setTarikh(value: LocalDate?) =
+        uiState.update { it.copy(tarikh = value, medanDariGambar = it.medanDariGambar - "tarikh") }
+
+    fun setNota(value: String) =
+        uiState.update { it.copy(nota = value) }
+
+    fun setGambar(uri: Uri?, nama: String?) {
+        uiState.update { it.copy(gambarUri = uri, gambarNama = nama) }
+        if (uri != null) {
+            imbasResitDariGambar(uri)
+        }
+    }
+
+    private fun imbasResitDariGambar(uri: Uri) {
+        viewModelScope.launch {
+            uiState.update { it.copy(isScanning = true) }
+            when (val res = ekstrakTeksImejUseCase.imbasResit(uri)) {
+                is Resource.Success -> {
+                    val hasil = res.data
+                    uiState.update { state ->
+                        val medanBaru = state.medanDariGambar.toMutableSet()
+                        val vendorBaru = if (state.vendor.isBlank() || "vendor" in state.medanDariGambar) {
+                            hasil.vendor?.also { medanBaru.add("vendor") } ?: state.vendor
+                        } else {
+                            state.vendor
+                        }
+                        val amaunBaru = if (state.amaun.isBlank() || "amaun" in state.medanDariGambar) {
+                            hasil.amaun?.also { medanBaru.add("amaun") } ?: state.amaun
+                        } else {
+                            state.amaun
+                        }
+                        val tarikhBaru = if (state.tarikh == null || "tarikh" in state.medanDariGambar) {
+                            hasil.tarikh?.also { medanBaru.add("tarikh") } ?: state.tarikh
+                        } else {
+                            state.tarikh
+                        }
+
+                        state.copy(
+                            isScanning = false,
+                            vendor = vendorBaru,
+                            amaun = amaunBaru,
+                            tarikh = tarikhBaru,
+                            medanDariGambar = medanBaru,
+                        )
+                    }
+                }
+
+                else -> {
+                    uiState.update { it.copy(isScanning = false) }
+                }
+            }
+        }
+    }
+
+    fun clearGambar() =
+        uiState.update {
+            it.copy(
+                gambarUri = null,
+                gambarNama = null,
+                existingGambarUrl = null,
+                medanDariGambar = emptySet(),
+            )
+        }
+
+    fun clearError() =
+        uiState.update { it.copy(error = null) }
+
+    fun clearForm() {
+        uiState.update {
+            TambahResitUiState(
+                senaraiKategori = it.senaraiKategori,
+                senaraiRebat = it.senaraiRebat
+            )
+        }
+    }
+
+    fun onConfirmCompression(useCompressed: Boolean, onSuccess: () -> Unit) {
+        val state = uiState.value
+        val bytes = if (useCompressed) state.pendingCompressedBytes else state.pendingOriginalBytes
+
+        uiState.update {
+            it.copy(
+                showCompressionDialog = false,
+                pendingOriginalBytes = null,
+                pendingCompressedBytes = null
+            )
+        }
+
+        simpanData(bytes, onSuccess)
+    }
+
+    fun onCancelCompression() {
+        uiState.update {
+            it.copy(
+                showCompressionDialog = false,
+                pendingOriginalBytes = null,
+                pendingCompressedBytes = null
+            )
+        }
+    }
+
+    fun submit(onSuccess: () -> Unit) {
+        val state = uiState.value
+        if (!state.isFormValid || state.isSubmitting) return
+        uiState.update { it.copy(isSubmitting = true) }
+
+        viewModelScope.launch {
+            val uri = state.gambarUri
+            if (uri == null) {
+                simpanData(null, onSuccess)
+                return@launch
+            }
+            val resolver = getApplication<Application>().contentResolver
+            val (bytes, compressed) = withContext(Dispatchers.IO) {
+                val raw = resolver.openInputStream(uri)?.use { it.readBytes() }
+                val isImage = resolver.getType(uri)?.startsWith("image/") ?: true
+                val kecil = if (raw != null && ImageUtils.isMoreThanMb(raw) && isImage) {
+                    ImageUtils.compressImage(raw)
+                } else null
+                raw to kecil
+            }
+
+            if (bytes != null && compressed != null) {
+                uiState.update {
+                    it.copy(
+                        isSubmitting = false,
+                        showCompressionDialog = true,
+                        pendingOriginalBytes = bytes,
+                        pendingCompressedBytes = compressed
+                    )
+                }
+            } else {
+                simpanData(bytes, onSuccess)
+            }
+        }
+    }
+
+    private fun simpanData(bytes: ByteArray?, onSuccess: () -> Unit) {
+        val state = uiState.value
+        val kategoriId = state.selectedKategoriId ?: return
+
+        uiState.update { it.copy(isSubmitting = true) }
+
+        viewModelScope.launch {
+            val result = simpanResitUseCase(
+                editResitId = state.editResitId,
+                kategoriId = kategoriId,
+                isRebat = state.isRebat,
+                tarikh = state.tarikh
+                    ?: sekarang().toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date,
+                amaun = state.amaun.hitungEkspresi().toDoubleOrNull() ?: 0.0,
+                vendor = state.vendor,
+                nota = state.nota,
+                gambarNama = state.gambarNama,
+                bytes = bytes,
+                existingGambarUrl = state.existingGambarUrl,
+                urlAsal = state.urlAsal
+            )
+
+            uiState.update { it.copy(isSubmitting = false) }
+
+            if (result is Resource.Success) {
+                onSuccess()
+            } else if (result is Resource.Error) {
+                uiState.update { it.copy(error = result.error.asString()) }
+            }
+        }
+    }
+}
