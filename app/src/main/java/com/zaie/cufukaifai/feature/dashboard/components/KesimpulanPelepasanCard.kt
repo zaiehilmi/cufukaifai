@@ -1,7 +1,7 @@
 package com.zaie.cufukaifai.feature.dashboard.components
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
@@ -10,10 +10,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.zaie.cufukaifai.core.util.formatPeratus
 import com.zaie.cufukaifai.core.util.formatRM
+import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -23,6 +26,7 @@ fun KesimpulanPelepasanCard(
     hadMaksimum: Double,
     jumlahRebat: Double = 0.0,
 ) {
+    val motionScheme = MaterialTheme.motionScheme
     val peratusan = if (hadMaksimum > 0)
         (jumlahDiguna / hadMaksimum).toFloat().coerceIn(0f, 1f)
     else 0f
@@ -31,93 +35,119 @@ fun KesimpulanPelepasanCard(
         (jumlahRebat / hadMaksimum).toFloat()
     else 0f
 
+    val isHighUsage = peratusan >= 0.8f
+
     val animatedProgress by animateFloatAsState(
         targetValue = peratusan,
-        animationSpec = tween(durationMillis = 800),
-        label = "progressAnim",
+        animationSpec = motionScheme.slowSpatialSpec(),
+        label = "progressExpressive",
     )
+
+    val containerColor = if (isHighUsage) {
+        MaterialTheme.colorScheme.tertiaryContainer
+    } else {
+        MaterialTheme.colorScheme.primaryContainer
+    }
+
+    val contentColor = if (isHighUsage) {
+        MaterialTheme.colorScheme.onTertiaryContainer
+    } else {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    }
+
+    val accentColor = if (isHighUsage) {
+        MaterialTheme.colorScheme.tertiary
+    } else {
+        MaterialTheme.colorScheme.primary
+    }
 
     val totalDeduction = jumlahDiguna + jumlahRebat
 
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .animateContentSize(animationSpec = motionScheme.defaultSpatialSpec()),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            containerColor = containerColor,
+            contentColor = contentColor,
         ),
         shape = MaterialTheme.shapes.extraLarge,
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(24.dp),
         ) {
-            Text(
-                text = if (jumlahRebat > 0) "Jumlah Pelepasan & Rebat" else "Jumlah Pelepasan",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f),
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = if (jumlahRebat > 0) "Jumlah Pelepasan & Rebat" else "Jumlah Pelepasan",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = contentColor.copy(alpha = 0.78f),
+                )
+
+                if (jumlahRebat > 0) {
+                    Surface(
+                        shape = MaterialTheme.shapes.extraLarge,
+                        color = MaterialTheme.colorScheme.secondary,
+                        contentColor = MaterialTheme.colorScheme.onSecondary,
+                    ) {
+                        Text(
+                            text = "+ ${jumlahRebat.formatRM()} Rebat",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        )
+                    }
+                }
+            }
 
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
                 text = totalDeduction.formatRM(),
-                style = MaterialTheme.typography.headlineMedium,
+                style = MaterialTheme.typography.displaySmall,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                color = contentColor,
             )
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Text(
-                    text = "Had Pelepasan: ${hadMaksimum.formatRM()}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.6f),
-                )
-                if (jumlahRebat > 0) {
-                    Text(
-                        text = "·",
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.4f),
-                    )
-                    Text(
-                        text = "+ ${jumlahRebat.formatRM()} Rebat",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.secondary,
-                    )
-                }
-            }
+            Spacer(modifier = Modifier.height(2.dp))
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = "Had Pelepasan: ${hadMaksimum.formatRM()}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = contentColor.copy(alpha = 0.75f),
+            )
+
+            Spacer(modifier = Modifier.height(20.dp))
 
             // Progress Bar dengan Rebat di hujung (Gaya Stacked)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(8.dp)
+                    .height(10.dp)
                     .clip(CircleShape)
             ) {
                 // Track (Background)
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.15f)
+                    color = contentColor.copy(alpha = 0.16f)
                 ) {}
 
                 // Used Relief (Segment 1)
                 LinearWavyProgressIndicator(
                     progress = { animatedProgress },
                     modifier = Modifier.fillMaxSize(),
-                    color = if (peratusan >= 0.8f)
-                        MaterialTheme.colorScheme.tertiary
-                    else
-                        MaterialTheme.colorScheme.primary,
-                    trackColor = androidx.compose.ui.graphics.Color.Transparent,
+                    color = accentColor,
+                    trackColor = Color.Transparent,
                 )
 
                 // Tax Rebat (Segment 2) - Anchored to the far end
                 if (peratusanRebat > 0) {
-                    // Kita pastikan ada lebar minimum 6.dp supaya nampak
                     val rebatWidth = peratusanRebat.coerceIn(0.01f, 1f)
 
                     Box(
@@ -135,27 +165,49 @@ fun KesimpulanPelepasanCard(
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 val bakiPelepasan = (hadMaksimum - jumlahDiguna).coerceAtLeast(0.0)
                 Text(
                     text = "Baki Pelepasan: ${bakiPelepasan.formatRM()}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.6f),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = contentColor.copy(alpha = 0.75f),
                 )
 
                 val totalPercent = peratusan + peratusanRebat
                 Text(
                     text = totalPercent.formatPeratus(),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = contentColor,
                 )
             }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun KesimpulanPelepasanCardPreview() {
+    CufukaifaiTheme {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            KesimpulanPelepasanCard(
+                jumlahDiguna = 12500.0,
+                hadMaksimum = 25000.0,
+            )
+            KesimpulanPelepasanCard(
+                jumlahDiguna = 21000.0,
+                hadMaksimum = 25000.0,
+                jumlahRebat = 400.0,
+            )
         }
     }
 }

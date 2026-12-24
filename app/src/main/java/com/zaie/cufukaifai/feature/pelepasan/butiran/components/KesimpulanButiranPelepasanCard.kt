@@ -1,11 +1,12 @@
 package com.zaie.cufukaifai.feature.pelepasan.butiran.components
 
-import androidx.compose.animation.core.Spring
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -13,13 +14,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.zaie.cufukaifai.core.util.formatRM
+import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun KesimpulanButiranPelepasanCard(
     modifier: Modifier = Modifier,
@@ -29,117 +30,134 @@ fun KesimpulanButiranPelepasanCard(
     hadMaksimum: Double = 0.0,
     isAutoClaim: Boolean = false,
 ) {
+    val motionScheme = MaterialTheme.motionScheme
+    val isHighUsage = peratusan >= 0.8f
+    val clampedProgress = peratusan.coerceIn(0f, 1f)
+
     val animatedProgress by animateFloatAsState(
-        targetValue = peratusan,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessLow,
-        ),
-        label = "progressSpring",
+        targetValue = clampedProgress,
+        animationSpec = motionScheme.slowSpatialSpec(),
+        label = "progressExpressive",
     )
 
-    Column(
+    val containerColor = if (isHighUsage) {
+        MaterialTheme.colorScheme.tertiaryContainer
+    } else {
+        MaterialTheme.colorScheme.primaryContainer
+    }
+
+    val contentColor = if (isHighUsage) {
+        MaterialTheme.colorScheme.onTertiaryContainer
+    } else {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    }
+
+    val accentColor = if (isHighUsage) {
+        MaterialTheme.colorScheme.tertiary
+    } else {
+        MaterialTheme.colorScheme.primary
+    }
+
+    Card(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
-            .clip(MaterialTheme.shapes.extraLarge)
-            .background(
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        MaterialTheme.colorScheme.primaryContainer,
-                        MaterialTheme.colorScheme.secondaryContainer,
-                    )
-                )
-            )
-            .padding(24.dp),
+            .animateContentSize(animationSpec = motionScheme.defaultSpatialSpec()),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(
+            containerColor = containerColor,
+            contentColor = contentColor,
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
-        // Peratusan besar — expressive typography
-        Row(
-            verticalAlignment = Alignment.Bottom,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(
-                text = "${(peratusan * 100).toInt()}%",
-                fontSize = 56.sp,
-                fontWeight = FontWeight.Bold,
-                color = if (peratusan >= 0.8f)
-                    MaterialTheme.colorScheme.tertiary
-                else
-                    MaterialTheme.colorScheme.onPrimaryContainer,
-                lineHeight = 56.sp,
-            )
-
-            if (isAutoClaim) {
-                Surface(
-                    shape = MaterialTheme.shapes.small,
-                    color = MaterialTheme.colorScheme.tertiary,
-                    contentColor = MaterialTheme.colorScheme.onTertiary,
-                    modifier = Modifier.padding(bottom = 8.dp)
-                ) {
-                    Text(
-                        text = "Auto-Claim",
-                        style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                    )
-                }
-            }
-        }
-
-        Text(
-            text = if (isAutoClaim) "Telah dituntut sepenuhnya secara automatik" else "daripada had digunakan",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.6f),
-        )
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        // Custom thick progress bar — expressive
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(12.dp)
-                .clip(RoundedCornerShape(6.dp))
-                .background(
-                    MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.15f)
-                ),
+                .padding(24.dp),
         ) {
-            Box(
+            // Peratusan besar — expressive typography hierarchy
+            Row(
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(
+                    text = "${(peratusan * 100).toInt()}%",
+                    style = MaterialTheme.typography.displayLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = contentColor,
+                )
+
+                if (isAutoClaim) {
+                    Surface(
+                        shape = MaterialTheme.shapes.extraLarge,
+                        color = accentColor,
+                        contentColor = if (isHighUsage) {
+                            MaterialTheme.colorScheme.onTertiary
+                        } else {
+                            MaterialTheme.colorScheme.onPrimary
+                        },
+                        modifier = Modifier.padding(bottom = 10.dp),
+                    ) {
+                        Text(
+                            text = "Auto-Claim",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        )
+                    }
+                }
+            }
+
+            Text(
+                text = if (isAutoClaim) {
+                    "Telah dituntut sepenuhnya secara automatik"
+                } else {
+                    "daripada had digunakan"
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = contentColor.copy(alpha = 0.78f),
+            )
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // Expressive wavy progress indicator
+            LinearWavyProgressIndicator(
+                progress = { animatedProgress },
                 modifier = Modifier
-                    .fillMaxWidth(animatedProgress)
-                    .height(12.dp)
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(
-                        if (peratusan >= 0.8f) MaterialTheme.colorScheme.tertiary
-                        else MaterialTheme.colorScheme.primary
-                    ),
+                    .fillMaxWidth()
+                    .height(10.dp),
+                color = accentColor,
+                trackColor = contentColor.copy(alpha = 0.16f),
+            )
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // RM breakdown
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                AmountLabel(
+                    label = "Digunakan",
+                    amount = jumlahTelahDigunakan.formatRM(),
+                    contentColor = contentColor,
+                )
+                AmountLabel(
+                    label = "Baki",
+                    amount = baki.formatRM(),
+                    contentColor = contentColor,
+                    align = Alignment.End,
+                )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = "Had Maksimum: ${hadMaksimum.formatRM()}",
+                style = MaterialTheme.typography.labelMedium,
+                color = contentColor.copy(alpha = 0.72f),
             )
         }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // RM breakdown
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            AmountLabel(
-                label = "Digunakan",
-                amount = jumlahTelahDigunakan.formatRM(),
-            )
-            AmountLabel(
-                label = "Baki",
-                amount = baki.formatRM(),
-                align = Alignment.End,
-            )
-        }
-
-        Spacer(modifier = Modifier.height(4.dp))
-
-        Text(
-            text = "Had Maksimum: ${hadMaksimum.formatRM()}",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.5f),
-        )
     }
 }
 
@@ -147,19 +165,45 @@ fun KesimpulanButiranPelepasanCard(
 private fun AmountLabel(
     label: String,
     amount: String,
+    contentColor: androidx.compose.ui.graphics.Color,
     align: Alignment.Horizontal = Alignment.Start,
 ) {
     Column(horizontalAlignment = align) {
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.6f),
+            style = MaterialTheme.typography.labelMedium,
+            color = contentColor.copy(alpha = 0.75f),
         )
         Text(
             text = amount,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            color = contentColor,
         )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun KesimpulanButiranPelepasanCardPreview() {
+    CufukaifaiTheme {
+        Column(
+            modifier = Modifier.padding(vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            KesimpulanButiranPelepasanCard(
+                peratusan = 0.5f,
+                jumlahTelahDigunakan = 1250.0,
+                baki = 1250.0,
+                hadMaksimum = 2500.0,
+            )
+            KesimpulanButiranPelepasanCard(
+                peratusan = 1.0f,
+                jumlahTelahDigunakan = 9000.0,
+                baki = 0.0,
+                hadMaksimum = 9000.0,
+                isAutoClaim = true,
+            )
+        }
     }
 }
