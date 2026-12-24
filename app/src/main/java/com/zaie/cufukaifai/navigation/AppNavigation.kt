@@ -73,13 +73,14 @@ fun CufukaifaiNavHost() {
                 animationSpec = motionScheme.defaultSpatialSpec()
             )
         },
-        predictivePopTransitionSpec = { _ ->
+        predictivePopTransitionSpec = { swipeEdge ->
+            val direction = if (swipeEdge == 0) -1 else 1
             (slideInHorizontally(
-                initialOffsetX = { -it / 3 },
+                initialOffsetX = { -direction * it / 3 },
                 animationSpec = motionScheme.defaultSpatialSpec()
             ) + fadeIn(animationSpec = motionScheme.defaultEffectsSpec())
                     ) togetherWith slideOutHorizontally(
-                targetOffsetX = { it },
+                targetOffsetX = { direction * it },
                 animationSpec = motionScheme.defaultSpatialSpec()
             )
         },
