@@ -16,6 +16,7 @@ import com.zaie.cufukaifai.R.string.*
 import com.zaie.cufukaifai.ui.components.AppDateRangeCard
 import com.zaie.cufukaifai.ui.components.TetapanSwitch
 import com.zaie.cufukaifai.ui.invoke
+import com.zaie.cufukaifai.util.RequestNotificationPermission
 import kotlinx.datetime.LocalDate
 
 @Composable
@@ -87,5 +88,9 @@ fun AcaraForm(
             checkedState = hantarNotifikasi,
             onCheckedChange = onHantarNotifikasiChange
         )
+
+        if (hantarNotifikasi) {
+            RequestNotificationPermission()
+        }
     }
 }

@@ -18,7 +18,10 @@ class AcaraWorker(
     private val repo: PemberitahuanRepository by inject()
 
     override suspend fun doWork(): Result {
-        val result = repo.getPemberitahuanAktif().first()
+        // Skip initial Resource.Loading() emission before Supabase responds
+        val result = repo.getPemberitahuanAktif().first { it !is Resource.Loading }
+        if (result is Resource.Error) return Result.retry()
+
         val readIds = repo.getReadPemberitahuanIds().first()
         val notifiedIds = repo.getNotifiedPemberitahuanIds().first()
 
@@ -28,13 +31,15 @@ class AcaraWorker(
                     p.id !in notifiedIds.data &&
                     p.id !in readIds.data
                 ) {
-                    SystemNotificationHelper.showNotification(
+                    val dipaparkan = SystemNotificationHelper.showNotification(
                         applicationContext,
                         p.id,
                         p.tajuk,
                         p.subTajuk ?: p.kandungan
                     )
-                    repo.markAsNotified(p.id)
+                    if (dipaparkan) {
+                        repo.markAsNotified(p.id)
+                    }
                 }
             }
         }

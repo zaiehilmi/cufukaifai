@@ -50,12 +50,14 @@ class ProsesNotifikasiUseCase(
                         p.id !in data.notifiedIds &&
                         p.id !in data.readIds
                     ) {
-                        notifier.showNotification(
+                        val dipaparkan = notifier.showNotification(
                             id = p.id,
                             tajuk = p.tajuk,
                             kandungan = p.subTajuk ?: p.kandungan
                         )
-                        pemberitahuanRepo.markAsNotified(p.id)
+                        if (dipaparkan) {
+                            pemberitahuanRepo.markAsNotified(p.id)
+                        }
                     }
                 }
             }

@@ -78,4 +78,10 @@ class AcaraViewModel(
             pemberitahuanRepo.padamPemberitahuan(id)
         }
     }
+
+    fun ingatkanLagi(id: String) {
+        viewModelScope.launch {
+            pemberitahuanRepo.resetStatusNotifikasi(id)
+        }
+    }
 }

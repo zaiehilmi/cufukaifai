@@ -21,7 +21,7 @@ object SystemNotificationHelper {
     private const val CHANNEL_NAME = "Pemberitahuan Sistem"
     private const val CHANNEL_DESC = "Notifikasi untuk pengumuman dan tarikh akhir penting."
 
-    fun showNotification(context: Context, id: String, tajuk: String, kandungan: String) {
+    fun showNotification(context: Context, id: String, tajuk: String, kandungan: String): Boolean {
         createNotificationChannel(context)
 
         // Semak kebenaran (Permission) untuk Android 13+
@@ -30,7 +30,12 @@ object SystemNotificationHelper {
                 Manifest.permission.POST_NOTIFICATIONS
             ) != PackageManager.PERMISSION_GRANTED
         ) {
-            return
+            return false
+        }
+
+        val notificationManager = NotificationManagerCompat.from(context)
+        if (!notificationManager.areNotificationsEnabled()) {
+            return false
         }
 
         val intent = Intent(context, MainActivity::class.java).apply {
@@ -44,17 +49,18 @@ object SystemNotificationHelper {
         )
 
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.mipmap.ic_launcher_monochrome)
             .setContentTitle(tajuk)
             .setContentText(kandungan)
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(kandungan))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
 
-        with(NotificationManagerCompat.from(context)) {
-            // Gunakan hash code ID supaya notifikasi yang berbeza tidak bertindih
-            notify(id.hashCode(), builder.build())
-        }
+        // Gunakan hash code ID supaya notifikasi yang berbeza tidak bertindih
+        notificationManager.notify(id.hashCode(), builder.build())
+        return true
     }
 
     private fun createNotificationChannel(context: Context) {

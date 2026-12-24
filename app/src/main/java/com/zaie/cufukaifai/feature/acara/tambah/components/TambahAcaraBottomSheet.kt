@@ -34,6 +34,7 @@ fun TambahAcaraBottomSheet(
 
     LaunchedEffect(uiState.isSuccess) {
         if (uiState.isSuccess) {
+            viewModel.clearForm()
             onSuccess()
             onDismiss()
         }

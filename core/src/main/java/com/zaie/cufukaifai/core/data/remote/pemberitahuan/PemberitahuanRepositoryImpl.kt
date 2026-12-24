@@ -78,7 +78,12 @@ class PemberitahuanRepositoryImpl(
             }
             .decodeSingle<PemberitahuanDto>()
             .toDomain()
-    }.also { if (it is Resource.Success) refreshTrigger.emit(Unit) }
+    }.also {
+        if (it is Resource.Success) {
+            if (pemberitahuan.hantar_notifikasi_sistem) localDataStore.resetStatus(id)
+            refreshTrigger.emit(Unit)
+        }
+    }
 
     override suspend fun padamPemberitahuan(id: String): Resource<Unit> =
         dbManager.safeCall { client ->
@@ -98,6 +103,10 @@ class PemberitahuanRepositoryImpl(
 
     override suspend fun markAsNotified(id: String) {
         localDataStore.markAsNotified(id)
+    }
+
+    override suspend fun resetStatusNotifikasi(id: String) {
+        localDataStore.resetStatus(id)
     }
 
     override suspend fun bersihkanIdLama(activeIds: List<String>) {

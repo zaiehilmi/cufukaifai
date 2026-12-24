@@ -16,6 +16,7 @@ interface PemberitahuanRepository {
     suspend fun padamPemberitahuan(id: String): Resource<Unit>
     suspend fun markAsRead(id: String)
     suspend fun markAsNotified(id: String)
+    suspend fun resetStatusNotifikasi(id: String)
     suspend fun bersihkanIdLama(activeIds: List<String>)
     fun getReadPemberitahuanIds(): FlowResource<Set<String>>
     fun getNotifiedPemberitahuanIds(): FlowResource<Set<String>>

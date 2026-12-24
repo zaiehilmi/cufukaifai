@@ -45,6 +45,13 @@ class PemberitahuanDataStore(
         }
     }
 
+    suspend fun resetStatus(id: String) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_READ_IDS] = (prefs[KEY_READ_IDS] ?: emptySet()) - id
+            prefs[KEY_NOTIFIED_IDS] = (prefs[KEY_NOTIFIED_IDS] ?: emptySet()) - id
+        }
+    }
+
     /**
      * Membersihkan ID yang sudah tidak aktif dalam senarai dari telefon.
      * @param activeIds Senarai ID yang masih sah (dalam julat tarikh).

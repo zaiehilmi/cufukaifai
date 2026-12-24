@@ -145,7 +145,8 @@ fun AcaraScreen(
                                 pemberitahuan = item,
                                 onClick = { onNavigateToButiran(item.id) },
                                 onDelete = { notificationIdToDelete = item.id },
-                                onEdit = { onEditAcara(item.id) }
+                                onEdit = { onEditAcara(item.id) },
+                                onIngatkanLagi = { viewModel.ingatkanLagi(item.id) }
                             )
 
                             is Resit -> ReceiptItem(
@@ -212,6 +213,7 @@ fun NotificationItem(
     onClick: () -> Unit,
     onDelete: () -> Unit,
     onEdit: () -> Unit,
+    onIngatkanLagi: () -> Unit,
 ) {
     var showMenu by remember { mutableStateOf(false) }
 
@@ -275,6 +277,7 @@ fun NotificationItem(
                         text = { Text("Ingatkan Lagi") },
                         onClick = {
                             showMenu = false
+                            onIngatkanLagi()
                         },
                         leadingIcon = { Icon(HeroiconsBell, contentDescription = null) }
                     )
