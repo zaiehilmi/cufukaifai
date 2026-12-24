@@ -1,5 +1,6 @@
 package com.zaie.cufukaifai.feature.pelepasan.butiran.components
 
+import android.content.res.Configuration
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.*
@@ -124,7 +125,7 @@ fun KesimpulanButiranPelepasanCard(
                     .fillMaxWidth()
                     .height(10.dp),
                 color = accentColor,
-                trackColor = contentColor.copy(alpha = 0.16f),
+                trackColor = contentColor.copy(alpha = 0.22f),
             )
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -180,27 +181,30 @@ private fun AmountLabel(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "Light", showBackground = true)
+@Preview(name = "Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun KesimpulanButiranPelepasanCardPreview() {
     CufukaifaiTheme {
-        Column(
-            modifier = Modifier.padding(vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            KesimpulanButiranPelepasanCard(
-                peratusan = 0.5f,
-                jumlahTelahDigunakan = 1250.0,
-                baki = 1250.0,
-                hadMaksimum = 2500.0,
-            )
-            KesimpulanButiranPelepasanCard(
-                peratusan = 1.0f,
-                jumlahTelahDigunakan = 9000.0,
-                baki = 0.0,
-                hadMaksimum = 9000.0,
-                isAutoClaim = true,
-            )
+        Surface {
+            Column(
+                modifier = Modifier.padding(vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                KesimpulanButiranPelepasanCard(
+                    peratusan = 0.5f,
+                    jumlahTelahDigunakan = 1250.0,
+                    baki = 1250.0,
+                    hadMaksimum = 2500.0,
+                )
+                KesimpulanButiranPelepasanCard(
+                    peratusan = 1.0f,
+                    jumlahTelahDigunakan = 9000.0,
+                    baki = 0.0,
+                    hadMaksimum = 9000.0,
+                    isAutoClaim = true,
+                )
+            }
         }
     }
 }

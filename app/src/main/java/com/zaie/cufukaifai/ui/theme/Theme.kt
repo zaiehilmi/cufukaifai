@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import com.materialkolor.PaletteStyle
+import com.materialkolor.dynamiccolor.ColorSpec
 import com.materialkolor.material3.rememberDynamicColorScheme
 import java.time.LocalDate
 
@@ -150,7 +151,8 @@ fun CufukaifaiTheme(
     val monthlyColorScheme = rememberDynamicColorScheme(
         seedColor = seedColor,
         isDark = darkTheme,
-        style = PaletteStyle.Expressive,
+        style = PaletteStyle.TonalSpot,
+        specVersion = ColorSpec.SpecVersion.SPEC_2021,
     )
 
     val colorScheme: ColorScheme = if (dynamicColor) {

@@ -1,5 +1,6 @@
 package com.zaie.cufukaifai.feature.dashboard.components
 
+import android.content.res.Configuration
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.*
@@ -133,7 +134,7 @@ fun KesimpulanPelepasanCard(
                 // Track (Background)
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = contentColor.copy(alpha = 0.16f)
+                    color = contentColor.copy(alpha = 0.22f)
                 ) {}
 
                 // Used Relief (Segment 1)
@@ -189,23 +190,26 @@ fun KesimpulanPelepasanCard(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "Light", showBackground = true)
+@Preview(name = "Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun KesimpulanPelepasanCardPreview() {
     CufukaifaiTheme {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            KesimpulanPelepasanCard(
-                jumlahDiguna = 12500.0,
-                hadMaksimum = 25000.0,
-            )
-            KesimpulanPelepasanCard(
-                jumlahDiguna = 21000.0,
-                hadMaksimum = 25000.0,
-                jumlahRebat = 400.0,
-            )
+        Surface {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                KesimpulanPelepasanCard(
+                    jumlahDiguna = 12500.0,
+                    hadMaksimum = 25000.0,
+                )
+                KesimpulanPelepasanCard(
+                    jumlahDiguna = 21000.0,
+                    hadMaksimum = 25000.0,
+                    jumlahRebat = 400.0,
+                )
+            }
         }
     }
 }
