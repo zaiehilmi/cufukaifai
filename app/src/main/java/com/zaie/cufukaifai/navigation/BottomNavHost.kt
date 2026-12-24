@@ -40,8 +40,6 @@ private val bottomNavItems = listOf(
         HeroiconsUserOutlined,
     ),
 )
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun BottomNavHost(
     onNavigate: (CufukaifaiNavKey) -> Unit,

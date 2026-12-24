@@ -28,7 +28,7 @@ import com.zaie.cufukaifai.ui.icons.HeroiconsBars2
 import com.zaie.cufukaifai.ui.theme.bottomFade
 import org.koin.androidx.compose.koinViewModel
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UrusKategoriScreen(
     onBack: () -> Unit,

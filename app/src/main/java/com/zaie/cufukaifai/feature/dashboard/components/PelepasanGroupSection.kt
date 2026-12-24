@@ -147,7 +147,7 @@ fun PelepasanGroupSection(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ReliefItemRow(
     item: PelepasanItemModel,

@@ -1,7 +1,6 @@
 package com.zaie.cufukaifai.ui.components
 
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -12,8 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.zaie.cufukaifai.ui.icons.FeatherChevronRight
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AppMenuItem(
     icon: ImageVector,

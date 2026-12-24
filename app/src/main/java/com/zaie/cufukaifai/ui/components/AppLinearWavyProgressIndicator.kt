@@ -4,7 +4,6 @@ import androidx.compose.animation.*
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -25,7 +24,6 @@ private fun PreviewComponent() {
  * Menggunakan expand/shrink vertically supaya tidak meninggalkan jarak kosong
  * apabila tidak loading, tetapi mengekalkan ketinggian 10.dp untuk kesan 'wavy'.
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AppLinearWavyProgressIndicator(
     isLoading: Boolean,

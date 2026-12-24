@@ -1,6 +1,5 @@
 package com.zaie.cufukaifai.ui.theme
 
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -122,8 +121,6 @@ private val BaseLabelSmall = TextStyle(
     lineHeight = 16.sp,
     letterSpacing = 0.1.sp,
 )
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 val CufukaifaiTypography = Typography(
     displayLarge = BaseDisplayLarge,
     displayMedium = BaseDisplayMedium,

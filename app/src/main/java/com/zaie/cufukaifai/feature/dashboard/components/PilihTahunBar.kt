@@ -30,7 +30,7 @@ private fun PreviewComponent() {
     )
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PilihTahunBar(
     tahunList: List<TahunTaksiranModel>,

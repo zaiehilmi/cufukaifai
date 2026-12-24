@@ -117,9 +117,6 @@ val CufukaifaiShapes = Shapes(
     large = RoundedCornerShape(24.dp),
     extraLarge = RoundedCornerShape(32.dp),
 )
-
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun CufukaifaiTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),

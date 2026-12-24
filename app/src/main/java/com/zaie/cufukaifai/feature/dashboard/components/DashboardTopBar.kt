@@ -32,7 +32,7 @@ private fun PreviewComponent() {
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardTopBar(
     scrollBehavior: TopAppBarScrollBehavior? = null,

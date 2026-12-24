@@ -21,7 +21,7 @@ import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.components.ImageCompressionDialog
 import com.zaie.cufukaifai.ui.theme.bottomFade
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TambahSlipGajiPreviewScreen(
     onBack: () -> Unit,

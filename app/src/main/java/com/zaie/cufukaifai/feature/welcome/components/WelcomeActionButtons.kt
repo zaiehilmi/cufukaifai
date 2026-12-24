@@ -2,7 +2,6 @@ package com.zaie.cufukaifai.feature.welcome.components
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -13,8 +12,6 @@ import com.zaie.cufukaifai.R.string.welcome_btn_login
 import com.zaie.cufukaifai.R.string.welcome_btn_start
 import com.zaie.cufukaifai.ui.components.AppButton
 import com.zaie.cufukaifai.ui.invoke
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun WelcomeActionButtons(
     onGetStarted: () -> Unit,

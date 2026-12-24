@@ -5,7 +5,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -19,8 +18,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.zaie.cufukaifai.core.util.formatRM
 import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun KesimpulanButiranPelepasanCard(
     modifier: Modifier = Modifier,

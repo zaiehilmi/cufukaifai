@@ -17,8 +17,6 @@ private fun PreviewComponent() {
         subTitle = "meow have a lot to do"
     )
 }
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun Banner(
     modifier: Modifier = Modifier,

@@ -17,8 +17,6 @@ import androidx.compose.ui.unit.dp
 import com.zaie.cufukaifai.core.util.formatPeratus
 import com.zaie.cufukaifai.core.util.formatRM
 import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun KesimpulanPelepasanCard(
     modifier: Modifier = Modifier,

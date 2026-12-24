@@ -9,7 +9,7 @@ import androidx.compose.ui.unit.dp
 import com.zaie.cufukaifai.R.string.*
 import com.zaie.cufukaifai.ui.invoke
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DokumenPickerSheet(
     onAmbilGambar: () -> Unit,

@@ -19,8 +19,6 @@ import com.zaie.cufukaifai.ui.components.ciptaUriKamera
 import com.zaie.cufukaifai.ui.icons.FeatherX
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptSparklesOutlined
 import com.zaie.cufukaifai.ui.icons.HeroiconsPhoto
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun GambarResitSection(
     gambarUri: Uri?,

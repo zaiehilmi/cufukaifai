@@ -30,8 +30,6 @@ private fun Lala() {
         onNavigateToUploadSlip = {}
     )
 }
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SuaiKenalScreen(
     onOnboardingComplete: () -> Unit,

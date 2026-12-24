@@ -18,7 +18,7 @@ import com.zaie.cufukaifai.core.util.formatPeratus
 import com.zaie.cufukaifai.core.util.formatRM
 import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun KesimpulanUtamaPelepasanCard(
     item: PelepasanItemModel,
