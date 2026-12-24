@@ -80,13 +80,15 @@ fun KesimpulanPelepasanCard(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = if (jumlahRebat > 0) "Jumlah Pelepasan & Rebat" else "Jumlah Pelepasan",
                     style = MaterialTheme.typography.labelLarge,
                     color = contentColor.copy(alpha = 0.78f),
+                    maxLines = 1,
+                    modifier = Modifier.weight(1f),
                 )
 
                 if (jumlahRebat > 0) {
@@ -99,6 +101,8 @@ fun KesimpulanPelepasanCard(
                             text = "+ ${jumlahRebat.formatRM()} Rebat",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            softWrap = false,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                         )
                     }
