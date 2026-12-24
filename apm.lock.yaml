@@ -3,6 +3,162 @@ apm_version: 0.39.4
 manifest_targets:
 - antigravity
 dependencies:
+- repo_url: albermonte/android-skills
+  name: android-skills
+  host: github.com
+  resolved_commit: 1d17d385899ea644a85203f684aebc9a292ec525
+  version: unknown
+  package_type: skill_bundle
+  deployed_files:
+  - .agents/skills/material-3-expressive
+  - .agents/skills/material-3-expressive/SKILL.md
+  - .agents/skills/material-3-expressive/agents/openai.yaml
+  - .agents/skills/material-3-expressive/assets/examples/ui/ExpressiveAntiPatterns.kt
+  - .agents/skills/material-3-expressive/assets/examples/ui/ExpressiveButtonComparison.kt
+  - .agents/skills/material-3-expressive/assets/examples/ui/ExpressiveHomeScreen.kt
+  - .agents/skills/material-3-expressive/assets/examples/ux/expressive-ux-brief-template.md
+  - .agents/skills/material-3-expressive/references/android-ui-design-hub.md
+  - .agents/skills/material-3-expressive/references/compose-mapping.md
+  - .agents/skills/material-3-expressive/references/expressive-catalog.md
+  - .agents/skills/material-3-expressive/references/expressive-research.md
+  - .agents/skills/material-3-expressive/references/m3-app-bars-specs-tokens.md
+  - .agents/skills/material-3-expressive/references/m3-app-bars.md
+  - .agents/skills/material-3-expressive/references/m3-bottom-sheets-specs-tokens.md
+  - .agents/skills/material-3-expressive/references/m3-button-groups-specs-tokens.md
+  - .agents/skills/material-3-expressive/references/m3-button-groups.md
+  - .agents/skills/material-3-expressive/references/m3-buttons-specs-tokens.md
+  - .agents/skills/material-3-expressive/references/m3-buttons.md
+  - .agents/skills/material-3-expressive/references/m3-carousel-specs-tokens.md
+  - .agents/skills/material-3-expressive/references/m3-carousel.md
+  - .agents/skills/material-3-expressive/references/m3-color-foundation-tokens.md
+  - .agents/skills/material-3-expressive/references/m3-color-system.md
+  - .agents/skills/material-3-expressive/references/m3-component-token-output-template.md
+  - .agents/skills/material-3-expressive/references/m3-dialogs-specs-tokens.md
+  - .agents/skills/material-3-expressive/references/m3-dialogs.md
+  - .agents/skills/material-3-expressive/references/m3-elevation-specs-tokens.md
+  - .agents/skills/material-3-expressive/references/m3-elevation.md
+  - .agents/skills/material-3-expressive/references/m3-expressive-blog.md
+  - .agents/skills/material-3-expressive/references/m3-expressive-components.md
+  - .agents/skills/material-3-expressive/references/m3-expressive-guidelines.md
+  - .agents/skills/material-3-expressive/references/m3-expressive-specs-tokens-index.md
+  - .agents/skills/material-3-expressive/references/m3-extended-fab-specs-tokens.md
+  - .agents/skills/material-3-expressive/references/m3-extended-fab.md
+  - .agents/skills/material-3-expressive/references/m3-fab-menu-specs-tokens.md
+  - .agents/skills/material-3-expressive/references/m3-fab-menu.md
+  - .agents/skills/material-3-expressive/references/m3-fabs-specs-tokens.md
+  - .agents/skills/material-3-expressive/references/m3-fabs.md
+  - .agents/skills/material-3-expressive/references/m3-icon-buttons-specs-tokens.md
+  - .agents/skills/material-3-expressive/references/m3-icon-buttons.md
+  - .agents/skills/material-3-expressive/references/m3-loading-indicator-specs-tokens.md
+  - .agents/skills/material-3-expressive/references/m3-loading-indicator.md
+  - .agents/skills/material-3-expressive/references/m3-motion-foundation-tokens.md
+  - .agents/skills/material-3-expressive/references/m3-motion-physics.md
+  - .agents/skills/material-3-expressive/references/m3-motion-specs.md
+  - .agents/skills/material-3-expressive/references/m3-navigation-bar-specs-tokens.md
+  - .agents/skills/material-3-expressive/references/m3-navigation-bar.md
+  - .agents/skills/material-3-expressive/references/m3-navigation-rail-specs-tokens.md
+  - .agents/skills/material-3-expressive/references/m3-navigation-rail.md
+  - .agents/skills/material-3-expressive/references/m3-progress-indicators-specs-tokens.md
+  - .agents/skills/material-3-expressive/references/m3-progress-indicators.md
+  - .agents/skills/material-3-expressive/references/m3-shape-corner-radius-scale.md
+  - .agents/skills/material-3-expressive/references/m3-shape-foundation-tokens.md
+  - .agents/skills/material-3-expressive/references/m3-shape-morph.md
+  - .agents/skills/material-3-expressive/references/m3-shape.md
+  - .agents/skills/material-3-expressive/references/m3-sheets.md
+  - .agents/skills/material-3-expressive/references/m3-side-sheets-specs-tokens.md
+  - .agents/skills/material-3-expressive/references/m3-split-button-specs-tokens.md
+  - .agents/skills/material-3-expressive/references/m3-split-button.md
+  - .agents/skills/material-3-expressive/references/m3-state-foundation-tokens.md
+  - .agents/skills/material-3-expressive/references/m3-testing-material-3.md
+  - .agents/skills/material-3-expressive/references/m3-toolbars-specs-tokens.md
+  - .agents/skills/material-3-expressive/references/m3-toolbars.md
+  - .agents/skills/material-3-expressive/references/m3-typography-fonts.md
+  - .agents/skills/material-3-expressive/references/m3-typography-foundation-tokens.md
+  - .agents/skills/material-3-expressive/references/m3-typography-type-scale-tokens.md
+  - .agents/skills/material-3-expressive/references/m3-typography.md
+  - .agents/skills/material-3-expressive/references/medium-ux-article.md
+  - .agents/skills/material-3-expressive/references/wear-compose-material3.md
+  - .agents/skills/material-3-expressive/references/wear-expressive-benefits.md
+  - .agents/skills/material-3-expressive/references/wear-expressive-blog.md
+  - .agents/skills/material-3-expressive/references/wear-expressive-design-language.md
+  - .agents/skills/material-3-expressive/references/wear-levels-of-expression.md
+  - .agents/skills/material-3-expressive/scripts/update_m3_expressive_refs.py
+  deployed_file_hashes:
+    .agents/skills/material-3-expressive/SKILL.md: sha256:89861b0d6fe162db2a89b8329373316c8fb2200125f4ab31db49f74faaf0112e
+    .agents/skills/material-3-expressive/agents/openai.yaml: sha256:6000f336e499284e3bba3a552f1ebe6cb1224add0eac9c8d4a54e9bb5b9c84b7
+    .agents/skills/material-3-expressive/assets/examples/ui/ExpressiveAntiPatterns.kt: sha256:3c88cb93bde0a1c3b919140e57924dc34dddadc9d502a536c5c815a29fd6bc44
+    .agents/skills/material-3-expressive/assets/examples/ui/ExpressiveButtonComparison.kt: sha256:6273e233929238d3363f9fa68fb71dc73b67862084b0330252ead97c81ca136d
+    .agents/skills/material-3-expressive/assets/examples/ui/ExpressiveHomeScreen.kt: sha256:878fba6874221949afc78bf7186fbd480840abdafb7e5326ed4816568aa00253
+    .agents/skills/material-3-expressive/assets/examples/ux/expressive-ux-brief-template.md: sha256:0dc45a20068ea979348dd6bb263b1db13eaac839a4a4fc61e1ca623ed45ae784
+    .agents/skills/material-3-expressive/references/android-ui-design-hub.md: sha256:7077845c917bfae9d1994c0c091c13176916a5b469500310a0995737ff6fc109
+    .agents/skills/material-3-expressive/references/compose-mapping.md: sha256:67a50aeba91600a7752fbf12668fee38b9462627c49b52eb76b991abe47d12be
+    .agents/skills/material-3-expressive/references/expressive-catalog.md: sha256:de512dd09037a2451c7b5c0ecce7e754b4e33a0551c275882a070b3d9b029063
+    .agents/skills/material-3-expressive/references/expressive-research.md: sha256:05fcb061bf5803f6abae588c48c86a61d628c65c09e4c1b957f785c0e5dc0910
+    .agents/skills/material-3-expressive/references/m3-app-bars-specs-tokens.md: sha256:653d73bc05522ca5c47f5751e5a43325450273a2094f9b232251d2a3d7b9a3be
+    .agents/skills/material-3-expressive/references/m3-app-bars.md: sha256:deedfea445326c79a4156a8afb7b74ada3d47f141f81ed34bb16a1b37255c7c0
+    .agents/skills/material-3-expressive/references/m3-bottom-sheets-specs-tokens.md: sha256:833e1c07e8e34c862c748ed6a3e195de4d71a91dff5e184ffc83e61d597a4d16
+    .agents/skills/material-3-expressive/references/m3-button-groups-specs-tokens.md: sha256:8bf04c7c4353315ffcf14d8e59243d46dc2d8c0a7c45535f9ec877125d6b9100
+    .agents/skills/material-3-expressive/references/m3-button-groups.md: sha256:a54a567afdc15701f2debf252c7ea3cce7a384e6720cdb89d5b67387454164f2
+    .agents/skills/material-3-expressive/references/m3-buttons-specs-tokens.md: sha256:80ef4bce1452dc5c4e94d2d1151fc5aa2d8b6afd0f3689d92e01b6cf5990ce22
+    .agents/skills/material-3-expressive/references/m3-buttons.md: sha256:478dcae1b6284670566524d036e1df6ecbf5b4b9499f67a2317f8e5217df3cdd
+    .agents/skills/material-3-expressive/references/m3-carousel-specs-tokens.md: sha256:79f46e0d60b410ffd8030aca0da7acd5ac6cd89086c96b23b7157d3d7bbd4853
+    .agents/skills/material-3-expressive/references/m3-carousel.md: sha256:0739f60b3845e6f18c22ee802aaa00252fc30f6a4b99d42518479198e4f224c8
+    .agents/skills/material-3-expressive/references/m3-color-foundation-tokens.md: sha256:d0c1ff276281ecfce9509848e2bd43898b7b4cfabf850f78908c0416b543cd88
+    .agents/skills/material-3-expressive/references/m3-color-system.md: sha256:fddf142a7a1bf9b88782d476ac8a1f35ba5315c4c867ca8fc576f0193b8f24d5
+    .agents/skills/material-3-expressive/references/m3-component-token-output-template.md: sha256:75e9978fab92f3040b9b0b6128cfb1931a5ae673bab3cafc8999dfdc776ae4da
+    .agents/skills/material-3-expressive/references/m3-dialogs-specs-tokens.md: sha256:e7aa6d6cf73a34b70541146c5883abfd9d4cdafa8d9ce8e69b3a5fc43c45bd46
+    .agents/skills/material-3-expressive/references/m3-dialogs.md: sha256:bc44026ca508e38bfe20b8eede21229e0b168b3651d521be7609d0fa1fcb79a1
+    .agents/skills/material-3-expressive/references/m3-elevation-specs-tokens.md: sha256:a45ff574179e7efffac8aeed0067cc0e4bf47f78cdeada619cf8aa93541ce63a
+    .agents/skills/material-3-expressive/references/m3-elevation.md: sha256:402aa443a2ffa5fa1c96f37817bdd79a3d8d54525b220fc81b7eaa617f924c84
+    .agents/skills/material-3-expressive/references/m3-expressive-blog.md: sha256:4a5322a1537c94f9d6c782b44cf4f0b450820d4a911220a88dbcdad9e2f1f1b6
+    .agents/skills/material-3-expressive/references/m3-expressive-components.md: sha256:74543e75dc4b2f0b325529efafa926d72da1ce4a462679fee5ada6b16be9a5ce
+    .agents/skills/material-3-expressive/references/m3-expressive-guidelines.md: sha256:fe42c5a30a148d26ece142a0d03ec63a9772dc46da4e8407592742e9c231b4d2
+    .agents/skills/material-3-expressive/references/m3-expressive-specs-tokens-index.md: sha256:ea257a5e94e8fa9d74bcd441c2c0c1532ba25d2b148713ad38ff1ded51b419ec
+    .agents/skills/material-3-expressive/references/m3-extended-fab-specs-tokens.md: sha256:7f9bbafe447ce5d719dde7894fd56074b26ec7d11956638e422bf1239190e7fb
+    .agents/skills/material-3-expressive/references/m3-extended-fab.md: sha256:92f8cd1b1d7c24c514debe5bc10de4c63bb41468bf84deb13674380df4e3a3fc
+    .agents/skills/material-3-expressive/references/m3-fab-menu-specs-tokens.md: sha256:7592e4f9713a25ee6c3f2009d325e69bde573578111f8e9f7d4f1ffecca6c904
+    .agents/skills/material-3-expressive/references/m3-fab-menu.md: sha256:b73eacdc996a096d3dfa46fa2ab72d769756ded4514caa693aa1328463ab8f7f
+    .agents/skills/material-3-expressive/references/m3-fabs-specs-tokens.md: sha256:81cb68bc4a48900908efb5657d570e8880d225761768b9e00244059c55925ca0
+    .agents/skills/material-3-expressive/references/m3-fabs.md: sha256:0dd86fa395f4de40d1e87158c4638c0e26c1bc4f7c28708e744df287e1af802f
+    .agents/skills/material-3-expressive/references/m3-icon-buttons-specs-tokens.md: sha256:73a8aeb7b7fc5575efa66b738a90ef36be55f9e071d31d6876aef9ff8490bf25
+    .agents/skills/material-3-expressive/references/m3-icon-buttons.md: sha256:4d05b54c1ff962620d5a9d4d377a6d3ee22f7b3f58f6241226c9c8fd014418bc
+    .agents/skills/material-3-expressive/references/m3-loading-indicator-specs-tokens.md: sha256:48b5ab50d58cb6ab8ee57adf36f52dedd4ead2a15532e00c19763c92d05957b5
+    .agents/skills/material-3-expressive/references/m3-loading-indicator.md: sha256:3dfd8e50d159b3f93218b5bb62eab8c63c81a6426a601f1d6ef26205ba7b0b59
+    .agents/skills/material-3-expressive/references/m3-motion-foundation-tokens.md: sha256:2a5b87d6ca3e3decb573102d8d893ece510fdc59184f476f7b17990e4152675e
+    .agents/skills/material-3-expressive/references/m3-motion-physics.md: sha256:0f3b979c46724d5ef2ebbbfacf2c33bb3c42dfc4cb855d63e2588eca72264f15
+    .agents/skills/material-3-expressive/references/m3-motion-specs.md: sha256:02863212d82c98e0abd2d2d1333d453c7e3a8612234cb26e85ffbbb51aedf0e3
+    .agents/skills/material-3-expressive/references/m3-navigation-bar-specs-tokens.md: sha256:7772c698920ba12a333e5991f5a7e060ac96731ead0a023216c98f007d2d7978
+    .agents/skills/material-3-expressive/references/m3-navigation-bar.md: sha256:66c917b3afebec081d66e0fcb15a4ec0dbc9b8583e0001da164a3dea9cfaacc3
+    .agents/skills/material-3-expressive/references/m3-navigation-rail-specs-tokens.md: sha256:091e0e44973fa0875db3ecafff1b1c66465c0b15ef33f655a037fe028550beda
+    .agents/skills/material-3-expressive/references/m3-navigation-rail.md: sha256:a9e5900f25ba146b786fc3c35b86a728754d9e6d26d5386144ba4cdc7c201cef
+    .agents/skills/material-3-expressive/references/m3-progress-indicators-specs-tokens.md: sha256:0eb6dacee12d2788ac1df5d55fc705df32746a175a21e72529d53bc66406e580
+    .agents/skills/material-3-expressive/references/m3-progress-indicators.md: sha256:e13e48374e2ffa1b686265b5d1689dabcb748ffa1ef5150947395e0094a8dce4
+    .agents/skills/material-3-expressive/references/m3-shape-corner-radius-scale.md: sha256:b947b28a33d22a18ae97de4aaa0275ed38b2be944084d884badff69a7fd09543
+    .agents/skills/material-3-expressive/references/m3-shape-foundation-tokens.md: sha256:28076953ca61ad541473ba798856aba6952bed75a49fc9ff04d0640545439a96
+    .agents/skills/material-3-expressive/references/m3-shape-morph.md: sha256:2cc4ef540ebff1b84176c2caf5199092cb6997f833cbcb84e9b90b5d78252fb7
+    .agents/skills/material-3-expressive/references/m3-shape.md: sha256:42d73da4731c1e9b05123888e3f0cecab74cf1385f50434c8ef741417152c114
+    .agents/skills/material-3-expressive/references/m3-sheets.md: sha256:c071d41a6fdccc3fe9bc03cfb426491b76b332f96d3eafb0fb07f1fe2de81613
+    .agents/skills/material-3-expressive/references/m3-side-sheets-specs-tokens.md: sha256:0343c584c38a01230a814f638971631772358cf85b5f0e3a8400d857f8121531
+    .agents/skills/material-3-expressive/references/m3-split-button-specs-tokens.md: sha256:d3c34c267d335e8c9c4e6dcddf948c65606f6f359d4d32566ded0fcb66888520
+    .agents/skills/material-3-expressive/references/m3-split-button.md: sha256:77eb923b9f1d24558942aa9f0404f6b7e68e8f469f3ac04cfe4c359f3b32cf14
+    .agents/skills/material-3-expressive/references/m3-state-foundation-tokens.md: sha256:b1d3cb2d2379af9da06a1d2a7c8bcad471a5e4f0b4bae225ca39cdb8cdc12b13
+    .agents/skills/material-3-expressive/references/m3-testing-material-3.md: sha256:f7fb44897fb3440a9b15c9b597c7ec36774c2c73957ed9da98fc52e04dee3d08
+    .agents/skills/material-3-expressive/references/m3-toolbars-specs-tokens.md: sha256:4f8ccac390a5a2dd8fd00d18279fb6d46cc29e5ceeb4129d8ff20ea86d452755
+    .agents/skills/material-3-expressive/references/m3-toolbars.md: sha256:d4b427f7a01db2bb8deb0cf14e7b7bc7f978c78aecd729a1ee24305e4c68aa93
+    .agents/skills/material-3-expressive/references/m3-typography-fonts.md: sha256:31c01475ef5b1a3acad32615e4b10deee7b78955c7674e55debcb84e02e608a0
+    .agents/skills/material-3-expressive/references/m3-typography-foundation-tokens.md: sha256:937319478dbc5bb4eb446e4cde8187d1cd2952a844763fcaecc8d9ea6fc6a9c4
+    .agents/skills/material-3-expressive/references/m3-typography-type-scale-tokens.md: sha256:e8987b6755db54f767fa4e3971115841f47b43bbad72965d60eebf2e23f05042
+    .agents/skills/material-3-expressive/references/m3-typography.md: sha256:567b52893c1bf872ce58ea27d2259c148fb1ea93ec920b395b1f2b1ee27b8c3d
+    .agents/skills/material-3-expressive/references/medium-ux-article.md: sha256:50cd7f934086e14fb47f9359d516c0f9a7801e78c5793a001d12373eade80977
+    .agents/skills/material-3-expressive/references/wear-compose-material3.md: sha256:ec593d4bf4d51d70fd6b20e75ce68a6a17b3eb1dfabb7fa3d853a8633cbd83e6
+    .agents/skills/material-3-expressive/references/wear-expressive-benefits.md: sha256:485b2f8e9fc23ab710bebd59af5f1a1d39a3ef45e26da71c42fddddee4db7a7f
+    .agents/skills/material-3-expressive/references/wear-expressive-blog.md: sha256:566d5135146f5cce5cf6a02b9f1767ff162b770b9c03e97d254e3f03f0adb3c8
+    .agents/skills/material-3-expressive/references/wear-expressive-design-language.md: sha256:f71ce2bbfc7e4df0da7969d9d141e05bde969d4ecf11a6ea0d8c204459df3f15
+    .agents/skills/material-3-expressive/references/wear-levels-of-expression.md: sha256:0f7b5855553319a808cfbd21b8bb554aec8ae8879714f14df6fd48f4e12b64f4
+    .agents/skills/material-3-expressive/scripts/update_m3_expressive_refs.py: sha256:6494275894615ccc7d04d802470f2182fc91a16f7ca23957bf454310e3ae2b91
+  content_hash: sha256:c3f8bcd4d00ccdf30479fcff4c447dee42bb5f103fdaf7fdd30359acfae9c91e
+  skill_subset:
+  - material-3-expressive
 - repo_url: dietrichgebert/ponytail
   materialization_repo_url: DietrichGebert/ponytail
   name: ponytail
@@ -390,6 +546,663 @@ deployments:
   content_hash: sha256:1411d7df7d99b7e621a1ff8283c8133cc2464be63d064e52d8ce169c6800ee9b
 - kind: project-relative
   target: antigravity
+  value: .agents/skills/material-3-expressive
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:89861b0d6fe162db2a89b8329373316c8fb2200125f4ab31db49f74faaf0112e
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:6000f336e499284e3bba3a552f1ebe6cb1224add0eac9c8d4a54e9bb5b9c84b7
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/assets/examples/ui/ExpressiveAntiPatterns.kt
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:3c88cb93bde0a1c3b919140e57924dc34dddadc9d502a536c5c815a29fd6bc44
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/assets/examples/ui/ExpressiveButtonComparison.kt
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:6273e233929238d3363f9fa68fb71dc73b67862084b0330252ead97c81ca136d
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/assets/examples/ui/ExpressiveHomeScreen.kt
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:878fba6874221949afc78bf7186fbd480840abdafb7e5326ed4816568aa00253
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/assets/examples/ux/expressive-ux-brief-template.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:0dc45a20068ea979348dd6bb263b1db13eaac839a4a4fc61e1ca623ed45ae784
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/android-ui-design-hub.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:7077845c917bfae9d1994c0c091c13176916a5b469500310a0995737ff6fc109
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/compose-mapping.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:67a50aeba91600a7752fbf12668fee38b9462627c49b52eb76b991abe47d12be
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/expressive-catalog.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:de512dd09037a2451c7b5c0ecce7e754b4e33a0551c275882a070b3d9b029063
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/expressive-research.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:05fcb061bf5803f6abae588c48c86a61d628c65c09e4c1b957f785c0e5dc0910
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-app-bars-specs-tokens.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:653d73bc05522ca5c47f5751e5a43325450273a2094f9b232251d2a3d7b9a3be
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-app-bars.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:deedfea445326c79a4156a8afb7b74ada3d47f141f81ed34bb16a1b37255c7c0
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-bottom-sheets-specs-tokens.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:833e1c07e8e34c862c748ed6a3e195de4d71a91dff5e184ffc83e61d597a4d16
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-button-groups-specs-tokens.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:8bf04c7c4353315ffcf14d8e59243d46dc2d8c0a7c45535f9ec877125d6b9100
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-button-groups.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:a54a567afdc15701f2debf252c7ea3cce7a384e6720cdb89d5b67387454164f2
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-buttons-specs-tokens.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:80ef4bce1452dc5c4e94d2d1151fc5aa2d8b6afd0f3689d92e01b6cf5990ce22
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-buttons.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:478dcae1b6284670566524d036e1df6ecbf5b4b9499f67a2317f8e5217df3cdd
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-carousel-specs-tokens.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:79f46e0d60b410ffd8030aca0da7acd5ac6cd89086c96b23b7157d3d7bbd4853
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-carousel.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:0739f60b3845e6f18c22ee802aaa00252fc30f6a4b99d42518479198e4f224c8
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-color-foundation-tokens.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:d0c1ff276281ecfce9509848e2bd43898b7b4cfabf850f78908c0416b543cd88
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-color-system.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:fddf142a7a1bf9b88782d476ac8a1f35ba5315c4c867ca8fc576f0193b8f24d5
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-component-token-output-template.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:75e9978fab92f3040b9b0b6128cfb1931a5ae673bab3cafc8999dfdc776ae4da
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-dialogs-specs-tokens.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:e7aa6d6cf73a34b70541146c5883abfd9d4cdafa8d9ce8e69b3a5fc43c45bd46
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-dialogs.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:bc44026ca508e38bfe20b8eede21229e0b168b3651d521be7609d0fa1fcb79a1
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-elevation-specs-tokens.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:a45ff574179e7efffac8aeed0067cc0e4bf47f78cdeada619cf8aa93541ce63a
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-elevation.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:402aa443a2ffa5fa1c96f37817bdd79a3d8d54525b220fc81b7eaa617f924c84
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-expressive-blog.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:4a5322a1537c94f9d6c782b44cf4f0b450820d4a911220a88dbcdad9e2f1f1b6
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-expressive-components.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:74543e75dc4b2f0b325529efafa926d72da1ce4a462679fee5ada6b16be9a5ce
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-expressive-guidelines.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:fe42c5a30a148d26ece142a0d03ec63a9772dc46da4e8407592742e9c231b4d2
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-expressive-specs-tokens-index.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:ea257a5e94e8fa9d74bcd441c2c0c1532ba25d2b148713ad38ff1ded51b419ec
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-extended-fab-specs-tokens.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:7f9bbafe447ce5d719dde7894fd56074b26ec7d11956638e422bf1239190e7fb
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-extended-fab.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:92f8cd1b1d7c24c514debe5bc10de4c63bb41468bf84deb13674380df4e3a3fc
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-fab-menu-specs-tokens.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:7592e4f9713a25ee6c3f2009d325e69bde573578111f8e9f7d4f1ffecca6c904
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-fab-menu.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:b73eacdc996a096d3dfa46fa2ab72d769756ded4514caa693aa1328463ab8f7f
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-fabs-specs-tokens.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:81cb68bc4a48900908efb5657d570e8880d225761768b9e00244059c55925ca0
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-fabs.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:0dd86fa395f4de40d1e87158c4638c0e26c1bc4f7c28708e744df287e1af802f
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-icon-buttons-specs-tokens.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:73a8aeb7b7fc5575efa66b738a90ef36be55f9e071d31d6876aef9ff8490bf25
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-icon-buttons.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:4d05b54c1ff962620d5a9d4d377a6d3ee22f7b3f58f6241226c9c8fd014418bc
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-loading-indicator-specs-tokens.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:48b5ab50d58cb6ab8ee57adf36f52dedd4ead2a15532e00c19763c92d05957b5
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-loading-indicator.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:3dfd8e50d159b3f93218b5bb62eab8c63c81a6426a601f1d6ef26205ba7b0b59
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-motion-foundation-tokens.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:2a5b87d6ca3e3decb573102d8d893ece510fdc59184f476f7b17990e4152675e
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-motion-physics.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:0f3b979c46724d5ef2ebbbfacf2c33bb3c42dfc4cb855d63e2588eca72264f15
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-motion-specs.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:02863212d82c98e0abd2d2d1333d453c7e3a8612234cb26e85ffbbb51aedf0e3
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-navigation-bar-specs-tokens.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:7772c698920ba12a333e5991f5a7e060ac96731ead0a023216c98f007d2d7978
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-navigation-bar.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:66c917b3afebec081d66e0fcb15a4ec0dbc9b8583e0001da164a3dea9cfaacc3
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-navigation-rail-specs-tokens.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:091e0e44973fa0875db3ecafff1b1c66465c0b15ef33f655a037fe028550beda
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-navigation-rail.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:a9e5900f25ba146b786fc3c35b86a728754d9e6d26d5386144ba4cdc7c201cef
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-progress-indicators-specs-tokens.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:0eb6dacee12d2788ac1df5d55fc705df32746a175a21e72529d53bc66406e580
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-progress-indicators.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:e13e48374e2ffa1b686265b5d1689dabcb748ffa1ef5150947395e0094a8dce4
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-shape-corner-radius-scale.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:b947b28a33d22a18ae97de4aaa0275ed38b2be944084d884badff69a7fd09543
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-shape-foundation-tokens.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:28076953ca61ad541473ba798856aba6952bed75a49fc9ff04d0640545439a96
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-shape-morph.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:2cc4ef540ebff1b84176c2caf5199092cb6997f833cbcb84e9b90b5d78252fb7
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-shape.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:42d73da4731c1e9b05123888e3f0cecab74cf1385f50434c8ef741417152c114
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-sheets.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:c071d41a6fdccc3fe9bc03cfb426491b76b332f96d3eafb0fb07f1fe2de81613
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-side-sheets-specs-tokens.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:0343c584c38a01230a814f638971631772358cf85b5f0e3a8400d857f8121531
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-split-button-specs-tokens.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:d3c34c267d335e8c9c4e6dcddf948c65606f6f359d4d32566ded0fcb66888520
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-split-button.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:77eb923b9f1d24558942aa9f0404f6b7e68e8f469f3ac04cfe4c359f3b32cf14
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-state-foundation-tokens.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:b1d3cb2d2379af9da06a1d2a7c8bcad471a5e4f0b4bae225ca39cdb8cdc12b13
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-testing-material-3.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:f7fb44897fb3440a9b15c9b597c7ec36774c2c73957ed9da98fc52e04dee3d08
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-toolbars-specs-tokens.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:4f8ccac390a5a2dd8fd00d18279fb6d46cc29e5ceeb4129d8ff20ea86d452755
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-toolbars.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:d4b427f7a01db2bb8deb0cf14e7b7bc7f978c78aecd729a1ee24305e4c68aa93
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-typography-fonts.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:31c01475ef5b1a3acad32615e4b10deee7b78955c7674e55debcb84e02e608a0
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-typography-foundation-tokens.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:937319478dbc5bb4eb446e4cde8187d1cd2952a844763fcaecc8d9ea6fc6a9c4
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-typography-type-scale-tokens.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:e8987b6755db54f767fa4e3971115841f47b43bbad72965d60eebf2e23f05042
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/m3-typography.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:567b52893c1bf872ce58ea27d2259c148fb1ea93ec920b395b1f2b1ee27b8c3d
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/medium-ux-article.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:50cd7f934086e14fb47f9359d516c0f9a7801e78c5793a001d12373eade80977
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/wear-compose-material3.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:ec593d4bf4d51d70fd6b20e75ce68a6a17b3eb1dfabb7fa3d853a8633cbd83e6
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/wear-expressive-benefits.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:485b2f8e9fc23ab710bebd59af5f1a1d39a3ef45e26da71c42fddddee4db7a7f
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/wear-expressive-blog.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:566d5135146f5cce5cf6a02b9f1767ff162b770b9c03e97d254e3f03f0adb3c8
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/wear-expressive-design-language.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:f71ce2bbfc7e4df0da7969d9d141e05bde969d4ecf11a6ea0d8c204459df3f15
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/references/wear-levels-of-expression.md
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:0f7b5855553319a808cfbd21b8bb554aec8ae8879714f14df6fd48f4e12b64f4
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/material-3-expressive/scripts/update_m3_expressive_refs.py
+  runtime: null
+  scope: project
+  owners:
+  - albermonte/android-skills
+  active_owner: albermonte/android-skills
+  content_hash: sha256:6494275894615ccc7d04d802470f2182fc91a16f7ca23957bf454310e3ae2b91
+- kind: project-relative
+  target: antigravity
   value: .agents/skills/ponytail
   runtime: null
   scope: project
@@ -442,3 +1255,23 @@ deployments:
   - dietrichgebert/ponytail/skills/ponytail
   active_owner: dietrichgebert/ponytail/skills/ponytail
   content_hash: sha256:9badd22a32e19cb884e46dfa8d3aae82bb81dfa5484105b8b4f0262df823a509
+- kind: uri
+  target: mcp
+  value: supabase
+  runtime: antigravity
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:5b300330ffd9288ca6e8a89e8d1fd399c4cc8f55bb1663c0e993d8f68b48bbb8
+mcp_servers:
+- supabase
+mcp_configs:
+  supabase:
+    name: supabase
+    transport: streamable-http
+    registry: false
+    url: https://mcp.supabase.com/mcp
+mcp_target_servers:
+  antigravity:
+  - supabase
