@@ -2,6 +2,7 @@ package com.zaie.cufukaifai.util
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings
 import androidx.core.content.FileProvider
@@ -13,6 +14,11 @@ import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 
+data class VersiAplikasi(
+    val nama: String,
+    val kod: Long,
+)
+
 data class KemaskiniTersedia(
     val tag: String,
     val versiNama: String,
@@ -21,17 +27,37 @@ data class KemaskiniTersedia(
     val apkUrl: String,
 )
 
+sealed interface HasilSemakanKemaskini {
+    data class Tersedia(val kemaskini: KemaskiniTersedia) : HasilSemakanKemaskini
+    data object Terkini : HasilSemakanKemaskini
+    data object Ralat : HasilSemakanKemaskini
+}
+
 object AppUpdateChecker {
 
+    const val REPO_URL = "https://github.com/zaiehilmi/cufukaifai"
+    const val RELEASES_URL = "https://github.com/zaiehilmi/cufukaifai/releases"
     private const val LATEST_RELEASE_URL =
         "https://api.github.com/repos/zaiehilmi/cufukaifai/releases/latest"
+    private const val CACHE_DIR_NAME = "kemaskini"
+    private const val APK_FILE_NAME = "cufukaifai-update.apk"
+    private const val APK_PART_FILE_NAME = "cufukaifai-update.apk.part"
     private val TAG_REGEX = Regex("""^v?([0-9]+(?:\.[0-9]+)*)(?:\(([0-9]+)\))?$""")
 
-    suspend fun semakKemaskini(context: Context): KemaskiniTersedia? = withContext(Dispatchers.IO) {
+    fun dapatkanVersiSemasa(context: Context): VersiAplikasi {
+        val packageInfo = context.packageManager.getPackageInfo(
+            context.packageName,
+            PackageManager.PackageInfoFlags.of(0),
+        )
+        return VersiAplikasi(
+            nama = packageInfo.versionName ?: "0.0.0",
+            kod = packageInfo.longVersionCode,
+        )
+    }
+
+    suspend fun semakKemaskini(context: Context): HasilSemakanKemaskini = withContext(Dispatchers.IO) {
         try {
-            val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-            val semasaNama = packageInfo.versionName ?: "0.0.0"
-            val semasaKod = packageInfo.longVersionCode
+            val semasa = dapatkanVersiSemasa(context)
 
             val conn = (URL(LATEST_RELEASE_URL).openConnection() as HttpURLConnection).apply {
                 connectTimeout = 10_000
@@ -39,16 +65,16 @@ object AppUpdateChecker {
                 requestMethod = "GET"
                 setRequestProperty("Accept", "application/vnd.github+json")
             }
-            if (conn.responseCode !in 200..299) return@withContext null
+            if (conn.responseCode !in 200..299) return@withContext HasilSemakanKemaskini.Ralat
 
             val body = conn.inputStream.bufferedReader().use { it.readText() }
             val json = JSONObject(body)
             val tag = json.optString("tag_name").trim()
-            if (tag.isBlank() || !isVersiLebihBaru(tag, semasaNama, semasaKod)) {
-                return@withContext null
+            if (tag.isBlank() || !isVersiLebihBaru(tag, semasa.nama, semasa.kod)) {
+                return@withContext HasilSemakanKemaskini.Terkini
             }
 
-            val assets = json.optJSONArray("assets") ?: return@withContext null
+            val assets = json.optJSONArray("assets") ?: return@withContext HasilSemakanKemaskini.Terkini
             var apkUrl: String? = null
             for (i in 0 until assets.length()) {
                 val asset = assets.getJSONObject(i)
@@ -58,18 +84,20 @@ object AppUpdateChecker {
                     break
                 }
             }
-            if (apkUrl.isNullOrBlank()) return@withContext null
+            if (apkUrl.isNullOrBlank()) return@withContext HasilSemakanKemaskini.Terkini
 
             val parsed = parseTag(tag)
-            KemaskiniTersedia(
-                tag = tag,
-                versiNama = parsed?.first ?: tag,
-                versiKod = parsed?.second,
-                nota = json.optString("body").trim(),
-                apkUrl = apkUrl,
+            HasilSemakanKemaskini.Tersedia(
+                KemaskiniTersedia(
+                    tag = tag,
+                    versiNama = parsed?.first ?: tag,
+                    versiKod = parsed?.second,
+                    nota = json.optString("body").trim(),
+                    apkUrl = apkUrl,
+                )
             )
         } catch (_: Exception) {
-            null
+            HasilSemakanKemaskini.Ralat
         }
     }
 
@@ -78,20 +106,27 @@ object AppUpdateChecker {
         apkUrl: String,
         onProgress: (Float?) -> Unit = {},
     ): File? = withContext(Dispatchers.IO) {
+        val dir = File(context.cacheDir, CACHE_DIR_NAME)
+        val partFile = File(dir, APK_PART_FILE_NAME)
+        val outputFile = File(dir, APK_FILE_NAME)
         try {
-            val dir = File(context.cacheDir, "kemaskini").apply { mkdirs() }
-            val outputFile = File(dir, "cufukaifai-update.apk")
+            dir.mkdirs()
+            dir.listFiles()?.forEach { it.delete() }
 
             val conn = (URL(apkUrl).openConnection() as HttpURLConnection).apply {
                 connectTimeout = 15_000
                 readTimeout = 30_000
                 instanceFollowRedirects = true
             }
-            if (conn.responseCode !in 200..299) return@withContext null
+            if (conn.responseCode !in 200..299) {
+                partFile.delete()
+                if (dir.listFiles().isNullOrEmpty()) dir.delete()
+                return@withContext null
+            }
 
             val totalBytes = conn.contentLengthLong
             conn.inputStream.use { input ->
-                FileOutputStream(outputFile).use { output ->
+                FileOutputStream(partFile).use { output ->
                     val buffer = ByteArray(8192)
                     var readTotal = 0L
                     var read: Int
@@ -104,20 +139,66 @@ object AppUpdateChecker {
                     }
                 }
             }
+
+            if (outputFile.exists()) outputFile.delete()
+            if (!partFile.renameTo(outputFile)) {
+                partFile.copyTo(outputFile, overwrite = true)
+                partFile.delete()
+            }
             outputFile
         } catch (_: Exception) {
+            partFile.delete()
+            if (dir.listFiles().isNullOrEmpty()) dir.delete()
             null
         }
     }
 
-    fun pasangApk(context: Context, failApk: File) {
+    suspend fun bersihkanCacheKemaskiniJikaPerlu(context: Context) = withContext(Dispatchers.IO) {
+        val dir = File(context.cacheDir, CACHE_DIR_NAME)
+        if (!dir.exists()) return@withContext
+
+        val semasa = dapatkanVersiSemasa(context)
+        bersihkanFailCache(dir) { file ->
+            val archiveInfo = context.packageManager.getPackageArchiveInfo(
+                file.absolutePath,
+                PackageManager.PackageInfoFlags.of(0),
+            ) ?: return@bersihkanFailCache false
+            isVersiLebihBaru(
+                baruNama = archiveInfo.versionName ?: "0.0.0",
+                baruKod = archiveInfo.longVersionCode,
+                semasaNama = semasa.nama,
+                semasaKod = semasa.kod,
+            )
+        }
+    }
+
+    suspend fun bersihkanSemuaCacheKemaskini(context: Context) = withContext(Dispatchers.IO) {
+        File(context.cacheDir, CACHE_DIR_NAME).deleteRecursively()
+    }
+
+    internal fun bersihkanFailCache(dir: File, isApkLebihBaru: (File) -> Boolean) {
+        if (!dir.exists()) return
+        dir.listFiles()?.forEach { file ->
+            val kekalkan = file.isFile &&
+                file.name.endsWith(".apk", ignoreCase = true) &&
+                isApkLebihBaru(file)
+            if (!kekalkan) {
+                file.deleteRecursively()
+            }
+        }
+        if (dir.listFiles().isNullOrEmpty()) {
+            dir.delete()
+        }
+    }
+
+    fun pasangApk(context: Context, failApk: File): Boolean {
         if (!context.packageManager.canRequestPackageInstalls()) {
             val settingsIntent = Intent(
                 Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                 Uri.parse("package:${context.packageName}")
             ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(settingsIntent)
-            return
+            return false
         }
 
         val uri = FileProvider.getUriForFile(
@@ -131,6 +212,7 @@ object AppUpdateChecker {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         context.startActivity(installIntent)
+        return true
     }
 
     internal fun parseTag(tag: String): Pair<String, Int?>? {
@@ -138,9 +220,13 @@ object AppUpdateChecker {
         return match.groupValues[1] to match.groupValues[2].toIntOrNull()
     }
 
-    internal fun isVersiLebihBaru(tag: String, semasaNama: String, semasaKod: Long): Boolean {
-        val (baruNama, baruKod) = parseTag(tag) ?: return false
-        val baruParts = baruNama.split(".").map { it.toIntOrNull() ?: 0 }
+    internal fun isVersiLebihBaru(
+        baruNama: String,
+        baruKod: Long?,
+        semasaNama: String,
+        semasaKod: Long,
+    ): Boolean {
+        val baruParts = baruNama.trim().removePrefix("v").split(".").map { it.toIntOrNull() ?: 0 }
         val semasaParts = semasaNama.trim().removePrefix("v").split(".").map { it.toIntOrNull() ?: 0 }
         val maxLen = maxOf(baruParts.size, semasaParts.size)
         for (i in 0 until maxLen) {
@@ -148,6 +234,11 @@ object AppUpdateChecker {
             val s = semasaParts.getOrElse(i) { 0 }
             if (b != s) return b > s
         }
-        return baruKod != null && baruKod.toLong() > semasaKod
+        return baruKod != null && baruKod > semasaKod
+    }
+
+    internal fun isVersiLebihBaru(tag: String, semasaNama: String, semasaKod: Long): Boolean {
+        val (baruNama, baruKod) = parseTag(tag) ?: return false
+        return isVersiLebihBaru(baruNama, baruKod?.toLong(), semasaNama, semasaKod)
     }
 }

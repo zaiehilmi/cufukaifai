@@ -14,11 +14,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zaie.cufukaifai.feature.dashboard.DashboardScreen
 import com.zaie.cufukaifai.feature.pelepasan.PelepasanScreen
 import com.zaie.cufukaifai.feature.profil.ProfilScreen
-import com.zaie.cufukaifai.ui.components.KemaskiniDialogHost
 import com.zaie.cufukaifai.ui.icons.*
+import com.zaie.cufukaifai.util.AppUpdateManager
+import org.koin.compose.koinInject
 
 private val bottomNavItems = listOf(
     HomeItem(
@@ -43,16 +45,20 @@ private val bottomNavItems = listOf(
 @Composable
 fun BottomNavHost(
     onNavigate: (CufukaifaiNavKey) -> Unit,
+    appUpdateManager: AppUpdateManager = koinInject(),
 ) {
     var selectedTab by rememberSaveable { mutableStateOf(BottomNavTab.Dashboard) }
     var showNavBar by remember { mutableStateOf(true) }
     val motionScheme = MaterialTheme.motionScheme
+    val updateState by appUpdateManager.state.collectAsStateWithLifecycle()
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         showNavBar = true
     }
 
-    KemaskiniDialogHost()
+    LaunchedEffect(Unit) {
+        appUpdateManager.semakSekaliJikaPerlu()
+    }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -70,6 +76,7 @@ fun BottomNavHost(
             ) {
                 BottomBar(
                     selected = selectedTab,
+                    adaDotProfil = updateState.adaDotKemaskini,
                     onSelect = { selectedTab = it }
                 )
             }
@@ -146,16 +153,25 @@ fun BottomNavHost(
 @Composable
 private fun BottomBar(
     selected: BottomNavTab,
+    adaDotProfil: Boolean,
     onSelect: (BottomNavTab) -> Unit,
 ) {
     ShortNavigationBar {
         bottomNavItems.forEach { item ->
             ShortNavigationBarItem(
                 icon = {
-                    Icon(
-                        if (selected == item.key) item.selectedIcon else item.unselectedIcon,
-                        contentDescription = null,
-                    )
+                    BadgedBox(
+                        badge = {
+                            if (item.key == BottomNavTab.Profil && adaDotProfil) {
+                                Badge()
+                            }
+                        }
+                    ) {
+                        Icon(
+                            if (selected == item.key) item.selectedIcon else item.unselectedIcon,
+                            contentDescription = null,
+                        )
+                    }
                 },
                 label = { Text(item.label) },
                 selected = selected == item.key,

@@ -25,6 +25,7 @@ import com.zaie.cufukaifai.ui.components.TetapanSwitch
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsPersonShield
 import com.zaie.cufukaifai.ui.icons.HeroiconsArrowDownTray
 import com.zaie.cufukaifai.ui.icons.HeroiconsCloud
+import com.zaie.cufukaifai.ui.icons.HeroiconsPuzzlePieceOutlined
 import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.bottomFade
 import org.koin.androidx.compose.koinViewModel
@@ -36,6 +37,7 @@ fun TetapanScreen(
     onNavigateToSupabase: () -> Unit,
     onNavigateToEksport: () -> Unit,
     onNavigateToAdmin: () -> Unit,
+    onNavigateToTentang: () -> Unit,
     viewModel: TetapanViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -144,6 +146,25 @@ fun TetapanScreen(
                     title = tetapan_menu_admin(),
                     subtitle = tetapan_menu_admin_desc(),
                     onPress = onNavigateToAdmin,
+                )
+            }
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            AppSectionLabel(
+                text = tetapan_section_aplikasi(),
+                modifier = Modifier.padding(horizontal = 4.dp)
+            )
+
+            AppMenuCard {
+                AppMenuItem(
+                    icon = HeroiconsPuzzlePieceOutlined,
+                    title = tetapan_menu_tentang(),
+                    subtitle = uiState.tagKemaskiniTersedia?.let {
+                        tetapan_menu_tentang_kemaskini(it)
+                    } ?: tetapan_menu_tentang_versi(uiState.versiSemasa),
+                    tunjukBadge = uiState.adaDotKemaskini,
+                    onPress = onNavigateToTentang,
                 )
             }
 

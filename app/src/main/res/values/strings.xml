@@ -115,4 +115,29 @@
     <string name="pelepasan_btn_tambah_resit">Tambah Resit</string>
     <string name="pelepasan_label_had">Had: RM %s</string>
     <string name="pelepasan_empty_resit">Tiada resit dilampirkan</string>
+    <string name="tetapan_section_aplikasi">Aplikasi</string>
+    <string name="tetapan_menu_tentang">Tentang Aplikasi</string>
+    <string name="tetapan_menu_tentang_versi">Versi %s</string>
+    <string name="tetapan_menu_tentang_kemaskini">Kemas kini tersedia (%s)</string>
+    <string name="tetapan_menu_kemaskini_menyemak">Menyemak...</string>
+
+    <!-- Tentang Aplikasi -->
+    <string name="tentang_title">Tentang Aplikasi</string>
+    <string name="tentang_kemaskini_tersedia">Versi Baharu Tersedia (%s)</string>
+    <string name="tentang_kemaskini_nota_default">Kemas kini baharu Cufukaifai sedia untuk dimuat turun.</string>
+    <string name="tentang_kemaskini_memuat_turun">Memuat turun kemas kini... %s</string>
+    <string name="tentang_kemaskini_ralat_muat_turun">Gagal memuat turun APK. Sila cuba lagi.</string>
+    <string name="tentang_btn_kemaskini">Kemas Kini</string>
+    <string name="tentang_btn_memuat_turun">Memuat Turun...</string>
+    <string name="tentang_btn_pasang">Pasang Kemas Kini</string>
+    <string name="tentang_btn_semak">Semak Kemas Kini</string>
+    <string name="tentang_status_terkini">Anda sudah menggunakan versi terkini</string>
+    <string name="tentang_status_ralat">Gagal menyemak kemas kini. Sila cuba lagi.</string>
+    <string name="tentang_section_pautan">Pautan</string>
+    <string name="tentang_pautan_github">Repositori GitHub</string>
+    <string name="tentang_pautan_github_desc">Lihat kod sumber di GitHub</string>
+    <string name="tentang_pautan_keluaran">Senarai Keluaran</string>
+    <string name="tentang_pautan_keluaran_desc">Lihat sejarah versi dan nota keluaran</string>
+    <string name="tentang_pembangun">Dibangunkan oleh zaiehilmi</string>
+    <string name="tentang_hak_cipta">© %d Cufukaifai</string>
 </resources>

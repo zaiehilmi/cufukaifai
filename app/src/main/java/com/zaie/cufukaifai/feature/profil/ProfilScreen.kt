@@ -100,6 +100,7 @@ fun ProfilScreen(
                     title = profil_menu_tetapan(),
                     subtitle = profil_menu_tetapan_desc(),
                     onPress = onNavigateToTetapan,
+                    tunjukBadge = uiState.adaDotKemaskini,
                 )
             }
 

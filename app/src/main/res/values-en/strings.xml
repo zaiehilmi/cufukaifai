@@ -112,4 +112,29 @@
     <string name="pelepasan_btn_tambah_resit">Add Receipt</string>
     <string name="pelepasan_label_had">Limit: RM %s</string>
     <string name="pelepasan_empty_resit">No receipts attached</string>
+    <string name="tetapan_section_aplikasi">App</string>
+    <string name="tetapan_menu_tentang">About App</string>
+    <string name="tetapan_menu_tentang_versi">Version %s</string>
+    <string name="tetapan_menu_tentang_kemaskini">Update available (%s)</string>
+    <string name="tetapan_menu_kemaskini_menyemak">Checking...</string>
+
+    <!-- About App -->
+    <string name="tentang_title">About App</string>
+    <string name="tentang_kemaskini_tersedia">New Version Available (%s)</string>
+    <string name="tentang_kemaskini_nota_default">A new Cufukaifai update is ready to download.</string>
+    <string name="tentang_kemaskini_memuat_turun">Downloading update... %s</string>
+    <string name="tentang_kemaskini_ralat_muat_turun">Failed to download APK. Please try again.</string>
+    <string name="tentang_btn_kemaskini">Update</string>
+    <string name="tentang_btn_memuat_turun">Downloading...</string>
+    <string name="tentang_btn_pasang">Install Update</string>
+    <string name="tentang_btn_semak">Check for Updates</string>
+    <string name="tentang_status_terkini">You are on the latest version</string>
+    <string name="tentang_status_ralat">Failed to check for updates. Please try again.</string>
+    <string name="tentang_section_pautan">Links</string>
+    <string name="tentang_pautan_github">GitHub Repository</string>
+    <string name="tentang_pautan_github_desc">View source code on GitHub</string>
+    <string name="tentang_pautan_keluaran">Releases</string>
+    <string name="tentang_pautan_keluaran_desc">View version history and release notes</string>
+    <string name="tentang_pembangun">Developed by zaiehilmi</string>
+    <string name="tentang_hak_cipta">© %d Cufukaifai</string>
 </resources>

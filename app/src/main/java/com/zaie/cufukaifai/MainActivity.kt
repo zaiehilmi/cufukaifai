@@ -8,6 +8,8 @@ import androidx.activity.enableEdgeToEdge
 import com.zaie.cufukaifai.feature.acara.AcaraWorker
 import com.zaie.cufukaifai.navigation.CufukaifaiNavHost
 import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
+import com.zaie.cufukaifai.util.AppUpdateManager
+import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.annotation.KoinApplication
@@ -38,5 +40,6 @@ class CufukaifaiApp : Application() {
         }
 
         AcaraWorker.enqueue(this)
+        get<AppUpdateManager>().bersihkanCachePadaPermulaan()
     }
 }

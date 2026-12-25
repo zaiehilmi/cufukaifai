@@ -3,6 +3,8 @@ package com.zaie.cufukaifai.util
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
+import java.nio.file.Files
 
 class AppUpdateCheckerTest {
 
@@ -18,5 +20,44 @@ class AppUpdateCheckerTest {
         assertFalse(AppUpdateChecker.isVersiLebihBaru("v1.10.0(1)", "1.10.0", 1))
         assertFalse(AppUpdateChecker.isVersiLebihBaru("v1.9.9(9)", "1.10.0", 1))
         assertFalse(AppUpdateChecker.isVersiLebihBaru("invalid", "1.10.0", 1))
+    }
+
+    @Test
+    fun `isVersiLebihBaru overload versi nama dan kod berfungsi dengan tepat`() {
+        assertTrue(AppUpdateChecker.isVersiLebihBaru("1.10.1", 1L, "1.10.0", 1L))
+        assertTrue(AppUpdateChecker.isVersiLebihBaru("1.10.0", 2L, "1.10.0", 1L))
+        assertFalse(AppUpdateChecker.isVersiLebihBaru("1.10.0", 1L, "1.10.0", 1L))
+        assertFalse(AppUpdateChecker.isVersiLebihBaru("1.10.0", null, "1.10.0", 1L))
+        assertFalse(AppUpdateChecker.isVersiLebihBaru("1.9.9", 99L, "1.10.0", 1L))
+    }
+
+    @Test
+    fun `bersihkanFailCache membuang fail part dan apk lapuk serta memadam folder kosong`() {
+        val dir = Files.createTempDirectory("kemaskini-test-empty").toFile()
+        val partFile = File(dir, "cufukaifai-update.apk.part").apply { writeText("separa") }
+        val oldApk = File(dir, "cufukaifai-update.apk").apply { writeText("lapuk") }
+
+        AppUpdateChecker.bersihkanFailCache(dir) { false }
+
+        assertFalse(partFile.exists())
+        assertFalse(oldApk.exists())
+        assertFalse(dir.exists())
+    }
+
+    @Test
+    fun `bersihkanFailCache mengekalkan apk lebih baharu dan membuang fail part`() {
+        val dir = Files.createTempDirectory("kemaskini-test-keep").toFile()
+        try {
+            val partFile = File(dir, "cufukaifai-update.apk.part").apply { writeText("separa") }
+            val newApk = File(dir, "cufukaifai-update.apk").apply { writeText("baharu") }
+
+            AppUpdateChecker.bersihkanFailCache(dir) { it.name == newApk.name }
+
+            assertFalse(partFile.exists())
+            assertTrue(newApk.exists())
+            assertTrue(dir.exists())
+        } finally {
+            dir.deleteRecursively()
+        }
     }
 }

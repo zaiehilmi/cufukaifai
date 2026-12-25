@@ -31,6 +31,7 @@ class UserPreferencesDataStore(
         private val KEY_PROFIL_TERKINI = stringPreferencesKey("profil_pengguna_terkini")
         private val KEY_PERINGATAN_PELEPASAN_AKTIF = booleanPreferencesKey("peringatan_pelepasan_aktif")
         private val KEY_AKTIVITI_SUPABASE_TERAKHIR_MS = longPreferencesKey("aktiviti_supabase_terakhir_ms")
+        private val KEY_TAG_KEMASKINI_DILIHAT = stringPreferencesKey("tag_kemaskini_dilihat")
 
         private fun profilKeyBagi(tahunId: String) =
             stringPreferencesKey("profil_pengguna_$tahunId")
@@ -116,6 +117,17 @@ class UserPreferencesDataStore(
     suspend fun simpanAktivitiSupabaseTerakhirMs(masaMs: Long) {
         context.userPrefsDataStore.edit { prefs ->
             prefs[KEY_AKTIVITI_SUPABASE_TERAKHIR_MS] = masaMs
+        }
+    }
+
+    val tagKemaskiniDilihat: Flow<String?> =
+        context.userPrefsDataStore.data.map { prefs ->
+            prefs[KEY_TAG_KEMASKINI_DILIHAT]
+        }
+
+    suspend fun simpanTagKemaskiniDilihat(tag: String) {
+        context.userPrefsDataStore.edit { prefs ->
+            prefs[KEY_TAG_KEMASKINI_DILIHAT] = tag
         }
     }
 }

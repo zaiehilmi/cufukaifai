@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.zaie.cufukaifai.core.data.local.UserPreferencesDataStore
 import com.zaie.cufukaifai.core.data.remote.SupabaseClientManager
 import com.zaie.cufukaifai.core.util.sekarang
+import com.zaie.cufukaifai.util.AppUpdateManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -17,6 +18,9 @@ import org.koin.core.annotation.KoinViewModel
 
 data class TetapanUiState(
     val peringatanPelepasanAktif: Boolean = false,
+    val versiSemasa: String = "",
+    val tagKemaskiniTersedia: String? = null,
+    val adaDotKemaskini: Boolean = false,
 )
 
 @KoinViewModel
@@ -24,6 +28,7 @@ class TetapanViewModel(
     private val context: Context,
     private val userPreferencesDataStore: UserPreferencesDataStore,
     private val supabaseClientManager: SupabaseClientManager,
+    private val appUpdateManager: AppUpdateManager,
 ) : ViewModel() {
 
     val uiState: StateFlow<TetapanUiState>
@@ -33,6 +38,18 @@ class TetapanViewModel(
         userPreferencesDataStore.peringatanPelepasanAktif
             .onEach { aktif ->
                 uiState.update { it.copy(peringatanPelepasanAktif = aktif) }
+            }
+            .launchIn(viewModelScope)
+
+        appUpdateManager.state
+            .onEach { s ->
+                uiState.update {
+                    it.copy(
+                        versiSemasa = "${s.versiSemasa.nama} (${s.versiSemasa.kod})",
+                        tagKemaskiniTersedia = s.kemaskiniTersedia?.tag,
+                        adaDotKemaskini = s.adaDotKemaskini,
+                    )
+                }
             }
             .launchIn(viewModelScope)
     }
