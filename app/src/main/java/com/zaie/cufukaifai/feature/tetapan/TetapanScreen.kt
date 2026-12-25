@@ -24,6 +24,7 @@ import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.components.TetapanSwitch
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsPersonShield
 import com.zaie.cufukaifai.ui.icons.HeroiconsArrowDownTray
+import com.zaie.cufukaifai.ui.icons.HeroiconsBell
 import com.zaie.cufukaifai.ui.icons.HeroiconsCloud
 import com.zaie.cufukaifai.ui.icons.HeroiconsPuzzlePieceOutlined
 import com.zaie.cufukaifai.ui.invoke
@@ -76,7 +77,7 @@ fun TetapanScreen(
 
             AppMenuCard {
                 TetapanSwitch(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                    icon = HeroiconsBell,
                     tajuk = tetapan_menu_peringatan_pelepasan(),
                     subTajuk = tetapan_menu_peringatan_pelepasan_desc(),
                     checkedState = uiState.peringatanPelepasanAktif,
