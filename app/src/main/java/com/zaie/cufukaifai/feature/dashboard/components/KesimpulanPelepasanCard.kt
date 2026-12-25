@@ -3,6 +3,7 @@ package com.zaie.cufukaifai.feature.dashboard.components
 import android.content.res.Configuration
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
@@ -78,36 +79,11 @@ fun KesimpulanPelepasanCard(
                 .fillMaxWidth()
                 .padding(24.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = if (jumlahRebat > 0) "Jumlah Pelepasan & Rebat" else "Jumlah Pelepasan",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = contentColor.copy(alpha = 0.78f),
-                    maxLines = 1,
-                    modifier = Modifier.weight(1f),
-                )
-
-                if (jumlahRebat > 0) {
-                    Surface(
-                        shape = MaterialTheme.shapes.extraLarge,
-                        color = MaterialTheme.colorScheme.secondary,
-                        contentColor = MaterialTheme.colorScheme.onSecondary,
-                    ) {
-                        Text(
-                            text = "+ ${jumlahRebat.formatRM()} Rebat",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            softWrap = false,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                        )
-                    }
-                }
-            }
+            Text(
+                text = if (jumlahRebat > 0) "Jumlah Pelepasan & Rebat" else "Jumlah Pelepasan",
+                style = MaterialTheme.typography.labelLarge,
+                color = contentColor.copy(alpha = 0.78f),
+            )
 
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -172,7 +148,7 @@ fun KesimpulanPelepasanCard(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val bakiPelepasan = (hadMaksimum - jumlahDiguna).coerceAtLeast(0.0)
@@ -180,6 +156,7 @@ fun KesimpulanPelepasanCard(
                     text = "Baki Pelepasan: ${bakiPelepasan.formatRM()}",
                     style = MaterialTheme.typography.labelMedium,
                     color = contentColor.copy(alpha = 0.75f),
+                    modifier = Modifier.weight(1f),
                 )
 
                 val totalPercent = peratusan + peratusanRebat
@@ -188,14 +165,64 @@ fun KesimpulanPelepasanCard(
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     color = contentColor,
+                    maxLines = 1,
+                    softWrap = false,
                 )
             }
+
+            if (jumlahRebat > 0) {
+                Spacer(modifier = Modifier.height(14.dp))
+                RebatRingkasanStrip(jumlahRebat = jumlahRebat)
+            }
+        }
+    }
+}
+
+@Composable
+private fun RebatRingkasanStrip(
+    jumlahRebat: Double,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(8.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.secondary),
+            )
+
+            Text(
+                text = "Rebat Cukai",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+
+            Text(
+                text = "+ ${jumlahRebat.formatRM()}",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.secondary,
+                maxLines = 1,
+                softWrap = false,
+            )
         }
     }
 }
 
 @Preview(name = "Light", showBackground = true)
 @Preview(name = "Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(name = "Small Screen", showBackground = true, widthDp = 320)
 @Composable
 private fun KesimpulanPelepasanCardPreview() {
     CufukaifaiTheme {
