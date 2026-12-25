@@ -37,6 +37,12 @@ fun TetapanSupabaseScreen(
         }
     }
 
+    LaunchedEffect(uiState.isDisconnected) {
+        if (uiState.isDisconnected) {
+            onDisconnect()
+        }
+    }
+
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
@@ -51,6 +57,7 @@ fun TetapanSupabaseScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .navigationBarsPadding()
                     .padding(bottom = 24.dp), // Kurangkan padding sikit
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -68,6 +75,7 @@ fun TetapanSupabaseScreen(
 
                 OutlinedButton(
                     onClick = { showDisconnectDialog = true },
+                    enabled = !uiState.isLoading,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 20.dp),
@@ -105,7 +113,7 @@ fun TetapanSupabaseScreen(
                 Text(
                     text = uiState.error!!,
                     color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.bodySmall,
                 )
             }
 
@@ -115,6 +123,7 @@ fun TetapanSupabaseScreen(
                 label = { Text("Supabase URL") },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
+                isError = uiState.error != null,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Uri,
                     imeAction = ImeAction.Next,
@@ -128,6 +137,8 @@ fun TetapanSupabaseScreen(
                 label = { Text("Publishable Key") },
                 placeholder = { Text("sb_publishable_xxxx") },
                 modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                isError = uiState.error != null,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Password,
@@ -151,7 +162,6 @@ fun TetapanSupabaseScreen(
             onConfirm = {
                 showDisconnectDialog = false
                 viewModel.putusSambungan()
-                onDisconnect()
             },
             onDismiss = { showDisconnectDialog = false }
         )
