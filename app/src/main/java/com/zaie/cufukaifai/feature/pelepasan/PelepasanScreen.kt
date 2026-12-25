@@ -42,7 +42,7 @@ fun PelepasanScreen(
         }
     }
 
-    var showAddResitSheet by remember { mutableStateOf(false) }
+    var showAddResitSheet by rememberSaveable { mutableStateOf(false) }
 
     var lastSortOption by rememberSaveable { mutableStateOf(uiState.sortOption) }
     var lastQuery by rememberSaveable { mutableStateOf(uiState.query) }

@@ -70,6 +70,7 @@ fun TambahResitBottomSheet(
                         onTambahKategori = onNavigateToTambahKategori,
                         onGambarSelected = viewModel::setGambar,
                         onClearGambar = viewModel::clearGambar,
+                        onBukaPreview = viewModel::bukaImbasPreview,
                         isKategoriFixed = !kategoriId.isNullOrBlank(),
                         contentPadding = PaddingValues(bottom = 120.dp)
                     )
@@ -95,6 +96,7 @@ fun TambahResitBottomSheet(
                 AppButton(
                     onPress = {
                         viewModel.submit(onSuccess = {
+                            viewModel.clearForm()
                             onSuccess()
                             onDismiss()
                         })
@@ -110,12 +112,25 @@ fun TambahResitBottomSheet(
         }
     }
 
+    if (uiState.showImbasPreview && uiState.gambarUri != null) {
+        ImbasResitPreviewDialog(
+            gambarUri = uiState.gambarUri!!,
+            isScanning = uiState.isScanning,
+            hasilImbas = uiState.hasilImbasResit,
+            tagAwal = uiState.tagTerakhir,
+            mesejImbas = uiState.mesejImbas,
+            onGunakan = viewModel::terapkanHasilTag,
+            onDismiss = viewModel::tutupImbasPreview,
+        )
+    }
+
     if (uiState.showCompressionDialog && uiState.pendingOriginalBytes != null && uiState.pendingCompressedBytes != null) {
         ImageCompressionDialog(
             originalBytes = uiState.pendingOriginalBytes!!,
             compressedBytes = uiState.pendingCompressedBytes!!,
             onConfirm = { useCompressed ->
                 viewModel.onConfirmCompression(useCompressed, onSuccess = {
+                    viewModel.clearForm()
                     onSuccess()
                     onDismiss()
                 })

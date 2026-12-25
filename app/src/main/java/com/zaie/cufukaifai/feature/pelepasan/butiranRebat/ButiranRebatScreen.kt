@@ -5,6 +5,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -31,7 +32,7 @@ fun ButiranRebatScreen(
     viewModel: ButiranRebatViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var showAddResitSheet by remember { mutableStateOf(false) }
+    var showAddResitSheet by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(rebatId) {
         viewModel.loadData(rebatId)

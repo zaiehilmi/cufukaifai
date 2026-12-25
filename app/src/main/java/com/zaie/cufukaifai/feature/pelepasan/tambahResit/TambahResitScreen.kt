@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zaie.cufukaifai.feature.pelepasan.tambahResit.components.ImbasResitPreviewDialog
 import com.zaie.cufukaifai.feature.pelepasan.tambahResit.components.ResitEntryContent
 import com.zaie.cufukaifai.ui.components.AppButton
 import com.zaie.cufukaifai.ui.components.AppSnackbarHost
@@ -88,6 +89,7 @@ fun TambahResitScreen(
             onTambahKategori = onNavigateToTambahKategori,
             onGambarSelected = viewModel::setGambar,
             onClearGambar = viewModel::clearGambar,
+            onBukaPreview = viewModel::bukaImbasPreview,
             isKategoriFixed = !kategoriId.isNullOrBlank(),
             contentPadding = PaddingValues(
                 top = paddingValues.calculateTopPadding() + 16.dp,
@@ -95,6 +97,18 @@ fun TambahResitScreen(
                 start = 20.dp,
                 end = 20.dp
             )
+        )
+    }
+
+    if (uiState.showImbasPreview && uiState.gambarUri != null) {
+        ImbasResitPreviewDialog(
+            gambarUri = uiState.gambarUri!!,
+            isScanning = uiState.isScanning,
+            hasilImbas = uiState.hasilImbasResit,
+            tagAwal = uiState.tagTerakhir,
+            mesejImbas = uiState.mesejImbas,
+            onGunakan = viewModel::terapkanHasilTag,
+            onDismiss = viewModel::tutupImbasPreview,
         )
     }
 

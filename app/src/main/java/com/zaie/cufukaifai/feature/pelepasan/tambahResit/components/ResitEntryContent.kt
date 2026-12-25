@@ -20,6 +20,7 @@ fun ResitEntryContent(
     onTambahKategori: () -> Unit,
     onGambarSelected: (android.net.Uri?, String?) -> Unit,
     onClearGambar: () -> Unit,
+    onBukaPreview: () -> Unit,
     isKategoriFixed: Boolean,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp)
@@ -48,6 +49,8 @@ fun ResitEntryContent(
                 existingGambarUrl = uiState.existingGambarUrl,
                 gambarNama = uiState.gambarNama,
                 isScanning = uiState.isScanning,
+                mesejImbas = uiState.mesejImbas,
+                onBukaPreview = onBukaPreview,
                 onGambarSelected = onGambarSelected,
                 onClearGambar = onClearGambar,
             )

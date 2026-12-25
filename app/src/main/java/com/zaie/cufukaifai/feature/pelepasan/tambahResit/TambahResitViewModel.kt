@@ -13,11 +13,14 @@ import com.zaie.cufukaifai.core.domain.repository.KategoriRebatRepository
 import com.zaie.cufukaifai.core.domain.repository.ResitRepository
 import com.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import com.zaie.cufukaifai.core.domain.usecase.imbas.EkstrakTeksImejUseCase
+import com.zaie.cufukaifai.core.domain.usecase.imbas.HasilImbasResit
+import com.zaie.cufukaifai.core.domain.usecase.imbas.MedanResit
 import com.zaie.cufukaifai.core.domain.usecase.resit.SimpanResitUseCase
 import com.zaie.cufukaifai.core.util.ImageUtils
 import com.zaie.cufukaifai.core.util.hitungEkspresi
 import com.zaie.cufukaifai.core.util.sekarang
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -53,6 +56,10 @@ data class TambahResitUiState(
     // Pengesanan Teks Imej (ML Kit)
     val isScanning: Boolean = false,
     val medanDariGambar: Set<String> = emptySet(),
+    val mesejImbas: String? = null,
+    val showImbasPreview: Boolean = false,
+    val hasilImbasResit: HasilImbasResit? = null,
+    val tagTerakhir: Map<MedanResit, List<Int>> = emptyMap(),
 ) {
     val isFormValid: Boolean
         get() = vendor.isNotBlank() &&
@@ -93,6 +100,10 @@ data class TambahResitUiState(
         } else if (other.pendingCompressedBytes != null) return false
         if (isScanning != other.isScanning) return false
         if (medanDariGambar != other.medanDariGambar) return false
+        if (mesejImbas != other.mesejImbas) return false
+        if (showImbasPreview != other.showImbasPreview) return false
+        if (hasilImbasResit != other.hasilImbasResit) return false
+        if (tagTerakhir != other.tagTerakhir) return false
 
         return true
     }
@@ -119,6 +130,10 @@ data class TambahResitUiState(
         result = 31 * result + (pendingCompressedBytes?.contentHashCode() ?: 0)
         result = 31 * result + isScanning.hashCode()
         result = 31 * result + medanDariGambar.hashCode()
+        result = 31 * result + (mesejImbas?.hashCode() ?: 0)
+        result = 31 * result + showImbasPreview.hashCode()
+        result = 31 * result + (hasilImbasResit?.hashCode() ?: 0)
+        result = 31 * result + tagTerakhir.hashCode()
         return result
     }
 }
@@ -138,6 +153,8 @@ class TambahResitViewModel(
 
     val uiState: StateFlow<TambahResitUiState>
         field = MutableStateFlow(TambahResitUiState())
+
+    private var scanJob: Job? = null
 
     init {
         muatKategori()
@@ -275,45 +292,48 @@ class TambahResitViewModel(
         uiState.update { it.copy(tarikh = value, medanDariGambar = it.medanDariGambar - "tarikh") }
 
     fun setNota(value: String) =
-        uiState.update { it.copy(nota = value) }
+        uiState.update { it.copy(nota = value, medanDariGambar = it.medanDariGambar - "nota") }
 
     fun setGambar(uri: Uri?, nama: String?) {
-        uiState.update { it.copy(gambarUri = uri, gambarNama = nama) }
+        uiState.update {
+            it.copy(
+                gambarUri = uri,
+                gambarNama = nama,
+                hasilImbasResit = null,
+                tagTerakhir = emptyMap(),
+                showImbasPreview = uri != null,
+                mesejImbas = null,
+            )
+        }
         if (uri != null) {
             imbasResitDariGambar(uri)
         }
     }
 
     private fun imbasResitDariGambar(uri: Uri) {
-        viewModelScope.launch {
-            uiState.update { it.copy(isScanning = true) }
+        scanJob?.cancel()
+        scanJob = viewModelScope.launch {
+            uiState.update { it.copy(isScanning = true, mesejImbas = null) }
             when (val res = ekstrakTeksImejUseCase.imbasResit(uri)) {
                 is Resource.Success -> {
                     val hasil = res.data
                     uiState.update { state ->
-                        val medanBaru = state.medanDariGambar.toMutableSet()
-                        val vendorBaru = if (state.vendor.isBlank() || "vendor" in state.medanDariGambar) {
-                            hasil.vendor?.also { medanBaru.add("vendor") } ?: state.vendor
-                        } else {
-                            state.vendor
-                        }
-                        val amaunBaru = if (state.amaun.isBlank() || "amaun" in state.medanDariGambar) {
-                            hasil.amaun?.also { medanBaru.add("amaun") } ?: state.amaun
-                        } else {
-                            state.amaun
-                        }
-                        val tarikhBaru = if (state.tarikh == null || "tarikh" in state.medanDariGambar) {
-                            hasil.tarikh?.also { medanBaru.add("tarikh") } ?: state.tarikh
-                        } else {
-                            state.tarikh
-                        }
-
                         state.copy(
                             isScanning = false,
-                            vendor = vendorBaru,
-                            amaun = amaunBaru,
-                            tarikh = tarikhBaru,
-                            medanDariGambar = medanBaru,
+                            hasilImbasResit = hasil,
+                            tagTerakhir = hasil.tagAwal,
+                            mesejImbas = if (hasil.blokTeks.isEmpty()) {
+                                "Tiada teks dapat dikesan pada gambar ini. Sila isi secara manual."
+                            } else null,
+                        )
+                    }
+                }
+
+                is Resource.Error -> {
+                    uiState.update {
+                        it.copy(
+                            isScanning = false,
+                            mesejImbas = res.error.asString(),
                         )
                     }
                 }
@@ -325,20 +345,88 @@ class TambahResitViewModel(
         }
     }
 
-    fun clearGambar() =
+    fun bukaImbasPreview() {
+        val state = uiState.value
+        if (state.hasilImbasResit != null) {
+            uiState.update { it.copy(showImbasPreview = true) }
+        } else if (state.gambarUri != null) {
+            uiState.update { it.copy(showImbasPreview = true) }
+            imbasResitDariGambar(state.gambarUri)
+        }
+    }
+
+    fun tutupImbasPreview() {
+        uiState.update { it.copy(showImbasPreview = false) }
+    }
+
+    fun terapkanHasilTag(
+        vendor: String?,
+        amaun: String?,
+        tarikh: LocalDate?,
+        nota: String?,
+        tagDipilih: Map<MedanResit, List<Int>>,
+    ) {
+        uiState.update { state ->
+            val medanBaru = state.medanDariGambar.toMutableSet()
+            val vendorBaru = if (!vendor.isNullOrBlank()) {
+                medanBaru.add("vendor")
+                vendor
+            } else {
+                state.vendor
+            }
+            val amaunBaru = if (!amaun.isNullOrBlank()) {
+                medanBaru.add("amaun")
+                amaun
+            } else {
+                state.amaun
+            }
+            val tarikhBaru = if (tarikh != null) {
+                medanBaru.add("tarikh")
+                tarikh
+            } else {
+                state.tarikh
+            }
+            val notaBaru = if (!nota.isNullOrBlank()) {
+                medanBaru.add("nota")
+                nota
+            } else {
+                state.nota
+            }
+            state.copy(
+                vendor = vendorBaru,
+                amaun = amaunBaru,
+                tarikh = tarikhBaru,
+                nota = notaBaru,
+                medanDariGambar = medanBaru,
+                tagTerakhir = tagDipilih,
+                showImbasPreview = false,
+                mesejImbas = null,
+            )
+        }
+    }
+
+    fun clearGambar() {
+        scanJob?.cancel()
         uiState.update {
             it.copy(
                 gambarUri = null,
                 gambarNama = null,
                 existingGambarUrl = null,
+                isScanning = false,
                 medanDariGambar = emptySet(),
+                mesejImbas = null,
+                showImbasPreview = false,
+                hasilImbasResit = null,
+                tagTerakhir = emptyMap(),
             )
         }
+    }
 
     fun clearError() =
         uiState.update { it.copy(error = null) }
 
     fun clearForm() {
+        scanJob?.cancel()
         uiState.update {
             TambahResitUiState(
                 senaraiKategori = it.senaraiKategori,

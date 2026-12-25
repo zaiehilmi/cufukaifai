@@ -8,6 +8,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,12 +26,14 @@ fun GambarResitSection(
     existingGambarUrl: String?,
     gambarNama: String?,
     isScanning: Boolean = false,
+    mesejImbas: String? = null,
+    onBukaPreview: (() -> Unit)? = null,
     onGambarSelected: (Uri, String) -> Unit,
     onClearGambar: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
+    var pendingCameraUri by rememberSaveable { mutableStateOf<Uri?>(null) }
 
     val galleryLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -105,6 +108,28 @@ fun GambarResitSection(
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary,
                         )
+                    }
+                } else if (mesejImbas != null) {
+                    Text(
+                        text = mesejImbas,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
+                if (gambarUri != null && !isScanning && onBukaPreview != null) {
+                    FilledTonalButton(
+                        onClick = onBukaPreview,
+                        shapes = ButtonDefaults.shapes(),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(
+                            imageVector = FluentuiSystemIconsReceiptSparklesOutlined,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Semak & Tag Gambar")
                     }
                 }
             }

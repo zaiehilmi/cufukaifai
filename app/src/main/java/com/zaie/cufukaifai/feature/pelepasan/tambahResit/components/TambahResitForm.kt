@@ -69,20 +69,25 @@ fun TambahResitForm(
         }
 
         // ── Nota ──
-        OutlinedTextField(
-            value = nota,
-            onValueChange = onNotaChange,
-            label = { Text("Nota (Optional)") },
-            placeholder = { Text("Contoh: Kasut lari Nike") },
-            modifier = Modifier.fillMaxWidth(),
-            minLines = 2,
-            maxLines = 4,
-            keyboardOptions = KeyboardOptions(
-                capitalization = KeyboardCapitalization.Sentences,
-                imeAction = ImeAction.Done,
-            ),
-            shape = MaterialTheme.shapes.large,
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if ("nota" in medanDariGambar) {
+                DiambilDariGambarBadge()
+            }
+            OutlinedTextField(
+                value = nota,
+                onValueChange = onNotaChange,
+                label = { Text("Nota (Optional)") },
+                placeholder = { Text("Contoh: Kasut lari Nike") },
+                modifier = Modifier.fillMaxWidth(),
+                minLines = 2,
+                maxLines = 4,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences,
+                    imeAction = ImeAction.Done,
+                ),
+                shape = MaterialTheme.shapes.large,
+            )
+        }
 
         // ── Tarikh ──
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

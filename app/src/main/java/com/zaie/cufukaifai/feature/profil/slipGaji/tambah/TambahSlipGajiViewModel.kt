@@ -79,6 +79,7 @@ class TambahSlipGajiViewModel(
         // Pengesanan Teks Imej (ML Kit)
         val isScanning: Boolean = false,
         val medanDariGambar: Set<String> = emptySet(),
+        val mesejImbas: String? = null,
     ) {
         val isFormValid: Boolean
             get() = (tahunDipilih != null &&
@@ -124,6 +125,7 @@ class TambahSlipGajiViewModel(
             } else if (other.pendingCompressedBytes != null) return false
             if (isScanning != other.isScanning) return false
             if (medanDariGambar != other.medanDariGambar) return false
+            if (mesejImbas != other.mesejImbas) return false
 
             return true
         }
@@ -155,6 +157,7 @@ class TambahSlipGajiViewModel(
             result = 31 * result + (pendingCompressedBytes?.contentHashCode() ?: 0)
             result = 31 * result + isScanning.hashCode()
             result = 31 * result + medanDariGambar.hashCode()
+            result = 31 * result + (mesejImbas?.hashCode() ?: 0)
             return result
         }
     }
@@ -163,6 +166,7 @@ class TambahSlipGajiViewModel(
         field = MutableStateFlow(UploadSlipUiState())
 
     private var pekerjaanJob: Job? = null
+    private var scanJob: Job? = null
 
     init {
         observeData()
@@ -286,7 +290,7 @@ class TambahSlipGajiViewModel(
     }
 
     fun mulakan(slipId: String?, tahunId: String?) {
-        // Reset state awal
+        scanJob?.cancel()
         uiState.update {
             it.copy(
                 editSlipId = slipId,
@@ -307,6 +311,7 @@ class TambahSlipGajiViewModel(
                 urlAsal = null,
                 isScanning = false,
                 medanDariGambar = emptySet(),
+                mesejImbas = null,
             )
         }
 
@@ -415,19 +420,27 @@ class TambahSlipGajiViewModel(
             )
         }
         val mimeType = application.contentResolver.getType(uri)
+        val namaLower = nama?.lowercase()
         val isImage = mimeType?.startsWith("image/") == true ||
-            nama?.lowercase()?.let { it.endsWith(".jpg") || it.endsWith(".jpeg") || it.endsWith(".png") } == true
-        if (isImage) {
+            namaLower?.let {
+                it.endsWith(".jpg") || it.endsWith(".jpeg") || it.endsWith(".png") ||
+                    it.endsWith(".webp") || it.endsWith(".heic") || it.endsWith(".heif")
+            } == true
+        val isPdf = mimeType == "application/pdf" || namaLower?.endsWith(".pdf") == true
+        if (isImage || isPdf) {
             imbasSlipDariGambar(uri)
         }
     }
 
     private fun imbasSlipDariGambar(uri: Uri) {
-        viewModelScope.launch {
-            uiState.update { it.copy(isScanning = true) }
+        scanJob?.cancel()
+        scanJob = viewModelScope.launch {
+            uiState.update { it.copy(isScanning = true, mesejImbas = null) }
             when (val res = ekstrakTeksImejUseCase.imbasSlipGaji(uri)) {
                 is Resource.Success -> {
                     val hasil = res.data
+                    val tiadaHasil = hasil.gajiKasar == null && hasil.kwsp == null &&
+                        hasil.socso == null && hasil.pcb == null
                     uiState.update { state ->
                         val medanBaru = state.medanDariGambar.toMutableSet()
                         val gajiBaru = if (state.gajiKasar.isBlank() || "gajiKasar" in state.medanDariGambar) {
@@ -450,6 +463,18 @@ class TambahSlipGajiViewModel(
                             socsoEis = socsoBaru,
                             pcb = pcbBaru,
                             medanDariGambar = medanBaru,
+                            mesejImbas = if (tiadaHasil) {
+                                "Tiada maklumat gaji dapat dikesan dari dokumen. Sila isi secara manual."
+                            } else null,
+                        )
+                    }
+                }
+
+                is Resource.Error -> {
+                    uiState.update {
+                        it.copy(
+                            isScanning = false,
+                            mesejImbas = res.error.asString(),
                         )
                     }
                 }
@@ -488,18 +513,22 @@ class TambahSlipGajiViewModel(
         return result
     }
 
-    fun clearDokumen() =
+    fun clearDokumen() {
+        scanJob?.cancel()
         uiState.update {
             it.copy(
                 dokumenUri = null,
                 dokumenNama = null,
                 existingDokumenUrl = null,
+                isScanning = false,
                 medanDariGambar = emptySet(),
+                mesejImbas = null,
             )
         }
-
+    }
 
     private fun clearSelepasSimpan() {
+        scanJob?.cancel()
         uiState.update {
             it.copy(
                 dokumenUri = null,
@@ -509,6 +538,7 @@ class TambahSlipGajiViewModel(
                 editSlipId = null,
                 isScanning = false,
                 medanDariGambar = emptySet(),
+                mesejImbas = null,
             )
         }
     }
