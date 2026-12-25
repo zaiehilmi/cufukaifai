@@ -10,6 +10,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import androidx.navigationevent.NavigationEvent
 import com.zaie.cufukaifai.feature.acara.AcaraScreen
 import com.zaie.cufukaifai.feature.acara.butiran.ButiranAcaraScreen
 import com.zaie.cufukaifai.feature.acara.tambah.TambahAcaraScreen
@@ -75,7 +76,7 @@ fun CufukaifaiNavHost() {
             )
         },
         predictivePopTransitionSpec = { swipeEdge ->
-            val direction = if (swipeEdge == 0) -1 else 1
+            val direction = if (swipeEdge == NavigationEvent.EDGE_RIGHT) -1 else 1
             (slideInHorizontally(
                 initialOffsetX = { -direction * it / 3 },
                 animationSpec = motionScheme.defaultSpatialSpec()
