@@ -13,6 +13,7 @@ import io.github.jan.supabase.storage.downloadAuthenticatedAsFlow
 import io.github.jan.supabase.storage.storage
 import io.ktor.client.engine.okhttp.OkHttp
 import com.zaie.cufukaifai.core.data.local.CredentialDataStore
+import com.zaie.cufukaifai.core.data.local.SupabaseCredentials
 import com.zaie.cufukaifai.core.domain.model.utils.DataError
 import com.zaie.cufukaifai.core.domain.model.utils.FlowResource
 import com.zaie.cufukaifai.core.domain.model.utils.Resource
@@ -20,6 +21,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.core.annotation.Single
 import kotlin.coroutines.cancellation.CancellationException
@@ -32,42 +35,80 @@ class SupabaseClientManager(
 ) {
     private val tag = this::class.simpleName
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val rebuildMutex = Mutex()
+    private var activeCredentials: SupabaseCredentials? = null
 
     val client: StateFlow<SupabaseClient?>
         field = MutableStateFlow<SupabaseClient?>(null)
 
     init {
         credentialDataStore.credentials
-            .onEach { credentials ->
-                if (credentials.isValid) {
-                    // tutup yang lama
-                    val oldClient = client.value
-                    client.value = null
-                    oldClient?.close()
-
-                    // buka yang terkini
-                    Log.i(tag, "Membina SupabaseClient baru...")
-
-                    @OptIn(SupabaseInternal::class)
-                    client.value = createSupabaseClient(
-                        supabaseUrl = credentials.url,
-                        supabaseKey = credentials.anonKey,
-                    ) {
-                        httpEngine = OkHttp.create()
-                        install(Postgrest)
-                        install(Functions)
-                        install(Storage)
-                    }
-                    Log.i(tag, "SupabaseClient kini sedia.")
-                } else {
-                    // Credentials kosong — user dah disconnect
-                    Log.e(tag, "Credentials tidak valid. Menutup client.")
-
-                    client.value?.close()
-                    client.value = null
-                }
-            }
+            .distinctUntilChanged()
+            .onEach { kemaskiniClient(it) }
             .launchIn(scope)
+    }
+
+    @OptIn(SupabaseInternal::class)
+    internal fun binaClient(url: String, anonKey: String): SupabaseClient =
+        createSupabaseClient(
+            supabaseUrl = url,
+            supabaseKey = anonKey,
+        ) {
+            httpEngine = OkHttp.create()
+            install(Postgrest)
+            install(Functions)
+            install(Storage)
+        }
+
+    suspend fun kemaskiniClient(
+        credentials: SupabaseCredentials,
+        paksaBinaSemula: Boolean = false,
+    ): Boolean = rebuildMutex.withLock {
+        if (!paksaBinaSemula && credentials == activeCredentials && (client.value != null || !credentials.isValid)) {
+            return@withLock client.value != null
+        }
+
+        val oldClient = client.value
+        client.value = null
+        activeCredentials = null
+        try {
+            oldClient?.close()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(tag, "Gagal menutup SupabaseClient lama: ${e.message}")
+        }
+
+        if (!credentials.isValid) {
+            Log.e(tag, "Credentials tidak valid. Client ditutup.")
+            return@withLock false
+        }
+
+        return@withLock try {
+            Log.i(tag, "Membina SupabaseClient baru...")
+            val newClient = binaClient(credentials.url, credentials.anonKey)
+            activeCredentials = credentials
+            client.value = newClient
+            Log.i(tag, "SupabaseClient kini sedia.")
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(tag, "Gagal membina SupabaseClient: ${e.message}", e)
+            false
+        }
+    }
+
+    internal suspend fun testConnection(targetClient: SupabaseClient): Boolean = try {
+        targetClient.from("tahun_taksiran").select {
+            limit(1)
+        }
+        true
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.e(tag, "testConnection gagal: ${e.message}")
+        false
     }
 
     /**
