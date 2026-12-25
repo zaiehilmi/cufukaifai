@@ -68,23 +68,6 @@ fun TetapanScreen(
         ) {
             Spacer(modifier = Modifier.height(4.dp))
 
-            // ── Akaun section ──
-            AppSectionLabel(
-                text = tetapan_section_akaun(),
-                modifier = Modifier.padding(horizontal = 4.dp)
-            )
-
-            AppMenuCard {
-                AppMenuItem(
-                    icon = HeroiconsCloud,
-                    title = tetapan_menu_supabase(),
-                    subtitle = tetapan_menu_supabase_desc(),
-                    onPress = onNavigateToSupabase,
-                )
-            }
-
-            Spacer(modifier = Modifier.height(4.dp))
-
             // ── Notifikasi section ──
             AppSectionLabel(
                 text = tetapan_section_notifikasi(),
@@ -117,9 +100,9 @@ fun TetapanScreen(
 
             Spacer(modifier = Modifier.height(4.dp))
 
-            // ── Data section ──
+            // ── Akaun section ──
             AppSectionLabel(
-                text = tetapan_section_data(),
+                text = tetapan_section_akaun(),
                 modifier = Modifier.padding(horizontal = 4.dp)
             )
 
@@ -146,6 +129,16 @@ fun TetapanScreen(
                     title = tetapan_menu_admin(),
                     subtitle = tetapan_menu_admin_desc(),
                     onPress = onNavigateToAdmin,
+                    index = 0,
+                    count = 2,
+                )
+                AppMenuItem(
+                    icon = HeroiconsCloud,
+                    title = tetapan_menu_supabase(),
+                    subtitle = tetapan_menu_supabase_desc(),
+                    onPress = onNavigateToSupabase,
+                    index = 1,
+                    count = 2,
                 )
             }
 
