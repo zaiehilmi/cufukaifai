@@ -1,5 +1,6 @@
 package com.zaie.cufukaifai.feature.cukai.components
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -23,12 +24,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.zaie.cufukaifai.core.domain.model.AnggaranCukai
+import com.zaie.cufukaifai.core.domain.model.ProfilPengguna
 import com.zaie.cufukaifai.core.domain.model.StatusPerkahwinan
 import com.zaie.cufukaifai.core.util.formatRM
 import com.zaie.cufukaifai.ui.icons.FeatherEdit2
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsPerson
+import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -156,6 +160,35 @@ fun ImpakProfilCard(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text("Ubah Maklumat Peribadi")
+            }
+        }
+    }
+}
+
+@Preview(name = "Light", showBackground = true)
+@Preview(name = "Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ImpakProfilCardPreview() {
+    val sample = sampleAnggaranCukaiPreview()
+    CufukaifaiTheme {
+        Surface {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                ImpakProfilCard(
+                    anggaran = sample,
+                    onPressUbahProfil = {},
+                )
+                ImpakProfilCard(
+                    anggaran = sample.copy(
+                        cukaiBersih = 0.0,
+                        penjimatanProfil = 0.0,
+                        kadarMarginal = 0.0,
+                        profil = ProfilPengguna(),
+                    ),
+                    onPressUbahProfil = {},
+                )
             }
         }
     }

@@ -1,5 +1,6 @@
 package com.zaie.cufukaifai.feature.profil
 
+import android.content.res.Configuration
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -10,17 +11,20 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zaie.cufukaifai.core.domain.model.AnggaranCukai
 import com.zaie.cufukaifai.core.domain.model.StatusBakiCukai
 import com.zaie.cufukaifai.core.domain.model.StatusPerkahwinan
 import com.zaie.cufukaifai.core.util.formatRM
+import com.zaie.cufukaifai.feature.cukai.components.sampleAnggaranCukaiPreview
 import com.zaie.cufukaifai.feature.profil.components.EditOptionRow
 import com.zaie.cufukaifai.ui.components.AppButton
 import com.zaie.cufukaifai.ui.components.AppCounterButton
 import com.zaie.cufukaifai.ui.components.AppSection
 import com.zaie.cufukaifai.ui.components.AppTopBar
+import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 import com.zaie.cufukaifai.ui.theme.bottomFade
 import org.koin.androidx.compose.koinViewModel
 
@@ -355,6 +359,38 @@ private fun PratontonImpakProfilCard(
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+@Preview(name = "Light", showBackground = true)
+@Preview(name = "Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun PratontonImpakProfilCardPreview() {
+    CufukaifaiTheme {
+        Surface {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                PratontonImpakProfilCard(
+                    jumlahPelepasanProfil = 24_000.0,
+                    pecahanPelepasan = listOf(
+                        "Individu & Saudara Tanggungan" to 9_000.0,
+                        "Pasangan Tiada Pendapatan" to 4_000.0,
+                        "Tanggungan Anak (2 orang)" to 4_000.0,
+                        "Individu Kurang Upaya (OKU)" to 7_000.0,
+                    ),
+                    anggaranCukai = sampleAnggaranCukaiPreview(),
+                )
+                PratontonImpakProfilCard(
+                    jumlahPelepasanProfil = 9_000.0,
+                    pecahanPelepasan = listOf(
+                        "Individu & Saudara Tanggungan" to 9_000.0,
+                    ),
+                    anggaranCukai = null,
+                )
             }
         }
     }

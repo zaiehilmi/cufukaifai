@@ -1,5 +1,6 @@
 package com.zaie.cufukaifai.feature.cukai.components
 
+import android.content.res.Configuration
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
@@ -23,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.zaie.cufukaifai.core.domain.model.AnggaranCukai
 import com.zaie.cufukaifai.core.domain.model.ModPengiraanCukai
@@ -30,6 +32,7 @@ import com.zaie.cufukaifai.core.domain.model.PecahanBanjaranCukai
 import com.zaie.cufukaifai.core.domain.model.StatusBakiCukai
 import com.zaie.cufukaifai.core.util.formatRM
 import com.zaie.cufukaifai.ui.icons.FeatherChevronDown
+import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -321,5 +324,31 @@ private fun BarisBanjaran(banjaran: PecahanBanjaranCukai) {
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Medium,
         )
+    }
+}
+
+@Preview(name = "Light", showBackground = true)
+@Preview(name = "Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun PecahanCukaiCardPreview() {
+    val sample = sampleAnggaranCukaiPreview()
+    CufukaifaiTheme {
+        Surface {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                PecahanCukaiCard(
+                    anggaran = sample,
+                    isBanjaranExpanded = false,
+                    onPressToggleBanjaran = {},
+                )
+                PecahanCukaiCard(
+                    anggaran = sample,
+                    isBanjaranExpanded = true,
+                    onPressToggleBanjaran = {},
+                )
+            }
+        }
     }
 }

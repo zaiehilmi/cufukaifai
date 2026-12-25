@@ -1,5 +1,6 @@
 package com.zaie.cufukaifai.feature.cukai
 
+import android.content.res.Configuration
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,16 +29,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zaie.cufukaifai.core.domain.model.ModPengiraanCukai
 import com.zaie.cufukaifai.feature.cukai.components.HeroAnggaranCukaiCard
 import com.zaie.cufukaifai.feature.cukai.components.ImpakProfilCard
 import com.zaie.cufukaifai.feature.cukai.components.PecahanCukaiCard
+import com.zaie.cufukaifai.feature.cukai.components.sampleAnggaranCukaiPreview
 import com.zaie.cufukaifai.ui.components.AppTopBar
+import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 import org.koin.androidx.compose.koinViewModel
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AnggaranCukaiScreen(
     tahunId: String,
@@ -53,6 +56,28 @@ fun AnggaranCukaiScreen(
         viewModel.muatData(tahunId = tahunId, tahun = tahun)
     }
 
+    AnggaranCukaiContent(
+        tahun = tahun,
+        uiState = uiState,
+        onBack = onBack,
+        onPressPilihMod = viewModel::pilihMod,
+        onPressToggleBanjaran = viewModel::toggleBanjaran,
+        onPressUbahProfil = onNavigateToKemaskiniProfil,
+        onPressMuatNaikSlip = onNavigateToMuatNaikSlip,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun AnggaranCukaiContent(
+    tahun: Int,
+    uiState: AnggaranCukaiUiState,
+    onBack: () -> Unit,
+    onPressPilihMod: (ModPengiraanCukai) -> Unit,
+    onPressToggleBanjaran: () -> Unit,
+    onPressUbahProfil: () -> Unit,
+    onPressMuatNaikSlip: () -> Unit,
+) {
     Scaffold(
         topBar = {
             AppTopBar(
@@ -101,7 +126,7 @@ fun AnggaranCukaiScreen(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     FilledTonalButton(
-                        onClick = onNavigateToMuatNaikSlip,
+                        onClick = onPressMuatNaikSlip,
                         shape = MaterialTheme.shapes.large,
                     ) {
                         Text("Muat Naik Slip Gaji")
@@ -133,7 +158,7 @@ fun AnggaranCukaiScreen(
                         ) {
                             FilterChip(
                                 selected = anggaran.modAktif == ModPengiraanCukai.UNJURAN,
-                                onClick = { viewModel.pilihMod(ModPengiraanCukai.UNJURAN) },
+                                onClick = { onPressPilihMod(ModPengiraanCukai.UNJURAN) },
                                 label = { Text("Unjuran 12 Bulan") },
                                 shape = MaterialTheme.shapes.extraLarge,
                                 colors = FilterChipDefaults.filterChipColors(
@@ -143,7 +168,7 @@ fun AnggaranCukaiScreen(
                             )
                             FilterChip(
                                 selected = anggaran.modAktif == ModPengiraanCukai.SEBENAR,
-                                onClick = { viewModel.pilihMod(ModPengiraanCukai.SEBENAR) },
+                                onClick = { onPressPilihMod(ModPengiraanCukai.SEBENAR) },
                                 label = { Text("Sebenar (${anggaran.bilBulanSlipUnik}/12 bln)") },
                                 shape = MaterialTheme.shapes.extraLarge,
                                 colors = FilterChipDefaults.filterChipColors(
@@ -169,14 +194,14 @@ fun AnggaranCukaiScreen(
                 PecahanCukaiCard(
                     anggaran = anggaran,
                     isBanjaranExpanded = uiState.isBanjaranExpanded,
-                    onPressToggleBanjaran = viewModel::toggleBanjaran,
+                    onPressToggleBanjaran = onPressToggleBanjaran,
                 )
             }
 
             item {
                 ImpakProfilCard(
                     anggaran = anggaran,
-                    onPressUbahProfil = onNavigateToKemaskiniProfil,
+                    onPressUbahProfil = onPressUbahProfil,
                 )
             }
 
@@ -193,5 +218,47 @@ fun AnggaranCukaiScreen(
                 Spacer(modifier = Modifier.height(24.dp))
             }
         }
+    }
+}
+
+@Preview(name = "Penuh - Light", showBackground = true)
+@Preview(name = "Penuh - Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun AnggaranCukaiScreenPreview() {
+    CufukaifaiTheme {
+        AnggaranCukaiContent(
+            tahun = 2026,
+            uiState = AnggaranCukaiUiState(
+                isLoading = false,
+                tahun = 2026,
+                anggaran = sampleAnggaranCukaiPreview(),
+                isBanjaranExpanded = false,
+            ),
+            onBack = {},
+            onPressPilihMod = {},
+            onPressToggleBanjaran = {},
+            onPressUbahProfil = {},
+            onPressMuatNaikSlip = {},
+        )
+    }
+}
+
+@Preview(name = "Kosong - Light", showBackground = true)
+@Composable
+private fun AnggaranCukaiScreenEmptyPreview() {
+    CufukaifaiTheme {
+        AnggaranCukaiContent(
+            tahun = 2026,
+            uiState = AnggaranCukaiUiState(
+                isLoading = false,
+                tahun = 2026,
+                anggaran = null,
+            ),
+            onBack = {},
+            onPressPilihMod = {},
+            onPressToggleBanjaran = {},
+            onPressUbahProfil = {},
+            onPressMuatNaikSlip = {},
+        )
     }
 }
