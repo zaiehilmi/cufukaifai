@@ -118,3 +118,12 @@ Skrip ini akan secara automatik membuat tag dan melakukan `git push` untuk anda.
   (*empty*), *loading*, ralat (*error*), variasi status/data, serta mod *Light* & *Dark* (atau
   saiz skrin kecil jika relevan). Pisahkan kandungan UI daripada `ViewModel` (*stateless content
   composable*) supaya skrin mudah dipratonton.
+- **Nota Keluaran & Mesej Komit (Berfokus Pengguna):** Nota keluaran dijana automatik daripada
+  mesej komit oleh `.github/scripts/jana_nota_keluaran.py` (dan apabila menulis nota keluaran
+  secara manual). Perubahan dalaman yang pengguna akhir tidak nampak atau tidak perlu tahu —
+  seperti penambahan `@Preview` Compose, ujian unit, dokumentasi, skrip CI/build, atau kerja
+  pembangunan dalaman — **tidak perlu ditulis dalam nota keluaran**. Gunakan jenis komit yang
+  dikecualikan (`docs:`, `test:`, `ci:`, `chore(dev):`, `chore(preview):`, `chore(internal):`,
+  atau `chore(apm):`) dan jangan gunakan `feat:`/`fix:` untuk perkara pembangun sahaja. Bagi
+  perubahan yang menghadap pengguna (`feat:`, `fix:`, `perf:`), tulis mesej yang ringkas dan
+  mudah difahami pengguna.

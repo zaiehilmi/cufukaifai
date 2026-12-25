@@ -29,6 +29,7 @@ PRIMARY_MAP = {
 }
 
 INTERNAL_TYPES = {"docs", "ci", "test"}
+INTERNAL_CHORE_SCOPES = {"apm", "dev", "preview", "internal"}
 
 
 def run_git(*args: str) -> subprocess.CompletedProcess[str]:
@@ -81,7 +82,7 @@ def generate_notes(target_ref: str, repo: str) -> str:
         scope = (match.group(2) or "").strip().lower()
         desc = format_description(match.group(4))
 
-        if commit_type in INTERNAL_TYPES or (commit_type == "chore" and scope == "apm"):
+        if commit_type in INTERNAL_TYPES or (commit_type == "chore" and scope in INTERNAL_CHORE_SCOPES):
             internal_fallback.append(desc)
             continue
 
