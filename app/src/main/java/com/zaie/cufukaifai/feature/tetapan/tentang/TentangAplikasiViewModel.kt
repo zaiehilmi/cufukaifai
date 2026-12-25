@@ -16,7 +16,6 @@ import org.koin.core.annotation.KoinViewModel
 
 data class TentangAplikasiUiState(
     val versiNama: String = "",
-    val versiKod: Long = 0L,
     val kemaskiniTersedia: KemaskiniTersedia? = null,
     val sedangSemak: Boolean = false,
     val ralatSemakan: Boolean = false,
@@ -41,7 +40,6 @@ class TentangAplikasiViewModel(
                 uiState.update {
                     it.copy(
                         versiNama = s.versiSemasa.nama,
-                        versiKod = s.versiSemasa.kod,
                         kemaskiniTersedia = s.kemaskiniTersedia,
                         sedangSemak = s.sedangSemak,
                         ralatSemakan = s.ralatSemakan,

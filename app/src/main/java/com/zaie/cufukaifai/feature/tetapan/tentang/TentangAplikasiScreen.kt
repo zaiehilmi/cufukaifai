@@ -100,7 +100,6 @@ fun TentangAplikasiScreen(
 
             IdentitiAplikasiHeader(
                 versiNama = uiState.versiNama,
-                versiKod = uiState.versiKod,
             )
 
             Spacer(modifier = Modifier.height(28.dp))
@@ -174,7 +173,6 @@ fun TentangAplikasiScreen(
 @Composable
 private fun IdentitiAplikasiHeader(
     versiNama: String,
-    versiKod: Long,
 ) {
     val context = LocalContext.current
     val isPreview = LocalInspectionMode.current
@@ -226,7 +224,7 @@ private fun IdentitiAplikasiHeader(
             color = MaterialTheme.colorScheme.secondaryContainer,
         ) {
             Text(
-                text = "v$versiNama ($versiKod)",
+                text = "v$versiNama",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
