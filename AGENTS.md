@@ -112,3 +112,9 @@ Skrip ini akan secara automatik membuat tag dan melakukan `git push` untuk anda.
 - Gunakan `ExtendedFloatingActionButton` berbanding FAB biasa jika ada ruang.
 - Gunakan `Wavy` progress indicator untuk menunjukkan aktiviti rangkaian.
 - Sentiasa rujuk `:core` untuk model data sebelum membuat perubahan UI.
+- **Compose Preview untuk setiap UI:** Setiap skrin atau komponen UI yang dibina mestilah
+  disertakan dengan `@Preview` (dibalut dengan `CufukaifaiTheme`) yang merangkumi pelbagai
+  keadaan (*cases*) yang relevan dengan UI tersebut — contohnya keadaan normal/ada data, kosong
+  (*empty*), *loading*, ralat (*error*), variasi status/data, serta mod *Light* & *Dark* (atau
+  saiz skrin kecil jika relevan). Pisahkan kandungan UI daripada `ViewModel` (*stateless content
+  composable*) supaya skrin mudah dipratonton.
