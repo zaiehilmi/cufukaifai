@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -50,12 +51,14 @@ import com.zaie.cufukaifai.ui.components.AppMenuCard
 import com.zaie.cufukaifai.ui.components.AppMenuItem
 import com.zaie.cufukaifai.ui.components.AppSectionLabel
 import com.zaie.cufukaifai.ui.components.AppTopBar
+import com.zaie.cufukaifai.ui.icons.FeatherChevronRight
 import com.zaie.cufukaifai.ui.icons.HeroiconsCloud
 import com.zaie.cufukaifai.ui.icons.HeroiconsDocumentTextOutlined
 import com.zaie.cufukaifai.ui.icons.HeroiconsPuzzlePieceOutlined
 import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.bottomFade
 import com.zaie.cufukaifai.util.AppUpdateChecker
+import com.zaie.cufukaifai.util.ItemNotaKemaskini
 import com.zaie.cufukaifai.util.KemaskiniTersedia
 import org.koin.androidx.compose.koinViewModel
 
@@ -112,6 +115,7 @@ fun TentangAplikasiScreen(
                 ralatMuatTurun = uiState.ralatMuatTurun,
                 onPressSemak = viewModel::semakKemaskini,
                 onPressKemaskini = viewModel::muatTurunDanPasang,
+                onPressPautan = { bukaPautan(context, it) },
             )
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -243,6 +247,7 @@ private fun KadStatusKemaskini(
     ralatMuatTurun: Boolean,
     onPressSemak: () -> Unit,
     onPressKemaskini: () -> Unit,
+    onPressPautan: (String) -> Unit,
 ) {
     val adaKemaskini = kemaskini != null
     val containerColor = if (adaKemaskini) {
@@ -263,6 +268,10 @@ private fun KadStatusKemaskini(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (kemaskini != null) {
+                val notaKemaskini = remember(kemaskini.nota) {
+                    AppUpdateChecker.parseNotaKemaskini(kemaskini.nota)
+                }
+
                 Text(
                     text = tentang_kemaskini_tersedia(kemaskini.tag),
                     style = MaterialTheme.typography.titleMedium,
@@ -270,11 +279,70 @@ private fun KadStatusKemaskini(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
 
-                Text(
-                    text = kemaskini.nota.ifBlank { tentang_kemaskini_nota_default() },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                if (notaKemaskini.item.isEmpty()) {
+                    Text(
+                        text = tentang_kemaskini_nota_default(),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        notaKemaskini.item.forEachIndexed { index, item ->
+                            when (item) {
+                                is ItemNotaKemaskini.Tajuk -> {
+                                    Text(
+                                        text = item.teks,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        modifier = if (index > 0) Modifier.padding(top = 6.dp) else Modifier,
+                                    )
+                                }
+
+                                is ItemNotaKemaskini.Butiran -> {
+                                    Text(
+                                        text = item.teks,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (notaKemaskini.pautanChangelog != null) {
+                    val labelChangelog = notaKemaskini.julatVersi?.let {
+                        tentang_lihat_changelog_julat(it)
+                    } ?: tentang_lihat_changelog()
+
+                    Surface(
+                        onClick = { onPressPautan(notaKemaskini.pautanChangelog) },
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.55f),
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(
+                                text = labelChangelog,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Icon(
+                                imageVector = FeatherChevronRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                    }
+                }
 
                 if (sedangMuatTurun) {
                     AppLinearWavyProgressIndicator(
@@ -344,9 +412,11 @@ private fun KadStatusKemaskini(
 }
 
 private fun bukaPautan(context: Context, url: String) {
-    runCatching {
+    try {
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(intent)
+    } catch (_: Exception) {
+        // Tiada pelayar tersedia untuk membuka pautan
     }
 }

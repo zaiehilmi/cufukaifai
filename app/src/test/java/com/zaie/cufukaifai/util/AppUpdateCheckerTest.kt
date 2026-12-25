@@ -1,6 +1,8 @@
 package com.zaie.cufukaifai.util
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -59,5 +61,85 @@ class AppUpdateCheckerTest {
         } finally {
             dir.deleteRecursively()
         }
+    }
+
+    @Test
+    fun `parseNotaKemaskini mengasingkan pautan Full Changelog dan julat versi`() {
+        val nota = "**Full Changelog**: https://github.com/zaiehilmi/cufukaifai/compare/v2.1.1(1)...v2.1.2(1)"
+
+        val hasil = AppUpdateChecker.parseNotaKemaskini(nota)
+
+        assertTrue(hasil.item.isEmpty())
+        assertEquals(
+            "https://github.com/zaiehilmi/cufukaifai/compare/v2.1.1(1)...v2.1.2(1)",
+            hasil.pautanChangelog,
+        )
+        assertEquals("v2.1.1(1) → v2.1.2(1)", hasil.julatVersi)
+    }
+
+    @Test
+    fun `parseNotaKemaskini membersihkan markdown dan menormalkan tajuk serta bullet`() {
+        val nota = """
+            ## What's Changed
+            * **Fix** something important
+            - Another change
+
+            **Full Changelog**: https://github.com/zaiehilmi/cufukaifai/compare/v2.1.1(1)...v2.1.2(1)
+        """.trimIndent()
+
+        val hasil = AppUpdateChecker.parseNotaKemaskini(nota)
+
+        assertEquals(
+            listOf(
+                ItemNotaKemaskini.Tajuk("What's Changed"),
+                ItemNotaKemaskini.Butiran("• Fix something important"),
+                ItemNotaKemaskini.Butiran("• Another change"),
+            ),
+            hasil.item,
+        )
+        assertEquals(
+            "https://github.com/zaiehilmi/cufukaifai/compare/v2.1.1(1)...v2.1.2(1)",
+            hasil.pautanChangelog,
+        )
+        assertEquals("v2.1.1(1) → v2.1.2(1)", hasil.julatVersi)
+    }
+
+    @Test
+    fun `parseNotaKemaskini memproses nota Bahasa Melayu daripada pipeline`() {
+        val nota = """
+            ### Ciri Baharu
+            - Tambah skrin Tentang Aplikasi
+
+            ### Pembaikan
+            - Betulkan notifikasi acara
+
+            **Log Perubahan Penuh**: https://github.com/zaiehilmi/cufukaifai/compare/v2.1.2(1)...v2.2.0(1)
+        """.trimIndent()
+
+        val hasil = AppUpdateChecker.parseNotaKemaskini(nota)
+
+        assertEquals(
+            listOf(
+                ItemNotaKemaskini.Tajuk("Ciri Baharu"),
+                ItemNotaKemaskini.Butiran("• Tambah skrin Tentang Aplikasi"),
+                ItemNotaKemaskini.Tajuk("Pembaikan"),
+                ItemNotaKemaskini.Butiran("• Betulkan notifikasi acara"),
+            ),
+            hasil.item,
+        )
+        assertEquals(
+            "https://github.com/zaiehilmi/cufukaifai/compare/v2.1.2(1)...v2.2.0(1)",
+            hasil.pautanChangelog,
+        )
+        assertEquals("v2.1.2(1) → v2.2.0(1)", hasil.julatVersi)
+    }
+
+    @Test
+    fun `parseNotaKemaskini mengendalikan nota kosong`() {
+        val hasil = AppUpdateChecker.parseNotaKemaskini("   \n  ")
+
+        assertTrue(hasil.item.isEmpty())
+        assertNull(hasil.pautanChangelog)
+        assertNull(hasil.julatVersi)
     }
 }

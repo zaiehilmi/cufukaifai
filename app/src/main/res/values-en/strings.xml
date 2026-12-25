@@ -99,6 +99,9 @@
     <string name="tetapan_section_akaun">Account</string>
     <string name="tetapan_menu_supabase">Supabase</string>
     <string name="tetapan_menu_supabase_desc">Manage your database connection</string>
+    <string name="tetapan_section_notifikasi">Notifications</string>
+    <string name="tetapan_menu_peringatan_pelepasan">Tax Relief Reminders</string>
+    <string name="tetapan_menu_peringatan_pelepasan_desc">Receive periodic reminders to record receipts and tax reliefs</string>
     <string name="tetapan_section_data">Data</string>
     <string name="tetapan_menu_eksport">Export Records</string>
     <string name="tetapan_menu_eksport_desc">Download relief records by year</string>
@@ -122,6 +125,8 @@
     <string name="tentang_title">About App</string>
     <string name="tentang_kemaskini_tersedia">New Version Available (%s)</string>
     <string name="tentang_kemaskini_nota_default">A new Cufukaifai update is ready to download.</string>
+    <string name="tentang_lihat_changelog">View full changelog</string>
+    <string name="tentang_lihat_changelog_julat">View full changelog (%s)</string>
     <string name="tentang_kemaskini_memuat_turun">Downloading update... %s</string>
     <string name="tentang_kemaskini_ralat_muat_turun">Failed to download APK. Please try again.</string>
     <string name="tentang_btn_kemaskini">Update</string>

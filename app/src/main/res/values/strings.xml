@@ -125,6 +125,8 @@
     <string name="tentang_title">Tentang Aplikasi</string>
     <string name="tentang_kemaskini_tersedia">Versi Baharu Tersedia (%s)</string>
     <string name="tentang_kemaskini_nota_default">Kemas kini baharu Cufukaifai sedia untuk dimuat turun.</string>
+    <string name="tentang_lihat_changelog">Lihat log perubahan penuh</string>
+    <string name="tentang_lihat_changelog_julat">Lihat log perubahan (%s)</string>
     <string name="tentang_kemaskini_memuat_turun">Memuat turun kemas kini... %s</string>
     <string name="tentang_kemaskini_ralat_muat_turun">Gagal memuat turun APK. Sila cuba lagi.</string>
     <string name="tentang_btn_kemaskini">Kemas Kini</string>

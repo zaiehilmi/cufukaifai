@@ -25,6 +25,8 @@ jobs:
     steps:
       - name: Checkout Projek
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Sediakan JDK 21
         uses: actions/setup-java@v4
@@ -150,9 +152,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          python3 .github/scripts/jana_nota_keluaran.py "$GITHUB_REF_NAME" > release_notes.md
+          cat release_notes.md
           gh release create "$GITHUB_REF_NAME" "$ARTIFACT_PATH" \
             --title "Cufukaifai $GITHUB_REF_NAME" \
-            --generate-notes
+            --notes-file release_notes.md
 
       - name: Bersihkan Keystore
         if: always()

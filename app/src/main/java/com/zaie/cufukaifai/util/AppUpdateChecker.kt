@@ -27,6 +27,17 @@ data class KemaskiniTersedia(
     val apkUrl: String,
 )
 
+sealed interface ItemNotaKemaskini {
+    data class Tajuk(val teks: String) : ItemNotaKemaskini
+    data class Butiran(val teks: String) : ItemNotaKemaskini
+}
+
+data class NotaKemaskini(
+    val item: List<ItemNotaKemaskini>,
+    val pautanChangelog: String? = null,
+    val julatVersi: String? = null,
+)
+
 sealed interface HasilSemakanKemaskini {
     data class Tersedia(val kemaskini: KemaskiniTersedia) : HasilSemakanKemaskini
     data object Terkini : HasilSemakanKemaskini
@@ -43,6 +54,12 @@ object AppUpdateChecker {
     private const val APK_FILE_NAME = "cufukaifai-update.apk"
     private const val APK_PART_FILE_NAME = "cufukaifai-update.apk.part"
     private val TAG_REGEX = Regex("""^v?([0-9]+(?:\.[0-9]+)*)(?:\(([0-9]+)\))?$""")
+    private val FULL_CHANGELOG_REGEX =
+        Regex("""^\*{0,2}(?:Full Changelog|Log Perubahan Penuh)\*{0,2}\s*:\s*(https?://\S+)$""", RegexOption.IGNORE_CASE)
+    private val COMPARE_RANGE_REGEX = Regex("""/compare/([^/\s]+)\.\.\.([^/\s]+)""")
+    private val MARKDOWN_HEADING_REGEX = Regex("""^#{1,6}\s+""")
+    private val MARKDOWN_BULLET_REGEX = Regex("""^[-*]\s+""")
+    private val MARKDOWN_BOLD_REGEX = Regex("""\*\*(.+?)\*\*|__(.+?)__""")
 
     fun dapatkanVersiSemasa(context: Context): VersiAplikasi {
         val packageInfo = context.packageManager.getPackageInfo(
@@ -213,6 +230,57 @@ object AppUpdateChecker {
         }
         context.startActivity(installIntent)
         return true
+    }
+
+    fun parseNotaKemaskini(nota: String): NotaKemaskini {
+        val item = mutableListOf<ItemNotaKemaskini>()
+        var pautanChangelog: String? = null
+        var julatVersi: String? = null
+
+        nota.lines().forEach { line ->
+            val trimmed = line.trim()
+            if (trimmed.isEmpty()) return@forEach
+
+            val changelogMatch = FULL_CHANGELOG_REGEX.matchEntire(trimmed)
+            if (changelogMatch != null) {
+                val url = changelogMatch.groupValues[1]
+                pautanChangelog = url
+                julatVersi = COMPARE_RANGE_REGEX.find(url)?.let {
+                    "${it.groupValues[1]} → ${it.groupValues[2]}"
+                }
+                return@forEach
+            }
+
+            if (MARKDOWN_HEADING_REGEX.containsMatchIn(trimmed)) {
+                val tajuk = trimmed
+                    .replace(MARKDOWN_HEADING_REGEX, "")
+                    .replace(MARKDOWN_BOLD_REGEX) { match ->
+                        match.groupValues[1].ifEmpty { match.groupValues[2] }
+                    }
+                    .trim()
+                if (tajuk.isNotEmpty()) {
+                    item.add(ItemNotaKemaskini.Tajuk(tajuk))
+                }
+                return@forEach
+            }
+
+            val butiran = trimmed
+                .replace(MARKDOWN_BULLET_REGEX, "• ")
+                .replace(MARKDOWN_BOLD_REGEX) { match ->
+                    match.groupValues[1].ifEmpty { match.groupValues[2] }
+                }
+                .trim()
+
+            if (butiran.isNotEmpty()) {
+                item.add(ItemNotaKemaskini.Butiran(butiran))
+            }
+        }
+
+        return NotaKemaskini(
+            item = item,
+            pautanChangelog = pautanChangelog,
+            julatVersi = julatVersi,
+        )
     }
 
     internal fun parseTag(tag: String): Pair<String, Int?>? {
