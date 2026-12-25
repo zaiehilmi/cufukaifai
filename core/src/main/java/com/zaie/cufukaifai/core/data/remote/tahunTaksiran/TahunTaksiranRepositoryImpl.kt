@@ -12,6 +12,8 @@ import com.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import com.zaie.cufukaifai.core.model.CreateTahunRequest
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import org.koin.core.annotation.Single
@@ -27,13 +29,14 @@ class TahunTaksiranRepositoryImpl(
     }
 
     private val refreshTrigger = MutableSharedFlow<Unit>(replay = 1).apply { tryEmit(Unit) }
+    private val trigger = combine(refreshTrigger, dbManager.client.filterNotNull()) { _, _ -> }
 
     private suspend fun refresh() {
         refreshTrigger.emit(Unit)
     }
 
     override fun getTahunList(): FlowResource<List<TahunTaksiran>> =
-        refreshTrigger.flatMapLatest {
+        trigger.flatMapLatest {
             flow {
                 emit(Resource.Loading())
                 val result = dbManager.safeCall { client ->

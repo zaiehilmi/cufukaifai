@@ -11,6 +11,8 @@ import com.zaie.cufukaifai.core.domain.repository.PemberitahuanRepository
 import com.zaie.cufukaifai.core.util.sekarang
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
@@ -30,9 +32,10 @@ class PemberitahuanRepositoryImpl(
     }
 
     private val refreshTrigger = MutableSharedFlow<Unit>(replay = 1).apply { tryEmit(Unit) }
+    private val trigger = combine(refreshTrigger, dbManager.client.filterNotNull()) { _, _ -> }
 
     override fun getPemberitahuanAktif(): FlowResource<List<Pemberitahuan>> =
-        refreshTrigger.flatMapLatest { aktif() }
+        trigger.flatMapLatest { aktif() }
 
     private fun aktif(): FlowResource<List<Pemberitahuan>> = flow {
         emit(Resource.Loading())

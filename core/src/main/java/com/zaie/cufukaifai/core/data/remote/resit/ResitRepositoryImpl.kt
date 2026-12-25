@@ -25,13 +25,14 @@ class ResitRepositoryImpl(
     }
 
     private val refreshTrigger = MutableSharedFlow<Unit>(replay = 1).apply { tryEmit(Unit) }
+    private val trigger = combine(refreshTrigger, dbManager.client.filterNotNull()) { _, _ -> }
 
     private suspend fun refresh() {
         refreshTrigger.emit(Unit)
     }
 
     override fun dapatkanSemua(): FlowResource<List<Resit>> =
-        refreshTrigger.flatMapLatest {
+        trigger.flatMapLatest {
             flow {
                 emit(Resource.Loading())
                 val result = dbManager.safeCall { client ->
@@ -46,7 +47,7 @@ class ResitRepositoryImpl(
         }
 
     override fun dapatkanSemua(kategoriId: String): FlowResource<List<Resit>> =
-        refreshTrigger.flatMapLatest {
+        trigger.flatMapLatest {
             flow {
                 emit(Resource.Loading())
                 val result = dbManager.safeCall { client ->
@@ -66,7 +67,7 @@ class ResitRepositoryImpl(
         }
 
     override fun dapatkanSemuaRebat(rebatId: String): FlowResource<List<Resit>> =
-        refreshTrigger.flatMapLatest {
+        trigger.flatMapLatest {
             flow {
                 emit(Resource.Loading())
                 val result = dbManager.safeCall { client ->
@@ -92,7 +93,7 @@ class ResitRepositoryImpl(
         if (kategoriIds.isEmpty() && rebatIds.isEmpty()) {
             return flowOf(Resource.Success(emptyList()))
         }
-        return refreshTrigger.flatMapLatest {
+        return trigger.flatMapLatest {
             flow {
                 emit(Resource.Loading())
                 val result = dbManager.safeCall { client ->
@@ -118,7 +119,7 @@ class ResitRepositoryImpl(
         }
     }
 
-    override fun dapatkan(id: String): FlowResource<Resit?> = refreshTrigger.flatMapLatest {
+    override fun dapatkan(id: String): FlowResource<Resit?> = trigger.flatMapLatest {
         flow {
             emit(Resource.Loading())
             val result = dbManager.safeCall { client ->

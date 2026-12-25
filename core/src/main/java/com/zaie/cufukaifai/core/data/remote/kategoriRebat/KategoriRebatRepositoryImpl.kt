@@ -7,30 +7,36 @@ import com.zaie.cufukaifai.core.domain.model.KategoriRebat
 import com.zaie.cufukaifai.core.domain.model.utils.FlowResource
 import com.zaie.cufukaifai.core.domain.model.utils.Resource
 import com.zaie.cufukaifai.core.domain.repository.KategoriRebatRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import org.koin.core.annotation.Single
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @Single
 class KategoriRebatRepositoryImpl(
     private val clientManager: SupabaseClientManager
 ) : KategoriRebatRepository {
 
     override fun getKategoriRebat(tahunId: String): FlowResource<List<KategoriRebat>> =
-        flow {
-            emit(Resource.Loading())
-            val result = clientManager.safeCall { client ->
-                client.from("kategori_rebat")
-                    .select {
-                        filter {
-                            eq("tahun_id", tahunId)
-                            eq("aktif", true)
+        clientManager.client.filterNotNull().flatMapLatest {
+            flow {
+                emit(Resource.Loading())
+                val result = clientManager.safeCall { client ->
+                    client.from("kategori_rebat")
+                        .select {
+                            filter {
+                                eq("tahun_id", tahunId)
+                                eq("aktif", true)
+                            }
                         }
-                    }
-                    .decodeList<KategoriRebatDto>()
-                    .map { it.toDomain() }
-                    .sortedBy { it.susunan }
+                        .decodeList<KategoriRebatDto>()
+                        .map { it.toDomain() }
+                        .sortedBy { it.susunan }
+                }
+                emit(result)
             }
-            emit(result)
         }
 
     override suspend fun getKategoriRebatById(id: String): Resource<KategoriRebat> {
@@ -74,18 +80,21 @@ class KategoriRebatRepositoryImpl(
         }
     }
 
-    override fun dapatkanSejarah(nama: String): FlowResource<List<KategoriRebat>> = flow {
-        emit(Resource.Loading())
-        val result = clientManager.safeCall { client ->
-            client.from("kategori_rebat")
-                .select {
-                    filter {
-                        eq("nama", nama)
-                    }
+    override fun dapatkanSejarah(nama: String): FlowResource<List<KategoriRebat>> =
+        clientManager.client.filterNotNull().flatMapLatest {
+            flow {
+                emit(Resource.Loading())
+                val result = clientManager.safeCall { client ->
+                    client.from("kategori_rebat")
+                        .select {
+                            filter {
+                                eq("nama", nama)
+                            }
+                        }
+                        .decodeList<KategoriRebatDto>()
+                        .map { it.toDomain() }
                 }
-                .decodeList<KategoriRebatDto>()
-                .map { it.toDomain() }
+                emit(result)
+            }
         }
-        emit(result)
-    }
 }

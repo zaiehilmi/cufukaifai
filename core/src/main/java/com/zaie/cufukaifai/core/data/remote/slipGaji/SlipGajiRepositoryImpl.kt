@@ -28,13 +28,14 @@ class SlipGajiRepositoryImpl(
     }
 
     private val refreshTrigger = MutableSharedFlow<Unit>(replay = 1).apply { tryEmit(Unit) }
+    private val trigger = combine(refreshTrigger, dbManager.client.filterNotNull()) { _, _ -> }
 
     private suspend fun refresh() {
         refreshTrigger.emit(Unit)
     }
 
     override fun dapatkanSemua(): FlowResource<List<SlipGaji>> =
-        refreshTrigger.flatMapLatest {
+        trigger.flatMapLatest {
             flow {
                 emit(Resource.Loading())
                 val result = dbManager.safeCall { client ->
@@ -50,7 +51,7 @@ class SlipGajiRepositoryImpl(
         }
 
     override fun dapatkanSemua(pekerjaanId: String): FlowResource<List<SlipGaji>> =
-        refreshTrigger.flatMapLatest {
+        trigger.flatMapLatest {
             flow {
                 emit(Resource.Loading())
                 val result = dbManager.safeCall { client ->
@@ -70,7 +71,7 @@ class SlipGajiRepositoryImpl(
         }
 
     override fun dapatkanBagiTahun(tahunId: String): FlowResource<List<SlipGaji>> =
-        refreshTrigger.flatMapLatest {
+        trigger.flatMapLatest {
             flow {
                 emit(Resource.Loading())
                 val result = dbManager.safeCall { client ->
@@ -89,7 +90,7 @@ class SlipGajiRepositoryImpl(
             }
         }
 
-    override fun dapatkan(id: String): FlowResource<SlipGaji?> = refreshTrigger.flatMapLatest {
+    override fun dapatkan(id: String): FlowResource<SlipGaji?> = trigger.flatMapLatest {
         flow {
             emit(Resource.Loading())
             val result = dbManager.safeCall { client ->

@@ -9,6 +9,8 @@ import com.zaie.cufukaifai.core.domain.model.utils.Resource
 import com.zaie.cufukaifai.core.domain.repository.PekerjaanRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import org.koin.core.annotation.Single
@@ -24,13 +26,14 @@ class PekerjaanRepositoryImpl(
     }
 
     private val refreshTrigger = MutableSharedFlow<Unit>(replay = 1).apply { tryEmit(Unit) }
+    private val trigger = combine(refreshTrigger, dbManager.client.filterNotNull()) { _, _ -> }
 
     private suspend fun refresh() {
         refreshTrigger.emit(Unit)
     }
 
     override fun dapatkanSemua(): FlowResource<List<Pekerjaan>> =
-        refreshTrigger.flatMapLatest {
+        trigger.flatMapLatest {
             flow {
                 emit(Resource.Loading())
                 val result = dbManager.safeCall { client ->
@@ -46,7 +49,7 @@ class PekerjaanRepositoryImpl(
         }
 
     override fun dapatkanSemua(tahunId: String): FlowResource<List<Pekerjaan>> =
-        refreshTrigger.flatMapLatest {
+        trigger.flatMapLatest {
             flow {
                 emit(Resource.Loading())
                 val result = dbManager.safeCall { client ->
@@ -65,7 +68,7 @@ class PekerjaanRepositoryImpl(
             }
         }
 
-    override fun dapatkan(id: String): FlowResource<Pekerjaan?> = refreshTrigger.flatMapLatest {
+    override fun dapatkan(id: String): FlowResource<Pekerjaan?> = trigger.flatMapLatest {
         flow {
             emit(Resource.Loading())
             val result = dbManager.safeCall { client ->
