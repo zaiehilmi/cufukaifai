@@ -165,6 +165,7 @@ class JanaEksportAuditUseCase(
             resitList = allResit,
             allSlips = slipList,
             profil = profil,
+            tahun = tahun.tahun,
         )
 
         val kategoriMap = kategoriList.associateBy { it.id }

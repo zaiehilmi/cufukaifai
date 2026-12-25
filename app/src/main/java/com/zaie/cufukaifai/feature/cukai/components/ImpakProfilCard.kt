@@ -1,0 +1,162 @@
+package com.zaie.cufukaifai.feature.cukai.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.core.domain.model.AnggaranCukai
+import com.zaie.cufukaifai.core.domain.model.StatusPerkahwinan
+import com.zaie.cufukaifai.core.util.formatRM
+import com.zaie.cufukaifai.ui.icons.FeatherEdit2
+import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsPerson
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ImpakProfilCard(
+    anggaran: AnggaranCukai,
+    onPressUbahProfil: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val profil = anggaran.profil
+    val tagProfil = buildList {
+        add(
+            when (profil.statusPerkahwinan) {
+                StatusPerkahwinan.BUJANG -> "Bujang"
+                StatusPerkahwinan.BERKAHWIN -> if (profil.pasanganTiadaPendapatan) {
+                    "Berkahwin (Pasangan Tiada Pendapatan)"
+                } else {
+                    "Berkahwin"
+                }
+            }
+        )
+        add(
+            if (profil.bilanganAnak > 0) "${profil.bilanganAnak} anak" else "Tiada anak"
+        )
+        if (profil.isOku) {
+            add("OKU")
+        }
+    }
+
+    val marginalInt = anggaran.kadarMarginal.toInt()
+    val tipMarginal = if (anggaran.cukaiBersih > 0.0) {
+        "Pada tangga cukai $marginalInt%, setiap RM100 pelepasan baharu menjimatkan sehingga ~RM$marginalInt cukai."
+    } else {
+        "Anggaran cukai anda sudah RM0 — pelepasan tambahan tidak lagi mengurangkan cukai tahun ini."
+    }
+
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Icon(
+                    imageVector = FluentuiSystemIconsPerson,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp),
+                )
+                Text(
+                    text = "Impak Maklumat Peribadi",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                tagProfil.forEach { tag ->
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ) {
+                        Text(
+                            text = tag,
+                            style = MaterialTheme.typography.labelSmall,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        )
+                    }
+                }
+            }
+
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        text = if (anggaran.penjimatanProfil > 0.0) {
+                            "Anggaran penjimatan daripada profil: ${anggaran.penjimatanProfil.formatRM()}"
+                        } else {
+                            "Tiada penjimatan tambahan daripada profil asas bujang."
+                        },
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = tipMarginal,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(2.dp))
+
+            FilledTonalButton(
+                onClick = onPressUbahProfil,
+                shape = MaterialTheme.shapes.large,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(
+                    imageVector = FeatherEdit2,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Ubah Maklumat Peribadi")
+            }
+        }
+    }
+}

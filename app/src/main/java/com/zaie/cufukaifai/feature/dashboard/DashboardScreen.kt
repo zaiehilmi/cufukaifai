@@ -34,6 +34,8 @@ fun DashboardScreen(
     onUrusTahun: () -> Unit = {},
     onNavigateToAcara: (String) -> Unit = {},
     onNavigateToAcaraList: () -> Unit = {},
+    onTapAnggaranCukai: (String, Int) -> Unit = { _, _ -> },
+    onMuatNaikSlip: (String) -> Unit = {},
     viewModel: DashboardViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -96,6 +98,19 @@ fun DashboardScreen(
                     hadMaksimum = uiState.hadMaksimumKeseluruhan,
                     jumlahRebat = uiState.jumlahRebatKeseluruhan,
                 )
+            }
+
+            // ── Kad Anggaran Cukai & Pulangan PCB ──
+            val tahunAktif = uiState.tahunAktif
+            if (tahunAktif != null && !uiState.isLoading) {
+                item {
+                    AnggaranCukaiCard(
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                        anggaran = uiState.anggaranCukai,
+                        onPress = { onTapAnggaranCukai(tahunAktif.id, tahunAktif.tahun) },
+                        onPressMuatNaikSlip = { onMuatNaikSlip(tahunAktif.id) },
+                    )
+                }
             }
 
             // ── Rebat Section ──

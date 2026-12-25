@@ -3,12 +3,14 @@ package com.zaie.cufukaifai.feature.dashboard
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zaie.cufukaifai.core.data.session.AppSession
+import com.zaie.cufukaifai.core.domain.model.AnggaranCukai
 import com.zaie.cufukaifai.core.domain.model.KategoriRebat
 import com.zaie.cufukaifai.core.domain.model.Pemberitahuan
 import com.zaie.cufukaifai.core.domain.model.TahunTaksiran
 import com.zaie.cufukaifai.core.domain.model.utils.Resource
 import com.zaie.cufukaifai.core.domain.repository.PemberitahuanRepository
 import com.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
+import com.zaie.cufukaifai.core.domain.usecase.cukai.KiraAnggaranCukaiUseCase
 import com.zaie.cufukaifai.core.domain.usecase.pelepasan.DapatkanRingkasanPelepasanUseCase
 import com.zaie.cufukaifai.core.domain.usecase.pemberitahuan.ProsesNotifikasiUseCase
 import com.zaie.cufukaifai.core.model.PelepasanGroupModel
@@ -35,6 +37,7 @@ data class DashboardUiState(
     val jumlahDigunaKeseluruhan: Double = 0.0,
     val hadMaksimumKeseluruhan: Double = 0.0,
     val jumlahRebatKeseluruhan: Double = 0.0,
+    val anggaranCukai: AnggaranCukai? = null,
     val showDeadlineBanner: Boolean = false,
     val pemberitahuanAktif: List<Pemberitahuan> = emptyList(),
     val readPemberitahuanIds: Set<String> = emptySet(),
@@ -106,15 +109,29 @@ class DashboardViewModel(
                         val modelAktif = domainAktif?.let { TahunTaksiranModel.fromDomain(it) }
 
                         uiState.update {
-                            it.copy(
-                                tahunList = mappedTahun,
-                                tahunAktif = modelAktif,
-                                isLoading = modelAktif != null,
-                                reliefGroups = if (modelAktif == null) emptyList() else it.reliefGroups,
-                            )
+                            if (modelAktif == null) {
+                                it.copy(
+                                    tahunList = mappedTahun,
+                                    tahunAktif = null,
+                                    isLoading = false,
+                                    reliefGroups = emptyList(),
+                                    rebatList = emptyList(),
+                                    jumlahDigunaKeseluruhan = 0.0,
+                                    hadMaksimumKeseluruhan = 0.0,
+                                    jumlahRebatKeseluruhan = 0.0,
+                                    anggaranCukai = null,
+                                    showDeadlineBanner = false,
+                                )
+                            } else {
+                                it.copy(
+                                    tahunList = mappedTahun,
+                                    tahunAktif = modelAktif,
+                                    isLoading = true,
+                                )
+                            }
                         }
 
-                        modelAktif?.let { muatDataPelepasan(it.id) } ?: run {
+                        modelAktif?.let { muatDataPelepasan(it.id, it.tahun) } ?: run {
                             muatDataJob?.cancel()
                         }
                     }
@@ -133,13 +150,19 @@ class DashboardViewModel(
         }
     }
 
-    private fun muatDataPelepasan(tahunId: String) {
+    private fun muatDataPelepasan(tahunId: String, tahun: Int) {
         muatDataJob?.cancel()
         muatDataJob = viewModelScope.launch {
-            dapatkanRingkasanPelepasanUseCase(tahunId).collect { res ->
+            dapatkanRingkasanPelepasanUseCase(tahunId = tahunId, tahun = tahun).collect { res ->
                 when (res) {
                     is Resource.Success -> {
                         val data = res.data
+                        val anggaran = KiraAnggaranCukaiUseCase.kira(
+                            tahun = tahun,
+                            ringkasan = data,
+                            slips = data.slips,
+                            profil = data.profil,
+                        )
                         uiState.update {
                             it.copy(
                                 isLoading = false,
@@ -150,6 +173,7 @@ class DashboardViewModel(
                                 jumlahDigunaKeseluruhan = data.jumlahDigunaKeseluruhan,
                                 hadMaksimumKeseluruhan = data.hadMaksimumKeseluruhan,
                                 jumlahRebatKeseluruhan = data.jumlahRebatKeseluruhan,
+                                anggaranCukai = anggaran,
                                 showDeadlineBanner = true
                             )
                         }

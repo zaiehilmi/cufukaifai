@@ -16,9 +16,17 @@ object PelepasanDinamikFactory {
     const val HAD_INDIVIDU = 9000.0
     const val HAD_PASANGAN = 4000.0
     const val HAD_PER_ANAK = 2000.0
-    const val HAD_OKU = 6000.0
+    const val HAD_OKU_SEBELUM_2025 = 6000.0
+    const val HAD_OKU_2025 = 7000.0
+    const val HAD_OKU = HAD_OKU_2025
+
+    fun hadOkuBagi(tahun: Int?): Double =
+        if (tahun != null && tahun < 2025) HAD_OKU_SEBELUM_2025 else HAD_OKU_2025
 
     fun isDinamikId(kategoriId: String): Boolean = kategoriId.startsWith(PREFIX)
+
+    fun isIndividuId(kategoriId: String): Boolean =
+        kategoriId.startsWith("$PREFIX$TYPE_INDIVIDU:")
 
     fun ekstrakTahunId(kategoriId: String): String? {
         if (!isDinamikId(kategoriId)) return null
@@ -30,6 +38,7 @@ object PelepasanDinamikFactory {
         bagiTahunId: String,
         profil: ProfilPengguna,
         kodSediaAda: Set<String> = emptySet(),
+        tahun: Int? = null,
     ): List<KategoriPelepasan> {
         val now = sekarang()
         val kodUpper = kodSediaAda.map { it.uppercase() }.toSet()
@@ -93,7 +102,7 @@ object PelepasanDinamikFactory {
                 tahunId = bagiTahunId,
                 kod = "PROFIL_INDIVIDU",
                 nama = "Individu Kurang Upaya (OKU)",
-                hadMaksimum = HAD_OKU,
+                hadMaksimum = hadOkuBagi(tahun),
                 aktif = true,
                 isAutoClaim = true,
                 susunan = -97,
@@ -109,9 +118,10 @@ object PelepasanDinamikFactory {
     fun dapatkanKategori(
         kategoriId: String,
         profil: ProfilPengguna,
+        tahun: Int? = null,
     ): KategoriPelepasan? {
         val tahunId = ekstrakTahunId(kategoriId) ?: return null
-        return janaKategori(bagiTahunId = tahunId, profil = profil)
+        return janaKategori(bagiTahunId = tahunId, profil = profil, tahun = tahun)
             .find { it.id == kategoriId }
     }
 }

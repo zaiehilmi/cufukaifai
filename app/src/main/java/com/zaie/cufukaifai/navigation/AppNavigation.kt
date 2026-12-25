@@ -15,6 +15,7 @@ import com.zaie.cufukaifai.feature.acara.AcaraScreen
 import com.zaie.cufukaifai.feature.acara.butiran.ButiranAcaraScreen
 import com.zaie.cufukaifai.feature.acara.tambah.TambahAcaraScreen
 import com.zaie.cufukaifai.feature.auth.LoginScreen
+import com.zaie.cufukaifai.feature.cukai.AnggaranCukaiScreen
 import com.zaie.cufukaifai.feature.pelepasan.butiran.ButiranPelepasanScreen
 import com.zaie.cufukaifai.feature.pelepasan.butiranRebat.ButiranRebatScreen
 import com.zaie.cufukaifai.feature.pelepasan.tambahResit.TambahResitScreen
@@ -349,6 +350,20 @@ fun CufukaifaiNavHost() {
                 UrusKategoriScreen(
                     onBack = { backStack.removeLastOrNull() },
                     onUrusTahun = { backStack.add(UrusTahun) },
+                )
+            }
+
+            entry<AnggaranCukai> { key ->
+                AnggaranCukaiScreen(
+                    tahunId = key.tahunId,
+                    tahun = key.tahun,
+                    onBack = { backStack.removeLastOrNull() },
+                    onNavigateToKemaskiniProfil = {
+                        backStack.add(KemaskiniProfil)
+                    },
+                    onNavigateToMuatNaikSlip = {
+                        backStack.add(MuatnaikSlip(fromOnboarding = false, tahunId = key.tahunId))
+                    },
                 )
             }
         }

@@ -24,7 +24,9 @@ data class RingkasanPelepasan(
     val rebat: List<KategoriRebat>,
     val jumlahDigunaKeseluruhan: Double,
     val hadMaksimumKeseluruhan: Double,
-    val jumlahRebatKeseluruhan: Double
+    val jumlahRebatKeseluruhan: Double,
+    val slips: List<SlipGaji> = emptyList(),
+    val profil: ProfilPengguna = ProfilPengguna(),
 )
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
@@ -36,7 +38,7 @@ class DapatkanRingkasanPelepasanUseCase(
     private val slipRepo: SlipGajiRepository,
     private val profilRepo: ProfilPenggunaRepository,
 ) {
-    operator fun invoke(tahunId: String): FlowResource<RingkasanPelepasan> {
+    operator fun invoke(tahunId: String, tahun: Int? = null): FlowResource<RingkasanPelepasan> {
         return combine(
             kategoriRepo.dapatkanMengikutTahun(tahunId),
             rebatRepo.getKategoriRebat(tahunId),
@@ -60,11 +62,11 @@ class DapatkanRingkasanPelepasanUseCase(
                         profilRepo.dapatkanProfil(bagiTahunId = tahunId),
                     ) { resitRes, slipRes, profil ->
                         if (slipRes is Resource.Success) {
-                            calculateRingkasan(tahunId, kategoriRes, rebatRes, resitRes, slipRes.data, profil)
+                            calculateRingkasan(tahunId, kategoriRes, rebatRes, resitRes, slipRes.data, profil, tahun)
                         } else if (slipRes is Resource.Loading) {
                             Resource.Loading()
                         } else {
-                            calculateRingkasan(tahunId, kategoriRes, rebatRes, resitRes, emptyList(), profil)
+                            calculateRingkasan(tahunId, kategoriRes, rebatRes, resitRes, emptyList(), profil, tahun)
                         }
                     }
                 }
@@ -87,6 +89,7 @@ class DapatkanRingkasanPelepasanUseCase(
         resitRes: Resource<List<com.zaie.cufukaifai.core.domain.model.Resit>>,
         allSlips: List<SlipGaji>,
         profil: ProfilPengguna,
+        tahun: Int? = null,
     ): Resource<RingkasanPelepasan> {
         return when {
             kategoriRes is Resource.Loading || rebatRes is Resource.Loading || resitRes is Resource.Loading -> {
@@ -102,6 +105,7 @@ class DapatkanRingkasanPelepasanUseCase(
                         resitList = resitRes.data,
                         allSlips = allSlips,
                         profil = profil,
+                        tahun = tahun,
                     )
                 )
             }
@@ -125,12 +129,14 @@ class DapatkanRingkasanPelepasanUseCase(
             resitList: List<com.zaie.cufukaifai.core.domain.model.Resit>,
             allSlips: List<SlipGaji>,
             profil: ProfilPengguna,
+            tahun: Int? = null,
         ): RingkasanPelepasan {
             val kategoriAktif = kategoriList.filter { it.aktif }
             val kategoriDinamik = PelepasanDinamikFactory.janaKategori(
                 bagiTahunId = tahunId,
                 profil = profil,
                 kodSediaAda = kategoriAktif.map { it.kod }.toSet(),
+                tahun = tahun,
             )
             val semuaKategori = kategoriDinamik + kategoriAktif
 
@@ -194,7 +200,9 @@ class DapatkanRingkasanPelepasanUseCase(
                 },
                 jumlahDigunaKeseluruhan = items.sumOf { it.jumlahDiguna },
                 hadMaksimumKeseluruhan = items.sumOf { it.hadMaksimum },
-                jumlahRebatKeseluruhan = totalRebat
+                jumlahRebatKeseluruhan = totalRebat,
+                slips = allSlips,
+                profil = profil,
             )
         }
     }

@@ -105,7 +105,15 @@ fun BottomNavHost(
                     onNavigateToAcaraList = {
                         showNavBar = false
                         onNavigate(SenaraiAcara)
-                    }
+                    },
+                    onTapAnggaranCukai = { tahunId, tahun ->
+                        showNavBar = false
+                        onNavigate(AnggaranCukai(tahunId = tahunId, tahun = tahun))
+                    },
+                    onMuatNaikSlip = { tahunId ->
+                        showNavBar = false
+                        onNavigate(MuatnaikSlip(fromOnboarding = false, tahunId = tahunId))
+                    },
                 )
 
                 BottomNavTab.Pelepasan -> PelepasanScreen(

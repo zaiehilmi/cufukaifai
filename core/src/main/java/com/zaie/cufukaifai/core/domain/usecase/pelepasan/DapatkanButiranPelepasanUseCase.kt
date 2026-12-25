@@ -11,8 +11,11 @@ import com.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
 import com.zaie.cufukaifai.core.domain.repository.ProfilPenggunaRepository
 import com.zaie.cufukaifai.core.domain.repository.ResitRepository
 import com.zaie.cufukaifai.core.domain.repository.SlipGajiRepository
+import com.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import org.koin.core.annotation.Factory
@@ -32,18 +35,27 @@ class DapatkanButiranPelepasanUseCase(
     private val resitRepo: ResitRepository,
     private val slipRepo: SlipGajiRepository,
     private val profilRepo: ProfilPenggunaRepository,
+    private val tahunRepo: TahunTaksiranRepository,
 ) {
     operator fun invoke(kategoriId: String): FlowResource<ButiranPelepasan> {
         if (PelepasanDinamikFactory.isDinamikId(kategoriId)) {
             val tahunId = PelepasanDinamikFactory.ekstrakTahunId(kategoriId)
                 ?: return flowOf(Resource.Error(DataError.NotFound))
-            return profilRepo.dapatkanProfil(bagiTahunId = tahunId).map { profil ->
-                val kategori = PelepasanDinamikFactory.dapatkanKategori(kategoriId, profil)
-                    ?: return@map Resource.Error(DataError.NotFound)
-                calculateButiran(
-                    katRes = Resource.Success(kategori),
-                    resitRes = Resource.Success(emptyList()),
-                    allSlips = emptyList(),
+            return flow {
+                val tahun = (tahunRepo.getTahunById(tahunId) as? Resource.Success)?.data?.tahun
+                emitAll(
+                    profilRepo.dapatkanProfil(bagiTahunId = tahunId).map { profil ->
+                        val kategori = PelepasanDinamikFactory.dapatkanKategori(
+                            kategoriId = kategoriId,
+                            profil = profil,
+                            tahun = tahun,
+                        ) ?: return@map Resource.Error(DataError.NotFound)
+                        calculateButiran(
+                            katRes = Resource.Success(kategori),
+                            resitRes = Resource.Success(emptyList()),
+                            allSlips = emptyList(),
+                        )
+                    }
                 )
             }
         }

@@ -119,8 +119,16 @@ class PelepasanViewModel(
 
                 if (domainAktif != null) {
                     uiState.update { it.copy(tahun = domainAktif.tahun) }
-                    dapatkanRingkasanPelepasanUseCase(domainAktif.id)
+                    dapatkanRingkasanPelepasanUseCase(domainAktif.id, domainAktif.tahun)
                 } else {
+                    uiState.update {
+                        it.copy(
+                            tahun = null,
+                            allGroups = emptyList(),
+                            rebat = emptyList(),
+                            isLoading = false,
+                        )
+                    }
                     flowOf(Resource.Success(null))
                 }
             } else if (resTahun is Resource.Error) {

@@ -27,15 +27,44 @@ class PelepasanDinamikFactoryTest {
             bilanganAnak = 3,
             isOku = true,
         )
-        val hasil = PelepasanDinamikFactory.janaKategori(bagiTahunId = "tahun-2025", profil = profil)
+        val hasil = PelepasanDinamikFactory.janaKategori(
+            bagiTahunId = "tahun-2025",
+            profil = profil,
+            tahun = 2025,
+        )
 
         assertEquals(4, hasil.size)
-        assertEquals(9000.0 + 4000.0 + 6000.0 + 6000.0, hasil.sumOf { it.hadMaksimum }, 0.01)
+        assertEquals(9000.0 + 4000.0 + 6000.0 + 7000.0, hasil.sumOf { it.hadMaksimum }, 0.01)
 
         val anakId = "dinamik:anak:tahun-2025"
-        val kategoriAnak = PelepasanDinamikFactory.dapatkanKategori(anakId, profil)
+        val kategoriAnak = PelepasanDinamikFactory.dapatkanKategori(anakId, profil, tahun = 2025)
         assertNotNull(kategoriAnak)
         assertEquals(6000.0, kategoriAnak!!.hadMaksimum, 0.01)
+    }
+
+    @Test
+    fun `had oku berubah mengikut tahun taksiran`() {
+        val profil = ProfilPengguna(isOku = true)
+
+        val oku2024 = PelepasanDinamikFactory.dapatkanKategori(
+            kategoriId = "dinamik:oku:tahun-2024",
+            profil = profil,
+            tahun = 2024,
+        )
+        val oku2025 = PelepasanDinamikFactory.dapatkanKategori(
+            kategoriId = "dinamik:oku:tahun-2025",
+            profil = profil,
+            tahun = 2025,
+        )
+        val oku2026 = PelepasanDinamikFactory.dapatkanKategori(
+            kategoriId = "dinamik:oku:tahun-2026",
+            profil = profil,
+            tahun = 2026,
+        )
+
+        assertEquals(6000.0, oku2024!!.hadMaksimum, 0.01)
+        assertEquals(7000.0, oku2025!!.hadMaksimum, 0.01)
+        assertEquals(7000.0, oku2026!!.hadMaksimum, 0.01)
     }
 
     @Test

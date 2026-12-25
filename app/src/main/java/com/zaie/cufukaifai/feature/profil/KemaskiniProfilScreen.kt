@@ -1,5 +1,6 @@
 package com.zaie.cufukaifai.feature.profil
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -11,7 +12,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zaie.cufukaifai.core.domain.model.AnggaranCukai
+import com.zaie.cufukaifai.core.domain.model.StatusBakiCukai
 import com.zaie.cufukaifai.core.domain.model.StatusPerkahwinan
+import com.zaie.cufukaifai.core.util.formatRM
 import com.zaie.cufukaifai.feature.profil.components.EditOptionRow
 import com.zaie.cufukaifai.ui.components.AppButton
 import com.zaie.cufukaifai.ui.components.AppCounterButton
@@ -204,7 +208,7 @@ fun KemaskiniProfilScreen(
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                         Text(
-                            text = "Pelepasan tambahan sehingga RM6,000",
+                            text = "Pelepasan tambahan sehingga ${uiState.hadOkuSemasa.formatRM()}",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                         )
@@ -216,7 +220,142 @@ fun KemaskiniProfilScreen(
                 }
             }
 
+            // ── Pratonton Impak Langsung ──
+            PratontonImpakProfilCard(
+                jumlahPelepasanProfil = uiState.jumlahPelepasanProfil,
+                pecahanPelepasan = uiState.pecahanPelepasanProfil,
+                anggaranCukai = uiState.pratontonAnggaranCukai,
+            )
+
             Spacer(modifier = Modifier.height(100.dp))
+        }
+    }
+}
+
+@Composable
+private fun PratontonImpakProfilCard(
+    jumlahPelepasanProfil: Double,
+    pecahanPelepasan: List<Pair<String, Double>>,
+    anggaranCukai: AnggaranCukai?,
+    modifier: Modifier = Modifier,
+) {
+    val motionScheme = MaterialTheme.motionScheme
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .animateContentSize(animationSpec = motionScheme.defaultSpatialSpec()),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = "Pratonton Impak Profil",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "Jumlah Pelepasan Profil",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
+                )
+                Text(
+                    text = jumlahPelepasanProfil.formatRM(),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+            pecahanPelepasan.forEach { (nama, amaun) ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "• $nama",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f),
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        text = amaun.formatRM(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f),
+                    )
+                }
+            }
+
+            if (anggaranCukai != null) {
+                HorizontalDivider(
+                    modifier = Modifier.padding(vertical = 4.dp),
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.16f),
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "Anggaran Cukai Bersih",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    Text(
+                        text = anggaranCukai.cukaiBersih.formatRM(),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+                val labelBaki = when (anggaranCukai.statusBaki) {
+                    StatusBakiCukai.PULANGAN -> "Anggaran Pulangan PCB"
+                    StatusBakiCukai.BAKI_BAYAR -> "Anggaran Baki Bayar"
+                    StatusBakiCukai.SEIMBANG -> "Anggaran Seimbang"
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = labelBaki,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    Text(
+                        text = anggaranCukai.amaunBakiAtauPulangan.formatRM(),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+                if (anggaranCukai.penjimatanProfil > 0.0) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "Penjimatan daripada Profil",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        Text(
+                            text = anggaranCukai.penjimatanProfil.formatRM(),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                }
+            }
         }
     }
 }

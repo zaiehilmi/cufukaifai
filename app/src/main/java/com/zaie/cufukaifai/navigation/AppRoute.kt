@@ -115,3 +115,9 @@ data class ButiranAcara(val notifikasiId: String) : CufukaifaiNavKey
 
 @Serializable
 data class TambahAcara(val notifikasiId: String? = null) : CufukaifaiNavKey
+
+@Serializable
+data class AnggaranCukai(
+    val tahunId: String,
+    val tahun: Int,
+) : CufukaifaiNavKey
