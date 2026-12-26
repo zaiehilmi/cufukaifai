@@ -138,3 +138,17 @@ Skrip ini akan secara automatik membuat tag dan melakukan `git push` untuk anda.
   atau `chore(apm):`) dan jangan gunakan `feat:`/`fix:` untuk perkara pembangun sahaja. Bagi
   perubahan yang menghadap pengguna (`feat:`, `fix:`, `perf:`), tulis mesej yang ringkas dan
   mudah difahami pengguna.
+- **Pengendalian Papan Kekunci (IME) pada Borang:**
+  - Kekalkan `android:windowSoftInputMode="adjustResize"` pada `MainActivity` bersama
+    `enableEdgeToEdge()`.
+  - Untuk skrin borang di dalam `Scaffold`, guna `Column` dengan
+    `verticalScroll(rememberScrollState())` (elakkan `LazyColumn` bagi borang statik). Letakkan
+    `.padding(top = innerPadding.calculateTopPadding()).imeViewportPadding()` **sebelum**
+    `.verticalScroll(...)`, dan letakkan padding bawah (`innerPadding.calculateBottomPadding() +
+    24.dp`) **selepas** `.verticalScroll(...)`.
+  - Untuk borang dalam `ModalBottomSheet`, letakkan `.imePadding()` **sebelum**
+    `.verticalScroll(rememberScrollState())` dan padding bawah **selepas** `.verticalScroll(...)`.
+  - Pasangkan `.autoScrollOnImeFocus()` (daripada `ui/theme/ModifierExt.kt`) pada setiap
+    `OutlinedTextField` / `TextField` / komponen input (termasuk `AppAmountField`) supaya medan
+    yang difokuskan sentiasa auto-skrol di atas papan kekunci mengikut perubahan
+    `WindowInsets.ime` dan saiz komponen tanpa `delay(...)` tetap.
