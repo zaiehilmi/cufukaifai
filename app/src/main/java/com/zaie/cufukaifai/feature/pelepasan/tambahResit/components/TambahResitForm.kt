@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import com.zaie.cufukaifai.ui.components.AppAmountField
 import com.zaie.cufukaifai.ui.components.AppDateCard
 import com.zaie.cufukaifai.ui.components.DiambilDariGambarBadge
+import com.zaie.cufukaifai.ui.theme.autoScrollOnImeFocus
 import kotlinx.datetime.LocalDate
 
 @Composable
@@ -44,7 +45,9 @@ fun TambahResitForm(
                 onValueChange = onVendorChange,
                 label = { Text("Nama Kedai / Vendor *") },
                 placeholder = { Text("Contoh: Popular Bookstore") },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .autoScrollOnImeFocus(),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.Words,
@@ -78,7 +81,9 @@ fun TambahResitForm(
                 onValueChange = onNotaChange,
                 label = { Text("Nota (Optional)") },
                 placeholder = { Text("Contoh: Kasut lari Nike") },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .autoScrollOnImeFocus(),
                 minLines = 2,
                 maxLines = 4,
                 keyboardOptions = KeyboardOptions(

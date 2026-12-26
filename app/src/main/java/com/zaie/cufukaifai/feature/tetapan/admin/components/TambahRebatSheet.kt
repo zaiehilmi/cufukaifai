@@ -16,6 +16,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.zaie.cufukaifai.core.domain.model.KategoriRebat
+import com.zaie.cufukaifai.ui.theme.autoScrollOnImeFocus
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -44,9 +45,10 @@ fun TambahRebatSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp)
-                .padding(bottom = 32.dp)
-                .verticalScroll(rememberScrollState()),
+                .padding(bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(
@@ -59,7 +61,9 @@ fun TambahRebatSheet(
                 value = formNama,
                 onValueChange = { formNama = it },
                 label = { Text("Nama Rebat *") },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .autoScrollOnImeFocus(),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.Words,
@@ -72,7 +76,9 @@ fun TambahRebatSheet(
                 value = formDeskripsi,
                 onValueChange = { formDeskripsi = it },
                 label = { Text("Deskripsi Ringkas (Optional)") },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .autoScrollOnImeFocus(),
                 minLines = 2,
                 maxLines = 5,
                 keyboardOptions = KeyboardOptions(

@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.zaie.cufukaifai.core.domain.model.KategoriPelepasan
 import com.zaie.cufukaifai.ui.icons.FeatherPlus
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsPersonShield
+import com.zaie.cufukaifai.ui.theme.autoScrollOnImeFocus
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -63,9 +64,10 @@ fun TambahKategoriSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp)
-                .padding(bottom = 32.dp)
-                .verticalScroll(rememberScrollState()),
+                .padding(bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(
@@ -181,7 +183,9 @@ fun TambahKategoriSheet(
                     },
                     label = { Text("Kod Kategori *") },
                     placeholder = { Text("Contoh: GAYA_HIDUP") },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .autoScrollOnImeFocus(),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.Characters,
@@ -195,7 +199,9 @@ fun TambahKategoriSheet(
                 value = formNama,
                 onValueChange = { formNama = it },
                 label = { Text("Nama Kategori *") },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .autoScrollOnImeFocus(),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.Words,
@@ -209,7 +215,9 @@ fun TambahKategoriSheet(
                 onValueChange = { formHad = it.filter { c -> c.isDigit() || c == '.' } },
                 label = { Text("Had Maksimum (RM) *") },
                 prefix = { Text("RM ") },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .autoScrollOnImeFocus(),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Decimal,
@@ -222,7 +230,9 @@ fun TambahKategoriSheet(
                 value = formDeskripsi,
                 onValueChange = { formDeskripsi = it },
                 label = { Text("Deskripsi Ringkas (Optional)") },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .autoScrollOnImeFocus(),
                 minLines = 2,
                 maxLines = 5,
                 keyboardOptions = KeyboardOptions(
@@ -237,7 +247,9 @@ fun TambahKategoriSheet(
                 onValueChange = { formContohItem = it },
                 label = { Text("Contoh Item (Optional)") },
                 placeholder = { Text("Asingkan dengan koma: Buku, Komputer, Sukan") },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .autoScrollOnImeFocus(),
                 minLines = 2,
                 maxLines = 3,
                 keyboardOptions = KeyboardOptions(

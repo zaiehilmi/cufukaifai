@@ -1,6 +1,8 @@
 package com.zaie.cufukaifai.feature.pelepasan.tambahResit
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -17,6 +19,7 @@ import com.zaie.cufukaifai.ui.components.AppSnackbarHost
 import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.components.ImageCompressionDialog
 import com.zaie.cufukaifai.ui.theme.bottomFade
+import com.zaie.cufukaifai.ui.theme.imeViewportPadding
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -91,9 +94,13 @@ fun TambahResitScreen(
             onClearGambar = viewModel::clearGambar,
             onBukaPreview = viewModel::bukaImbasPreview,
             isKategoriFixed = !kategoriId.isNullOrBlank(),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = paddingValues.calculateTopPadding())
+                .imeViewportPadding(),
             contentPadding = PaddingValues(
-                top = paddingValues.calculateTopPadding() + 16.dp,
-                bottom = paddingValues.calculateBottomPadding() + 100.dp,
+                top = 16.dp,
+                bottom = paddingValues.calculateBottomPadding() + 24.dp,
                 start = 20.dp,
                 end = 20.dp
             )

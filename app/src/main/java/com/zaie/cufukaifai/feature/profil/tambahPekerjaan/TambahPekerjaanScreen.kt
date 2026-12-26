@@ -21,6 +21,7 @@ import com.zaie.cufukaifai.ui.components.AppButton
 import com.zaie.cufukaifai.ui.components.AppSnackbarHost
 import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.theme.bottomFade
+import com.zaie.cufukaifai.ui.theme.imeViewportPadding
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -70,10 +71,12 @@ fun TambahPekerjaanScreen(
     ) { innerPadding ->
         Column(
             modifier = Modifier
-                .padding(innerPadding)
                 .fillMaxSize()
+                .padding(top = innerPadding.calculateTopPadding())
+                .imeViewportPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(20.dp),
+                .padding(horizontal = 20.dp, vertical = 20.dp)
+                .padding(bottom = innerPadding.calculateBottomPadding() + 4.dp),
         ) {
             PekerjaanForm(
                 namaMajikan = uiState.namaMajikan,

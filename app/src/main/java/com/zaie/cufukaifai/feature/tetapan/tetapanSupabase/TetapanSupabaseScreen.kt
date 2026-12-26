@@ -17,7 +17,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zaie.cufukaifai.feature.tetapan.components.DisconnectSupabaseDialog
 import com.zaie.cufukaifai.ui.components.AppButton
 import com.zaie.cufukaifai.ui.components.AppTopBar
+import com.zaie.cufukaifai.ui.theme.autoScrollOnImeFocus
 import com.zaie.cufukaifai.ui.theme.bottomFade
+import com.zaie.cufukaifai.ui.theme.imeViewportPadding
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -95,10 +97,12 @@ fun TetapanSupabaseScreen(
     ) { innerPadding ->
         Column(
             modifier = Modifier
-                .padding(innerPadding)
                 .fillMaxSize()
+                .padding(top = innerPadding.calculateTopPadding())
+                .imeViewportPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp),
+                .padding(horizontal = 20.dp)
+                .padding(bottom = innerPadding.calculateBottomPadding() + 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Spacer(modifier = Modifier.height(4.dp))
@@ -121,7 +125,9 @@ fun TetapanSupabaseScreen(
                 value = uiState.url,
                 onValueChange = { viewModel.onUrlChange(it) },
                 label = { Text("Supabase URL") },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .autoScrollOnImeFocus(),
                 singleLine = true,
                 isError = uiState.error != null,
                 keyboardOptions = KeyboardOptions(
@@ -136,7 +142,9 @@ fun TetapanSupabaseScreen(
                 onValueChange = { viewModel.onAnonKeyChange(it) },
                 label = { Text("Publishable Key") },
                 placeholder = { Text("sb_publishable_xxxx") },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .autoScrollOnImeFocus(),
                 singleLine = true,
                 isError = uiState.error != null,
                 visualTransformation = PasswordVisualTransformation(),

@@ -72,6 +72,9 @@ fun TambahResitBottomSheet(
                         onClearGambar = viewModel::clearGambar,
                         onBukaPreview = viewModel::bukaImbasPreview,
                         isKategoriFixed = !kategoriId.isNullOrBlank(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .imePadding(),
                         contentPadding = PaddingValues(bottom = 120.dp)
                     )
                 }

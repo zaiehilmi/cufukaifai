@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import com.zaie.cufukaifai.R.string.*
 import com.zaie.cufukaifai.ui.components.AppDateRangeCard
 import com.zaie.cufukaifai.ui.invoke
+import com.zaie.cufukaifai.ui.theme.autoScrollOnImeFocus
 import kotlinx.datetime.LocalDate
 
 @Composable
@@ -33,7 +34,9 @@ fun PekerjaanForm(
             value = namaMajikan,
             onValueChange = onNamaMajikanChange,
             label = { Text(pekerjaan_label_nama()) },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .autoScrollOnImeFocus(),
             placeholder = { Text(pekerjaan_hint_nama()) },
             shape = MaterialTheme.shapes.large
         )
@@ -42,7 +45,9 @@ fun PekerjaanForm(
             value = noPendaftaran,
             onValueChange = onNoPendaftaranChange,
             label = { Text(pekerjaan_label_ssm()) },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .autoScrollOnImeFocus(),
             placeholder = { Text(pekerjaan_hint_ssm()) },
             shape = MaterialTheme.shapes.large
         )

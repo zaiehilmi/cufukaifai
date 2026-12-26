@@ -21,7 +21,9 @@ import com.zaie.cufukaifai.ui.components.AppButton
 import com.zaie.cufukaifai.ui.components.AppSnackbarHost
 import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.invoke
+import com.zaie.cufukaifai.ui.theme.autoScrollOnImeFocus
 import com.zaie.cufukaifai.ui.theme.bottomFade
+import com.zaie.cufukaifai.ui.theme.imeViewportPadding
 import org.koin.androidx.compose.koinViewModel
 
 @Preview
@@ -81,9 +83,11 @@ fun LoginScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(top = innerPadding.calculateTopPadding())
+                .imeViewportPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 28.dp),
+                .padding(horizontal = 28.dp)
+                .padding(bottom = innerPadding.calculateBottomPadding() + 24.dp),
         ) {
             Spacer(modifier = Modifier.height(24.dp))
 
@@ -108,7 +112,9 @@ fun LoginScreen(
                 onValueChange = viewModel::setUrl,
                 label = { Text(login_label_url()) },
                 placeholder = { Text(login_hint_url()) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .autoScrollOnImeFocus(),
                 singleLine = true,
                 isError = uiState.error != null,
                 keyboardOptions = KeyboardOptions(
@@ -125,7 +131,9 @@ fun LoginScreen(
                 onValueChange = viewModel::setAnonKey,
                 label = { Text(login_label_key()) },
                 placeholder = { Text(login_hint_key()) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .autoScrollOnImeFocus(),
                 visualTransformation = PasswordVisualTransformation(),
                 isError = uiState.error != null,
                 keyboardOptions = KeyboardOptions(

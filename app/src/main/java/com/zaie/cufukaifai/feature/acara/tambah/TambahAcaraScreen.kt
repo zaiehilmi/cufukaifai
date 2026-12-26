@@ -18,6 +18,7 @@ import com.zaie.cufukaifai.ui.components.AppButton
 import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.bottomFade
+import com.zaie.cufukaifai.ui.theme.imeViewportPadding
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -70,10 +71,11 @@ fun TambahAcaraScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .padding(top = innerPadding.calculateTopPadding())
+                .imeViewportPadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
-                .padding(top = innerPadding.calculateTopPadding() + 24.dp)
-                .padding(bottom = innerPadding.calculateBottomPadding() + 100.dp),
+                .padding(top = 24.dp, bottom = innerPadding.calculateBottomPadding() + 24.dp),
         ) {
             AcaraForm(
                 tajuk = uiState.tajuk,
