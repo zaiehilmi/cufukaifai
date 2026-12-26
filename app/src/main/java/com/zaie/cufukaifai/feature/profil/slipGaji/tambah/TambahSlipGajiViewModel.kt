@@ -10,6 +10,8 @@ import com.zaie.cufukaifai.core.domain.model.utils.Resource
 import com.zaie.cufukaifai.core.domain.repository.PekerjaanRepository
 import com.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import com.zaie.cufukaifai.core.domain.usecase.imbas.EkstrakTeksImejUseCase
+import com.zaie.cufukaifai.core.domain.usecase.imbas.HasilImbasSlipGaji
+import com.zaie.cufukaifai.core.domain.usecase.imbas.MedanSlipGaji
 import com.zaie.cufukaifai.core.domain.usecase.slipgaji.DapatkanButiranSlipUseCase
 import com.zaie.cufukaifai.core.domain.usecase.slipgaji.SimpanSlipGajiUseCase
 import com.zaie.cufukaifai.core.model.TahunTaksiranModel
@@ -80,6 +82,9 @@ class TambahSlipGajiViewModel(
         val isScanning: Boolean = false,
         val medanDariGambar: Set<String> = emptySet(),
         val mesejImbas: String? = null,
+        val hasilImbasSlip: HasilImbasSlipGaji? = null,
+        val tagTerakhir: Map<MedanSlipGaji, List<Int>> = emptyMap(),
+        val showImbasPreview: Boolean = false,
     ) {
         val isFormValid: Boolean
             get() = (tahunDipilih != null &&
@@ -126,6 +131,9 @@ class TambahSlipGajiViewModel(
             if (isScanning != other.isScanning) return false
             if (medanDariGambar != other.medanDariGambar) return false
             if (mesejImbas != other.mesejImbas) return false
+            if (hasilImbasSlip != other.hasilImbasSlip) return false
+            if (tagTerakhir != other.tagTerakhir) return false
+            if (showImbasPreview != other.showImbasPreview) return false
 
             return true
         }
@@ -158,6 +166,9 @@ class TambahSlipGajiViewModel(
             result = 31 * result + isScanning.hashCode()
             result = 31 * result + medanDariGambar.hashCode()
             result = 31 * result + (mesejImbas?.hashCode() ?: 0)
+            result = 31 * result + (hasilImbasSlip?.hashCode() ?: 0)
+            result = 31 * result + tagTerakhir.hashCode()
+            result = 31 * result + showImbasPreview.hashCode()
             return result
         }
     }
@@ -312,6 +323,9 @@ class TambahSlipGajiViewModel(
                 isScanning = false,
                 medanDariGambar = emptySet(),
                 mesejImbas = null,
+                hasilImbasSlip = null,
+                tagTerakhir = emptyMap(),
+                showImbasPreview = false,
             )
         }
 
@@ -392,7 +406,7 @@ class TambahSlipGajiViewModel(
         uiState.update { it.copy(error = null) }
 
     fun pilihBulan(bulan: Bulan) =
-        uiState.update { it.copy(bulanDipilih = bulan) }
+        uiState.update { it.copy(bulanDipilih = bulan, medanDariGambar = it.medanDariGambar - "bulan") }
 
     fun setGajiKasar(value: String) =
         uiState.update { it.copy(gajiKasar = value, medanDariGambar = it.medanDariGambar - "gajiKasar") }
@@ -412,13 +426,6 @@ class TambahSlipGajiViewModel(
             return
         }
         val nama = dapatkanNamaFail(uri)
-        uiState.update {
-            it.copy(
-                dokumenUri = uri,
-                dokumenNama = nama,
-                existingDokumenUrl = null
-            )
-        }
         val mimeType = application.contentResolver.getType(uri)
         val namaLower = nama?.lowercase()
         val isImage = mimeType?.startsWith("image/") == true ||
@@ -427,7 +434,20 @@ class TambahSlipGajiViewModel(
                     it.endsWith(".webp") || it.endsWith(".heic") || it.endsWith(".heif")
             } == true
         val isPdf = mimeType == "application/pdf" || namaLower?.endsWith(".pdf") == true
-        if (isImage || isPdf) {
+        val bolehImbas = isImage || isPdf
+
+        uiState.update {
+            it.copy(
+                dokumenUri = uri,
+                dokumenNama = nama,
+                existingDokumenUrl = null,
+                hasilImbasSlip = null,
+                tagTerakhir = emptyMap(),
+                showImbasPreview = bolehImbas,
+                mesejImbas = null,
+            )
+        }
+        if (bolehImbas) {
             imbasSlipDariGambar(uri)
         }
     }
@@ -439,32 +459,13 @@ class TambahSlipGajiViewModel(
             when (val res = ekstrakTeksImejUseCase.imbasSlipGaji(uri)) {
                 is Resource.Success -> {
                     val hasil = res.data
-                    val tiadaHasil = hasil.gajiKasar == null && hasil.kwsp == null &&
-                        hasil.socso == null && hasil.pcb == null
                     uiState.update { state ->
-                        val medanBaru = state.medanDariGambar.toMutableSet()
-                        val gajiBaru = if (state.gajiKasar.isBlank() || "gajiKasar" in state.medanDariGambar) {
-                            hasil.gajiKasar?.also { medanBaru.add("gajiKasar") } ?: state.gajiKasar
-                        } else state.gajiKasar
-                        val kwspBaru = if (state.kwsp.isBlank() || "kwsp" in state.medanDariGambar) {
-                            hasil.kwsp?.also { medanBaru.add("kwsp") } ?: state.kwsp
-                        } else state.kwsp
-                        val socsoBaru = if (state.socsoEis.isBlank() || "socso" in state.medanDariGambar) {
-                            hasil.socso?.also { medanBaru.add("socso") } ?: state.socsoEis
-                        } else state.socsoEis
-                        val pcbBaru = if (state.pcb.isBlank() || "pcb" in state.medanDariGambar) {
-                            hasil.pcb?.also { medanBaru.add("pcb") } ?: state.pcb
-                        } else state.pcb
-
                         state.copy(
                             isScanning = false,
-                            gajiKasar = gajiBaru,
-                            kwsp = kwspBaru,
-                            socsoEis = socsoBaru,
-                            pcb = pcbBaru,
-                            medanDariGambar = medanBaru,
-                            mesejImbas = if (tiadaHasil) {
-                                "Tiada maklumat gaji dapat dikesan dari dokumen. Sila isi secara manual."
+                            hasilImbasSlip = hasil,
+                            tagTerakhir = hasil.tagAwal,
+                            mesejImbas = if (hasil.blokTeks.isEmpty()) {
+                                "Tiada teks dapat dikesan pada dokumen ini. Sila isi secara manual."
                             } else null,
                         )
                     }
@@ -483,6 +484,72 @@ class TambahSlipGajiViewModel(
                     uiState.update { it.copy(isScanning = false) }
                 }
             }
+        }
+    }
+
+    fun bukaImbasPreview() {
+        val state = uiState.value
+        if (state.hasilImbasSlip != null) {
+            uiState.update { it.copy(showImbasPreview = true) }
+        } else if (state.dokumenUri != null) {
+            uiState.update { it.copy(showImbasPreview = true) }
+            imbasSlipDariGambar(state.dokumenUri)
+        }
+    }
+
+    fun tutupImbasPreview() {
+        uiState.update { it.copy(showImbasPreview = false) }
+    }
+
+    fun terapkanHasilTag(
+        bulan: Int?,
+        gajiKasar: String?,
+        kwsp: String?,
+        socsoEis: String?,
+        pcb: String?,
+        tagDipilih: Map<MedanSlipGaji, List<Int>>,
+    ) {
+        uiState.update { state ->
+            val medanBaru = state.medanDariGambar.toMutableSet()
+            val bulanBaru = bulan?.let(Bulan::fromNilai)?.also {
+                medanBaru.add("bulan")
+            } ?: state.bulanDipilih
+            val gajiBaru = if (!gajiKasar.isNullOrBlank()) {
+                medanBaru.add("gajiKasar")
+                gajiKasar
+            } else {
+                state.gajiKasar
+            }
+            val kwspBaru = if (!kwsp.isNullOrBlank()) {
+                medanBaru.add("kwsp")
+                kwsp
+            } else {
+                state.kwsp
+            }
+            val socsoBaru = if (!socsoEis.isNullOrBlank()) {
+                medanBaru.add("socso")
+                socsoEis
+            } else {
+                state.socsoEis
+            }
+            val pcbBaru = if (!pcb.isNullOrBlank()) {
+                medanBaru.add("pcb")
+                pcb
+            } else {
+                state.pcb
+            }
+
+            state.copy(
+                bulanDipilih = bulanBaru,
+                gajiKasar = gajiBaru,
+                kwsp = kwspBaru,
+                socsoEis = socsoBaru,
+                pcb = pcbBaru,
+                medanDariGambar = medanBaru,
+                tagTerakhir = tagDipilih,
+                showImbasPreview = false,
+                mesejImbas = null,
+            )
         }
     }
 
@@ -523,6 +590,9 @@ class TambahSlipGajiViewModel(
                 isScanning = false,
                 medanDariGambar = emptySet(),
                 mesejImbas = null,
+                hasilImbasSlip = null,
+                tagTerakhir = emptyMap(),
+                showImbasPreview = false,
             )
         }
     }
@@ -539,6 +609,9 @@ class TambahSlipGajiViewModel(
                 isScanning = false,
                 medanDariGambar = emptySet(),
                 mesejImbas = null,
+                hasilImbasSlip = null,
+                tagTerakhir = emptyMap(),
+                showImbasPreview = false,
             )
         }
     }

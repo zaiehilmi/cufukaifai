@@ -19,6 +19,8 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import org.koin.core.annotation.Factory
+import java.io.File
+import java.io.FileOutputStream
 import java.util.Locale
 import kotlin.coroutines.resume
 import kotlin.math.abs
@@ -31,6 +33,13 @@ enum class MedanResit {
     AMAUN,
     TARIKH,
     NOTA,
+}
+
+enum class MedanSlipGaji {
+    GAJI_KASAR,
+    KWSP,
+    SOCSO_EIS,
+    PCB,
 }
 
 data class BlokTeksImbas(
@@ -55,11 +64,17 @@ data class HasilImbasResit(
 )
 
 data class HasilImbasSlipGaji(
+    val bulan: Int? = null,
     val gajiKasar: String? = null,
     val kwsp: String? = null,
     val socso: String? = null,
     val pcb: String? = null,
     val teksPenuh: String = "",
+    val blokTeks: List<BlokTeksImbas> = emptyList(),
+    val lebarImej: Int = 0,
+    val tinggiImej: Int = 0,
+    val tagAwal: Map<MedanSlipGaji, List<Int>> = emptyMap(),
+    val pratontonFailPath: String? = null,
 )
 
 @Factory
@@ -89,9 +104,26 @@ class EkstrakTeksImejUseCase(
     }
 
     suspend fun imbasSlipGaji(uri: Uri): Resource<HasilImbasSlipGaji> = withContext(Dispatchers.IO) {
-        val bacaan = bacaImbasanDariUri(uri)
+        val bacaan = bacaImbasanDariUri(uri, simpanPratontonPdf = true)
             ?: return@withContext Resource.Error(DataError.Network("Tidak dapat membaca teks daripada dokumen slip."))
-        Resource.Success(parseSlipGajiTeks(bacaan.teks))
+        val butiran = parseSlipGajiTerperinci(bacaan.teks)
+        val tagAwal = padankanTagAwalSlip(
+            blokTeks = bacaan.blokTeks,
+            gajiKasar = butiran.hasil.gajiKasar,
+            kwsp = butiran.hasil.kwsp,
+            socso = butiran.socsoAsing,
+            eis = butiran.eisAsing,
+            pcb = butiran.hasil.pcb,
+        )
+        Resource.Success(
+            butiran.hasil.copy(
+                blokTeks = bacaan.blokTeks,
+                lebarImej = bacaan.lebarImej,
+                tinggiImej = bacaan.tinggiImej,
+                tagAwal = tagAwal,
+                pratontonFailPath = bacaan.pratontonFailPath,
+            )
+        )
     }
 
     private data class HasilBacaImej(
@@ -99,15 +131,25 @@ class EkstrakTeksImejUseCase(
         val blokTeks: List<BlokTeksImbas>,
         val lebarImej: Int,
         val tinggiImej: Int,
+        val pratontonFailPath: String? = null,
     )
 
-    private suspend fun bacaImbasanDariUri(uri: Uri): HasilBacaImej? {
+    private suspend fun bacaImbasanDariUri(
+        uri: Uri,
+        simpanPratontonPdf: Boolean = false,
+    ): HasilBacaImej? {
         var bitmap: Bitmap? = null
         var recognizer: com.google.mlkit.vision.text.TextRecognizer? = null
         var prosesDimulakan = false
         return try {
-            val loadedBitmap = muatBitmapDariUri(uri) ?: return null
+            val isPdf = adalahDokumenPdf(uri)
+            val loadedBitmap = muatBitmapDariUri(uri, isPdf) ?: return null
             bitmap = loadedBitmap
+            val pratontonPath = if (simpanPratontonPdf && isPdf) {
+                simpanPratontonSementara(loadedBitmap)
+            } else {
+                null
+            }
             val lebarImej = loadedBitmap.width
             val tinggiImej = loadedBitmap.height
             val image = InputImage.fromBitmap(loadedBitmap, 0)
@@ -183,6 +225,7 @@ class EkstrakTeksImejUseCase(
                                     blokTeks = blokTeks,
                                     lebarImej = lebarImej,
                                     tinggiImej = tinggiImej,
+                                    pratontonFailPath = pratontonPath,
                                 )
                             )
                         }
@@ -210,16 +253,32 @@ class EkstrakTeksImejUseCase(
         }
     }
 
-    private fun muatBitmapDariUri(uri: Uri): Bitmap? {
+    private fun adalahDokumenPdf(uri: Uri): Boolean {
         val mimeType = context.contentResolver.getType(uri)
-        val isPdf = mimeType == "application/pdf" ||
+        return mimeType == "application/pdf" ||
             uri.toString().lowercase(Locale.ROOT).substringBefore("?").endsWith(".pdf")
+    }
 
-        return if (isPdf) {
+    private fun muatBitmapDariUri(uri: Uri, isPdf: Boolean): Bitmap? =
+        if (isPdf) {
             renderHalamanPertamaPdf(uri)
         } else {
             decodeImejDenganImageDecoder(uri)
         }
+
+    private fun simpanPratontonSementara(bitmap: Bitmap): String? = try {
+        val cacheDir = context.cacheDir
+        cacheDir.listFiles()
+            ?.filter { it.name.startsWith("ocr_preview_slip_") && it.name.endsWith(".jpg") }
+            ?.forEach { it.delete() }
+        val fail = File(cacheDir, "ocr_preview_slip_${System.currentTimeMillis()}.jpg")
+        FileOutputStream(fail).use { out ->
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 90, out)
+        }
+        fail.absolutePath
+    } catch (e: Exception) {
+        Log.w(tag, "Gagal menyimpan pratonton PDF sementara: ${e.message}")
+        null
     }
 
     private fun renderHalamanPertamaPdf(uri: Uri): Bitmap? {
@@ -377,6 +436,58 @@ class EkstrakTeksImejUseCase(
         )
 
         private val SLIP_EMPLOYER_EXCLUDE = listOf("EMPLOYER", "MAJIKAN")
+        private val SLIP_YTD_EXCLUDE = listOf(
+            "YTD", "YEAR TO DATE", "CUMULATIVE", "ACCUMULATED", "TERKUMPUL",
+        )
+        private val SLIP_EMPLOYER_EXTENDED_EXCLUDE = SLIP_EMPLOYER_EXCLUDE + SLIP_YTD_EXCLUDE + listOf(
+            "(ER)", "EPF ER", "SOCSO ER", "EIS ER", "KWSP ER", "PERKESO ER", "SIP ER",
+        )
+        private val SLIP_GROSS_EXCLUDE = SLIP_YTD_EXCLUDE
+        private val SLIP_GROSS_KEYWORDS = listOf(
+            "GROSS PAY", "GROSS SALARY", "TOTAL GROSS", "GAJI KASAR", "TOTAL EARNINGS",
+            "JUMLAH PENDAPATAN", "JUMLAH GAJI", "TOTAL INCOME", "PENDAPATAN KASAR",
+            "BASIC SALARY", "BASIC PAY", "GAJI POKOK", "GAJI ASAS",
+        )
+        private val SLIP_KWSP_KEYWORDS = listOf(
+            "EMPLOYEE EPF", "EPF EMPLOYEE", "EPF (EMPLOYEE)", "KWSP (PEKERJA)",
+            "KWSP PEKERJA", "EPF EE", "KWSP EE", "EPF", "KWSP",
+        )
+        private val SLIP_SOCSO_KEYWORDS = listOf(
+            "EMPLOYEE SOCSO", "SOCSO EMPLOYEE", "SOCSO PEKERJA", "PERKESO PEKERJA",
+            "SOCSO EE", "SOCSO", "PERKESO",
+        )
+        private val SLIP_EIS_KEYWORDS = listOf(
+            "EMPLOYEE EIS", "EIS EMPLOYEE", "EIS PEKERJA", "SIP PEKERJA",
+            "EIS EE", "EIS", "SIP",
+        )
+        private val SLIP_PCB_KEYWORDS = listOf(
+            "PCB / MTD", "PCB/MTD", "MONTHLY TAX DEDUCTION", "POTONGAN CUKAI BERJADUAL",
+            "CP39", "PCB", "MTD", "INCOME TAX", "CUKAI PENDAPATAN", "POTONGAN CUKAI",
+        )
+        private val SLIP_PERIOD_KEYWORDS = listOf(
+            "PAYSLIP", "PAY SLIP", "SLIP GAJI", "PENYATA GAJI", "PAY PERIOD",
+            "SALARY FOR", "FOR THE MONTH", "MONTH OF", "TEMPOH", "GAJI BULAN",
+            "BULAN", "PAY DATE", "PAYMENT DATE", "PAYROLL",
+        )
+        private val SLIP_NON_PERIOD_DATE_WORDS = listOf(
+            "JOIN", "HIRE", "BIRTH", "D.O.B", "DOB", "LAHIR", "LANTIKAN", "COMMENCE",
+        )
+        private val MONTH_YEAR_TEXT_REGEX = Regex(
+            """\b(jan|feb|mac|mar|apr|mei|may|jun|jul|ogo|aug|sep|okt|oct|nov|dis|dec)[a-z]*[\s/\-,]+(20\d{2})\b""",
+            RegexOption.IGNORE_CASE,
+        )
+        private val YEAR_MONTH_TEXT_REGEX = Regex(
+            """\b(20\d{2})[\s/\-]+(jan|feb|mac|mar|apr|mei|may|jun|jul|ogo|aug|sep|okt|oct|nov|dis|dec)[a-z]*\b""",
+            RegexOption.IGNORE_CASE,
+        )
+        private val MONTH_YEAR_NUM_REGEX = Regex("""\b(0?[1-9]|1[0-2])[/\-](20\d{2})\b""")
+        private val YEAR_MONTH_NUM_REGEX = Regex("""\b(20\d{2})[/\-](0?[1-9]|1[0-2])\b""")
+
+        private data class ButiranParseSlip(
+            val hasil: HasilImbasSlipGaji,
+            val socsoAsing: String? = null,
+            val eisAsing: String? = null,
+        )
 
         internal data class ElemenTeks(
             val teks: String,
@@ -643,32 +754,118 @@ class EkstrakTeksImejUseCase(
             )
         }
 
-        fun parseSlipGajiTeks(teks: String): HasilImbasSlipGaji {
-            val lines = teks.lines().map { it.trim() }.filter { it.isNotBlank() }
-            if (lines.isEmpty()) return HasilImbasSlipGaji(teksPenuh = teks)
+        fun jumlahkanAmaunDariBlok(senaraiTeks: List<String>): String? {
+            var jumlah = 0.0
+            var adaSah = false
+            for (teks in senaraiTeks) {
+                val nilai = ekstrakAmaunDariTeks(teks)?.toDoubleOrNull() ?: continue
+                jumlah += nilai
+                adaSah = true
+            }
+            return if (adaSah) formatAmaun(jumlah) else null
+        }
 
+        internal fun padankanTagAwalSlip(
+            blokTeks: List<BlokTeksImbas>,
+            gajiKasar: String?,
+            kwsp: String?,
+            socso: String?,
+            eis: String?,
+            pcb: String?,
+        ): Map<MedanSlipGaji, List<Int>> {
+            val hasil = mutableMapOf<MedanSlipGaji, List<Int>>()
+            val telahDipakai = mutableSetOf<Int>()
+
+            fun cariBlokTerbaik(
+                amaun: String?,
+                kataKunci: List<String>,
+                excludeWords: List<String>,
+            ): Int? {
+                if (amaun.isNullOrBlank()) return null
+                val calon = blokTeks.filter { blok ->
+                    blok.id !in telahDipakai &&
+                        ekstrakSemuaAmaun(blok.teks).any { formatAmaun(it) == amaun }
+                }
+                if (calon.isEmpty()) return null
+                if (calon.size == 1) return calon[0].id
+
+                val blokLabel = blokTeks.filter { blok ->
+                    val upper = blok.teks.uppercase(Locale.ROOT)
+                    if (excludeWords.any { it in upper }) return@filter false
+                    kataKunci.any { cariPadananKataKunci(upper, it).any() }
+                }
+                if (blokLabel.isEmpty()) return calon.first().id
+
+                val terbaik = calon.minByOrNull { c ->
+                    val cy = (c.top + c.bottom) / 2f
+                    blokLabel.minOf { l ->
+                        val ly = (l.top + l.bottom) / 2f
+                        abs(cy - ly)
+                    }
+                }
+                return terbaik?.id
+            }
+
+            cariBlokTerbaik(gajiKasar, SLIP_GROSS_KEYWORDS, SLIP_GROSS_EXCLUDE)?.let {
+                hasil[MedanSlipGaji.GAJI_KASAR] = listOf(it)
+                telahDipakai.add(it)
+            }
+            cariBlokTerbaik(kwsp, SLIP_KWSP_KEYWORDS, SLIP_EMPLOYER_EXTENDED_EXCLUDE)?.let {
+                hasil[MedanSlipGaji.KWSP] = listOf(it)
+                telahDipakai.add(it)
+            }
+
+            val idSocsoEis = buildList {
+                cariBlokTerbaik(socso, SLIP_SOCSO_KEYWORDS, SLIP_EMPLOYER_EXTENDED_EXCLUDE)?.let {
+                    add(it)
+                    telahDipakai.add(it)
+                }
+                cariBlokTerbaik(eis, SLIP_EIS_KEYWORDS, SLIP_EMPLOYER_EXTENDED_EXCLUDE)?.let {
+                    if (it !in this) {
+                        add(it)
+                        telahDipakai.add(it)
+                    }
+                }
+            }
+            if (idSocsoEis.isNotEmpty()) {
+                hasil[MedanSlipGaji.SOCSO_EIS] = idSocsoEis
+            }
+
+            cariBlokTerbaik(pcb, SLIP_PCB_KEYWORDS, SLIP_YTD_EXCLUDE)?.let {
+                hasil[MedanSlipGaji.PCB] = listOf(it)
+                telahDipakai.add(it)
+            }
+
+            return hasil
+        }
+
+        fun parseSlipGajiTeks(teks: String): HasilImbasSlipGaji =
+            parseSlipGajiTerperinci(teks).hasil
+
+        private fun parseSlipGajiTerperinci(teks: String): ButiranParseSlip {
+            val lines = teks.lines().map { it.trim() }.filter { it.isNotBlank() }
+            if (lines.isEmpty()) return ButiranParseSlip(HasilImbasSlipGaji(teksPenuh = teks))
+
+            val bulan = ekstrakBulanSlip(lines)
             val gajiKasar = cariNilaiSelepasKataKunci(
                 lines,
-                listOf(
-                    "GROSS PAY", "GROSS SALARY", "GAJI KASAR", "TOTAL EARNINGS",
-                    "JUMLAH PENDAPATAN", "TOTAL INCOME", "PENDAPATAN KASAR",
-                    "BASIC SALARY", "BASIC PAY", "GAJI POKOK",
-                ),
+                SLIP_GROSS_KEYWORDS,
+                excludeWords = SLIP_GROSS_EXCLUDE,
             )
             val kwsp = cariNilaiSelepasKataKunci(
                 lines,
-                listOf("EMPLOYEE EPF", "EPF EMPLOYEE", "KWSP PEKERJA", "EPF", "KWSP"),
-                excludeWords = SLIP_EMPLOYER_EXCLUDE,
+                SLIP_KWSP_KEYWORDS,
+                excludeWords = SLIP_EMPLOYER_EXTENDED_EXCLUDE,
             )
             val socsoVal = cariNilaiSelepasKataKunci(
                 lines,
-                listOf("SOCSO", "PERKESO"),
-                excludeWords = SLIP_EMPLOYER_EXCLUDE,
+                SLIP_SOCSO_KEYWORDS,
+                excludeWords = SLIP_EMPLOYER_EXTENDED_EXCLUDE,
             )
             val eisVal = cariNilaiSelepasKataKunci(
                 lines,
-                listOf("EIS", "SIP"),
-                excludeWords = SLIP_EMPLOYER_EXCLUDE,
+                SLIP_EIS_KEYWORDS,
+                excludeWords = SLIP_EMPLOYER_EXTENDED_EXCLUDE,
             )
             val socsoGabung = when {
                 socsoVal != null && eisVal != null && socsoVal != eisVal -> socsoVal + eisVal
@@ -678,16 +875,65 @@ class EkstrakTeksImejUseCase(
             }
             val pcb = cariNilaiSelepasKataKunci(
                 lines,
-                listOf("PCB", "MTD", "INCOME TAX", "CUKAI PENDAPATAN", "POTONGAN CUKAI"),
+                SLIP_PCB_KEYWORDS,
+                excludeWords = SLIP_YTD_EXCLUDE,
             )
 
-            return HasilImbasSlipGaji(
-                gajiKasar = gajiKasar?.let(::formatAmaun),
-                kwsp = kwsp?.let(::formatAmaun),
-                socso = socsoGabung?.let(::formatAmaun),
-                pcb = pcb?.let(::formatAmaun),
-                teksPenuh = teks,
+            return ButiranParseSlip(
+                hasil = HasilImbasSlipGaji(
+                    bulan = bulan,
+                    gajiKasar = gajiKasar?.let(::formatAmaun),
+                    kwsp = kwsp?.let(::formatAmaun),
+                    socso = socsoGabung?.let(::formatAmaun),
+                    pcb = pcb?.let(::formatAmaun),
+                    teksPenuh = teks,
+                ),
+                socsoAsing = socsoVal?.let(::formatAmaun),
+                eisAsing = eisVal?.let(::formatAmaun),
             )
+        }
+
+        internal fun ekstrakBulanSlip(lines: List<String>): Int? {
+            fun cariBulanDalamBaris(line: String): Int? {
+                MONTH_YEAR_TEXT_REGEX.find(line)?.let { match ->
+                    return parseBulan(match.groupValues[1])
+                }
+                YEAR_MONTH_TEXT_REGEX.find(line)?.let { match ->
+                    return parseBulan(match.groupValues[2])
+                }
+                MONTH_YEAR_NUM_REGEX.find(line)?.let { match ->
+                    return match.groupValues[1].toIntOrNull()?.takeIf { it in 1..12 }
+                }
+                YEAR_MONTH_NUM_REGEX.find(line)?.let { match ->
+                    return match.groupValues[2].toIntOrNull()?.takeIf { it in 1..12 }
+                }
+                return null
+            }
+
+            fun bukanBarisTarikhLain(line: String): Boolean {
+                val upper = line.uppercase(Locale.ROOT)
+                return SLIP_NON_PERIOD_DATE_WORDS.none { it in upper }
+            }
+
+            for (line in lines) {
+                if (!bukanBarisTarikhLain(line)) continue
+                val upper = line.uppercase(Locale.ROOT)
+                if (SLIP_PERIOD_KEYWORDS.none { it in upper }) continue
+                cariBulanDalamBaris(line)?.let { return it }
+                cariTarikhDalamTeks(line)?.let { return it.month.ordinal + 1 }
+            }
+
+            for (line in lines.take(10)) {
+                if (!bukanBarisTarikhLain(line)) continue
+                cariBulanDalamBaris(line)?.let { return it }
+            }
+
+            for (line in lines) {
+                if (!bukanBarisTarikhLain(line)) continue
+                cariTarikhDalamTeks(line)?.let { return it.month.ordinal + 1 }
+            }
+
+            return null
         }
 
         private fun cariPadananKataKunci(upperLine: String, keyword: String): Sequence<MatchResult> =

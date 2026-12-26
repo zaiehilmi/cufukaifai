@@ -374,4 +374,98 @@ class EkstrakTeksImejUseCaseTest {
             ),
         )
     }
+
+    @Test
+    fun `parseSlipGajiTeks mengekstrak bulan dan abaikan tarikh lantikan`() {
+        val slipBm = """
+            SLIP GAJI MAC 2026
+            Date Joined: 01/01/2020
+            Gaji Kasar RM 5,000.00
+        """.trimIndent()
+        assertEquals(3, EkstrakTeksImejUseCase.parseSlipGajiTeks(slipBm).bulan)
+
+        val slipEn = """
+            Date Joined: 15/06/2021
+            PAYSLIP MARCH 2025
+            Gross Salary RM 6,500.00
+        """.trimIndent()
+        assertEquals(3, EkstrakTeksImejUseCase.parseSlipGajiTeks(slipEn).bulan)
+
+        val slipTempoh = """
+            EMPLOYEE STATEMENT
+            Pay Period: 01/08/2026 - 31/08/2026
+            Gross Salary RM 4,800.00
+        """.trimIndent()
+        assertEquals(8, EkstrakTeksImejUseCase.parseSlipGajiTeks(slipTempoh).bulan)
+    }
+
+    @Test
+    fun `parseSlipGajiTeks mengabaikan nilai YTD dan EPF ER`() {
+        val teks = """
+            PAYSLIP JUNE 2026
+            YTD Gross        36,000.00
+            Gross Salary      6,000.00
+            YTD EPF           3,960.00
+            EPF (ER)            780.00
+            Employee EPF        660.00
+            SOCSO                29.75
+            EIS                  11.90
+            YTD PCB           1,500.00
+            PCB                 250.00
+        """.trimIndent()
+
+        val hasil = EkstrakTeksImejUseCase.parseSlipGajiTeks(teks)
+
+        assertEquals(6, hasil.bulan)
+        assertEquals("6000.00", hasil.gajiKasar)
+        assertEquals("660.00", hasil.kwsp)
+        assertEquals("41.65", hasil.socso)
+        assertEquals("250.00", hasil.pcb)
+    }
+
+    @Test
+    fun `padankanTagAwalSlip memadankan blok pada baris label tepat dan menggabung SOCSO EIS`() {
+        val blokTeks = listOf(
+            BlokTeksImbas(0, "YTD EPF", 0.05f, 0.10f, 0.25f, 0.14f),
+            BlokTeksImbas(1, "660.00", 0.70f, 0.10f, 0.85f, 0.14f),
+            BlokTeksImbas(2, "Gross Salary", 0.05f, 0.20f, 0.30f, 0.24f),
+            BlokTeksImbas(3, "6,000.00", 0.70f, 0.20f, 0.85f, 0.24f),
+            BlokTeksImbas(4, "Employee EPF", 0.05f, 0.30f, 0.30f, 0.34f),
+            BlokTeksImbas(5, "660.00", 0.70f, 0.30f, 0.85f, 0.34f),
+            BlokTeksImbas(6, "SOCSO", 0.05f, 0.40f, 0.20f, 0.44f),
+            BlokTeksImbas(7, "29.75", 0.70f, 0.40f, 0.85f, 0.44f),
+            BlokTeksImbas(8, "EIS", 0.05f, 0.48f, 0.20f, 0.52f),
+            BlokTeksImbas(9, "11.90", 0.70f, 0.48f, 0.85f, 0.52f),
+            BlokTeksImbas(10, "PCB", 0.05f, 0.56f, 0.20f, 0.60f),
+            BlokTeksImbas(11, "250.00", 0.70f, 0.56f, 0.85f, 0.60f),
+        )
+
+        val tag = EkstrakTeksImejUseCase.padankanTagAwalSlip(
+            blokTeks = blokTeks,
+            gajiKasar = "6000.00",
+            kwsp = "660.00",
+            socso = "29.75",
+            eis = "11.90",
+            pcb = "250.00",
+        )
+
+        assertEquals(listOf(3), tag[MedanSlipGaji.GAJI_KASAR])
+        assertEquals(listOf(5), tag[MedanSlipGaji.KWSP])
+        assertEquals(listOf(7, 9), tag[MedanSlipGaji.SOCSO_EIS])
+        assertEquals(listOf(11), tag[MedanSlipGaji.PCB])
+    }
+
+    @Test
+    fun `jumlahkanAmaunDariBlok menjumlahkan amaun sah dan pulangkan null jika tiada`() {
+        assertEquals("41.65", EkstrakTeksImejUseCase.jumlahkanAmaunDariBlok(listOf("RM 29.75", "11.90")))
+        assertEquals("29.75", EkstrakTeksImejUseCase.jumlahkanAmaunDariBlok(listOf("SOCSO", "29.75")))
+        assertNull(EkstrakTeksImejUseCase.jumlahkanAmaunDariBlok(listOf("SOCSO", "Tiada nombor")))
+    }
+
+    @Test
+    fun `parseSlipGajiTeks tetap mengekstrak gaji kasar pada baris dua lajur dengan net pay`() {
+        val teks = "Gross Pay  5,000.00  Net Pay  4,200.00"
+        val hasil = EkstrakTeksImejUseCase.parseSlipGajiTeks(teks)
+        assertEquals("5000.00", hasil.gajiKasar)
+    }
 }
