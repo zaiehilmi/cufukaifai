@@ -85,7 +85,7 @@ fun AppTopBar(
                         Icon(
                             imageVector = FeatherChevronLeft,
                             contentDescription = common_kembali(),
-                            modifier = Modifier.size(24.dp),
+                            modifier = Modifier.size(22.dp),
                         )
                     }
                 }
@@ -177,7 +177,7 @@ fun AppTopBarActionButton(
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            modifier = Modifier.size(24.dp),
+            modifier = Modifier.size(20.dp),
         )
     }
 }
