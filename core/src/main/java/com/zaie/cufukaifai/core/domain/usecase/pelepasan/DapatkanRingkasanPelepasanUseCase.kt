@@ -44,7 +44,7 @@ class DapatkanRingkasanPelepasanUseCase(
             rebatRepo.getKategoriRebat(tahunId),
         ) { kategoriRes, rebatRes ->
             Pair(kategoriRes, rebatRes)
-        }.flatMapLatest { (kategoriRes, rebatRes) ->
+        }.flatMapLatest { [kategoriRes, rebatRes] ->
             when {
                 kategoriRes is Resource.Loading || rebatRes is Resource.Loading -> {
                     flowOf(Resource.Loading())
@@ -182,7 +182,7 @@ class DapatkanRingkasanPelepasanUseCase(
             val groups = items
                 .filter { it.hadMaksimum > 0 }
                 .groupBy { it.kod }
-                .map { (kod, groupItems) ->
+                .map { [kod, groupItems] ->
                     PelepasanGroupModel(
                         nama = kod.formatKod(),
                         items = groupItems

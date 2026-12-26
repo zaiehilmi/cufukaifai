@@ -91,7 +91,7 @@ class DashboardViewModel(
                 appSession.tahunAktif
             ) { resource, sessionTahun ->
                 Pair(resource, sessionTahun)
-            }.collect { (resource, sessionTahun) ->
+            }.collect { [resource, sessionTahun] ->
                 when (resource) {
                     is Resource.Success -> {
                         domainTahunList = resource.data

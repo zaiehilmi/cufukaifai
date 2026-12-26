@@ -207,7 +207,7 @@ fun PecahanCukaiCard(
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
             // 8. Hasil Akhir
-            val (labelAkhir, warnaAkhir) = when (anggaran.statusBaki) {
+            val [labelAkhir, warnaAkhir] = when (anggaran.statusBaki) {
                 StatusBakiCukai.PULANGAN ->
                     "(=) Anggaran Pulangan" to MaterialTheme.colorScheme.secondary
 

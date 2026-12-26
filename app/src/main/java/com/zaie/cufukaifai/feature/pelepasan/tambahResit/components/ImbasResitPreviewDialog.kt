@@ -213,7 +213,7 @@ fun ImbasResitPreviewDialog(
 
     val medanUntukBlok = remember(tagMap.toMap()) {
         buildMap {
-            tagMap.forEach { (medan, ids) ->
+            tagMap.forEach { [medan, ids] ->
                 ids.forEach { id -> put(id, medan) }
             }
         }
@@ -579,7 +579,7 @@ private fun KawasanGambarInteraktif(
                         val isDipilih = blok.id == blokDipilihId
 
                         if (medan != null) {
-                            val (warna, onWarna) = when (medan) {
+                            val [warna, onWarna] = when (medan) {
                                 MedanResit.VENDOR -> primary to onPrimary
                                 MedanResit.AMAUN -> tertiary to onTertiary
                                 MedanResit.TARIKH -> secondary to onSecondary

@@ -217,7 +217,7 @@ class KiraAnggaranCukaiUseCase(
             val groupsGantian = semuaItem
                 .filter { it.hadMaksimum > 0.0 }
                 .groupBy { it.kod }
-                .map { (kod, items) ->
+                .map { [kod, items] ->
                     PelepasanGroupModel(
                         nama = kod.formatKod(),
                         items = items,

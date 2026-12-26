@@ -69,7 +69,7 @@ class UrusKategoriViewModel(
                 appSession.tahunAktif
             ) { result, sessionTahun ->
                 Pair(result, sessionTahun)
-            }.collect { (result, sessionTahun) ->
+            }.collect { [result, sessionTahun] ->
                 when (result) {
                     is Resource.Success -> {
                         val senaraiTahun = result.data.sortedByDescending { it.tahun }

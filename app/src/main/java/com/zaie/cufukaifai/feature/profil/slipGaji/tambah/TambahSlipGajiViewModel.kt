@@ -598,7 +598,7 @@ class TambahSlipGajiViewModel(
                 return@launch
             }
             val resolver = application.contentResolver
-            val (bytes, compressed) = withContext(Dispatchers.IO) {
+            val [bytes, compressed] = withContext(Dispatchers.IO) {
                 val raw = resolver.openInputStream(uri)?.use { it.readBytes() }
                 val isImage = resolver.getType(uri)?.startsWith("image/") ?: true
                 val kecil = if (raw != null && ImageUtils.isMoreThanMb(raw) && isImage) {

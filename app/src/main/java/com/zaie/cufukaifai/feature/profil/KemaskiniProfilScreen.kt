@@ -282,7 +282,7 @@ private fun PratontonImpakProfilCard(
                     fontWeight = FontWeight.Bold,
                 )
             }
-            pecahanPelepasan.forEach { (nama, amaun) ->
+            pecahanPelepasan.forEach { [nama, amaun] ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,

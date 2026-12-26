@@ -44,7 +44,7 @@ fun SuaiKenalScreen(
         if (uiState.isComplete) onOnboardingComplete()
     }
 
-    val (targetBg, targetContent) = when (uiState.step) {
+    val [targetBg, targetContent] = when (uiState.step) {
         OnboardingStep.MARITAL_STATUS -> colorScheme.primary to colorScheme.onPrimary
         OnboardingStep.CHILDREN -> colorScheme.secondary to colorScheme.onSecondary
         OnboardingStep.OKU -> colorScheme.tertiary to colorScheme.onTertiary

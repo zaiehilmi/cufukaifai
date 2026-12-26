@@ -102,6 +102,17 @@ Skrip ini akan secara automatik membuat tag dan melakukan `git push` untuk anda.
    kecil yang lebih fokus untuk meningkatkan kebolehbacaan.
 7. **Clock:** Gunakan dari `kotlin.time.Clock` bila nak panggil `Clock.System.now()` tapi gunakan
    `sekarang()`
+8. **Destructuring (Kotlin 2.5+):** Gunakan kurungan segi empat (`[...]`) untuk *position-based
+   destructuring* (`Pair`, `Triple`, `Map.Entry`, koleksi) — jangan guna kurungan bulat `(...)`
+   yang mencetuskan amaran *"Position-based destructuring should use square brackets"*.
+   Contoh:
+   ```kotlin
+   val [nama, amaun] = pair
+   senarai.forEach { [kunci, nilai] -> ... }
+   for ([kunci, nilai] in peta) { ... }
+   ```
+   Gunakan kurungan bulat dengan `val`/`var` di dalam hanya untuk *name-based destructuring*
+   mengikut nama properti (cth: `(val nama, val amaun) = objek`).
 
 ## 🤖 Arahan untuk AI
 

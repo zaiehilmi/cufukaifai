@@ -52,7 +52,7 @@ class ProfilViewModel(
                         Pair(tahun, profil)
                     }
                 }
-                .collect { (tahun, profil) ->
+                .collect { [tahun, profil] ->
                     uiState.update {
                         it.copy(
                             profil = profil,

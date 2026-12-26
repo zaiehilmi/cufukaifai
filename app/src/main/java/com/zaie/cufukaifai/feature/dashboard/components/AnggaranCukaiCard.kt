@@ -65,7 +65,7 @@ private fun AnggaranCukaiSummaryCard(
     modifier: Modifier = Modifier,
 ) {
     val motionScheme = MaterialTheme.motionScheme
-    val (containerColor, contentColor, labelStatus) = when (anggaran.statusBaki) {
+    val [containerColor, contentColor, labelStatus] = when (anggaran.statusBaki) {
         StatusBakiCukai.PULANGAN -> Triple(
             MaterialTheme.colorScheme.secondaryContainer,
             MaterialTheme.colorScheme.onSecondaryContainer,

@@ -36,7 +36,7 @@ fun HeroAnggaranCukaiCard(
     anggaran: AnggaranCukai,
     modifier: Modifier = Modifier,
 ) {
-    val (containerColor, contentColor, labelStatus) = when (anggaran.statusBaki) {
+    val [containerColor, contentColor, labelStatus] = when (anggaran.statusBaki) {
         StatusBakiCukai.PULANGAN -> Triple(
             MaterialTheme.colorScheme.secondaryContainer,
             MaterialTheme.colorScheme.onSecondaryContainer,

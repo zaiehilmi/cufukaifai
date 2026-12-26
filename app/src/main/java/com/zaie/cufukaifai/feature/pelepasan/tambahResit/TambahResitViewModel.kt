@@ -202,7 +202,7 @@ class TambahResitViewModel(
                     flow { emit(Pair(Resource.Loading(), Resource.Loading())) }
                 }
             }.flatMapLatest { it }
-                .collect { (katResource, rebResource) ->
+                .collect { [katResource, rebResource] ->
                     when {
                         katResource is Resource.Success && rebResource is Resource.Success -> {
                             uiState.update {
@@ -472,7 +472,7 @@ class TambahResitViewModel(
                 return@launch
             }
             val resolver = getApplication<Application>().contentResolver
-            val (bytes, compressed) = withContext(Dispatchers.IO) {
+            val [bytes, compressed] = withContext(Dispatchers.IO) {
                 val raw = resolver.openInputStream(uri)?.use { it.readBytes() }
                 val isImage = resolver.getType(uri)?.startsWith("image/") ?: true
                 val kecil = if (raw != null && ImageUtils.isMoreThanMb(raw) && isImage) {

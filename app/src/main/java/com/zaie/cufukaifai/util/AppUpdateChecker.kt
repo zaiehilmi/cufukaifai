@@ -306,7 +306,7 @@ object AppUpdateChecker {
     }
 
     internal fun isVersiLebihBaru(tag: String, semasaNama: String, semasaKod: Long): Boolean {
-        val (baruNama, baruKod) = parseTag(tag) ?: return false
+        val [baruNama, baruKod] = parseTag(tag) ?: return false
         return isVersiLebihBaru(baruNama, baruKod?.toLong(), semasaNama, semasaKod)
     }
 }

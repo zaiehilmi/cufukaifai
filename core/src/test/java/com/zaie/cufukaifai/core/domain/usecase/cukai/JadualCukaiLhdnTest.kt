@@ -24,7 +24,7 @@ class JadualCukaiLhdnTest {
             Triple(2_500_000.0, 678_400.0, 30.0),
         )
 
-        kesUjian.forEach { (pendapatan, jangkaCukai, jangkaMarginal) ->
+        kesUjian.forEach { [pendapatan, jangkaCukai, jangkaMarginal] ->
             val hasil = JadualCukaiLhdn.kiraCukai(pendapatan)
             assertEquals("Cukai kasar bagi RM$pendapatan", jangkaCukai, hasil.cukaiKasar, 0.001)
             assertEquals("Kadar marginal bagi RM$pendapatan", jangkaMarginal, hasil.kadarMarginal, 0.001)
