@@ -1,6 +1,7 @@
 package com.zaie.cufukaifai.navigation
 
 import androidx.compose.animation.*
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -13,7 +14,6 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import androidx.navigationevent.NavigationEvent
 import com.zaie.cufukaifai.feature.acara.AcaraScreen
 import com.zaie.cufukaifai.feature.acara.butiran.ButiranAcaraScreen
 import com.zaie.cufukaifai.feature.acara.tambah.TambahAcaraScreen
@@ -48,9 +48,13 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun CufukaifaiNavHost() {
     val backStack = rememberNavBackStack(Splash)
-    val slideSpec = tween<IntOffset>(durationMillis = 300)
-    // LinearEasing memastikan sempadan skrin bergerak selari 1:1 dengan progress leretan
-    val predictiveSlideSpec = tween<IntOffset>(durationMillis = 300, easing = LinearEasing)
+
+    // predictive back gesture experience
+    val easingSpec = CubicBezierEasing(0.22f, 0.25f, 0.0f, 1.0f)
+    val slideSpec = tween<IntOffset>(durationMillis = 380, easing = easingSpec)
+    val fadeSpec = tween<Float>(durationMillis = 380, easing = easingSpec)
+    val predictiveSlideSpec = tween<IntOffset>(durationMillis = 180, easing = LinearEasing)
+    val predictiveFadeSpec = tween<Float>(durationMillis = 180, easing = LinearEasing)
 
     val tambahSlipGajiVm: TambahSlipGajiViewModel = koinViewModel()
 
@@ -66,27 +70,35 @@ fun CufukaifaiNavHost() {
             slideInHorizontally(
                 initialOffsetX = { it },
                 animationSpec = slideSpec,
-            ) togetherWith slideOutHorizontally(
+            ) togetherWith (slideOutHorizontally(
                 targetOffsetX = { -it / 3 },
                 animationSpec = slideSpec,
-            )
+            ) + fadeOut(
+                targetAlpha = 0.6f,
+                animationSpec = fadeSpec,
+            ))
         },
         popTransitionSpec = {
-            slideInHorizontally(
+            (slideInHorizontally(
                 initialOffsetX = { -it / 3 },
                 animationSpec = slideSpec,
-            ) togetherWith slideOutHorizontally(
+            ) + fadeIn(
+                initialAlpha = 0.6f,
+                animationSpec = fadeSpec,
+            )) togetherWith slideOutHorizontally(
                 targetOffsetX = { it },
                 animationSpec = slideSpec,
             )
         },
-        predictivePopTransitionSpec = { swipeEdge ->
-            val direction = if (swipeEdge == NavigationEvent.EDGE_RIGHT) -1 else 1
-            slideInHorizontally(
-                initialOffsetX = { -direction * it / 3 },
+        predictivePopTransitionSpec = { _ ->
+            (slideInHorizontally(
+                initialOffsetX = { -it / 3 },
                 animationSpec = predictiveSlideSpec,
-            ) togetherWith slideOutHorizontally(
-                targetOffsetX = { direction * it },
+            ) + fadeIn(
+                initialAlpha = 0.6f,
+                animationSpec = predictiveFadeSpec,
+            )) togetherWith slideOutHorizontally(
+                targetOffsetX = { it },
                 animationSpec = predictiveSlideSpec,
             )
         },
