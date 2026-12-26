@@ -143,12 +143,21 @@ Skrip ini akan secara automatik membuat tag dan melakukan `git push` untuk anda.
     `enableEdgeToEdge()`.
   - Untuk skrin borang di dalam `Scaffold`, guna `Column` dengan
     `verticalScroll(rememberScrollState())` (elakkan `LazyColumn` bagi borang statik). Letakkan
-    `.padding(top = innerPadding.calculateTopPadding()).imeViewportPadding()` **sebelum**
-    `.verticalScroll(...)`, dan letakkan padding bawah (`innerPadding.calculateBottomPadding() +
-    24.dp`) **selepas** `.verticalScroll(...)`.
+    `.imeViewportPadding()` **sebelum** `.verticalScroll(...)`, dan letakkan padding atas & bawah
+    (`top = innerPadding.calculateTopPadding() + ...`, `bottom = innerPadding.calculateBottomPadding()
+    + 24.dp`) **selepas** `.verticalScroll(...)` supaya kandungan boleh skrol lancar di belakang
+    `AppTopBar` lutsinar serta papan kekunci tetap mengecutkan viewport dengan tepat.
   - Untuk borang dalam `ModalBottomSheet`, letakkan `.imePadding()` **sebelum**
     `.verticalScroll(rememberScrollState())` dan padding bawah **selepas** `.verticalScroll(...)`.
   - Pasangkan `.autoScrollOnImeFocus()` (daripada `ui/theme/ModifierExt.kt`) pada setiap
     `OutlinedTextField` / `TextField` / komponen input (termasuk `AppAmountField`) supaya medan
     yang difokuskan sentiasa auto-skrol di atas papan kekunci mengikut perubahan
     `WindowInsets.ime` dan saiz komponen tanpa `delay(...)` tetap.
+- **AppTopBar Seragam (`transparentOnScroll = true`):**
+  - `AppTopBar` menggunakan `transparentOnScroll = true` secara lalai (bar kekal lutsinar dengan
+    butang pil terapung semasa skrol). Pastikan setiap skrin yang menggunakan `AppTopBar` memasang
+    `val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()`, meletakkan
+    `.nestedScroll(topAppBarScrollBehavior.nestedScrollConnection)` pada `Scaffold`, menghantar
+    `scrollBehavior = topAppBarScrollBehavior` ke `AppTopBar`, dan meletakkan
+    `innerPadding.calculateTopPadding()` di dalam padding skrol (`contentPadding` / selepas
+    `.verticalScroll(...)`). Tetapkan `transparentOnScroll = false` hanya untuk dialog bukan skrol.
