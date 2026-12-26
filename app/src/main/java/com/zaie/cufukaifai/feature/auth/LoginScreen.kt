@@ -22,6 +22,7 @@ import com.zaie.cufukaifai.ui.components.AppButton
 import com.zaie.cufukaifai.ui.components.AppSnackbarHost
 import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.invoke
+import com.zaie.cufukaifai.ui.theme.AppTextFieldShape
 import com.zaie.cufukaifai.ui.theme.autoScrollOnImeFocus
 import com.zaie.cufukaifai.ui.theme.bottomFade
 import com.zaie.cufukaifai.ui.theme.imeViewportPadding
@@ -131,7 +132,7 @@ fun LoginScreen(
                     keyboardType = KeyboardType.Uri,
                     imeAction = ImeAction.Next,
                 ),
-                shape = MaterialTheme.shapes.medium,
+                shape = AppTextFieldShape,
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -150,7 +151,7 @@ fun LoginScreen(
                     keyboardType = KeyboardType.Password,
                     imeAction = ImeAction.Done,
                 ),
-                shape = MaterialTheme.shapes.medium,
+                shape = AppTextFieldShape,
             )
 
             Spacer(modifier = Modifier.height(8.dp))

@@ -99,7 +99,7 @@ fun TambahKategoriSheet(
                             modifier = Modifier.size(18.dp)
                         )
                     },
-                    shape = MaterialTheme.shapes.medium,
+                    shape = MaterialTheme.shapes.large,
                     colors = AssistChipDefaults.assistChipColors(
                         labelColor = MaterialTheme.colorScheme.primary,
                         leadingIconContentColor = MaterialTheme.colorScheme.primary
@@ -149,7 +149,7 @@ fun TambahKategoriSheet(
                                         .replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
                                 )
                             },
-                            shape = MaterialTheme.shapes.medium
+                            shape = MaterialTheme.shapes.large
                         )
                     }
 
@@ -166,7 +166,7 @@ fun TambahKategoriSheet(
                                 modifier = Modifier.size(16.dp)
                             )
                         },
-                        shape = MaterialTheme.shapes.medium
+                        shape = MaterialTheme.shapes.large
                     )
                 }
             }
@@ -191,7 +191,7 @@ fun TambahKategoriSheet(
                         capitalization = KeyboardCapitalization.Characters,
                         imeAction = ImeAction.Next,
                     ),
-                    shape = MaterialTheme.shapes.medium,
+                    shape = MaterialTheme.shapes.large,
                 )
             }
 
@@ -207,7 +207,7 @@ fun TambahKategoriSheet(
                     capitalization = KeyboardCapitalization.Words,
                     imeAction = ImeAction.Next,
                 ),
-                shape = MaterialTheme.shapes.medium,
+                shape = MaterialTheme.shapes.large,
             )
 
             OutlinedTextField(
@@ -223,7 +223,7 @@ fun TambahKategoriSheet(
                     keyboardType = KeyboardType.Decimal,
                     imeAction = ImeAction.Next,
                 ),
-                shape = MaterialTheme.shapes.medium,
+                shape = MaterialTheme.shapes.large,
             )
 
             OutlinedTextField(
@@ -239,7 +239,7 @@ fun TambahKategoriSheet(
                     capitalization = KeyboardCapitalization.Sentences,
                     imeAction = ImeAction.Default,
                 ),
-                shape = MaterialTheme.shapes.medium,
+                shape = MaterialTheme.shapes.large,
             )
 
             OutlinedTextField(
@@ -256,7 +256,7 @@ fun TambahKategoriSheet(
                     capitalization = KeyboardCapitalization.Sentences,
                     imeAction = ImeAction.Done,
                 ),
-                shape = MaterialTheme.shapes.medium,
+                shape = MaterialTheme.shapes.large,
             )
 
             val isSocso = formKod.uppercase().trim() == "SOCSO"

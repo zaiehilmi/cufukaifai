@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import com.zaie.cufukaifai.R.string.*
 import com.zaie.cufukaifai.ui.components.AppDateRangeCard
 import com.zaie.cufukaifai.ui.invoke
+import com.zaie.cufukaifai.ui.theme.AppTextFieldShape
 import com.zaie.cufukaifai.ui.theme.autoScrollOnImeFocus
 import kotlinx.datetime.LocalDate
 
@@ -38,7 +39,7 @@ fun PekerjaanForm(
                 .fillMaxWidth()
                 .autoScrollOnImeFocus(),
             placeholder = { Text(pekerjaan_hint_nama()) },
-            shape = MaterialTheme.shapes.large
+            shape = AppTextFieldShape
         )
 
         OutlinedTextField(
@@ -49,7 +50,7 @@ fun PekerjaanForm(
                 .fillMaxWidth()
                 .autoScrollOnImeFocus(),
             placeholder = { Text(pekerjaan_hint_ssm()) },
-            shape = MaterialTheme.shapes.large
+            shape = AppTextFieldShape
         )
 
         AppDateRangeCard(

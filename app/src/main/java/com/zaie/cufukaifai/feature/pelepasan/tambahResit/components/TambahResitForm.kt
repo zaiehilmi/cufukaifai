@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import com.zaie.cufukaifai.ui.components.AppAmountField
 import com.zaie.cufukaifai.ui.components.AppDateCard
 import com.zaie.cufukaifai.ui.components.DiambilDariGambarBadge
+import com.zaie.cufukaifai.ui.theme.AppTextFieldShape
 import com.zaie.cufukaifai.ui.theme.autoScrollOnImeFocus
 import kotlinx.datetime.LocalDate
 
@@ -53,7 +54,7 @@ fun TambahResitForm(
                     capitalization = KeyboardCapitalization.Words,
                     imeAction = ImeAction.Next,
                 ),
-                shape = MaterialTheme.shapes.large,
+                shape = AppTextFieldShape,
             )
         }
 
@@ -90,7 +91,7 @@ fun TambahResitForm(
                     capitalization = KeyboardCapitalization.Sentences,
                     imeAction = ImeAction.Done,
                 ),
-                shape = MaterialTheme.shapes.large,
+                shape = AppTextFieldShape,
             )
         }
 

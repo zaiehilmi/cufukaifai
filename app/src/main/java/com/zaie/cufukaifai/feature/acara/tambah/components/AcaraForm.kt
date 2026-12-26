@@ -16,6 +16,7 @@ import com.zaie.cufukaifai.R.string.*
 import com.zaie.cufukaifai.ui.components.AppDateRangeCard
 import com.zaie.cufukaifai.ui.components.TetapanSwitch
 import com.zaie.cufukaifai.ui.invoke
+import com.zaie.cufukaifai.ui.theme.AppTextFieldShape
 import com.zaie.cufukaifai.ui.theme.autoScrollOnImeFocus
 import com.zaie.cufukaifai.util.RequestNotificationPermission
 import kotlinx.datetime.LocalDate
@@ -48,7 +49,7 @@ fun AcaraForm(
                 .fillMaxWidth()
                 .autoScrollOnImeFocus(),
             singleLine = true,
-            shape = MaterialTheme.shapes.large,
+            shape = AppTextFieldShape,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
         )
 
@@ -61,7 +62,7 @@ fun AcaraForm(
                 .fillMaxWidth()
                 .autoScrollOnImeFocus(),
             singleLine = true,
-            shape = MaterialTheme.shapes.large,
+            shape = AppTextFieldShape,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
         )
 
@@ -73,7 +74,7 @@ fun AcaraForm(
                 .fillMaxWidth()
                 .heightIn(min = 120.dp)
                 .autoScrollOnImeFocus(),
-            shape = MaterialTheme.shapes.large,
+            shape = AppTextFieldShape,
         )
 
         Text(

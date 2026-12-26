@@ -18,6 +18,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zaie.cufukaifai.feature.tetapan.components.DisconnectSupabaseDialog
 import com.zaie.cufukaifai.ui.components.AppButton
 import com.zaie.cufukaifai.ui.components.AppTopBar
+import com.zaie.cufukaifai.ui.theme.AppTextFieldShape
 import com.zaie.cufukaifai.ui.theme.autoScrollOnImeFocus
 import com.zaie.cufukaifai.ui.theme.bottomFade
 import com.zaie.cufukaifai.ui.theme.imeViewportPadding
@@ -140,7 +141,7 @@ fun TetapanSupabaseScreen(
                     keyboardType = KeyboardType.Uri,
                     imeAction = ImeAction.Next,
                 ),
-                shape = MaterialTheme.shapes.medium,
+                shape = AppTextFieldShape,
             )
 
             OutlinedTextField(
@@ -158,7 +159,7 @@ fun TetapanSupabaseScreen(
                     keyboardType = KeyboardType.Password,
                     imeAction = ImeAction.Done,
                 ),
-                shape = MaterialTheme.shapes.medium,
+                shape = AppTextFieldShape,
             )
 
             Text(

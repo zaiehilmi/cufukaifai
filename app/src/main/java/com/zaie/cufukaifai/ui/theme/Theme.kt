@@ -7,6 +7,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
@@ -122,6 +123,9 @@ val CufukaifaiShapes = Shapes(
     large = RoundedCornerShape(24.dp),
     extraLarge = RoundedCornerShape(32.dp),
 )
+
+val AppTextFieldShape: Shape
+    @Composable get() = MaterialTheme.shapes.large
 /**
  * Seed color mengikut bulan di Malaysia (cuaca/suasana tropika sepanjang tahun).
  */

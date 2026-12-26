@@ -23,6 +23,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.zaie.cufukaifai.core.util.hitungEkspresi
+import com.zaie.cufukaifai.ui.theme.AppTextFieldShape
 import com.zaie.cufukaifai.ui.theme.autoScrollOnImeFocus
 
 @Composable
@@ -110,7 +111,7 @@ fun AppAmountField(
                     }
                 }
             } else null,
-            shape = MaterialTheme.shapes.medium,
+            shape = AppTextFieldShape,
         )
 
         AnimatedVisibility(
