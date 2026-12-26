@@ -17,6 +17,7 @@ import com.zaie.cufukaifai.feature.pelepasan.components.KesimpulanUtamaPelepasan
 import com.zaie.cufukaifai.feature.pelepasan.components.KesimpulanUtamaRebatCard
 import com.zaie.cufukaifai.feature.pelepasan.components.PelepasanTopBar
 import com.zaie.cufukaifai.feature.pelepasan.tambahResit.components.TambahResitBottomSheet
+import com.zaie.cufukaifai.ui.components.KategoriTidakBerkaitanSection
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptFilled
 import org.koin.androidx.compose.koinViewModel
 
@@ -111,7 +112,7 @@ fun PelepasanScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 state = listState
             ) {
-                if (uiState.flatItems.isEmpty()) {
+                if (uiState.flatItems.isEmpty() && uiState.filteredTidakBerkaitan.isEmpty()) {
                     item {
                         Box(
                             modifier = Modifier
@@ -162,6 +163,18 @@ fun PelepasanScreen(
                         KesimpulanUtamaRebatCard(
                             item = item,
                             onPress = { onTapRebat(item.id) }
+                        )
+                    }
+                }
+
+                if (uiState.filteredTidakBerkaitan.isNotEmpty()) {
+                    item {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        KategoriTidakBerkaitanSection(
+                            items = uiState.filteredTidakBerkaitan,
+                            isExpanded = uiState.isTidakBerkaitanExpanded,
+                            onPressToggle = viewModel::toggleTidakBerkaitan,
+                            onPressItem = { onTapKategori(it.id) },
                         )
                     }
                 }

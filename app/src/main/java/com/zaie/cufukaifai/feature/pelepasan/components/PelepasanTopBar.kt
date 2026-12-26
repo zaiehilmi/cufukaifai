@@ -110,7 +110,7 @@ fun PelepasanTopBar(
         ) {
             PelepasanSearchContent(
                 searchQuery = uiState.query,
-                flatItems = uiState.flatItems,
+                flatItems = uiState.semuaHasilCarian,
                 filteredRebat = uiState.filteredRebat,
                 onTapKategori = {
                     onTapKategori(it)
@@ -133,6 +133,7 @@ fun PelepasanTopBar(
         ) {
             PelepasanFooter(
                 kategoriSize = uiState.flatItems.size,
+                tidakBerkaitanSize = uiState.kategoriTidakBerkaitan.size,
                 sortOption = uiState.sortOption,
                 onSortOptionChange = onSortOptionChange
             )
@@ -292,8 +293,12 @@ private fun PelepasanSearchResultsList(
         items(flatItems, key = { it.item.id }) { flatItem ->
             ListItem(
                 supportingContent = {
+                    val labelKod = flatItem.item.kod.formatKod()
+                    val teksSokongan = flatItem.item.sebabTidakBerkaitan?.let { sebab ->
+                        "$labelKod · $sebab"
+                    } ?: labelKod
                     Text(
-                        text = flatItem.item.kod.formatKod(),
+                        text = teksSokongan,
                         style = MaterialTheme.typography.bodySmall
                     )
                 },
@@ -343,6 +348,7 @@ private fun PelepasanSearchResultsList(
 @Composable
 private fun PelepasanFooter(
     kategoriSize: Int,
+    tidakBerkaitanSize: Int,
     sortOption: PelepasanSortOption,
     onSortOptionChange: (PelepasanSortOption) -> Unit
 ) {
@@ -357,7 +363,11 @@ private fun PelepasanFooter(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = "$kategoriSize kategori",
+            text = if (tidakBerkaitanSize > 0) {
+                "$kategoriSize kategori · $tidakBerkaitanSize dikecualikan"
+            } else {
+                "$kategoriSize kategori"
+            },
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
         )

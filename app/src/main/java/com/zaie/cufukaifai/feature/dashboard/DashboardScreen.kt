@@ -20,6 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zaie.cufukaifai.R.string.dashboard_label_perincian
 import com.zaie.cufukaifai.feature.dashboard.components.*
 import com.zaie.cufukaifai.ui.components.AppSectionLabel
+import com.zaie.cufukaifai.ui.components.KategoriTidakBerkaitanSection
 import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.util.RequestNotificationPermission
 import org.koin.androidx.compose.koinViewModel
@@ -153,6 +154,23 @@ fun DashboardScreen(
                         },
                     )
                 }
+            }
+
+            if (uiState.kategoriTidakBerkaitan.isNotEmpty()) {
+                item {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    KategoriTidakBerkaitanSection(
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                        items = uiState.kategoriTidakBerkaitan,
+                        isExpanded = uiState.isTidakBerkaitanExpanded,
+                        onPressToggle = viewModel::toggleTidakBerkaitan,
+                        onPressItem = { item -> onTapKategori(item.id) },
+                    )
+                }
+            }
+
+            item {
+                Spacer(modifier = Modifier.height(24.dp))
             }
         }
     }

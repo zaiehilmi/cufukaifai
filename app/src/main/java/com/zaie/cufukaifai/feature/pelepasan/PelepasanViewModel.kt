@@ -19,6 +19,8 @@ import org.koin.core.annotation.KoinViewModel
 data class PelepasanUiState(
     val isLoading: Boolean = true,
     val allGroups: List<PelepasanGroupModel> = emptyList(),
+    val kategoriTidakBerkaitan: List<PelepasanItemModel> = emptyList(),
+    val isTidakBerkaitanExpanded: Boolean = false,
     val rebat: List<KategoriRebat> = emptyList(),
     val query: String = "",
     val sortOption: PelepasanSortOption = PelepasanSortOption.BAKI_TERBANYAK,
@@ -50,6 +52,18 @@ data class PelepasanUiState(
                 PelepasanSortOption.NAMA_AZ -> filtered.sortedBy { it.item.nama }
             }
         }
+
+    val filteredTidakBerkaitan: List<PelepasanItemModel>
+        get() = if (query.isBlank()) {
+            kategoriTidakBerkaitan
+        } else {
+            kategoriTidakBerkaitan.filter {
+                padananPintar(query, "${it.nama} ${it.kod} ${it.kodFormat}")
+            }
+        }
+
+    val semuaHasilCarian: List<FlatItem>
+        get() = flatItems + filteredTidakBerkaitan.map { FlatItem(it, it.kodFormat) }
 
     val filteredRebat: List<KategoriRebat>
         get() {
@@ -125,6 +139,7 @@ class PelepasanViewModel(
                         it.copy(
                             tahun = null,
                             allGroups = emptyList(),
+                            kategoriTidakBerkaitan = emptyList(),
                             rebat = emptyList(),
                             isLoading = false,
                         )
@@ -158,6 +173,7 @@ class PelepasanViewModel(
                             uiState.update {
                                 it.copy(
                                     allGroups = data.groups,
+                                    kategoriTidakBerkaitan = data.kategoriTidakBerkaitan,
                                     rebat = data.rebat,
                                     isLoading = false
                                 )
@@ -180,6 +196,9 @@ class PelepasanViewModel(
 
     fun setQuery(value: String) =
         uiState.update { it.copy(query = value) }
+
+    fun toggleTidakBerkaitan() =
+        uiState.update { it.copy(isTidakBerkaitanExpanded = !it.isTidakBerkaitanExpanded) }
 
     fun setSortOption(option: PelepasanSortOption) {
         viewModelScope.launch {

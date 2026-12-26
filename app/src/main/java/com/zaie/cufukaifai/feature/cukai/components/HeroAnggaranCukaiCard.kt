@@ -187,6 +187,7 @@ internal fun sampleAnggaranCukaiPreview(): AnggaranCukai = AnggaranCukai(
         bilanganAnak = 2,
         isOku = true,
     ),
+    peluangPenjimatan = samplePeluangPenjimatanPreview(),
 )
 
 @Preview(name = "Light", showBackground = true)

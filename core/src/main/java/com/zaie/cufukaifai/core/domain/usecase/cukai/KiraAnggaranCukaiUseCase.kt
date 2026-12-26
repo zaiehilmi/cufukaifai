@@ -11,6 +11,7 @@ import com.zaie.cufukaifai.core.domain.model.utils.FlowResource
 import com.zaie.cufukaifai.core.domain.model.utils.Resource
 import com.zaie.cufukaifai.core.domain.usecase.pelepasan.DapatkanRingkasanPelepasanUseCase
 import com.zaie.cufukaifai.core.domain.usecase.pelepasan.PelepasanDinamikFactory
+import com.zaie.cufukaifai.core.domain.usecase.pelepasan.PenapisKategoriProfil
 import com.zaie.cufukaifai.core.domain.usecase.pelepasan.RingkasanPelepasan
 import com.zaie.cufukaifai.core.model.PelepasanGroupModel
 import com.zaie.cufukaifai.core.model.PelepasanItemModel
@@ -151,6 +152,14 @@ class KiraAnggaranCukaiUseCase(
                 0.0
             }
 
+            val peluangPenjimatan = KiraPeluangPenjimatan.kira(
+                pendapatanBercukai = cukaiSemasa.pendapatanBercukai,
+                cukaiBersih = cukaiSemasa.cukaiBersih,
+                rebatZakatDanLain = ringkasan.jumlahRebatKeseluruhan,
+                profil = profil,
+                groupsRelevan = ringkasan.groups,
+            )
+
             return AnggaranCukai(
                 tahun = tahun,
                 bilBulanSlipUnik = bilBulanUnik,
@@ -176,6 +185,7 @@ class KiraAnggaranCukaiUseCase(
                 kadarEfektif = kadarEfektif,
                 penjimatanProfil = penjimatanProfil,
                 profil = profil,
+                peluangPenjimatan = peluangPenjimatan,
             )
         }
 
@@ -190,9 +200,22 @@ class KiraAnggaranCukaiUseCase(
             profilGantian: ProfilPengguna,
             modDipilih: ModPengiraanCukai? = null,
         ): AnggaranCukai? {
-            val itemBukanDinamik = ringkasanAsal.groups
-                .flatMap { it.items }
+            val itemBukanDinamik = (
+                ringkasanAsal.groups.flatMap { it.items } +
+                    ringkasanAsal.kategoriTidakBerkaitan
+                )
                 .filterNot { PelepasanDinamikFactory.isDinamikId(it.id) }
+                .map { item ->
+                    item.copy(
+                        sebabTidakBerkaitan = PenapisKategoriProfil.nilaiSebabTidakBerkaitan(
+                            id = item.id,
+                            kod = item.kod,
+                            nama = item.nama,
+                            jumlahDiguna = item.jumlahDiguna,
+                            profil = profilGantian,
+                        )?.label,
+                    )
+                }
             val kodSediaAda = itemBukanDinamik.map { it.kod }.toSet()
 
             val itemDinamikBaharu = PelepasanDinamikFactory.janaKategori(
@@ -214,8 +237,10 @@ class KiraAnggaranCukaiUseCase(
             }
 
             val semuaItem = itemDinamikBaharu + itemBukanDinamik
-            val groupsGantian = semuaItem
+            val [itemBerkaitan, itemTidakBerkaitan] = semuaItem
                 .filter { it.hadMaksimum > 0.0 }
+                .partition { it.berkaitanProfil }
+            val groupsGantian = itemBerkaitan
                 .groupBy { it.kod }
                 .map { [kod, items] ->
                     PelepasanGroupModel(
@@ -227,9 +252,10 @@ class KiraAnggaranCukaiUseCase(
 
             val ringkasanGantian = ringkasanAsal.copy(
                 groups = groupsGantian,
-                jumlahDigunaKeseluruhan = semuaItem.sumOf { it.jumlahDiguna },
-                hadMaksimumKeseluruhan = semuaItem.sumOf { it.hadMaksimum },
+                jumlahDigunaKeseluruhan = itemBerkaitan.sumOf { it.jumlahDiguna },
+                hadMaksimumKeseluruhan = itemBerkaitan.sumOf { it.hadMaksimum },
                 profil = profilGantian,
+                kategoriTidakBerkaitan = itemTidakBerkaitan.sortedBy { it.nama },
             )
 
             return kira(
@@ -241,13 +267,32 @@ class KiraAnggaranCukaiUseCase(
             )
         }
 
+        internal fun kiraCukaiBersihDaripadaBercukai(
+            pendapatanBercukai: Double,
+            rebatZakatDanLain: Double,
+            profil: ProfilPengguna,
+        ): Double = kiraButiranDaripadaBercukai(
+            pendapatanBercukai = pendapatanBercukai,
+            rebatZakatDanLain = rebatZakatDanLain,
+            profil = profil,
+        ).cukaiBersih
+
         private fun kiraButiranCukai(
             pendapatanTahunan: Double,
             jumlahPelepasan: Double,
             rebatZakatDanLain: Double,
             profil: ProfilPengguna,
+        ): ButiranCukaiDalaman = kiraButiranDaripadaBercukai(
+            pendapatanBercukai = (pendapatanTahunan - jumlahPelepasan).coerceAtLeast(0.0),
+            rebatZakatDanLain = rebatZakatDanLain,
+            profil = profil,
+        )
+
+        private fun kiraButiranDaripadaBercukai(
+            pendapatanBercukai: Double,
+            rebatZakatDanLain: Double,
+            profil: ProfilPengguna,
         ): ButiranCukaiDalaman {
-            val pendapatanBercukai = (pendapatanTahunan - jumlahPelepasan).coerceAtLeast(0.0)
             val hasilJadual = JadualCukaiLhdn.kiraCukai(pendapatanBercukai)
 
             val layakRebatStatutori =

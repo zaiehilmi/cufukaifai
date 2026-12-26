@@ -75,4 +75,63 @@ class DapatkanRingkasanPelepasanUseCaseTest {
         assertEquals(350.0, socso.jumlahDiguna, 0.01)
         assertEquals(9000.0 + 2500.0 + 350.0, ringkasan.jumlahDigunaKeseluruhan, 0.01)
     }
+
+    @Test
+    fun `hitungRingkasan mengasingkan kategori tidak berkaitan profil daripada hadMaksimumKeseluruhan`() {
+        val now = sekarang()
+        val gayaHidup = KategoriPelepasan(
+            id = "kat-gaya",
+            tahunId = "t-2025",
+            kod = "GAYA_HIDUP",
+            nama = "Gaya Hidup",
+            hadMaksimum = 2500.0,
+            aktif = true,
+            susunan = 1,
+            createdAt = now,
+        )
+        val sspn = KategoriPelepasan(
+            id = "kat-sspn",
+            tahunId = "t-2025",
+            kod = "SSPN",
+            nama = "Simpanan SSPN",
+            hadMaksimum = 8000.0,
+            aktif = true,
+            susunan = 2,
+            createdAt = now,
+        )
+
+        val ringkasanTanpaResit = DapatkanRingkasanPelepasanUseCase.hitungRingkasan(
+            tahunId = "t-2025",
+            kategoriList = listOf(gayaHidup, sspn),
+            rebatList = emptyList(),
+            resitList = emptyList(),
+            allSlips = emptyList(),
+            profil = ProfilPengguna(),
+        )
+
+        val itemBerkaitan = ringkasanTanpaResit.groups.flatMap { it.items }
+        assertEquals(listOf("dinamik:individu:t-2025", "kat-gaya").sorted(), itemBerkaitan.map { it.id }.sorted())
+        assertEquals(listOf("kat-sspn"), ringkasanTanpaResit.kategoriTidakBerkaitan.map { it.id })
+        assertEquals(9000.0 + 2500.0, ringkasanTanpaResit.hadMaksimumKeseluruhan, 0.01)
+
+        val resitSspn = Resit(
+            id = "r-sspn",
+            kategoriId = "kat-sspn",
+            tarikh = LocalDate(2025, 4, 1),
+            amaun = 100.0,
+            createdAt = now,
+        )
+        val ringkasanDenganResit = DapatkanRingkasanPelepasanUseCase.hitungRingkasan(
+            tahunId = "t-2025",
+            kategoriList = listOf(gayaHidup, sspn),
+            rebatList = emptyList(),
+            resitList = listOf(resitSspn),
+            allSlips = emptyList(),
+            profil = ProfilPengguna(),
+        )
+
+        assertEquals(0, ringkasanDenganResit.kategoriTidakBerkaitan.size)
+        assertEquals(9000.0 + 2500.0 + 8000.0, ringkasanDenganResit.hadMaksimumKeseluruhan, 0.01)
+        assertEquals(9000.0 + 100.0, ringkasanDenganResit.jumlahDigunaKeseluruhan, 0.01)
+    }
 }

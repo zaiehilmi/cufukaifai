@@ -28,6 +28,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.zaie.cufukaifai.core.domain.model.AnggaranCukai
 import com.zaie.cufukaifai.core.domain.model.ModPengiraanCukai
+import com.zaie.cufukaifai.core.domain.model.PeluangPenjimatan
 import com.zaie.cufukaifai.core.domain.model.ProfilPengguna
 import com.zaie.cufukaifai.core.domain.model.StatusBakiCukai
 import com.zaie.cufukaifai.core.util.formatRM
@@ -138,6 +139,19 @@ private fun AnggaranCukaiSummaryCard(
                         text = "Tangga ${anggaran.kadarMarginal.toInt()}%",
                         contentColor = contentColor,
                     )
+                    anggaran.peluangPenjimatan?.let { peluang ->
+                        if (!peluang.sudahSifarCukai && peluang.potensiPenjimatanMaksimum > 0.0) {
+                            BadgePill(
+                                text = "Jimat hingga ${peluang.potensiPenjimatanMaksimum.formatRM()}",
+                                contentColor = contentColor,
+                            )
+                        } else if (peluang.sudahSifarCukai) {
+                            BadgePill(
+                                text = "Cukai RM0",
+                                contentColor = contentColor,
+                            )
+                        }
+                    }
                 }
             }
 
@@ -259,6 +273,11 @@ private fun AnggaranCukaiCardPreview() {
         kadarEfektif = 2.08,
         penjimatanProfil = 360.0,
         profil = ProfilPengguna(),
+        peluangPenjimatan = PeluangPenjimatan(
+            sudahSifarCukai = false,
+            jumlahBakiBolehTuntut = 5000.0,
+            potensiPenjimatanMaksimum = 300.0,
+        ),
     )
     CufukaifaiTheme {
         Surface {
@@ -275,6 +294,11 @@ private fun AnggaranCukaiCardPreview() {
                     anggaran = sample.copy(
                         statusBaki = StatusBakiCukai.BAKI_BAYAR,
                         amaunBakiAtauPulangan = 320.0,
+                        peluangPenjimatan = PeluangPenjimatan(
+                            sudahSifarCukai = true,
+                            jumlahBakiBolehTuntut = 3000.0,
+                            potensiPenjimatanMaksimum = 0.0,
+                        ),
                     ),
                     onPress = {},
                     onPressMuatNaikSlip = {},

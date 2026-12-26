@@ -367,6 +367,9 @@ fun CufukaifaiNavHost() {
                     onNavigateToMuatNaikSlip = {
                         backStack.add(MuatnaikSlip(fromOnboarding = false, tahunId = key.tahunId))
                     },
+                    onNavigateToButiranPelepasan = { kategoriId ->
+                        backStack.add(ButiranPelepasan(kategoriId))
+                    },
                 )
             }
         }

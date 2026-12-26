@@ -14,6 +14,7 @@ import com.zaie.cufukaifai.core.domain.usecase.cukai.KiraAnggaranCukaiUseCase
 import com.zaie.cufukaifai.core.domain.usecase.pelepasan.DapatkanRingkasanPelepasanUseCase
 import com.zaie.cufukaifai.core.domain.usecase.pemberitahuan.ProsesNotifikasiUseCase
 import com.zaie.cufukaifai.core.model.PelepasanGroupModel
+import com.zaie.cufukaifai.core.model.PelepasanItemModel
 import com.zaie.cufukaifai.core.model.TahunTaksiranModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,6 +34,8 @@ data class DashboardUiState(
     val tahunList: List<TahunTaksiranModel> = emptyList(),
     val tahunAktif: TahunTaksiranModel? = null,
     val reliefGroups: List<DashboardGroupUiModel> = emptyList(),
+    val kategoriTidakBerkaitan: List<PelepasanItemModel> = emptyList(),
+    val isTidakBerkaitanExpanded: Boolean = false,
     val rebatList: List<KategoriRebat> = emptyList(),
     val jumlahDigunaKeseluruhan: Double = 0.0,
     val hadMaksimumKeseluruhan: Double = 0.0,
@@ -115,6 +118,7 @@ class DashboardViewModel(
                                     tahunAktif = null,
                                     isLoading = false,
                                     reliefGroups = emptyList(),
+                                    kategoriTidakBerkaitan = emptyList(),
                                     rebatList = emptyList(),
                                     jumlahDigunaKeseluruhan = 0.0,
                                     hadMaksimumKeseluruhan = 0.0,
@@ -169,6 +173,7 @@ class DashboardViewModel(
                                 reliefGroups = data.groups.map { group ->
                                     DashboardGroupUiModel(model = group, isExpanded = true)
                                 },
+                                kategoriTidakBerkaitan = data.kategoriTidakBerkaitan,
                                 rebatList = data.rebat.filter { r -> r.jumlahTerkumpul > 0 },
                                 jumlahDigunaKeseluruhan = data.jumlahDigunaKeseluruhan,
                                 hadMaksimumKeseluruhan = data.hadMaksimumKeseluruhan,
@@ -207,6 +212,10 @@ class DashboardViewModel(
                 }
             )
         }
+    }
+
+    fun toggleTidakBerkaitan() {
+        uiState.update { it.copy(isTidakBerkaitanExpanded = !it.isTidakBerkaitanExpanded) }
     }
 
     fun dismissBanner() {

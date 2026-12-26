@@ -11,8 +11,10 @@ data class PelepasanItemModel(
     val isAutoClaim: Boolean = false,
     val deskripsi: String = "",
     val contohItem: List<String> = emptyList(),
+    val sebabTidakBerkaitan: String? = null,
 ) {
     val kodFormat: String get() = kod.formatKod()
+    val berkaitanProfil: Boolean get() = sebabTidakBerkaitan == null
 
     val baki: Double get() = (hadMaksimum - jumlahDiguna).coerceAtLeast(0.0)
     val peratusan: Float

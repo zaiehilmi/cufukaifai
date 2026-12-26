@@ -38,6 +38,7 @@ import com.zaie.cufukaifai.core.domain.model.ModPengiraanCukai
 import com.zaie.cufukaifai.feature.cukai.components.HeroAnggaranCukaiCard
 import com.zaie.cufukaifai.feature.cukai.components.ImpakProfilCard
 import com.zaie.cufukaifai.feature.cukai.components.PecahanCukaiCard
+import com.zaie.cufukaifai.feature.cukai.components.PeluangPenjimatanCard
 import com.zaie.cufukaifai.feature.cukai.components.sampleAnggaranCukaiPreview
 import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
@@ -50,6 +51,7 @@ fun AnggaranCukaiScreen(
     onBack: () -> Unit,
     onNavigateToKemaskiniProfil: () -> Unit,
     onNavigateToMuatNaikSlip: () -> Unit,
+    onNavigateToButiranPelepasan: (String) -> Unit = {},
     viewModel: AnggaranCukaiViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -66,6 +68,7 @@ fun AnggaranCukaiScreen(
         onPressToggleBanjaran = viewModel::toggleBanjaran,
         onPressUbahProfil = onNavigateToKemaskiniProfil,
         onPressMuatNaikSlip = onNavigateToMuatNaikSlip,
+        onPressKategoriPeluang = onNavigateToButiranPelepasan,
     )
 }
 
@@ -79,6 +82,7 @@ private fun AnggaranCukaiContent(
     onPressToggleBanjaran: () -> Unit,
     onPressUbahProfil: () -> Unit,
     onPressMuatNaikSlip: () -> Unit,
+    onPressKategoriPeluang: (String) -> Unit = {},
 ) {
     val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
@@ -206,6 +210,15 @@ private fun AnggaranCukaiContent(
                     isBanjaranExpanded = uiState.isBanjaranExpanded,
                     onPressToggleBanjaran = onPressToggleBanjaran,
                 )
+            }
+
+            anggaran.peluangPenjimatan?.let { peluang ->
+                item {
+                    PeluangPenjimatanCard(
+                        peluang = peluang,
+                        onPressKategori = onPressKategoriPeluang,
+                    )
+                }
             }
 
             item {

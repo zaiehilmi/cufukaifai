@@ -27,6 +27,7 @@ data class RingkasanPelepasan(
     val jumlahRebatKeseluruhan: Double,
     val slips: List<SlipGaji> = emptyList(),
     val profil: ProfilPengguna = ProfilPengguna(),
+    val kategoriTidakBerkaitan: List<PelepasanItemModel> = emptyList(),
 )
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
@@ -161,15 +162,23 @@ class DapatkanRingkasanPelepasanUseCase(
                             (jumlahResit + jumlahAuto)
                         }
 
+                    val jumlahDigunaTerhad = jumlahDiguna.coerceAtMost(domain.hadMaksimum)
                     PelepasanItemModel(
                         id = domain.id,
                         kod = domain.kod,
                         nama = domain.nama,
                         hadMaksimum = domain.hadMaksimum,
-                        jumlahDiguna = jumlahDiguna.coerceAtMost(domain.hadMaksimum),
+                        jumlahDiguna = jumlahDigunaTerhad,
                         isAutoClaim = domain.isAutoClaim,
                         deskripsi = domain.deskripsiRingkas ?: "",
-                        contohItem = domain.contohItem ?: emptyList()
+                        contohItem = domain.contohItem ?: emptyList(),
+                        sebabTidakBerkaitan = PenapisKategoriProfil.nilaiSebabTidakBerkaitan(
+                            id = domain.id,
+                            kod = domain.kod,
+                            nama = domain.nama,
+                            jumlahDiguna = jumlahDigunaTerhad,
+                            profil = profil,
+                        )?.label,
                     )
                 }
 
@@ -179,8 +188,11 @@ class DapatkanRingkasanPelepasanUseCase(
                 }
                 .sumOf { it.amaun }
 
-            val groups = items
+            val [itemBerkaitan, itemTidakBerkaitan] = items
                 .filter { it.hadMaksimum > 0 }
+                .partition { it.berkaitanProfil }
+
+            val groups = itemBerkaitan
                 .groupBy { it.kod }
                 .map { [kod, groupItems] ->
                     PelepasanGroupModel(
@@ -198,11 +210,12 @@ class DapatkanRingkasanPelepasanUseCase(
                         .sumOf { it.amaun }
                     domain.copy(jumlahTerkumpul = total)
                 },
-                jumlahDigunaKeseluruhan = items.sumOf { it.jumlahDiguna },
-                hadMaksimumKeseluruhan = items.sumOf { it.hadMaksimum },
+                jumlahDigunaKeseluruhan = itemBerkaitan.sumOf { it.jumlahDiguna },
+                hadMaksimumKeseluruhan = itemBerkaitan.sumOf { it.hadMaksimum },
                 jumlahRebatKeseluruhan = totalRebat,
                 slips = allSlips,
                 profil = profil,
+                kategoriTidakBerkaitan = itemTidakBerkaitan.sortedBy { it.nama },
             )
         }
     }
