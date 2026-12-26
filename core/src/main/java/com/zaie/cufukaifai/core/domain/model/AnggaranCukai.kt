@@ -45,4 +45,5 @@ data class AnggaranCukai(
     val penjimatanProfil: Double,
     val profil: ProfilPengguna,
     val peluangPenjimatan: PeluangPenjimatan? = null,
+    val semakanPcb: SemakanPcb? = null,
 )

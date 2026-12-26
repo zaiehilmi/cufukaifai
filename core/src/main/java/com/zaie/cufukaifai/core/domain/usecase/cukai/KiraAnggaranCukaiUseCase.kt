@@ -160,6 +160,16 @@ class KiraAnggaranCukaiUseCase(
                 groupsRelevan = ringkasan.groups,
             )
 
+            val semakanPcb = KiraSemakanPcb.kira(
+                modAktif = modAktif,
+                bilBulanSlipUnik = bilBulanUnik,
+                pcbTahunan = pcbTahunan,
+                cukaiBersih = cukaiSemasa.cukaiBersih,
+                pelepasanResitDanSocso = pelepasanResitDanSocso,
+                rebatZakatDanLain = ringkasan.jumlahRebatKeseluruhan,
+                profil = profil,
+            )
+
             return AnggaranCukai(
                 tahun = tahun,
                 bilBulanSlipUnik = bilBulanUnik,
@@ -186,6 +196,7 @@ class KiraAnggaranCukaiUseCase(
                 penjimatanProfil = penjimatanProfil,
                 profil = profil,
                 peluangPenjimatan = peluangPenjimatan,
+                semakanPcb = semakanPcb,
             )
         }
 

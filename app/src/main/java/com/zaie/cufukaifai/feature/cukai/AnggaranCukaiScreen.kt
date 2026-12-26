@@ -35,11 +35,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zaie.cufukaifai.core.domain.model.ModPengiraanCukai
+import com.zaie.cufukaifai.core.domain.model.StatusSemakanPcb
 import com.zaie.cufukaifai.feature.cukai.components.HeroAnggaranCukaiCard
 import com.zaie.cufukaifai.feature.cukai.components.ImpakProfilCard
 import com.zaie.cufukaifai.feature.cukai.components.PecahanCukaiCard
 import com.zaie.cufukaifai.feature.cukai.components.PeluangPenjimatanCard
+import com.zaie.cufukaifai.feature.cukai.components.SemakanPcbCard
 import com.zaie.cufukaifai.feature.cukai.components.sampleAnggaranCukaiPreview
+import com.zaie.cufukaifai.feature.cukai.components.sampleSemakanPcbTerlebihPreview
 import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 import org.koin.androidx.compose.koinViewModel
@@ -204,6 +207,15 @@ private fun AnggaranCukaiContent(
                 }
             }
 
+            anggaran.semakanPcb?.takeIf { it.status != StatusSemakanPcb.SELARAS }?.let { semakan ->
+                item {
+                    SemakanPcbCard(
+                        semakan = semakan,
+                        onPressUbahProfil = onPressUbahProfil,
+                    )
+                }
+            }
+
             item {
                 PecahanCukaiCard(
                     anggaran = anggaran,
@@ -254,7 +266,9 @@ private fun AnggaranCukaiScreenPreview() {
             uiState = AnggaranCukaiUiState(
                 isLoading = false,
                 tahun = 2026,
-                anggaran = sampleAnggaranCukaiPreview(),
+                anggaran = sampleAnggaranCukaiPreview().copy(
+                    semakanPcb = sampleSemakanPcbTerlebihPreview(),
+                ),
                 isBanjaranExpanded = false,
             ),
             onBack = {},

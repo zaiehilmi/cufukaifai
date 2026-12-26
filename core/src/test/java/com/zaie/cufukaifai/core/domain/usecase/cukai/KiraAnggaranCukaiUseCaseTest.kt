@@ -7,6 +7,7 @@ import com.zaie.cufukaifai.core.domain.model.Resit
 import com.zaie.cufukaifai.core.domain.model.SlipGaji
 import com.zaie.cufukaifai.core.domain.model.StatusBakiCukai
 import com.zaie.cufukaifai.core.domain.model.StatusPerkahwinan
+import com.zaie.cufukaifai.core.domain.model.StatusSemakanPcb
 import com.zaie.cufukaifai.core.domain.usecase.pelepasan.DapatkanRingkasanPelepasanUseCase
 import com.zaie.cufukaifai.core.domain.usecase.pelepasan.RingkasanPelepasan
 import com.zaie.cufukaifai.core.util.sekarang
@@ -323,5 +324,22 @@ class KiraAnggaranCukaiUseCaseTest {
         )!!
         assertEquals(0.0, hasil.kadarEfektif, 0.001)
         assertFalse(hasil.kadarEfektif.isNaN())
+    }
+
+    @Test
+    fun `kira mengisi semakanPcb secara automatik`() {
+        val slips = (1..6).map {
+            buatSlip(bulan = it, gajiKasar = 6_000.0, pcb = 350.0, kwsp = 660.0)
+        }
+        val hasil = KiraAnggaranCukaiUseCase.kira(
+            tahun = 2025,
+            ringkasan = buatRingkasan(slips = slips, profil = ProfilPengguna()),
+            slips = slips,
+            profil = ProfilPengguna(),
+            modDipilih = ModPengiraanCukai.UNJURAN,
+        )!!
+        assertNotNull(hasil.semakanPcb)
+        assertEquals(StatusSemakanPcb.TERLEBIH_POTONG, hasil.semakanPcb!!.status)
+        assertTrue(hasil.semakanPcb.adalahUnjuran)
     }
 }
