@@ -9,6 +9,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -46,9 +47,10 @@ fun ButiranRebatScreen(
             .bottomFade(),
         topBar = {
             AppTopBar(
-                titleText = uiState.rebat?.nama ?: "Butiran",
+                titleText = null,
                 onPressNavIcon = onBack,
-                scrollBehavior = topAppBarScrollBehavior
+                scrollBehavior = topAppBarScrollBehavior,
+                transparentOnScroll = true,
             )
         },
         floatingActionButton = {
@@ -76,13 +78,27 @@ fun ButiranRebatScreen(
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
-                    top = innerPadding.calculateTopPadding(),
-                    bottom = innerPadding.calculateBottomPadding() + 80.dp
+                    top = innerPadding.calculateTopPadding() + 4.dp,
+                    bottom = innerPadding.calculateBottomPadding() + 88.dp,
                 ),
             ) {
                 item {
+                    Text(
+                        text = rebat.nama,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier
+                            .padding(horizontal = 20.dp)
+                            .padding(bottom = 14.dp),
+                    )
+                }
+
+                item {
                     KesimpulanButiranRebatCard(
-                        modifier = Modifier.padding(bottom = 20.dp),
+                        modifier = Modifier
+                            .padding(horizontal = 20.dp)
+                            .padding(bottom = 20.dp),
                         jumlahTerkumpul = uiState.jumlahDiguna
                     )
                 }

@@ -71,16 +71,16 @@ fun KesimpulanButiranPelepasanCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(24.dp),
+                .padding(20.dp),
         ) {
-            // Peratusan besar — expressive typography hierarchy
+            // Peratusan hero — selari dengan kad hero Dashboard & Anggaran Cukai
             Row(
-                verticalAlignment = Alignment.Bottom,
+                verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(
                     text = "${(peratusan * 100).toInt()}%",
-                    style = MaterialTheme.typography.displayLarge,
+                    style = MaterialTheme.typography.displaySmall,
                     fontWeight = FontWeight.Bold,
                     color = contentColor,
                 )
@@ -94,7 +94,6 @@ fun KesimpulanButiranPelepasanCard(
                         } else {
                             MaterialTheme.colorScheme.onPrimary
                         },
-                        modifier = Modifier.padding(bottom = 10.dp),
                     ) {
                         Text(
                             text = "Auto-Claim",
@@ -116,7 +115,7 @@ fun KesimpulanButiranPelepasanCard(
                 color = contentColor.copy(alpha = 0.78f),
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
             // Expressive wavy progress indicator
             LinearWavyProgressIndicator(
@@ -128,7 +127,7 @@ fun KesimpulanButiranPelepasanCard(
                 trackColor = contentColor.copy(alpha = 0.22f),
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
             // RM breakdown
             Row(
@@ -174,8 +173,8 @@ private fun AmountLabel(
         )
         Text(
             text = amount,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
             color = contentColor,
         )
     }

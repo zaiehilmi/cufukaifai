@@ -8,12 +8,14 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zaie.cufukaifai.core.util.formatRM
 import com.zaie.cufukaifai.core.util.keStringTarikh
 import com.zaie.cufukaifai.ui.components.AppTopBar
+import com.zaie.cufukaifai.ui.components.AppTopBarActionButton
 import com.zaie.cufukaifai.ui.components.PratontonImej
 import com.zaie.cufukaifai.ui.icons.FeatherEdit2
 import com.zaie.cufukaifai.ui.icons.FeatherTrash2
@@ -43,23 +45,31 @@ fun ButiranResitScreen(
         }
     }
 
+    val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+
     Scaffold(
-        modifier = Modifier.bottomFade(),
+        modifier = Modifier
+            .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection)
+            .bottomFade(),
         topBar = {
             AppTopBar(
                 titleText = "Butiran Resit",
                 onPressNavIcon = onBack,
+                scrollBehavior = topAppBarScrollBehavior,
+                transparentOnScroll = true,
                 actions = {
-                    IconButton(onClick = { onEdit(resitId) }) {
-                        Icon(FeatherEdit2, contentDescription = "Edit")
-                    }
-                    IconButton(onClick = { showDeleteDialog = true }) {
-                        Icon(
-                            FeatherTrash2,
-                            contentDescription = "Padam",
-                            tint = MaterialTheme.colorScheme.error
-                        )
-                    }
+                    AppTopBarActionButton(
+                        onPress = { onEdit(resitId) },
+                        icon = FeatherEdit2,
+                        contentDescription = "Edit",
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    AppTopBarActionButton(
+                        onPress = { showDeleteDialog = true },
+                        icon = FeatherTrash2,
+                        contentDescription = "Padam",
+                        isDestructive = true,
+                    )
                 }
             )
         }
@@ -110,10 +120,14 @@ fun ButiranResitScreen(
             uiState.resit?.let { resit ->
                 Column(
                     modifier = Modifier
-                        .padding(innerPadding)
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
-                        .padding(20.dp),
+                        .padding(
+                            top = innerPadding.calculateTopPadding() + 12.dp,
+                            bottom = innerPadding.calculateBottomPadding() + 24.dp,
+                            start = 20.dp,
+                            end = 20.dp,
+                        ),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     PratontonImej(
