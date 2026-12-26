@@ -1,14 +1,19 @@
 package com.zaie.cufukaifai.feature.cukai.components
 
 import android.content.res.Configuration
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -16,7 +21,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -30,11 +42,16 @@ import com.zaie.cufukaifai.core.util.formatRM
 import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 import java.util.Locale
 
-@OptIn(ExperimentalLayoutApi::class)
+enum class InfoKadarCukai {
+    MARGINAL,
+    EFEKTIF,
+}
+
 @Composable
 fun HeroAnggaranCukaiCard(
     anggaran: AnggaranCukai,
     modifier: Modifier = Modifier,
+    initialInfoAktif: InfoKadarCukai? = null,
 ) {
     val [containerColor, contentColor, labelStatus] = when (anggaran.statusBaki) {
         StatusBakiCukai.PULANGAN -> Triple(
@@ -56,10 +73,25 @@ fun HeroAnggaranCukaiCard(
         )
     }
 
+    val peneranganStatus = when (anggaran.statusBaki) {
+        StatusBakiCukai.PULANGAN ->
+            "Potongan PCB melebihi anggaran cukai tahun ini."
+
+        StatusBakiCukai.BAKI_BAYAR ->
+            "Potongan PCB kurang daripada anggaran cukai tahun ini."
+
+        StatusBakiCukai.SEIMBANG ->
+            "Potongan PCB menyamai anggaran cukai bersih tahun ini."
+    }
+
+    val marginalInt = anggaran.kadarMarginal.toInt()
     val kadarEfektifText = String.format(Locale.US, "%.2f%%", anggaran.kadarEfektif)
+    var infoAktif by rememberSaveable { mutableStateOf(initialInfoAktif) }
 
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .animateContentSize(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
             containerColor = containerColor,
@@ -70,7 +102,7 @@ fun HeroAnggaranCukaiCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(24.dp),
+                .padding(20.dp),
         ) {
             Text(
                 text = labelStatus,
@@ -84,17 +116,56 @@ fun HeroAnggaranCukaiCard(
                 fontWeight = FontWeight.Bold,
                 color = contentColor,
             )
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = peneranganStatus,
+                style = MaterialTheme.typography.bodySmall,
+                color = contentColor.copy(alpha = 0.8f),
+            )
             Spacer(modifier = Modifier.height(14.dp))
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                MetricChip(
-                    text = "Tangga ${anggaran.kadarMarginal.toInt()}%",
+                MetricTile(
+                    label = "Tangga",
+                    nilai = "$marginalInt%",
                     contentColor = contentColor,
+                    selected = infoAktif == InfoKadarCukai.MARGINAL,
+                    onPress = {
+                        infoAktif = if (infoAktif == InfoKadarCukai.MARGINAL) {
+                            null
+                        } else {
+                            InfoKadarCukai.MARGINAL
+                        }
+                    },
+                    modifier = Modifier.weight(1f),
                 )
-                MetricChip(
-                    text = "Kadar Efektif $kadarEfektifText",
+                MetricTile(
+                    label = "Efektif",
+                    nilai = kadarEfektifText,
+                    contentColor = contentColor,
+                    selected = infoAktif == InfoKadarCukai.EFEKTIF,
+                    onPress = {
+                        infoAktif = if (infoAktif == InfoKadarCukai.EFEKTIF) {
+                            null
+                        } else {
+                            InfoKadarCukai.EFEKTIF
+                        }
+                    },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            AnimatedVisibility(visible = infoAktif != null) {
+                val aktif = infoAktif ?: return@AnimatedVisibility
+                Spacer(modifier = Modifier.height(12.dp))
+                InfoKadarBox(
+                    infoAktif = aktif,
+                    marginalInt = marginalInt,
+                    kadarEfektifText = kadarEfektifText,
+                    cukaiBersihText = anggaran.cukaiBersih.formatRM(),
+                    pendapatanTahunanText = anggaran.pendapatanTahunan.formatRM(),
                     contentColor = contentColor,
                 )
             }
@@ -103,21 +174,122 @@ fun HeroAnggaranCukaiCard(
 }
 
 @Composable
-private fun MetricChip(
-    text: String,
-    contentColor: androidx.compose.ui.graphics.Color,
+private fun MetricTile(
+    label: String,
+    nilai: String,
+    contentColor: Color,
+    selected: Boolean,
+    onPress: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Surface(
-        shape = CircleShape,
-        color = contentColor.copy(alpha = 0.14f),
+        onClick = onPress,
+        modifier = modifier,
+        shape = MaterialTheme.shapes.large,
+        color = contentColor.copy(alpha = if (selected) 0.24f else 0.14f),
+        contentColor = contentColor,
+        border = if (selected) BorderStroke(1.dp, contentColor.copy(alpha = 0.45f)) else null,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = contentColor.copy(alpha = 0.8f),
+                    maxLines = 1,
+                )
+                Box(
+                    modifier = Modifier
+                        .size(16.dp)
+                        .clip(CircleShape)
+                        .background(contentColor.copy(alpha = 0.18f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = "i",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = contentColor,
+                    )
+                }
+            }
+            Text(
+                text = nilai,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+@Composable
+private fun InfoKadarBox(
+    infoAktif: InfoKadarCukai,
+    marginalInt: Int,
+    kadarEfektifText: String,
+    cukaiBersihText: String,
+    pendapatanTahunanText: String,
+    contentColor: Color,
+) {
+    val [tajuk, maksud, kegunaan] = when (infoAktif) {
+        InfoKadarCukai.MARGINAL -> Triple(
+            "Tangga Cukai (Kadar Marginal) · $marginalInt%",
+            if (marginalInt > 0) {
+                "Bukan kadar ke atas seluruh gaji anda — hanya kadar bagi bahagian tertinggi pendapatan bercukai anda."
+            } else {
+                "Pendapatan bercukai anda berada dalam banjaran 0% (≤ RM5,000), jadi tiada cukai kasar dikenakan."
+            },
+            if (marginalInt > 0) {
+                "Kegunaan: setiap RM100 pelepasan baharu yang dituntut boleh menjimatkan sehingga ~RM$marginalInt cukai."
+            } else {
+                "Kegunaan: anda tidak perlu menambah resit pelepasan semata-mata untuk mengurangkan cukai tahun ini."
+            },
+        )
+
+        InfoKadarCukai.EFEKTIF -> Triple(
+            "Kadar Cukai Efektif · $kadarEfektifText",
+            "Peratusan sebenar cukai bersih ($cukaiBersihText) berbanding jumlah gaji kasar tahunan anda ($pendapatanTahunanText).",
+            "Kegunaan: menunjukkan purata cukai sebenar yang anda bayar daripada setiap RM1 gaji, lebih tepat untuk menilai beban cukai keseluruhan.",
+        )
+    }
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = contentColor.copy(alpha = 0.12f),
         contentColor = contentColor,
     ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-        )
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                text = tajuk,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = maksud,
+                style = MaterialTheme.typography.bodySmall,
+                color = contentColor.copy(alpha = 0.9f),
+            )
+            Text(
+                text = kegunaan,
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.Medium,
+                color = contentColor.copy(alpha = 0.9f),
+            )
+        }
     }
 }
 
@@ -192,6 +364,7 @@ internal fun sampleAnggaranCukaiPreview(): AnggaranCukai = AnggaranCukai(
 
 @Preview(name = "Light", showBackground = true)
 @Preview(name = "Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(name = "Skrin Kecil", showBackground = true, widthDp = 320, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun HeroAnggaranCukaiCardPreview() {
     val sample = sampleAnggaranCukaiPreview()
@@ -213,6 +386,35 @@ private fun HeroAnggaranCukaiCardPreview() {
                         statusBaki = StatusBakiCukai.SEIMBANG,
                         amaunBakiAtauPulangan = 0.0,
                     ),
+                )
+            }
+        }
+    }
+}
+
+@Preview(name = "Info Terbuka - Light", showBackground = true)
+@Preview(name = "Info Terbuka - Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun HeroAnggaranCukaiCardInfoPreview() {
+    val sample = sampleAnggaranCukaiPreview()
+    CufukaifaiTheme {
+        Surface {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                HeroAnggaranCukaiCard(
+                    anggaran = sample.copy(
+                        statusBaki = StatusBakiCukai.BAKI_BAYAR,
+                        amaunBakiAtauPulangan = 1_707.16,
+                        kadarMarginal = 19.0,
+                        kadarEfektif = 5.55,
+                    ),
+                    initialInfoAktif = InfoKadarCukai.MARGINAL,
+                )
+                HeroAnggaranCukaiCard(
+                    anggaran = sample,
+                    initialInfoAktif = InfoKadarCukai.EFEKTIF,
                 )
             }
         }
