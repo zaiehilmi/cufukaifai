@@ -45,7 +45,7 @@ class TetapanViewModel(
             .onEach { s ->
                 uiState.update {
                     it.copy(
-                        versiSemasa = "${s.versiSemasa.nama} (${s.versiSemasa.kod})",
+                        versiSemasa = s.versiSemasa.nama,
                         adaKemaskiniTersedia = s.kemaskiniTersedia != null,
                         adaDotKemaskini = s.adaDotKemaskini,
                     )
