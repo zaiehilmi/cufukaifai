@@ -53,7 +53,7 @@ fun ButiranSlipScreen(
             .bottomFade(),
         topBar = {
             AppTopBar(
-                titleText = "Butiran Slip Gaji",
+                titleText = null,
                 onPressNavIcon = onBack,
                 scrollBehavior = topAppBarScrollBehavior,
                 transparentOnScroll = true,
@@ -62,8 +62,8 @@ fun ButiranSlipScreen(
                         onPress = { onEdit(slipId) },
                         icon = FeatherEdit2,
                         contentDescription = "Edit",
+                        isPrimary = true,
                     )
-                    Spacer(modifier = Modifier.width(4.dp))
                     AppTopBarActionButton(
                         onPress = { showDeleteDialog = true },
                         icon = FeatherTrash2,

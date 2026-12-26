@@ -214,6 +214,7 @@ internal fun ImbasSlipGajiPreviewContent(
             AppTopBar(
                 titleText = "Tag Maklumat Slip Gaji",
                 onPressNavIcon = onDismiss,
+                transparentOnScroll = false,
             )
         },
         containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,

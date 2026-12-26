@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
@@ -43,6 +44,7 @@ fun EksportScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
+    val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
     LaunchedEffect(uiState.ralat) {
         uiState.ralat?.let {
@@ -79,12 +81,14 @@ fun EksportScreen(
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
+            .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection)
             .bottomFade(),
         topBar = {
             AppTopBar(
                 titleText = "Eksport Rekod",
                 onPressNavIcon = onBack,
                 isLoading = uiState.isExporting,
+                scrollBehavior = topAppBarScrollBehavior,
             )
         },
         snackbarHost = { AppSnackbarHost(snackbarHostState) },
@@ -116,10 +120,13 @@ fun EksportScreen(
     ) { innerPadding ->
         Column(
             modifier = Modifier
-                .padding(innerPadding)
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp),
+                .padding(horizontal = 20.dp)
+                .padding(
+                    top = innerPadding.calculateTopPadding(),
+                    bottom = innerPadding.calculateBottomPadding(),
+                ),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             Spacer(modifier = Modifier.height(4.dp))

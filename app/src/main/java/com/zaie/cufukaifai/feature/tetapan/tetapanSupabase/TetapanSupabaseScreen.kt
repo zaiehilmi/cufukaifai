@@ -9,6 +9,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -31,6 +32,7 @@ fun TetapanSupabaseScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showDisconnectDialog by rememberSaveable { mutableStateOf(false) }
+    val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
     LaunchedEffect(uiState.isSaved) {
         if (uiState.isSaved) {
@@ -48,11 +50,13 @@ fun TetapanSupabaseScreen(
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
+            .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection)
             .bottomFade(),
         topBar = {
             AppTopBar(
                 titleText = "Supabase",
-                onPressNavIcon = onBack
+                onPressNavIcon = onBack,
+                scrollBehavior = topAppBarScrollBehavior,
             )
         },
         bottomBar = {
@@ -98,11 +102,13 @@ fun TetapanSupabaseScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = innerPadding.calculateTopPadding())
                 .imeViewportPadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
-                .padding(bottom = innerPadding.calculateBottomPadding() + 24.dp),
+                .padding(
+                    top = innerPadding.calculateTopPadding(),
+                    bottom = innerPadding.calculateBottomPadding() + 24.dp,
+                ),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Spacer(modifier = Modifier.height(4.dp))

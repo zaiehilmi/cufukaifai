@@ -71,11 +71,13 @@ fun TambahAcaraScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = innerPadding.calculateTopPadding())
                 .imeViewportPadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
-                .padding(top = 24.dp, bottom = innerPadding.calculateBottomPadding() + 24.dp),
+                .padding(
+                    top = innerPadding.calculateTopPadding() + 24.dp,
+                    bottom = innerPadding.calculateBottomPadding() + 24.dp,
+                ),
         ) {
             AcaraForm(
                 tajuk = uiState.tajuk,

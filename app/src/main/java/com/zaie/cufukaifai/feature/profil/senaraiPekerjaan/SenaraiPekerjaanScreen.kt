@@ -7,12 +7,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zaie.cufukaifai.feature.profil.senaraiPekerjaan.components.PekerjaanBottomSheet
 import com.zaie.cufukaifai.feature.profil.senaraiPekerjaan.components.PekerjaanTimelineItem
-import com.zaie.cufukaifai.ui.components.AppLinearWavyProgressIndicator
 import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.icons.FeatherPlus
 import com.zaie.cufukaifai.ui.theme.bottomFade
@@ -28,22 +28,20 @@ fun SenaraiPekerjaanScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showAddSheet by remember { mutableStateOf(false) }
     var pekerjaanIdPadam by remember { mutableStateOf<String?>(null) }
+    val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
+            .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection)
             .bottomFade(),
         topBar = {
-            Column {
-                AppTopBar(
-                    titleText = "Pekerjaan",
-                    onPressNavIcon = onBack
-                )
-                AppLinearWavyProgressIndicator(
-                    isLoading = uiState.isLoading,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
+            AppTopBar(
+                titleText = "Pekerjaan",
+                onPressNavIcon = onBack,
+                isLoading = uiState.isLoading,
+                scrollBehavior = topAppBarScrollBehavior,
+            )
         },
         floatingActionButton = {
             if (uiState.tahunList.isNotEmpty()) {
@@ -73,10 +71,11 @@ fun SenaraiPekerjaanScreen(
             }
         } else {
             LazyColumn(
-                modifier = Modifier
-                    .padding(innerPadding)
-                    .fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 100.dp, top = 16.dp),
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    top = innerPadding.calculateTopPadding() + 16.dp,
+                    bottom = innerPadding.calculateBottomPadding() + 100.dp,
+                ),
             ) {
                 itemsIndexed(uiState.senaraiPekerjaan, key = { _, p -> p.id }) { index, pekerjaan ->
                     PekerjaanTimelineItem(

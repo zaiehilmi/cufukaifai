@@ -37,7 +37,7 @@ fun ButiranAcaraScreen(
             .bottomFade(),
         topBar = {
             AppTopBar(
-                titleText = "Butiran Acara",
+                titleText = null,
                 onPressNavIcon = onBack,
                 scrollBehavior = topAppBarScrollBehavior,
                 isLoading = uiState.isLoading,

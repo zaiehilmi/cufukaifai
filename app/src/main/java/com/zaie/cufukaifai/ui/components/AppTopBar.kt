@@ -35,7 +35,7 @@ fun AppTopBar(
     actions: @Composable RowScope.() -> Unit = {},
     scrollBehavior: TopAppBarScrollBehavior? = null,
     isLoading: Boolean = false,
-    transparentOnScroll: Boolean = false,
+    transparentOnScroll: Boolean = true,
     alwaysFilledNavIcon: Boolean = false,
 ) {
     val scrollFraction = scrollBehavior?.state?.overlappedFraction?.coerceIn(0f, 1f) ?: 0f
@@ -137,25 +137,26 @@ fun AppTopBarActionButton(
     icon: ImageVector,
     contentDescription: String,
     modifier: Modifier = Modifier,
+    isPrimary: Boolean = false,
     isDestructive: Boolean = false,
     widthOption: IconButtonDefaults.IconButtonWidthOption = IconButtonDefaults.IconButtonWidthOption.Uniform,
 ) {
     val fillFraction = LocalAppTopBarActionFillFraction.current
 
-    val containerColor = if (isDestructive) {
-        MaterialTheme.colorScheme.errorContainer.copy(alpha = fillFraction)
-    } else {
-        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = fillFraction)
+    val containerColor = when {
+        isPrimary -> MaterialTheme.colorScheme.secondaryContainer
+        isDestructive -> MaterialTheme.colorScheme.errorContainer.copy(alpha = fillFraction)
+        else -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = fillFraction)
     }
 
-    val contentColor = if (isDestructive) {
-        lerp(
-            start = MaterialTheme.colorScheme.error,
+    val contentColor = when {
+        isPrimary -> MaterialTheme.colorScheme.onSecondaryContainer
+        isDestructive -> lerp(
+            start = MaterialTheme.colorScheme.onSurfaceVariant,
             stop = MaterialTheme.colorScheme.onErrorContainer,
             fraction = fillFraction,
         )
-    } else {
-        lerp(
+        else -> lerp(
             start = MaterialTheme.colorScheme.onSurfaceVariant,
             stop = MaterialTheme.colorScheme.onSecondaryContainer,
             fraction = fillFraction,
@@ -176,7 +177,7 @@ fun AppTopBarActionButton(
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            modifier = Modifier.size(22.dp),
+            modifier = Modifier.size(24.dp),
         )
     }
 }
@@ -192,6 +193,7 @@ private fun AppTopBarStandardPreview() {
                 titleText = "Individu Dan Saudara Tanggungan Yang Sangat Panjang",
                 onPressNavIcon = {},
                 isLoading = false,
+                transparentOnScroll = false,
             )
         }
     }
@@ -208,7 +210,7 @@ private fun AppTopBarScrolledPreview() {
                 rememberTopAppBarState(initialContentOffset = -200f),
             )
             AppTopBar(
-                titleText = "Butiran Resit",
+                titleText = null,
                 onPressNavIcon = {},
                 scrollBehavior = scrollBehavior,
                 transparentOnScroll = true,
@@ -217,8 +219,37 @@ private fun AppTopBarScrolledPreview() {
                         onPress = {},
                         icon = FeatherEdit2,
                         contentDescription = "Edit",
+                        isPrimary = true,
                     )
-                    Spacer(modifier = Modifier.width(4.dp))
+                    AppTopBarActionButton(
+                        onPress = {},
+                        icon = FeatherTrash2,
+                        contentDescription = "Padam",
+                        isDestructive = true,
+                    )
+                },
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Preview(name = "Detail At Rest - Light", showBackground = true)
+@Preview(name = "Detail At Rest - Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun AppTopBarDetailAtRestPreview() {
+    CufukaifaiTheme {
+        Surface {
+            AppTopBar(
+                titleText = null,
+                onPressNavIcon = {},
+                actions = {
+                    AppTopBarActionButton(
+                        onPress = {},
+                        icon = FeatherEdit2,
+                        contentDescription = "Edit",
+                        isPrimary = true,
+                    )
                     AppTopBarActionButton(
                         onPress = {},
                         icon = FeatherTrash2,

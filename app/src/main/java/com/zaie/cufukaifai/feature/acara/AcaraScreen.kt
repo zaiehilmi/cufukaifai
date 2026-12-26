@@ -12,6 +12,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -51,13 +52,18 @@ fun AcaraScreen(
         }
     }
 
+    val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+
     Scaffold(
-        modifier = Modifier.bottomFade(),
+        modifier = Modifier
+            .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection)
+            .bottomFade(),
         topBar = {
             AppTopBar(
                 titleText = "Acara",
                 onPressNavIcon = onBack,
-                isLoading = uiState.isLoading
+                isLoading = uiState.isLoading,
+                scrollBehavior = topAppBarScrollBehavior,
             )
         },
         floatingActionButton = {

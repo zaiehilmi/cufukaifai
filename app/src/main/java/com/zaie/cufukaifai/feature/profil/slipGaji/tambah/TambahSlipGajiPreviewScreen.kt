@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zaie.cufukaifai.core.util.bersihkanKeDouble
@@ -30,6 +31,7 @@ fun TambahSlipGajiPreviewScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
     LaunchedEffect(uiState.error) {
         uiState.error?.let {
@@ -41,11 +43,13 @@ fun TambahSlipGajiPreviewScreen(
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
+            .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection)
             .bottomFade(),
         topBar = {
             AppTopBar(
                 titleText = "Semak Maklumat",
-                onPressNavIcon = onBack
+                onPressNavIcon = onBack,
+                scrollBehavior = topAppBarScrollBehavior,
             )
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
@@ -86,10 +90,13 @@ fun TambahSlipGajiPreviewScreen(
     ) { innerPadding ->
         Column(
             modifier = Modifier
-                .padding(innerPadding)
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp),
+                .padding(horizontal = 20.dp)
+                .padding(
+                    top = innerPadding.calculateTopPadding(),
+                    bottom = innerPadding.calculateBottomPadding(),
+                ),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Spacer(modifier = Modifier.height(4.dp))

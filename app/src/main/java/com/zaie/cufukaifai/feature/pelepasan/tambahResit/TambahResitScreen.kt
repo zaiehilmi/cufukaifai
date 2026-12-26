@@ -2,7 +2,6 @@ package com.zaie.cufukaifai.feature.pelepasan.tambahResit
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -96,10 +95,9 @@ fun TambahResitScreen(
             isKategoriFixed = !kategoriId.isNullOrBlank(),
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = paddingValues.calculateTopPadding())
                 .imeViewportPadding(),
             contentPadding = PaddingValues(
-                top = 16.dp,
+                top = paddingValues.calculateTopPadding() + 16.dp,
                 bottom = paddingValues.calculateBottomPadding() + 24.dp,
                 start = 20.dp,
                 end = 20.dp

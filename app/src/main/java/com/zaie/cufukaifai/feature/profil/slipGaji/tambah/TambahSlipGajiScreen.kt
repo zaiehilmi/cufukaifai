@@ -177,7 +177,7 @@ private fun TambahSlipGajiContent(
             .bottomFade(),
         topBar = {
             AppTopBar(
-                titleText = if (uiState.editSlipId != null) tambah_slip_title_edit() else "",
+                titleText = if (uiState.editSlipId != null) tambah_slip_title_edit() else "Tambah Slip Gaji",
                 onPressNavIcon = onBack,
                 isLoading = uiState.isLoading,
                 scrollBehavior = topAppBarScrollBehavior
@@ -212,11 +212,10 @@ private fun TambahSlipGajiContent(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(top = innerPadding.calculateTopPadding())
                     .imeViewportPadding()
                     .verticalScroll(rememberScrollState())
                     .padding(
-                        top = 20.dp,
+                        top = innerPadding.calculateTopPadding() + 20.dp,
                         bottom = innerPadding.calculateBottomPadding() + 24.dp,
                         start = 20.dp,
                         end = 20.dp

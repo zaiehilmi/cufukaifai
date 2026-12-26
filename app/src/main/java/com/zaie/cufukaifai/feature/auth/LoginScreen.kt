@@ -10,6 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -44,6 +45,7 @@ fun LoginScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
     // Navigate bila berjaya
     LaunchedEffect(uiState.isSuccess) {
@@ -61,8 +63,14 @@ fun LoginScreen(
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
+            .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection)
             .bottomFade(),
-        topBar = { AppTopBar(onPressNavIcon = onBack) },
+        topBar = {
+            AppTopBar(
+                onPressNavIcon = onBack,
+                scrollBehavior = topAppBarScrollBehavior,
+            )
+        },
         contentColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             AppButton(
@@ -83,11 +91,13 @@ fun LoginScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = innerPadding.calculateTopPadding())
                 .imeViewportPadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 28.dp)
-                .padding(bottom = innerPadding.calculateBottomPadding() + 24.dp),
+                .padding(
+                    top = innerPadding.calculateTopPadding(),
+                    bottom = innerPadding.calculateBottomPadding() + 24.dp,
+                ),
         ) {
             Spacer(modifier = Modifier.height(24.dp))
 

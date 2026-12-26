@@ -211,6 +211,7 @@ fun ImbasResitPreviewDialog(
                 AppTopBar(
                     titleText = "Tag Maklumat Resit",
                     onPressNavIcon = onDismiss,
+                    transparentOnScroll = false,
                 )
             },
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,

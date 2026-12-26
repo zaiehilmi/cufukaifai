@@ -10,6 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -76,16 +77,20 @@ fun UrusKategoriScreen(
         null -> uiState.rebatList
     }.sortedBy { it.susunan }
 
+    val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
+            .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection)
             .bottomFade(),
         topBar = {
             Column {
                 AppTopBar(
                     titleText = "Urus Kategori",
                     onPressNavIcon = onBack,
-                    isLoading = uiState.isLoading || uiState.updatingIds.isNotEmpty()
+                    isLoading = uiState.isLoading || uiState.updatingIds.isNotEmpty(),
+                    scrollBehavior = topAppBarScrollBehavior,
                 )
                 PrimaryTabRow(
                     selectedTabIndex = selectedTab,

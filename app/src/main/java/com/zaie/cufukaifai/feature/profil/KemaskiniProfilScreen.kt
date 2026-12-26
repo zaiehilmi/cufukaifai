@@ -10,6 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -36,16 +37,19 @@ fun KemaskiniProfilScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val profil = uiState.profil
+    val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
+            .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection)
             .bottomFade(),
         topBar = {
             AppTopBar(
                 titleText = "Maklumat Peribadi",
                 onPressNavIcon = onBack,
                 isLoading = uiState.isLoading,
+                scrollBehavior = topAppBarScrollBehavior,
             )
         },
         bottomBar = {
@@ -65,10 +69,13 @@ fun KemaskiniProfilScreen(
     ) { innerPadding ->
         Column(
             modifier = Modifier
-                .padding(innerPadding)
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp),
+                .padding(horizontal = 20.dp)
+                .padding(
+                    top = innerPadding.calculateTopPadding(),
+                    bottom = innerPadding.calculateBottomPadding(),
+                ),
             verticalArrangement = Arrangement.spacedBy(28.dp),
         ) {
             Spacer(modifier = Modifier.height(4.dp))

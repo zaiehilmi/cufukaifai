@@ -8,6 +8,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -26,6 +27,7 @@ fun UrusTahunScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     var showTambahSheet by rememberSaveable { mutableStateOf(false) }
+    val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
     LaunchedEffect(uiState.error) {
         uiState.error?.let {
@@ -37,12 +39,14 @@ fun UrusTahunScreen(
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
+            .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection)
             .bottomFade(),
         topBar = {
             AppTopBar(
                 titleText = "Tahun Taksiran",
                 onPressNavIcon = onBack,
-                isLoading = uiState.isLoading
+                isLoading = uiState.isLoading,
+                scrollBehavior = topAppBarScrollBehavior,
             )
         },
         floatingActionButton = {
@@ -58,57 +62,62 @@ fun UrusTahunScreen(
             SnackbarHost(hostState = snackbarHostState)
         }
     ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .padding(innerPadding)
-                .fillMaxSize(),
-        ) {
-            when {
-                uiState.isLoading && uiState.tahunList.isEmpty() -> {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        LoadingIndicator()
-                    }
+        when {
+            uiState.isLoading && uiState.tahunList.isEmpty() -> {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    LoadingIndicator()
                 }
+            }
 
-                uiState.tahunList.isEmpty() -> {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Text(
-                                text = "Tiada tahun taksiran lagi",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                            )
-                            Text(
-                                text = "Tekan + untuk tambah tahun pertama",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-                            )
-                        }
-                    }
-                }
-
-                else -> {
-                    LazyColumn(
-                        contentPadding = PaddingValues(
-                            start = 20.dp,
-                            end = 20.dp,
-                            top = 16.dp,
-                            bottom = 100.dp,
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+            uiState.tahunList.isEmpty() -> {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        items(items = uiState.tahunList, key = { it.id }) { tahun ->
-                            TahunCard(
-                                tahun = tahun,
-                                onFinalize = { viewModel.finalizeTahun(tahun.id) },
-                                onArchive = { viewModel.archiveTahun(tahun.id) },
-                                onRevertDraft = { viewModel.revertToDraft(tahun.id) },
-                                onDelete = { viewModel.deleteTahun(tahun.id) },
-                            )
-                        }
+                        Text(
+                            text = "Tiada tahun taksiran lagi",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                        )
+                        Text(
+                            text = "Tekan + untuk tambah tahun pertama",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+                        )
+                    }
+                }
+            }
+
+            else -> {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(
+                        start = 20.dp,
+                        end = 20.dp,
+                        top = innerPadding.calculateTopPadding() + 16.dp,
+                        bottom = innerPadding.calculateBottomPadding() + 100.dp,
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    items(items = uiState.tahunList, key = { it.id }) { tahun ->
+                        TahunCard(
+                            tahun = tahun,
+                            onFinalize = { viewModel.finalizeTahun(tahun.id) },
+                            onArchive = { viewModel.archiveTahun(tahun.id) },
+                            onRevertDraft = { viewModel.revertToDraft(tahun.id) },
+                            onDelete = { viewModel.deleteTahun(tahun.id) },
+                        )
                     }
                 }
             }
