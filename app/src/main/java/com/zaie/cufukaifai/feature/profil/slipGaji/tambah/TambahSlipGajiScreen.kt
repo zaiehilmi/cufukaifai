@@ -275,46 +275,53 @@ private fun TambahSlipGajiContent(
 
                 // ── Section 5: Nilai Gaji ──
                 SlipSection(title = tambah_slip_section_nilai_gaji()) {
-                    if ("gajiKasar" in uiState.medanDariGambar) {
-                        DiambilDariGambarBadge(modifier = Modifier.padding(bottom = 4.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            if ("gajiKasar" in uiState.medanDariGambar) {
+                                DiambilDariGambarBadge()
+                            }
+                            AppAmountField(
+                                label = tambah_slip_label_gaji_kasar(),
+                                value = uiState.gajiKasar,
+                                onValueChange = onGajiKasarChange,
+                                imeAction = ImeAction.Next,
+                                isRequired = true,
+                            )
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            if ("kwsp" in uiState.medanDariGambar) {
+                                DiambilDariGambarBadge()
+                            }
+                            AppAmountField(
+                                label = tambah_slip_label_kwsp(),
+                                value = uiState.kwsp,
+                                onValueChange = onKwspChange,
+                                imeAction = ImeAction.Next,
+                            )
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            if ("socso" in uiState.medanDariGambar) {
+                                DiambilDariGambarBadge()
+                            }
+                            AppAmountField(
+                                label = tambah_slip_label_socso_eis(),
+                                value = uiState.socsoEis,
+                                onValueChange = onSocsoEisChange,
+                                imeAction = ImeAction.Next,
+                            )
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            if ("pcb" in uiState.medanDariGambar) {
+                                DiambilDariGambarBadge()
+                            }
+                            AppAmountField(
+                                label = tambah_slip_label_pcb(),
+                                value = uiState.pcb,
+                                onValueChange = onPcbChange,
+                                imeAction = ImeAction.Done,
+                            )
+                        }
                     }
-                    AppAmountField(
-                        label = tambah_slip_label_gaji_kasar(),
-                        value = uiState.gajiKasar,
-                        onValueChange = onGajiKasarChange,
-                        imeAction = ImeAction.Next,
-                        isRequired = true,
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    if ("kwsp" in uiState.medanDariGambar) {
-                        DiambilDariGambarBadge(modifier = Modifier.padding(bottom = 4.dp))
-                    }
-                    AppAmountField(
-                        label = tambah_slip_label_kwsp(),
-                        value = uiState.kwsp,
-                        onValueChange = onKwspChange,
-                        imeAction = ImeAction.Next,
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    if ("socso" in uiState.medanDariGambar) {
-                        DiambilDariGambarBadge(modifier = Modifier.padding(bottom = 4.dp))
-                    }
-                    AppAmountField(
-                        label = tambah_slip_label_socso_eis(),
-                        value = uiState.socsoEis,
-                        onValueChange = onSocsoEisChange,
-                        imeAction = ImeAction.Next,
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    if ("pcb" in uiState.medanDariGambar) {
-                        DiambilDariGambarBadge(modifier = Modifier.padding(bottom = 4.dp))
-                    }
-                    AppAmountField(
-                        label = tambah_slip_label_pcb(),
-                        value = uiState.pcb,
-                        onValueChange = onPcbChange,
-                        imeAction = ImeAction.Done,
-                    )
                 }
             }
         }
