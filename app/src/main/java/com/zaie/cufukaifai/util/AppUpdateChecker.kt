@@ -25,7 +25,10 @@ data class KemaskiniTersedia(
     val versiKod: Int?,
     val nota: String,
     val apkUrl: String,
-)
+) {
+    val labelVersi: String
+        get() = AppUpdateChecker.formatLabelVersi(tag)
+}
 
 sealed interface ItemNotaKemaskini {
     data class Tajuk(val teks: String) : ItemNotaKemaskini
@@ -246,7 +249,7 @@ object AppUpdateChecker {
                 val url = changelogMatch.groupValues[1]
                 pautanChangelog = url
                 julatVersi = COMPARE_RANGE_REGEX.find(url)?.let {
-                    "${it.groupValues[1]} → ${it.groupValues[2]}"
+                    "${formatLabelVersi(it.groupValues[1])} → ${formatLabelVersi(it.groupValues[2])}"
                 }
                 return@forEach
             }
@@ -281,6 +284,11 @@ object AppUpdateChecker {
             pautanChangelog = pautanChangelog,
             julatVersi = julatVersi,
         )
+    }
+
+    fun formatLabelVersi(tag: String): String {
+        val [versiNama, _] = parseTag(tag) ?: return tag.trim()
+        return "v$versiNama"
     }
 
     internal fun parseTag(tag: String): Pair<String, Int?>? {

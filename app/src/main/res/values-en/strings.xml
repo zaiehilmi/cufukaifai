@@ -118,7 +118,7 @@
     <string name="tetapan_section_aplikasi">App</string>
     <string name="tetapan_menu_tentang">About App</string>
     <string name="tetapan_menu_tentang_versi">Version %s</string>
-    <string name="tetapan_menu_tentang_kemaskini">Update available (%s)</string>
+    <string name="tetapan_menu_tentang_kemaskini">Update available</string>
     <string name="tetapan_menu_kemaskini_menyemak">Checking...</string>
 
     <!-- About App -->

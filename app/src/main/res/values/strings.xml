@@ -118,7 +118,7 @@
     <string name="tetapan_section_aplikasi">Aplikasi</string>
     <string name="tetapan_menu_tentang">Tentang Aplikasi</string>
     <string name="tetapan_menu_tentang_versi">Versi %s</string>
-    <string name="tetapan_menu_tentang_kemaskini">Kemas kini tersedia (%s)</string>
+    <string name="tetapan_menu_tentang_kemaskini">Kemas kini tersedia</string>
     <string name="tetapan_menu_kemaskini_menyemak">Menyemak...</string>
 
     <!-- Tentang Aplikasi -->

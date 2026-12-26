@@ -74,7 +74,7 @@ class AppUpdateCheckerTest {
             "https://github.com/zaiehilmi/cufukaifai/compare/v2.1.1(1)...v2.1.2(1)",
             hasil.pautanChangelog,
         )
-        assertEquals("v2.1.1(1) → v2.1.2(1)", hasil.julatVersi)
+        assertEquals("v2.1.1 → v2.1.2", hasil.julatVersi)
     }
 
     @Test
@@ -101,7 +101,7 @@ class AppUpdateCheckerTest {
             "https://github.com/zaiehilmi/cufukaifai/compare/v2.1.1(1)...v2.1.2(1)",
             hasil.pautanChangelog,
         )
-        assertEquals("v2.1.1(1) → v2.1.2(1)", hasil.julatVersi)
+        assertEquals("v2.1.1 → v2.1.2", hasil.julatVersi)
     }
 
     @Test
@@ -131,7 +131,7 @@ class AppUpdateCheckerTest {
             "https://github.com/zaiehilmi/cufukaifai/compare/v2.1.2(1)...v2.2.0(1)",
             hasil.pautanChangelog,
         )
-        assertEquals("v2.1.2(1) → v2.2.0(1)", hasil.julatVersi)
+        assertEquals("v2.1.2 → v2.2.0", hasil.julatVersi)
     }
 
     @Test
@@ -141,5 +141,13 @@ class AppUpdateCheckerTest {
         assertTrue(hasil.item.isEmpty())
         assertNull(hasil.pautanChangelog)
         assertNull(hasil.julatVersi)
+    }
+
+    @Test
+    fun `formatLabelVersi membuang versionCode dalam kurungan`() {
+        assertEquals("v2.3.0", AppUpdateChecker.formatLabelVersi("v2.3.0(1)"))
+        assertEquals("v2.3.0", AppUpdateChecker.formatLabelVersi("2.3.0(12)"))
+        assertEquals("v2.3.0", AppUpdateChecker.formatLabelVersi("v2.3.0"))
+        assertEquals("custom-tag", AppUpdateChecker.formatLabelVersi("custom-tag"))
     }
 }

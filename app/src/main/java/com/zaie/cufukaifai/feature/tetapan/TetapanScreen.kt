@@ -154,9 +154,11 @@ fun TetapanScreen(
                 AppMenuItem(
                     icon = HeroiconsPuzzlePieceOutlined,
                     title = tetapan_menu_tentang(),
-                    subtitle = uiState.tagKemaskiniTersedia?.let {
-                        tetapan_menu_tentang_kemaskini(it)
-                    } ?: tetapan_menu_tentang_versi(uiState.versiSemasa),
+                    subtitle = if (uiState.adaKemaskiniTersedia) {
+                        tetapan_menu_tentang_kemaskini()
+                    } else {
+                        tetapan_menu_tentang_versi(uiState.versiSemasa)
+                    },
                     tunjukBadge = uiState.adaDotKemaskini,
                     onPress = onNavigateToTentang,
                 )

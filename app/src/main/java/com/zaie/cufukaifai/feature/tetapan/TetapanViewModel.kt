@@ -19,7 +19,7 @@ import org.koin.core.annotation.KoinViewModel
 data class TetapanUiState(
     val peringatanPelepasanAktif: Boolean = false,
     val versiSemasa: String = "",
-    val tagKemaskiniTersedia: String? = null,
+    val adaKemaskiniTersedia: Boolean = false,
     val adaDotKemaskini: Boolean = false,
 )
 
@@ -46,7 +46,7 @@ class TetapanViewModel(
                 uiState.update {
                     it.copy(
                         versiSemasa = "${s.versiSemasa.nama} (${s.versiSemasa.kod})",
-                        tagKemaskiniTersedia = s.kemaskiniTersedia?.tag,
+                        adaKemaskiniTersedia = s.kemaskiniTersedia != null,
                         adaDotKemaskini = s.adaDotKemaskini,
                     )
                 }

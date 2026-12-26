@@ -282,7 +282,7 @@ private fun KadStatusKemaskini(
                 }
 
                 Text(
-                    text = tentang_kemaskini_tersedia(kemaskini.tag),
+                    text = tentang_kemaskini_tersedia(kemaskini.labelVersi),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
