@@ -161,3 +161,16 @@ Skrip ini akan secara automatik membuat tag dan melakukan `git push` untuk anda.
     `scrollBehavior = topAppBarScrollBehavior` ke `AppTopBar`, dan meletakkan
     `innerPadding.calculateTopPadding()` di dalam padding skrol (`contentPadding` / selepas
     `.verticalScroll(...)`). Tetapkan `transparentOnScroll = false` hanya untuk dialog bukan skrol.
+- **Tatacara Pantas `build release`:** Apabila pengguna meminta `build release` (atau keluaran
+  baharu):
+  1. Semak perubahan tertunda (lalui `ponytail-review` jika ada perubahan belum dikomit) dan
+     jalankan `./gradlew testDebugUnitTest` supaya binaan CI terjamin lulus.
+  2. Commit secara berperingkat & `git push origin main` bagi sebarang perubahan tertunda
+     (jangan stage folder cache seperti `.kotlin/` atau `.github/scripts/__pycache__/`).
+  3. Tentukan versi semantik seterusnya berdasarkan tag `v*` terkini dan komit sejak tag
+     tersebut (naik minor jika ada `feat:`, naik patch jika `fix:` sahaja), sahkan tag belum
+     wujud, kemudian jalankan `./tag.sh <versionName> <versionCode>`.
+  4. Jana pratonton nota keluaran menggunakan
+     `python3 .github/scripts/jana_nota_keluaran.py "<tag>"` dan sertakan isi nota keluaran
+     tersebut dalam jawapan akhir bersama ringkasan komit, tag, dan status workflow GitHub
+     Actions **Binaan Android**.
