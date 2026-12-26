@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zaie.cufukaifai.ui.components.AppLinearWavyProgressIndicator
 import com.zaie.cufukaifai.ui.components.ciptaUriKamera
@@ -173,6 +174,7 @@ fun GambarResitSection(
                         text = "Amaun, vendor & tarikh akan diisi automatik dari gambar",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        textAlign = TextAlign.Center,
                     )
                 }
 
