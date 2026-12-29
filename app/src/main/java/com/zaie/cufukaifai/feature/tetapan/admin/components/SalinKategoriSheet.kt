@@ -1,6 +1,7 @@
 package com.zaie.cufukaifai.feature.tetapan.admin.components
 
 import android.content.res.Configuration
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,7 +9,10 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -17,8 +21,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
@@ -85,10 +91,12 @@ fun SalinKategoriSheet(
             onTogolRebat = onTogolRebat,
             onPressPilihSemua = onPressPilihSemua,
             onPressSahkan = onPressSahkan,
+            modifier = Modifier.fillMaxHeight(0.85f),
         )
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SalinKategoriSheetContent(
     tahunSasaran: Int?,
@@ -104,6 +112,7 @@ fun SalinKategoriSheetContent(
     onPressSahkan: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val motionScheme = MaterialTheme.motionScheme
     val absorbDownwardFling = remember {
         object : NestedScrollConnection {
             override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity =
@@ -116,14 +125,24 @@ fun SalinKategoriSheetContent(
     val jumlahBolehPilih = bolehKatCount + bolehRebCount
     val jumlahDipilih = salinState.selectedKategoriIds.size + salinState.selectedRebatIds.size
     val semuaDipilih = jumlahBolehPilih > 0 && jumlahDipilih == jumlahBolehPilih
+    val adaSumber = salinState.sumberKategori.isNotEmpty() || salinState.sumberRebat.isNotEmpty()
+
+    val kandunganKey = when {
+        salinState.isLoadingSumber -> "loading"
+        !adaSumber -> "empty"
+        else -> "data:${salinState.dariTahunId}"
+    }
 
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 24.dp),
+        modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
             Text(
                 text = if (tahunSasaran != null) "Salin ke Tahun $tahunSasaran" else "Salin Kategori",
                 style = MaterialTheme.typography.titleMedium,
@@ -138,6 +157,7 @@ fun SalinKategoriSheetContent(
 
         LazyRow(
             modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(horizontal = 24.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             items(
@@ -156,15 +176,18 @@ fun SalinKategoriSheetContent(
 
         AppLinearWavyProgressIndicator(
             isLoading = salinState.isLoadingSumber || salinState.isSubmitting,
+            modifier = Modifier.padding(horizontal = 24.dp),
         )
 
-        val adaSumber = salinState.sumberKategori.isNotEmpty() || salinState.sumberRebat.isNotEmpty()
-        if (!salinState.isLoadingSumber && adaSumber) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(40.dp)
+                .padding(horizontal = 24.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (!salinState.isLoadingSumber && adaSumber) {
                 Text(
                     text = "$jumlahDipilih daripada $jumlahBolehPilih dipilih",
                     style = MaterialTheme.typography.labelMedium,
@@ -183,86 +206,106 @@ fun SalinKategoriSheetContent(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f, fill = false)
+                .weight(1f)
+                .padding(horizontal = 24.dp)
                 .nestedScroll(absorbDownwardFling),
         ) {
-            if (!salinState.isLoadingSumber && !adaSumber) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 32.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = "Tiada kategori atau rebat dalam tahun ini.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                    )
-                }
-            } else if (adaSumber) {
-                LazyColumn(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    if (salinState.sumberKategori.isNotEmpty()) {
-                        item(key = "header_pelepasan") {
-                            Text(
-                                text = "PELEPASAN CUKAI (${salinState.sumberKategori.size})",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(top = 4.dp, bottom = 2.dp),
-                            )
+            Crossfade(
+                targetState = kandunganKey,
+                animationSpec = motionScheme.defaultEffectsSpec(),
+                modifier = Modifier.fillMaxSize(),
+                label = "SalinKategoriContent",
+            ) { key ->
+                when {
+                    key == "loading" -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            LoadingIndicator()
                         }
-                        items(
-                            items = salinState.sumberKategori,
-                            key = { "kat_${it.id}" },
-                        ) { kat ->
-                            val sudahAda = kat.kunciSalin() in sediaAdaKatKeys
-                            val isSelected = kat.id in salinState.selectedKategoriIds
-                            val subtitle = buildString {
-                                append("${kat.kod} · Had ${kat.hadMaksimum.formatRM()}")
-                                if (sudahAda) append(" · Sudah ada")
-                                else if (!kat.aktif) append(" · Tidak aktif")
-                            }
-                            SalinPilihanRow(
-                                tajuk = kat.nama,
-                                subTajuk = subtitle,
-                                checked = isSelected || sudahAda,
-                                enabled = !sudahAda && !salinState.isSubmitting,
-                                onPress = { onTogolKategori(kat.id) },
+                    }
+
+                    key == "empty" -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = "Tiada kategori atau rebat dalam tahun ini.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                             )
                         }
                     }
 
-                    if (salinState.sumberRebat.isNotEmpty()) {
-                        item(key = "header_rebat") {
-                            Text(
-                                text = "REBAT CUKAI (${salinState.sumberRebat.size})",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.secondary,
-                                modifier = Modifier.padding(top = 8.dp, bottom = 2.dp),
-                            )
-                        }
-                        items(
-                            items = salinState.sumberRebat,
-                            key = { "reb_${it.id}" },
-                        ) { rebat ->
-                            val sudahAda = rebat.kunciSalin() in sediaAdaRebatKeys
-                            val isSelected = rebat.id in salinState.selectedRebatIds
-                            val subtitle = if (sudahAda) {
-                                "Sudah ada"
-                            } else {
-                                rebat.deskripsiRingkas?.takeIf { it.isNotBlank() } ?: "Rebat cukai"
+                    else -> {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(bottom = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            if (salinState.sumberKategori.isNotEmpty()) {
+                                item(key = "header_pelepasan") {
+                                    Text(
+                                        text = "PELEPASAN CUKAI (${salinState.sumberKategori.size})",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.padding(top = 4.dp, bottom = 2.dp),
+                                    )
+                                }
+                                items(
+                                    items = salinState.sumberKategori,
+                                    key = { "kat_${it.id}" },
+                                ) { kat ->
+                                    val sudahAda = kat.kunciSalin() in sediaAdaKatKeys
+                                    val isSelected = kat.id in salinState.selectedKategoriIds
+                                    val subtitle = buildString {
+                                        append("${kat.kod} · Had ${kat.hadMaksimum.formatRM()}")
+                                        if (sudahAda) append(" · Sudah ada")
+                                        else if (!kat.aktif) append(" · Tidak aktif")
+                                    }
+                                    SalinPilihanRow(
+                                        tajuk = kat.nama,
+                                        subTajuk = subtitle,
+                                        checked = isSelected || sudahAda,
+                                        enabled = !sudahAda && !salinState.isSubmitting,
+                                        onPress = { onTogolKategori(kat.id) },
+                                    )
+                                }
                             }
-                            SalinPilihanRow(
-                                tajuk = rebat.nama,
-                                subTajuk = subtitle,
-                                checked = isSelected || sudahAda,
-                                enabled = !sudahAda && !salinState.isSubmitting,
-                                onPress = { onTogolRebat(rebat.id) },
-                            )
+
+                            if (salinState.sumberRebat.isNotEmpty()) {
+                                item(key = "header_rebat") {
+                                    Text(
+                                        text = "REBAT CUKAI (${salinState.sumberRebat.size})",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.secondary,
+                                        modifier = Modifier.padding(top = 8.dp, bottom = 2.dp),
+                                    )
+                                }
+                                items(
+                                    items = salinState.sumberRebat,
+                                    key = { "reb_${it.id}" },
+                                ) { rebat ->
+                                    val sudahAda = rebat.kunciSalin() in sediaAdaRebatKeys
+                                    val isSelected = rebat.id in salinState.selectedRebatIds
+                                    val subtitle = if (sudahAda) {
+                                        "Sudah ada"
+                                    } else {
+                                        rebat.deskripsiRingkas?.takeIf { it.isNotBlank() } ?: "Rebat cukai"
+                                    }
+                                    SalinPilihanRow(
+                                        tajuk = rebat.nama,
+                                        subTajuk = subtitle,
+                                        checked = isSelected || sudahAda,
+                                        enabled = !sudahAda && !salinState.isSubmitting,
+                                        onPress = { onTogolRebat(rebat.id) },
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -270,12 +313,14 @@ fun SalinKategoriSheetContent(
         }
 
         HorizontalDivider(
+            modifier = Modifier.padding(horizontal = 24.dp),
             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
         )
 
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .padding(horizontal = 24.dp)
                 .padding(top = 4.dp, bottom = 20.dp),
             horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically,
@@ -359,6 +404,7 @@ private fun SalinPilihanRow(
 private fun contohTahunList() = listOf(
     TahunTaksiran("t-2026", 2026, LocalDate(2026, 1, 1), LocalDate(2026, 12, 31), LocalDate(2033, 12, 31), status = TahunStatus.DRAFT, createdAt = sekarang()),
     TahunTaksiran("t-2025", 2025, LocalDate(2025, 1, 1), LocalDate(2025, 12, 31), LocalDate(2032, 12, 31), status = TahunStatus.FINALIZED, createdAt = sekarang()),
+    TahunTaksiran("t-2024", 2024, LocalDate(2024, 1, 1), LocalDate(2024, 12, 31), LocalDate(2031, 12, 31), status = TahunStatus.ARCHIVED, createdAt = sekarang()),
 )
 
 @Preview(showBackground = true)
@@ -395,7 +441,9 @@ private fun SalinKategoriSheetLoadedPreview() {
                 onTogolRebat = {},
                 onPressPilihSemua = {},
                 onPressSahkan = {},
-                modifier = Modifier.padding(top = 16.dp),
+                modifier = Modifier
+                    .height(620.dp)
+                    .padding(top = 16.dp),
             )
         }
     }
@@ -422,7 +470,9 @@ private fun SalinKategoriSheetLoadingPreview() {
                 onTogolRebat = {},
                 onPressPilihSemua = {},
                 onPressSahkan = {},
-                modifier = Modifier.padding(top = 16.dp),
+                modifier = Modifier
+                    .height(620.dp)
+                    .padding(top = 16.dp),
             )
         }
     }
@@ -438,7 +488,7 @@ private fun SalinKategoriSheetEmptyPreview() {
                 senaraiTahunSumber = contohTahunList(),
                 salinState = SalinKategoriUiState(
                     showSheet = true,
-                    dariTahunId = "t-2025",
+                    dariTahunId = "t-2024",
                 ),
                 sediaAdaKatKeys = emptySet(),
                 sediaAdaRebatKeys = emptySet(),
@@ -448,7 +498,9 @@ private fun SalinKategoriSheetEmptyPreview() {
                 onTogolRebat = {},
                 onPressPilihSemua = {},
                 onPressSahkan = {},
-                modifier = Modifier.padding(top = 16.dp),
+                modifier = Modifier
+                    .height(620.dp)
+                    .padding(top = 16.dp),
             )
         }
     }
