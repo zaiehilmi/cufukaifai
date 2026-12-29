@@ -123,6 +123,16 @@ Skrip ini akan secara automatik membuat tag dan melakukan `git push` untuk anda.
 - Gunakan `ExtendedFloatingActionButton` berbanding FAB biasa jika ada ruang.
 - Gunakan `Wavy` progress indicator untuk menunjukkan aktiviti rangkaian.
 - Sentiasa rujuk `:core` untuk model data sebelum membuat perubahan UI.
+- **Penyetempatan (Localization) & KMP-Ready:**
+  - Utamakan **Bahasa Melayu** dalam `app/src/main/res/values/strings.xml` sebagai bahasa utama.
+    Terjemahan **Bahasa Inggeris** (`values-en/strings.xml`) bersifat *best effort* sahaja.
+  - Jangan *hardcode* teks menghadap pengguna dalam fail Kotlin — sentiasa letakkan dalam
+    `strings.xml` dan panggil melalui `R.string.kunci()` (`ui/Extensions.kt`) atau `UiText`
+    (`ui/UiText.kt` / `ui/DomainTextMapper.kt`).
+  - Pastikan `strings.xml` serasi dengan Compose Multiplatform Resources: guna placeholder berindeks
+    (`%1$s`, `%1$d`) dan elak sintaks Android-only seperti `<xliff:g>` atau `formatted="false"`.
+  - Kekalkan `:core` bebas daripada `R.string` dan `Context` (pulangkan subjenis bertip
+    `DataError` / enum Kotlin tulen dan petakan ke `UiText` di `:app`).
 - **Compose Preview untuk setiap UI:** Setiap skrin atau komponen UI yang dibina mestilah
   disertakan dengan `@Preview` (dibalut dengan `CufukaifaiTheme`) yang merangkumi pelbagai
   keadaan (*cases*) yang relevan dengan UI tersebut — contohnya keadaan normal/ada data, kosong
