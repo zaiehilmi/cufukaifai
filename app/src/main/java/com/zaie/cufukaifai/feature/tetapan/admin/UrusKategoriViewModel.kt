@@ -21,6 +21,23 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
 
+fun KategoriPelepasan.kunciSalin(): String =
+    "${kod.uppercase().trim()}|${nama.lowercase().trim()}"
+
+fun KategoriRebat.kunciSalin(): String =
+    nama.lowercase().trim()
+
+data class SalinKategoriUiState(
+    val showSheet: Boolean = false,
+    val dariTahunId: String? = null,
+    val isLoadingSumber: Boolean = false,
+    val isSubmitting: Boolean = false,
+    val sumberKategori: List<KategoriPelepasan> = emptyList(),
+    val sumberRebat: List<KategoriRebat> = emptyList(),
+    val selectedKategoriIds: Set<String> = emptySet(),
+    val selectedRebatIds: Set<String> = emptySet(),
+)
+
 data class UrusKategoriUiState(
     val isLoading: Boolean = true,
     val updatingIds: Set<String> = emptySet(),
@@ -30,6 +47,7 @@ data class UrusKategoriUiState(
     val sejarahKategori: Map<String, List<KategoriPelepasan>> = emptyMap(),
     val selectedTahunId: String? = null,
     val filterAktif: Boolean? = null,
+    val salinState: SalinKategoriUiState = SalinKategoriUiState(),
     val error: String? = null,
     val isSuccess: Boolean = false,
 )
@@ -269,74 +287,186 @@ class UrusKategoriViewModel(
         }
     }
 
-    fun salinKategoriDariTahun(dariTahunId: String) {
+    private var muatSumberSalinJob: Job? = null
+
+    fun bukaSheetSalin() {
         if (sekatJikaDikunci()) return
-        val keTahunId = uiState.value.selectedTahunId ?: return
-        uiState.update { it.copy(isLoading = true, error = null) }
-        viewModelScope.launch {
-            val sediaAdaKat = uiState.value.kategoriList
-                .map { "${it.kod.uppercase()}|${it.nama.lowercase()}" }
-                .toSet()
-            val sediaAdaRebat = uiState.value.rebatList
-                .map { it.nama.lowercase() }
-                .toSet()
+        val dariTahunId = uiState.value.tahunList
+            .firstOrNull { it.id != uiState.value.selectedTahunId }
+            ?.id ?: return
+        uiState.update {
+            it.copy(
+                salinState = SalinKategoriUiState(
+                    showSheet = true,
+                    dariTahunId = dariTahunId,
+                    isLoadingSumber = true,
+                )
+            )
+        }
+        pilihTahunSumberSalin(dariTahunId)
+    }
 
-            var ralatPertama: String? = null
+    fun tutupSheetSalin() {
+        muatSumberSalinJob?.cancel()
+        uiState.update { it.copy(salinState = SalinKategoriUiState()) }
+    }
 
-            // Salin Pelepasan
-            when (val resultPelepasan = repository.dapatkanMengikutTahun(dariTahunId)
-                .first { it !is Resource.Loading }) {
-                is Resource.Success -> {
-                    val senaraiBaru = resultPelepasan.data
-                        .filter { "${it.kod.uppercase()}|${it.nama.lowercase()}" !in sediaAdaKat }
-                        .map { kat ->
-                            kat.copy(id = "", tahunId = keTahunId, createdAt = sekarang())
-                        }
-                    if (senaraiBaru.isNotEmpty()) {
-                        val simpanKat = repository.tambahBanyak(senaraiBaru)
-                        if (simpanKat is Resource.Error) {
-                            ralatPertama = simpanKat.error.asString()
-                        }
-                    }
+    fun pilihTahunSumberSalin(dariTahunId: String) {
+        muatSumberSalinJob?.cancel()
+        uiState.update {
+            it.copy(
+                salinState = it.salinState.copy(
+                    dariTahunId = dariTahunId,
+                    isLoadingSumber = true,
+                    sumberKategori = emptyList(),
+                    sumberRebat = emptyList(),
+                    selectedKategoriIds = emptySet(),
+                    selectedRebatIds = emptySet(),
+                )
+            )
+        }
+        muatSumberSalinJob = viewModelScope.launch {
+            val katRes = repository.dapatkanMengikutTahun(dariTahunId)
+                .first { it !is Resource.Loading }
+            val rebRes = rebatRepository.getKategoriRebat(dariTahunId)
+                .first { it !is Resource.Loading }
+
+            val ralat = (katRes as? Resource.Error)?.error?.asString()
+                ?: (rebRes as? Resource.Error)?.error?.asString()
+            if (ralat != null) {
+                uiState.update {
+                    it.copy(
+                        error = ralat,
+                        salinState = it.salinState.copy(isLoadingSumber = false),
+                    )
                 }
-
-                is Resource.Error -> {
-                    ralatPertama = resultPelepasan.error.asString()
-                }
-
-                is Resource.Loading -> Unit
+                return@launch
             }
 
-            // Salin Rebat
-            when (val resultRebat = rebatRepository.getKategoriRebat(dariTahunId)
-                .first { it !is Resource.Loading }) {
-                is Resource.Success -> {
-                    val senaraiBaru = resultRebat.data
-                        .filter { it.nama.lowercase() !in sediaAdaRebat }
-                        .map { peng ->
-                            peng.copy(id = "", tahunId = keTahunId)
-                        }
-                    if (senaraiBaru.isNotEmpty()) {
-                        val simpanRebat = rebatRepository.tambahBanyak(senaraiBaru)
-                        if (simpanRebat is Resource.Error && ralatPertama == null) {
-                            ralatPertama = simpanRebat.error.asString()
-                        }
-                    }
+            val katList = (katRes as? Resource.Success)?.data.orEmpty().sortedBy { it.susunan }
+            val rebList = (rebRes as? Resource.Success)?.data.orEmpty().sortedBy { it.susunan }
+            val sediaAdaKat = uiState.value.kategoriList.map { it.kunciSalin() }.toSet()
+            val sediaAdaRebat = uiState.value.rebatList.map { it.kunciSalin() }.toSet()
+
+            val preKat = katList.filter { it.kunciSalin() !in sediaAdaKat }.map { it.id }.toSet()
+            val preReb = rebList.filter { it.kunciSalin() !in sediaAdaRebat }.map { it.id }.toSet()
+
+            uiState.update {
+                it.copy(
+                    salinState = it.salinState.copy(
+                        isLoadingSumber = false,
+                        sumberKategori = katList,
+                        sumberRebat = rebList,
+                        selectedKategoriIds = preKat,
+                        selectedRebatIds = preReb,
+                    )
+                )
+            }
+        }
+    }
+
+    fun togolPilihanSalinKategori(id: String) {
+        uiState.update { state ->
+            val current = state.salinState.selectedKategoriIds
+            val updated = if (id in current) current - id else current + id
+            state.copy(salinState = state.salinState.copy(selectedKategoriIds = updated))
+        }
+    }
+
+    fun togolPilihanSalinRebat(id: String) {
+        uiState.update { state ->
+            val current = state.salinState.selectedRebatIds
+            val updated = if (id in current) current - id else current + id
+            state.copy(salinState = state.salinState.copy(selectedRebatIds = updated))
+        }
+    }
+
+    fun togolPilihSemuaSalin() {
+        uiState.update { state ->
+            val sediaAdaKat = state.kategoriList.map { it.kunciSalin() }.toSet()
+            val sediaAdaRebat = state.rebatList.map { it.kunciSalin() }.toSet()
+            val bolehKat = state.salinState.sumberKategori
+                .filter { it.kunciSalin() !in sediaAdaKat }
+                .map { it.id }
+                .toSet()
+            val bolehReb = state.salinState.sumberRebat
+                .filter { it.kunciSalin() !in sediaAdaRebat }
+                .map { it.id }
+                .toSet()
+
+            val semuaDipilih = state.salinState.selectedKategoriIds == bolehKat &&
+                state.salinState.selectedRebatIds == bolehReb
+            state.copy(
+                salinState = state.salinState.copy(
+                    selectedKategoriIds = if (semuaDipilih) emptySet() else bolehKat,
+                    selectedRebatIds = if (semuaDipilih) emptySet() else bolehReb,
+                )
+            )
+        }
+    }
+
+    fun sahkanSalinPilihan() {
+        if (sekatJikaDikunci()) return
+        val keTahunId = uiState.value.selectedTahunId ?: return
+        val salin = uiState.value.salinState
+        if (salin.isSubmitting) return
+        if (salin.selectedKategoriIds.isEmpty() && salin.selectedRebatIds.isEmpty()) return
+
+        uiState.update {
+            it.copy(
+                error = null,
+                salinState = it.salinState.copy(isSubmitting = true),
+            )
+        }
+        viewModelScope.launch {
+            val sediaAdaKat = uiState.value.kategoriList.map { it.kunciSalin() }.toSet()
+            val sediaAdaRebat = uiState.value.rebatList.map { it.kunciSalin() }.toSet()
+
+            val katBaru = salin.sumberKategori
+                .filter { it.id in salin.selectedKategoriIds && it.kunciSalin() !in sediaAdaKat }
+                .mapIndexed { index, kat ->
+                    kat.copy(
+                        id = "",
+                        tahunId = keTahunId,
+                        susunan = uiState.value.kategoriList.size + index + 1,
+                        createdAt = sekarang(),
+                    )
+                }
+            val rebBaru = salin.sumberRebat
+                .filter { it.id in salin.selectedRebatIds && it.kunciSalin() !in sediaAdaRebat }
+                .mapIndexed { index, reb ->
+                    reb.copy(
+                        id = "",
+                        tahunId = keTahunId,
+                        susunan = uiState.value.rebatList.size + index + 1,
+                    )
                 }
 
-                is Resource.Error -> {
-                    if (ralatPertama == null) {
-                        ralatPertama = resultRebat.error.asString()
-                    }
+            var ralatPertama: String? = null
+            if (katBaru.isNotEmpty()) {
+                val res = repository.tambahBanyak(katBaru)
+                if (res is Resource.Error) {
+                    ralatPertama = res.error.asString()
                 }
-
-                is Resource.Loading -> Unit
+            }
+            if (rebBaru.isNotEmpty()) {
+                val res = rebatRepository.tambahBanyak(rebBaru)
+                if (res is Resource.Error && ralatPertama == null) {
+                    ralatPertama = res.error.asString()
+                }
             }
 
             if (ralatPertama != null) {
-                uiState.update { it.copy(isLoading = false, error = ralatPertama) }
+                uiState.update {
+                    it.copy(
+                        error = ralatPertama,
+                        salinState = it.salinState.copy(isSubmitting = false),
+                    )
+                }
+                return@launch
             }
 
+            uiState.update { it.copy(salinState = SalinKategoriUiState()) }
             muatKategori(keTahunId)
             muatRebat(keTahunId)
             muatSejarahKategori()

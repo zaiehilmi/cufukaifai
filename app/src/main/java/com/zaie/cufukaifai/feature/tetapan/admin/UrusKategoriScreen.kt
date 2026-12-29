@@ -1,6 +1,5 @@
 package com.zaie.cufukaifai.feature.tetapan.admin
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -11,21 +10,21 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zaie.cufukaifai.core.data.remote.enum.TahunStatus
 import com.zaie.cufukaifai.core.domain.model.KategoriPelepasan
 import com.zaie.cufukaifai.core.domain.model.KategoriRebat
 import com.zaie.cufukaifai.core.model.TahunTaksiranModel
 import com.zaie.cufukaifai.feature.dashboard.components.PilihTahunBar
 import com.zaie.cufukaifai.feature.tetapan.admin.components.KategoriCard
 import com.zaie.cufukaifai.feature.tetapan.admin.components.RebatCard
+import com.zaie.cufukaifai.feature.tetapan.admin.components.SalinKategoriSheet
 import com.zaie.cufukaifai.feature.tetapan.admin.components.TambahKategoriSheet
 import com.zaie.cufukaifai.feature.tetapan.admin.components.TambahRebatSheet
 import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.icons.FeatherPlus
 import com.zaie.cufukaifai.ui.icons.HeroiconsAdjustmentsHorizontal
-import com.zaie.cufukaifai.ui.icons.HeroiconsBars2
 import com.zaie.cufukaifai.ui.theme.bottomFade
 import org.koin.androidx.compose.koinViewModel
 
@@ -55,8 +54,8 @@ fun UrusKategoriScreen(
     var showTambahSheet by rememberSaveable { mutableStateOf(false) }
     var editingKategori by remember { mutableStateOf<KategoriPelepasan?>(null) }
     var editingRebat by remember { mutableStateOf<KategoriRebat?>(null) }
-    var showCopyDialog by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
+    val tahunDipilih = uiState.tahunList.find { it.id == uiState.selectedTahunId }
 
     LaunchedEffect(uiState.error) {
         uiState.error?.let {
@@ -188,8 +187,6 @@ fun UrusKategoriScreen(
             item {
                 val currentListSize =
                     if (selectedTab == 0) filteredKategori.size else filteredRebat.size
-                val currentTotalListSize =
-                    if (selectedTab == 0) uiState.kategoriList.size else uiState.rebatList.size
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -197,14 +194,14 @@ fun UrusKategoriScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "$currentListSize item untuk tahun ${uiState.tahunList.find { it.id == uiState.selectedTahunId }?.tahun ?: ""}",
+                        text = "$currentListSize item untuk tahun ${tahunDipilih?.tahun ?: ""}",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                     )
 
-                    if (currentTotalListSize == 0 && uiState.tahunList.size > 1) {
+                    if (uiState.tahunList.size > 1 && tahunDipilih?.status == TahunStatus.DRAFT) {
                         TextButton(
-                            onClick = { showCopyDialog = true },
+                            onClick = { viewModel.bukaSheetSalin() },
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                             modifier = Modifier.height(32.dp)
                         ) {
@@ -321,51 +318,26 @@ fun UrusKategoriScreen(
         }
     }
 
-    if (showCopyDialog) {
+    if (uiState.salinState.showSheet) {
         val tahunLain = uiState.tahunList.filter { it.id != uiState.selectedTahunId }
-        AlertDialog(
-            onDismissRequest = { showCopyDialog = false },
-            shape = MaterialTheme.shapes.extraLarge,
-            title = {
-                Text(
-                    text = "Salin Kategori",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-            },
-            text = {
-                Column {
-                    Text("Pilih tahun asal untuk disalin ke tahun ${uiState.tahunList.find { it.id == uiState.selectedTahunId }?.tahun}:")
-                    Spacer(modifier = Modifier.height(16.dp))
-                    tahunLain.forEach { tahun ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    viewModel.salinKategoriDariTahun(tahun.id)
-                                    showCopyDialog = false
-                                }
-                                .padding(vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = HeroiconsBars2,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Text(
-                                text = "Tahun ${tahun.tahun}",
-                                style = MaterialTheme.typography.bodyLarge
-                            )
-                        }
-                    }
-                }
-            },
-            confirmButton = {},
-            dismissButton = {
-                TextButton(onClick = { showCopyDialog = false }) { Text("Batal") }
-            }
+        val sediaAdaKatKeys = remember(uiState.kategoriList) {
+            uiState.kategoriList.map { it.kunciSalin() }.toSet()
+        }
+        val sediaAdaRebatKeys = remember(uiState.rebatList) {
+            uiState.rebatList.map { it.kunciSalin() }.toSet()
+        }
+        SalinKategoriSheet(
+            tahunSasaran = tahunDipilih?.tahun,
+            senaraiTahunSumber = tahunLain,
+            salinState = uiState.salinState,
+            sediaAdaKatKeys = sediaAdaKatKeys,
+            sediaAdaRebatKeys = sediaAdaRebatKeys,
+            onDismiss = viewModel::tutupSheetSalin,
+            onPilihTahunSumber = viewModel::pilihTahunSumberSalin,
+            onTogolKategori = viewModel::togolPilihanSalinKategori,
+            onTogolRebat = viewModel::togolPilihanSalinRebat,
+            onPressPilihSemua = viewModel::togolPilihSemuaSalin,
+            onPressSahkan = viewModel::sahkanSalinPilihan,
         )
     }
 }
