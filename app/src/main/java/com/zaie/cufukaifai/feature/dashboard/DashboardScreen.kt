@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zaie.cufukaifai.R
@@ -24,6 +25,7 @@ import com.zaie.cufukaifai.ui.components.AppSectionLabel
 import com.zaie.cufukaifai.ui.components.KategoriTidakBerkaitanSection
 import com.zaie.cufukaifai.ui.components.NotisTahunBelumBermulaCard
 import com.zaie.cufukaifai.ui.invoke
+import com.zaie.cufukaifai.util.PanduanOnboarding
 import com.zaie.cufukaifai.util.RequestNotificationPermission
 import org.koin.androidx.compose.koinViewModel
 
@@ -40,9 +42,11 @@ fun DashboardScreen(
     onNavigateToAcaraList: () -> Unit = {},
     onTapAnggaranCukai: (String, Int) -> Unit = { _, _ -> },
     onMuatNaikSlip: (String) -> Unit = {},
+    onTambahResit: () -> Unit = {},
     viewModel: DashboardViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
 
     RequestNotificationPermission()
@@ -93,6 +97,33 @@ fun DashboardScreen(
                             onDismiss = viewModel::dismissBanner,
                         )
                     }
+                }
+            }
+
+            // ── Kad Langkah Mula (pengguna baharu) ──
+            item {
+                AnimatedVisibility(
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                    visible = uiState.tunjukPanduanLangkahMula,
+                    enter = fadeIn() + slideInVertically(),
+                    exit = fadeOut(),
+                ) {
+                    PanduanLangkahMulaCard(
+                        status = uiState.statusLangkahMula,
+                        bolehRekodResit = uiState.tahunAktif?.belumBermula == false,
+                        onPressTambahTahun = onUrusTahun,
+                        onPressUrusKategori = {
+                            uiState.tahunAktif?.let { onUrusKategori(it.id) } ?: onUrusTahun()
+                        },
+                        onPressMuatNaikSlip = {
+                            uiState.tahunAktif?.let { onMuatNaikSlip(it.id) } ?: onUrusTahun()
+                        },
+                        onPressTambahResit = onTambahResit,
+                        onPressBukaPanduan = {
+                            PanduanOnboarding.bukaPautanLuaran(context, PanduanOnboarding.PANDUAN_URL)
+                        },
+                        onPressTutup = viewModel::tutupPanduanLangkahMula,
+                    )
                 }
             }
 

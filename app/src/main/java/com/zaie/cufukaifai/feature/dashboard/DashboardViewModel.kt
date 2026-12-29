@@ -2,7 +2,9 @@ package com.zaie.cufukaifai.feature.dashboard
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.zaie.cufukaifai.core.data.local.UserPreferencesDataStore
 import com.zaie.cufukaifai.core.data.session.AppSession
+import com.zaie.cufukaifai.feature.dashboard.components.StatusLangkahMula
 import com.zaie.cufukaifai.core.domain.model.AnggaranCukai
 import com.zaie.cufukaifai.core.domain.model.KategoriRebat
 import com.zaie.cufukaifai.core.domain.model.Pemberitahuan
@@ -50,9 +52,14 @@ data class DashboardUiState(
     val pemberitahuanAktif: List<Pemberitahuan> = emptyList(),
     val readPemberitahuanIds: Set<String> = emptySet(),
     val notifiedPemberitahuanIds: Set<String> = emptySet(),
+    val statusLangkahMula: StatusLangkahMula = StatusLangkahMula(),
+    val panduanMulaDitutup: Boolean = true,
 ) {
     val unreadPemberitahuan: Pemberitahuan?
         get() = pemberitahuanAktif.firstOrNull { it.id !in readPemberitahuanIds }
+
+    val tunjukPanduanLangkahMula: Boolean
+        get() = !isLoading && !panduanMulaDitutup && !statusLangkahMula.semuaSelesai
 }
 
 @KoinViewModel
@@ -61,6 +68,7 @@ class DashboardViewModel(
     private val dapatkanRingkasanPelepasanUseCase: DapatkanRingkasanPelepasanUseCase,
     private val prosesNotifikasiUseCase: ProsesNotifikasiUseCase,
     private val pemberitahuanRepo: PemberitahuanRepository,
+    private val userPreferencesDataStore: UserPreferencesDataStore,
     private val appSession: AppSession
 ) : ViewModel() {
 
@@ -73,6 +81,15 @@ class DashboardViewModel(
     init {
         observeTahun()
         observePemberitahuan()
+        observePanduanMula()
+    }
+
+    private fun observePanduanMula() {
+        viewModelScope.launch {
+            userPreferencesDataStore.panduanMulaDitutup.collect { ditutup ->
+                uiState.update { it.copy(panduanMulaDitutup = ditutup) }
+            }
+        }
     }
 
     private fun observePemberitahuan() {
@@ -143,6 +160,9 @@ class DashboardViewModel(
                                     jumlahRebatKeseluruhan = 0.0,
                                     anggaranCukai = null,
                                     showDeadlineBanner = false,
+                                    statusLangkahMula = StatusLangkahMula(
+                                        adaTahunTaksiran = mappedTahun.isNotEmpty() || mappedAkanDatang.isNotEmpty(),
+                                    ),
                                 )
                             } else {
                                 it.copy(
@@ -198,7 +218,13 @@ class DashboardViewModel(
                                 hadMaksimumKeseluruhan = data.hadMaksimumKeseluruhan,
                                 jumlahRebatKeseluruhan = data.jumlahRebatKeseluruhan,
                                 anggaranCukai = anggaran,
-                                showDeadlineBanner = true
+                                showDeadlineBanner = true,
+                                statusLangkahMula = StatusLangkahMula(
+                                    adaTahunTaksiran = true,
+                                    adaKategoriPelepasan = data.bilanganKategoriManual > 0,
+                                    adaSlipGaji = data.slips.isNotEmpty(),
+                                    adaResitPertama = data.bilanganResit > 0,
+                                ),
                             )
                         }
                     }
@@ -251,6 +277,13 @@ class DashboardViewModel(
             }
         }
         uiState.update { it.copy(showDeadlineBanner = false) }
+    }
+
+    fun tutupPanduanLangkahMula() {
+        uiState.update { it.copy(panduanMulaDitutup = true) }
+        viewModelScope.launch {
+            userPreferencesDataStore.simpanPanduanMulaDitutup(true)
+        }
     }
 
     private fun setLoading(loading: Boolean) {

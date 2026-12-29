@@ -1,8 +1,5 @@
 package com.zaie.cufukaifai.feature.tetapan.tentang
 
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -62,6 +59,7 @@ import com.zaie.cufukaifai.ui.theme.bottomFade
 import com.zaie.cufukaifai.util.AppUpdateChecker
 import com.zaie.cufukaifai.util.ItemNotaKemaskini
 import com.zaie.cufukaifai.util.KemaskiniTersedia
+import com.zaie.cufukaifai.util.PanduanOnboarding
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -125,7 +123,7 @@ fun TentangAplikasiScreen(
                 ralatMuatTurun = uiState.ralatMuatTurun,
                 onPressSemak = viewModel::semakKemaskini,
                 onPressKemaskini = viewModel::muatTurunDanPasang,
-                onPressPautan = { bukaPautan(context, it) },
+                onPressPautan = { PanduanOnboarding.bukaPautanLuaran(context, it) },
             )
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -141,20 +139,34 @@ fun TentangAplikasiScreen(
 
             AppMenuCard {
                 AppMenuItem(
+                    icon = HeroiconsDocumentTextOutlined,
+                    title = tentang_pautan_panduan(),
+                    subtitle = tentang_pautan_panduan_desc(),
+                    onPress = {
+                        PanduanOnboarding.bukaPautanLuaran(context, PanduanOnboarding.PANDUAN_URL)
+                    },
+                    index = 0,
+                    count = 3,
+                )
+                AppMenuItem(
                     icon = HeroiconsCloud,
                     title = tentang_pautan_github(),
                     subtitle = tentang_pautan_github_desc(),
-                    onPress = { bukaPautan(context, AppUpdateChecker.REPO_URL) },
-                    index = 0,
-                    count = 2,
+                    onPress = {
+                        PanduanOnboarding.bukaPautanLuaran(context, AppUpdateChecker.REPO_URL)
+                    },
+                    index = 1,
+                    count = 3,
                 )
                 AppMenuItem(
                     icon = HeroiconsDocumentTextOutlined,
                     title = tentang_pautan_keluaran(),
                     subtitle = tentang_pautan_keluaran_desc(),
-                    onPress = { bukaPautan(context, AppUpdateChecker.RELEASES_URL) },
-                    index = 1,
-                    count = 2,
+                    onPress = {
+                        PanduanOnboarding.bukaPautanLuaran(context, AppUpdateChecker.RELEASES_URL)
+                    },
+                    index = 2,
+                    count = 3,
                 )
             }
 
@@ -417,15 +429,5 @@ private fun KadStatusKemaskini(
                 }
             }
         }
-    }
-}
-
-private fun bukaPautan(context: Context, url: String) {
-    try {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        context.startActivity(intent)
-    } catch (_: Exception) {
-        // Tiada pelayar tersedia untuk membuka pautan
     }
 }

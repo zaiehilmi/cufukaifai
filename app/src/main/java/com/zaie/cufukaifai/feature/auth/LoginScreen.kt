@@ -1,5 +1,6 @@
 package com.zaie.cufukaifai.feature.auth
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -8,9 +9,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -18,27 +24,23 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zaie.cufukaifai.R.string.*
+import com.zaie.cufukaifai.feature.auth.components.KadBantuanSetupSupabase
+import com.zaie.cufukaifai.feature.auth.components.PanduanSupabaseSheet
+import com.zaie.cufukaifai.ui.UiText
 import com.zaie.cufukaifai.ui.asString
 import com.zaie.cufukaifai.ui.components.AppButton
 import com.zaie.cufukaifai.ui.components.AppSnackbarHost
 import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.AppTextFieldShape
+import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 import com.zaie.cufukaifai.ui.theme.autoScrollOnImeFocus
 import com.zaie.cufukaifai.ui.theme.bottomFade
 import com.zaie.cufukaifai.ui.theme.imeViewportPadding
+import com.zaie.cufukaifai.util.PanduanOnboarding
+import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
-@Preview
-@Composable
-private fun PreviewScreen() {
-    LoginScreen(
-        onBack = {},
-        onLoginSuccess = {}
-    )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginScreen(
     onBack: () -> Unit,
@@ -46,8 +48,13 @@ fun LoginScreen(
     viewModel: LoginViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
-    val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val coroutineScope = rememberCoroutineScope()
+    var tunjukPanduanSheet by rememberSaveable { mutableStateOf(false) }
+    var sqlSudahDisalin by remember { mutableStateOf(false) }
+    val mesejSqlDisalin = panduan_supabase_sql_disalin()
+    val labelSql = panduan_supabase_label_sql()
 
     // Navigate bila berjaya
     LaunchedEffect(uiState.isSuccess) {
@@ -63,6 +70,54 @@ fun LoginScreen(
         }
     }
 
+    LoginContent(
+        uiState = uiState,
+        snackbarHostState = snackbarHostState,
+        onPressBack = onBack,
+        onUrlChange = viewModel::setUrl,
+        onAnonKeyChange = viewModel::setAnonKey,
+        onPressConnect = viewModel::connect,
+        onPressPanduan = {
+            sqlSudahDisalin = false
+            tunjukPanduanSheet = true
+        },
+    )
+
+    if (tunjukPanduanSheet) {
+        PanduanSupabaseSheet(
+            sudahDisalin = sqlSudahDisalin,
+            onPressSalinSql = {
+                PanduanOnboarding.salinKePapanKeratan(
+                    context = context,
+                    label = labelSql,
+                    teks = PanduanOnboarding.SQL_GATEWAY_SCRIPT,
+                )
+                sqlSudahDisalin = true
+                coroutineScope.launch {
+                    snackbarHostState.showSnackbar(mesejSqlDisalin)
+                }
+            },
+            onPressBukaPanduan = {
+                PanduanOnboarding.bukaPautanLuaran(context, PanduanOnboarding.PANDUAN_URL)
+            },
+            onPressTutup = { tunjukPanduanSheet = false },
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun LoginContent(
+    uiState: LoginUiState,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    onPressBack: () -> Unit,
+    onUrlChange: (String) -> Unit,
+    onAnonKeyChange: (String) -> Unit,
+    onPressConnect: () -> Unit,
+    onPressPanduan: () -> Unit,
+) {
+    val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
@@ -70,14 +125,14 @@ fun LoginScreen(
             .bottomFade(),
         topBar = {
             AppTopBar(
-                onPressNavIcon = onBack,
+                onPressNavIcon = onPressBack,
                 scrollBehavior = topAppBarScrollBehavior,
             )
         },
         contentColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             AppButton(
-                onPress = viewModel::connect,
+                onPress = onPressConnect,
                 enabled = uiState.isFormValid && !uiState.isLoading,
                 isLoading = uiState.isLoading,
                 positionedAtBottom = true
@@ -118,11 +173,15 @@ fun LoginScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            Spacer(modifier = Modifier.height(40.dp))
+            Spacer(modifier = Modifier.height(20.dp))
+
+            KadBantuanSetupSupabase(onPress = onPressPanduan)
+
+            Spacer(modifier = Modifier.height(28.dp))
 
             OutlinedTextField(
                 value = uiState.url,
-                onValueChange = viewModel::setUrl,
+                onValueChange = onUrlChange,
                 label = { Text(login_label_url()) },
                 placeholder = { Text(login_hint_url()) },
                 modifier = Modifier
@@ -141,7 +200,7 @@ fun LoginScreen(
 
             OutlinedTextField(
                 value = uiState.anonKey,
-                onValueChange = viewModel::setAnonKey,
+                onValueChange = onAnonKeyChange,
                 label = { Text(login_label_key()) },
                 placeholder = { Text(login_hint_key()) },
                 modifier = Modifier
@@ -164,5 +223,59 @@ fun LoginScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
             )
         }
+    }
+}
+
+@Preview(name = "Light", showBackground = true)
+@Preview(name = "Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun LoginContentPreview() {
+    CufukaifaiTheme {
+        LoginContent(
+            uiState = LoginUiState(),
+            onPressBack = {},
+            onUrlChange = {},
+            onAnonKeyChange = {},
+            onPressConnect = {},
+            onPressPanduan = {},
+        )
+    }
+}
+
+@Preview(name = "Loading", showBackground = true)
+@Composable
+private fun LoginContentLoadingPreview() {
+    CufukaifaiTheme {
+        LoginContent(
+            uiState = LoginUiState(
+                url = "https://contoh.supabase.co",
+                anonKey = "sb_publishable_contoh",
+                isLoading = true,
+            ),
+            onPressBack = {},
+            onUrlChange = {},
+            onAnonKeyChange = {},
+            onPressConnect = {},
+            onPressPanduan = {},
+        )
+    }
+}
+
+@Preview(name = "Error", showBackground = true)
+@Composable
+private fun LoginContentErrorPreview() {
+    CufukaifaiTheme {
+        LoginContent(
+            uiState = LoginUiState(
+                url = "http://contoh.supabase.co",
+                anonKey = "sb_publishable_contoh",
+                error = UiText.of(error_invalid_url_protocol),
+            ),
+            onPressBack = {},
+            onUrlChange = {},
+            onAnonKeyChange = {},
+            onPressConnect = {},
+            onPressPanduan = {},
+        )
     }
 }

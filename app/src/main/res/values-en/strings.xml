@@ -687,4 +687,38 @@
     <string name="cukai_pcb_anggaran_bln">Est. Tax / mo</string>
     <string name="cukai_pcb_nota_unjuran">Based on a projection of %1$d payslip month(s) — accuracy improves as more payslips are recorded.</string>
     <string name="cukai_pcb_btn_semak_profil">Review Personal Profile</string>
+
+    <!-- Supabase Setup Guide & Getting Started -->
+    <string name="panduan_supabase_kad_tajuk">Supabase Setup Guide</string>
+    <string name="panduan_supabase_kad_subtajuk">First time? View 4 quick steps &amp; copy the SQL script.</string>
+    <string name="panduan_supabase_sheet_tajuk">How to Connect Supabase</string>
+    <string name="panduan_supabase_sheet_subtajuk">One-time setup (~10 minutes). Your data stays inside your own free Supabase account.</string>
+    <string name="panduan_supabase_langkah_1_tajuk">Sign up &amp; create a Supabase project</string>
+    <string name="panduan_supabase_langkah_1_desc">Visit supabase.com, pick the Free plan, create a new project and select Southeast Asia (Singapore).</string>
+    <string name="panduan_supabase_langkah_2_tajuk">Run the SQL Gateway script</string>
+    <string name="panduan_supabase_langkah_2_desc">Open SQL Editor → New query, paste the script below and press Run until Success appears.</string>
+    <string name="panduan_supabase_langkah_3_tajuk">Copy URL &amp; Publishable Key</string>
+    <string name="panduan_supabase_langkah_3_desc">Open Project Settings → Data API for Project URL, and API Keys for Publishable key (never use the Secret key).</string>
+    <string name="panduan_supabase_langkah_4_tajuk">Paste &amp; tap Connect</string>
+    <string name="panduan_supabase_langkah_4_desc">Paste both values into this screen. The app will create all tables and storage buckets automatically.</string>
+    <string name="panduan_supabase_label_sql">SQL Gateway Script (jalankan_migrasi)</string>
+    <string name="panduan_supabase_btn_salin_sql">Copy SQL Script</string>
+    <string name="panduan_supabase_btn_disalin">SQL Script Copied</string>
+    <string name="panduan_supabase_sql_disalin">SQL Gateway script copied to clipboard.</string>
+    <string name="panduan_supabase_btn_buka_penuh">Open Illustrated Guide</string>
+    <string name="panduan_supabase_amaran_kunci">Security tip: Never share your URL or key. After setup completes, consider locking the migration function as shown in the guide.</string>
+    <string name="langkah_mula_tajuk">Getting Started</string>
+    <string name="langkah_mula_kemajuan">%1$d/%2$d done</string>
+    <string name="langkah_mula_cd_tutup">Dismiss getting started guide</string>
+    <string name="langkah_mula_1_tajuk">Add Assessment Year</string>
+    <string name="langkah_mula_1_desc">Create the current year to start tracking tax records.</string>
+    <string name="langkah_mula_2_tajuk">Add Relief Categories</string>
+    <string name="langkah_mula_2_desc">Use Quick Pick or add your own categories &amp; rebates.</string>
+    <string name="langkah_mula_3_tajuk">Upload a Payslip</string>
+    <string name="langkah_mula_3_desc">Unlock tax estimates and employer MTD checks.</string>
+    <string name="langkah_mula_4_tajuk">Record First Receipt</string>
+    <string name="langkah_mula_4_desc">Scan your first relief or rebate receipt.</string>
+    <string name="langkah_mula_btn_panduan">View illustrated guide</string>
+    <string name="tentang_pautan_panduan">User Guide</string>
+    <string name="tentang_pautan_panduan_desc">Supabase setup steps &amp; illustrated getting started guide</string>
 </resources>

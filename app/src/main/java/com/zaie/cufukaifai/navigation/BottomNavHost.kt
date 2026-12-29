@@ -120,6 +120,10 @@ fun BottomNavHost(
                         showNavBar = false
                         onNavigate(MuatnaikSlip(fromOnboarding = false, tahunId = tahunId))
                     },
+                    onTambahResit = {
+                        showNavBar = false
+                        onNavigate(TambahResit())
+                    },
                 )
 
                 BottomNavTab.Pelepasan -> PelepasanScreen(

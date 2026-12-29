@@ -28,6 +28,8 @@ data class RingkasanPelepasan(
     val slips: List<SlipGaji> = emptyList(),
     val profil: ProfilPengguna = ProfilPengguna(),
     val kategoriTidakBerkaitan: List<PelepasanItemModel> = emptyList(),
+    val bilanganKategoriManual: Int = 0,
+    val bilanganResit: Int = 0,
 )
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
@@ -216,6 +218,8 @@ class DapatkanRingkasanPelepasanUseCase(
                 slips = allSlips,
                 profil = profil,
                 kategoriTidakBerkaitan = itemTidakBerkaitan.sortedBy { it.nama },
+                bilanganKategoriManual = kategoriAktif.size,
+                bilanganResit = resitList.size,
             )
         }
     }

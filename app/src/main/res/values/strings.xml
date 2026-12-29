@@ -687,4 +687,38 @@
     <string name="cukai_pcb_anggaran_bln">Anggaran Cukai / bln</string>
     <string name="cukai_pcb_nota_unjuran">Berdasarkan unjuran %1$d bulan slip — ketepatan meningkat apabila lebih banyak slip direkodkan.</string>
     <string name="cukai_pcb_btn_semak_profil">Semak Maklumat Peribadi</string>
+
+    <!-- Panduan Setup Supabase & Langkah Mula -->
+    <string name="panduan_supabase_kad_tajuk">Panduan Setup Supabase</string>
+    <string name="panduan_supabase_kad_subtajuk">Pertama kali? Lihat 4 langkah ringkas &amp; salin skrip SQL.</string>
+    <string name="panduan_supabase_sheet_tajuk">Cara Sambung Supabase</string>
+    <string name="panduan_supabase_sheet_subtajuk">Persediaan sekali sahaja (~10 minit). Data kekal dalam akaun Supabase percuma milik anda sendiri.</string>
+    <string name="panduan_supabase_langkah_1_tajuk">Daftar &amp; cipta projek Supabase</string>
+    <string name="panduan_supabase_langkah_1_desc">Layari supabase.com, daftar pelan Free, cipta projek baharu dan pilih rantau Southeast Asia (Singapore).</string>
+    <string name="panduan_supabase_langkah_2_tajuk">Jalankan skrip SQL Gateway</string>
+    <string name="panduan_supabase_langkah_2_desc">Buka SQL Editor → New query, tampal skrip di bawah dan tekan Run sehingga muncul Success.</string>
+    <string name="panduan_supabase_langkah_3_tajuk">Salin URL &amp; Publishable Key</string>
+    <string name="panduan_supabase_langkah_3_desc">Buka Project Settings → Data API untuk Project URL, dan tab API Keys untuk Publishable key (jangan guna Secret key).</string>
+    <string name="panduan_supabase_langkah_4_tajuk">Tampal &amp; tekan Sambung</string>
+    <string name="panduan_supabase_langkah_4_desc">Tampal kedua-dua nilai dalam borang di skrin ini. Aplikasi akan membina semua jadual dan storage bucket secara automatik.</string>
+    <string name="panduan_supabase_label_sql">Skrip SQL Gateway (jalankan_migrasi)</string>
+    <string name="panduan_supabase_btn_salin_sql">Salin Skrip SQL</string>
+    <string name="panduan_supabase_btn_disalin">Skrip SQL Disalin</string>
+    <string name="panduan_supabase_sql_disalin">Skrip SQL Gateway disalin ke papan keratan.</string>
+    <string name="panduan_supabase_btn_buka_penuh">Buka Panduan Bergambar</string>
+    <string name="panduan_supabase_amaran_kunci">Tip keselamatan: Jangan kongsi URL atau kunci anda. Selepas setup selesai, anda disyorkan mengunci fungsi migrasi mengikut panduan.</string>
+    <string name="langkah_mula_tajuk">Langkah Mula</string>
+    <string name="langkah_mula_kemajuan">%1$d/%2$d selesai</string>
+    <string name="langkah_mula_cd_tutup">Tutup panduan langkah mula</string>
+    <string name="langkah_mula_1_tajuk">Tambah Tahun Taksiran</string>
+    <string name="langkah_mula_1_desc">Cipta tahun semasa untuk mula menjejak rekod cukai.</string>
+    <string name="langkah_mula_2_tajuk">Tambah Kategori Pelepasan</string>
+    <string name="langkah_mula_2_desc">Guna Pilihan Pantas atau tambah kategori &amp; rebat anda.</string>
+    <string name="langkah_mula_3_tajuk">Muat Naik Slip Gaji</string>
+    <string name="langkah_mula_3_desc">Aktifkan anggaran cukai dan semakan PCB majikan.</string>
+    <string name="langkah_mula_4_tajuk">Rekod Resit Pertama</string>
+    <string name="langkah_mula_4_desc">Imbas resit pelepasan atau rebat pertama anda.</string>
+    <string name="langkah_mula_btn_panduan">Lihat panduan bergambar</string>
+    <string name="tentang_pautan_panduan">Panduan Pengguna</string>
+    <string name="tentang_pautan_panduan_desc">Langkah setup Supabase &amp; panduan mula bergambar</string>
 </resources>

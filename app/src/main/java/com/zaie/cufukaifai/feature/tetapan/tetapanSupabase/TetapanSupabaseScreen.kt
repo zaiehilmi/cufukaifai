@@ -10,21 +10,27 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zaie.cufukaifai.R
+import com.zaie.cufukaifai.feature.auth.components.KadBantuanSetupSupabase
+import com.zaie.cufukaifai.feature.auth.components.PanduanSupabaseSheet
 import com.zaie.cufukaifai.feature.tetapan.components.DisconnectSupabaseDialog
 import com.zaie.cufukaifai.ui.asString
 import com.zaie.cufukaifai.ui.components.AppButton
+import com.zaie.cufukaifai.ui.components.AppSnackbarHost
 import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.AppTextFieldShape
 import com.zaie.cufukaifai.ui.theme.autoScrollOnImeFocus
 import com.zaie.cufukaifai.ui.theme.bottomFade
 import com.zaie.cufukaifai.ui.theme.imeViewportPadding
+import com.zaie.cufukaifai.util.PanduanOnboarding
+import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -35,7 +41,14 @@ fun TetapanSupabaseScreen(
     viewModel: TetapanSupabaseViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
     var showDisconnectDialog by rememberSaveable { mutableStateOf(false) }
+    var tunjukPanduanSheet by rememberSaveable { mutableStateOf(false) }
+    var sqlSudahDisalin by remember { mutableStateOf(false) }
+    val mesejSqlDisalin = R.string.panduan_supabase_sql_disalin()
+    val labelSql = R.string.panduan_supabase_label_sql()
     val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
     LaunchedEffect(uiState.isSaved) {
@@ -101,7 +114,8 @@ fun TetapanSupabaseScreen(
                     )
                 }
             }
-        }
+        },
+        snackbarHost = { AppSnackbarHost(hostState = snackbarHostState) },
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -121,6 +135,13 @@ fun TetapanSupabaseScreen(
                 text = R.string.supabase_edit_desc(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            KadBantuanSetupSupabase(
+                onPress = {
+                    sqlSudahDisalin = false
+                    tunjukPanduanSheet = true
+                },
             )
 
             uiState.error?.let { err ->
@@ -182,6 +203,27 @@ fun TetapanSupabaseScreen(
                 viewModel.putusSambungan()
             },
             onDismiss = { showDisconnectDialog = false }
+        )
+    }
+
+    if (tunjukPanduanSheet) {
+        PanduanSupabaseSheet(
+            sudahDisalin = sqlSudahDisalin,
+            onPressSalinSql = {
+                PanduanOnboarding.salinKePapanKeratan(
+                    context = context,
+                    label = labelSql,
+                    teks = PanduanOnboarding.SQL_GATEWAY_SCRIPT,
+                )
+                sqlSudahDisalin = true
+                coroutineScope.launch {
+                    snackbarHostState.showSnackbar(mesejSqlDisalin)
+                }
+            },
+            onPressBukaPanduan = {
+                PanduanOnboarding.bukaPautanLuaran(context, PanduanOnboarding.PANDUAN_URL)
+            },
+            onPressTutup = { tunjukPanduanSheet = false },
         )
     }
 }
