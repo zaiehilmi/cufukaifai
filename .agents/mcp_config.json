@@ -2,6 +2,9 @@
   "mcpServers": {
     "supabase": {
       "serverUrl": "https://mcp.supabase.com/mcp"
+    },
+    "gitbook": {
+      "serverUrl": "https://mcp.gitbook.com/mcp"
     }
   }
 }

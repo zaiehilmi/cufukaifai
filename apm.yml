@@ -20,10 +20,21 @@ dependencies:
     - git: albermonte/android-skills
       skills:
         - material-3-expressive
+    - git: GitbookIO/gitbook-skills
+      skills:
+        - configure-site
+        - cr-create
+        - cr-review
+        - document-code-change
+        - write-docs
   mcp:
     - name: supabase
       registry: false
       transport: streamable-http
       url: https://mcp.supabase.com/mcp
+    - name: gitbook
+      registry: false
+      transport: streamable-http
+      url: https://mcp.gitbook.com/mcp
 includes: auto
 scripts: {}

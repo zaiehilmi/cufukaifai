@@ -201,6 +201,443 @@ dependencies:
   - path: LICENSE
     source: LICENSE
     hash: sha256:fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab
+- repo_url: gitbookio/gitbook-skills
+  materialization_repo_url: GitbookIO/gitbook-skills
+  name: gitbook
+  host: github.com
+  resolved_commit: c8bd5df17f8bce5c6df69ef679469a838b6b2d49
+  version: 1.0.0
+  package_type: marketplace_plugin
+  deployed_files:
+  - .agents/skills/configure-site
+  - .agents/skills/configure-site/LICENSE
+  - .agents/skills/configure-site/SKILL.md
+  - .agents/skills/configure-site/references/api-cheatsheet.md
+  - .agents/skills/configure-site/references/block-ecosystem.md
+  - .agents/skills/configure-site/references/cross-space-links.md
+  - .agents/skills/configure-site/references/customization-recipes.md
+  - .agents/skills/configure-site/references/example-site/.nojekyll
+  - .agents/skills/configure-site/references/example-site/CLAUDE.md
+  - .agents/skills/configure-site/references/example-site/PRUNE-NOTES.md
+  - .agents/skills/configure-site/references/example-site/README.md
+  - .agents/skills/configure-site/references/example-site/changelog/.gitbook/tags.yaml
+  - .agents/skills/configure-site/references/example-site/changelog/.gitbook/vars.yaml
+  - .agents/skills/configure-site/references/example-site/changelog/README.md
+  - .agents/skills/configure-site/references/example-site/changelog/SUMMARY.md
+  - .agents/skills/configure-site/references/example-site/connections/blog/index.html
+  - .agents/skills/configure-site/references/example-site/connections/blog/same-day-payouts-tradeoffs.html
+  - .agents/skills/configure-site/references/example-site/connections/community/index.html
+  - .agents/skills/configure-site/references/example-site/connections/community/webhook-retries-backoff.html
+  - .agents/skills/configure-site/references/example-site/connections/index.html
+  - .agents/skills/configure-site/references/example-site/connections/youtube/index.html
+  - .agents/skills/configure-site/references/example-site/connections/youtube/webhooks-deep-dive.html
+  - .agents/skills/configure-site/references/example-site/customization.json
+  - .agents/skills/configure-site/references/example-site/developers/openapi/v1/connect.yaml
+  - .agents/skills/configure-site/references/example-site/developers/openapi/v1/identity.yaml
+  - .agents/skills/configure-site/references/example-site/developers/openapi/v1/payments.yaml
+  - .agents/skills/configure-site/references/example-site/developers/openapi/v2/connect.yaml
+  - .agents/skills/configure-site/references/example-site/developers/openapi/v2/identity.yaml
+  - .agents/skills/configure-site/references/example-site/developers/openapi/v2/payments.yaml
+  - .agents/skills/configure-site/references/example-site/developers/openapi/v3/connect.yaml
+  - .agents/skills/configure-site/references/example-site/developers/openapi/v3/identity.yaml
+  - .agents/skills/configure-site/references/example-site/developers/openapi/v3/payments.yaml
+  - .agents/skills/configure-site/references/example-site/developers/v2/.gitbook/vars.yaml
+  - .agents/skills/configure-site/references/example-site/developers/v2/README.md
+  - .agents/skills/configure-site/references/example-site/developers/v2/SUMMARY.md
+  - .agents/skills/configure-site/references/example-site/developers/v2/connect-api/README.md
+  - .agents/skills/configure-site/references/example-site/developers/v2/getting-started/authentication.md
+  - .agents/skills/configure-site/references/example-site/developers/v2/getting-started/conventions.md
+  - .agents/skills/configure-site/references/example-site/developers/v2/getting-started/for-ai-agents.md
+  - .agents/skills/configure-site/references/example-site/developers/v2/getting-started/quickstart.md
+  - .agents/skills/configure-site/references/example-site/developers/v2/getting-started/sdks.md
+  - .agents/skills/configure-site/references/example-site/developers/v2/identity-api/README.md
+  - .agents/skills/configure-site/references/example-site/developers/v2/mcp/README.md
+  - .agents/skills/configure-site/references/example-site/developers/v2/mcp/connecting-an-agent.md
+  - .agents/skills/configure-site/references/example-site/developers/v2/payments-api/README.md
+  - .agents/skills/configure-site/references/example-site/developers/v2/webhooks/README.md
+  - .agents/skills/configure-site/references/example-site/developers/v2/webhooks/event-catalog.md
+  - .agents/skills/configure-site/references/example-site/developers/v2/webhooks/retries-and-replay.md
+  - .agents/skills/configure-site/references/example-site/developers/v2/webhooks/verifying-signatures.md
+  - .agents/skills/configure-site/references/example-site/guides/help-center/.gitbook/vars.yaml
+  - .agents/skills/configure-site/references/example-site/guides/help-center/README.md
+  - .agents/skills/configure-site/references/example-site/guides/help-center/SUMMARY.md
+  - .agents/skills/configure-site/references/example-site/guides/help-center/account-and-security.md
+  - .agents/skills/configure-site/references/example-site/guides/help-center/billing-and-plans.md
+  - .agents/skills/configure-site/references/example-site/guides/help-center/connect-questions.md
+  - .agents/skills/configure-site/references/example-site/guides/help-center/getting-started.md
+  - .agents/skills/configure-site/references/example-site/guides/help-center/identity-questions.md
+  - .agents/skills/configure-site/references/example-site/guides/help-center/payments-questions.md
+  - .agents/skills/configure-site/references/example-site/guides/integrations/.gitbook/vars.yaml
+  - .agents/skills/configure-site/references/example-site/guides/integrations/README.md
+  - .agents/skills/configure-site/references/example-site/guides/integrations/SUMMARY.md
+  - .agents/skills/configure-site/references/example-site/guides/integrations/netsuite/README.md
+  - .agents/skills/configure-site/references/example-site/guides/integrations/netsuite/custom-field-mapping.md
+  - .agents/skills/configure-site/references/example-site/guides/integrations/quickbooks/README.md
+  - .agents/skills/configure-site/references/example-site/guides/integrations/quickbooks/reconciliation-mapping.md
+  - .agents/skills/configure-site/references/example-site/guides/integrations/segment/README.md
+  - .agents/skills/configure-site/references/example-site/guides/integrations/segment/event-mapping.md
+  - .agents/skills/configure-site/references/example-site/guides/integrations/slack/README.md
+  - .agents/skills/configure-site/references/example-site/guides/integrations/slack/configuring-alerts.md
+  - .agents/skills/configure-site/references/example-site/guides/integrations/zapier/README.md
+  - .agents/skills/configure-site/references/example-site/guides/integrations/zapier/triggers-and-actions.md
+  - .agents/skills/configure-site/references/example-site/guides/tutorials/.gitbook/vars.yaml
+  - .agents/skills/configure-site/references/example-site/guides/tutorials/README.md
+  - .agents/skills/configure-site/references/example-site/guides/tutorials/SUMMARY.md
+  - .agents/skills/configure-site/references/example-site/guides/tutorials/marketplace/custom-onboarding.md
+  - .agents/skills/configure-site/references/example-site/guides/tutorials/marketplace/disputes-at-scale.md
+  - .agents/skills/configure-site/references/example-site/guides/tutorials/marketplace/onboard-sellers.md
+  - .agents/skills/configure-site/references/example-site/guides/tutorials/marketplace/payout-schedules.md
+  - .agents/skills/configure-site/references/example-site/guides/tutorials/marketplace/split-payments.md
+  - .agents/skills/configure-site/references/example-site/guides/tutorials/payment-flows/3d-secure.md
+  - .agents/skills/configure-site/references/example-site/guides/tutorials/payment-flows/accept-one-time-payment.md
+  - .agents/skills/configure-site/references/example-site/guides/tutorials/payment-flows/chargeback-prevention.md
+  - .agents/skills/configure-site/references/example-site/guides/tutorials/payment-flows/migrate-from-stripe.md
+  - .agents/skills/configure-site/references/example-site/guides/tutorials/payment-flows/save-cards.md
+  - .agents/skills/configure-site/references/example-site/guides/tutorials/payment-flows/subscription-billing.md
+  - .agents/skills/configure-site/references/example-site/guides/tutorials/verification/identity-on-signup.md
+  - .agents/skills/configure-site/references/example-site/guides/tutorials/verification/kyb.md
+  - .agents/skills/configure-site/references/example-site/guides/tutorials/verification/plaid-bank-verification.md
+  - .agents/skills/configure-site/references/example-site/guides/tutorials/verification/re-verification-trigger.md
+  - .agents/skills/configure-site/references/example-site/home/.gitbook/includes/persona-switcher.md
+  - .agents/skills/configure-site/references/example-site/home/.gitbook/vars.yaml
+  - .agents/skills/configure-site/references/example-site/home/README.md
+  - .agents/skills/configure-site/references/example-site/home/SUMMARY.md
+  - .agents/skills/configure-site/references/example-site/partners/.gitbook/vars.yaml
+  - .agents/skills/configure-site/references/example-site/partners/README.md
+  - .agents/skills/configure-site/references/example-site/partners/SUMMARY.md
+  - .agents/skills/configure-site/references/example-site/partners/deal-registration.md
+  - .agents/skills/configure-site/references/example-site/partners/marketing-resources.md
+  - .agents/skills/configure-site/references/example-site/partners/support.md
+  - .agents/skills/configure-site/references/example-site/partners/training.md
+  - .agents/skills/configure-site/references/example-site/products/connect/.gitbook/includes/environments.md
+  - .agents/skills/configure-site/references/example-site/products/connect/.gitbook/vars.yaml
+  - .agents/skills/configure-site/references/example-site/products/connect/README.md
+  - .agents/skills/configure-site/references/example-site/products/connect/SUMMARY.md
+  - .agents/skills/configure-site/references/example-site/products/connect/embedded-checkout/README.md
+  - .agents/skills/configure-site/references/example-site/products/connect/embedded-checkout/buyer-experience.md
+  - .agents/skills/configure-site/references/example-site/products/connect/embedded-checkout/customization.md
+  - .agents/skills/configure-site/references/example-site/products/connect/embedded-checkout/hosted-vs-embedded.md
+  - .agents/skills/configure-site/references/example-site/products/connect/platform-setup/README.md
+  - .agents/skills/configure-site/references/example-site/products/connect/platform-setup/onboarding-sellers.md
+  - .agents/skills/configure-site/references/example-site/products/connect/platform-setup/payouts.md
+  - .agents/skills/configure-site/references/example-site/products/connect/platform-setup/refunds-and-disputes.md
+  - .agents/skills/configure-site/references/example-site/products/connect/platform-setup/splitting-payments.md
+  - .agents/skills/configure-site/references/example-site/products/connect/quickstart/onboard-your-first-seller.md
+  - .agents/skills/configure-site/references/example-site/products/connect/quickstart/test-and-live-mode.md
+  - .agents/skills/configure-site/references/example-site/products/identity/.gitbook/includes/environments.md
+  - .agents/skills/configure-site/references/example-site/products/identity/.gitbook/vars.yaml
+  - .agents/skills/configure-site/references/example-site/products/identity/README.md
+  - .agents/skills/configure-site/references/example-site/products/identity/SUMMARY.md
+  - .agents/skills/configure-site/references/example-site/products/identity/compliance/audit-logs.md
+  - .agents/skills/configure-site/references/example-site/products/identity/compliance/data-retention.md
+  - .agents/skills/configure-site/references/example-site/products/identity/compliance/regional-requirements.md
+  - .agents/skills/configure-site/references/example-site/products/identity/quickstart/run-your-first-verification.md
+  - .agents/skills/configure-site/references/example-site/products/identity/quickstart/test-and-live-mode.md
+  - .agents/skills/configure-site/references/example-site/products/identity/verification-flows/README.md
+  - .agents/skills/configure-site/references/example-site/products/identity/verification-flows/bank-account/README.md
+  - .agents/skills/configure-site/references/example-site/products/identity/verification-flows/bank-account/micro-deposits.md
+  - .agents/skills/configure-site/references/example-site/products/identity/verification-flows/bank-account/plaid-instant.md
+  - .agents/skills/configure-site/references/example-site/products/identity/verification-flows/business/README.md
+  - .agents/skills/configure-site/references/example-site/products/identity/verification-flows/business/beneficial-ownership.md
+  - .agents/skills/configure-site/references/example-site/products/identity/verification-flows/business/sanctions-screening.md
+  - .agents/skills/configure-site/references/example-site/products/identity/verification-flows/identity-verification/README.md
+  - .agents/skills/configure-site/references/example-site/products/identity/verification-flows/identity-verification/document-review.md
+  - .agents/skills/configure-site/references/example-site/products/identity/verification-flows/identity-verification/selfie-and-liveness.md
+  - .agents/skills/configure-site/references/example-site/products/identity/verification-flows/identity-verification/watchlist-screening.md
+  - .agents/skills/configure-site/references/example-site/products/payments/.gitbook/includes/environments.md
+  - .agents/skills/configure-site/references/example-site/products/payments/.gitbook/vars.yaml
+  - .agents/skills/configure-site/references/example-site/products/payments/README.md
+  - .agents/skills/configure-site/references/example-site/products/payments/SUMMARY.md
+  - .agents/skills/configure-site/references/example-site/products/payments/accept-payments/3d-secure.md
+  - .agents/skills/configure-site/references/example-site/products/payments/accept-payments/README.md
+  - .agents/skills/configure-site/references/example-site/products/payments/accept-payments/failover.md
+  - .agents/skills/configure-site/references/example-site/products/payments/accept-payments/saved-payment-methods.md
+  - .agents/skills/configure-site/references/example-site/products/payments/accept-payments/smart-routing.md
+  - .agents/skills/configure-site/references/example-site/products/payments/accept-payments/take-a-payment.md
+  - .agents/skills/configure-site/references/example-site/products/payments/concepts/fees-and-pricing.md
+  - .agents/skills/configure-site/references/example-site/products/payments/concepts/money-movement.md
+  - .agents/skills/configure-site/references/example-site/products/payments/concepts/payment-lifecycle.md
+  - .agents/skills/configure-site/references/example-site/products/payments/concepts/payment-methods.md
+  - .agents/skills/configure-site/references/example-site/products/payments/quickstart/accept-your-first-payment.md
+  - .agents/skills/configure-site/references/example-site/products/payments/quickstart/test-and-live-mode.md
+  - .agents/skills/configure-site/references/example-site/products/payments/reconciliation/README.md
+  - .agents/skills/configure-site/references/example-site/products/payments/reconciliation/disputes.md
+  - .agents/skills/configure-site/references/example-site/products/payments/reconciliation/refunds.md
+  - .agents/skills/configure-site/references/example-site/products/payments/reconciliation/settlement-files.md
+  - .agents/skills/configure-site/references/example-site/products/payments/reporting/README.md
+  - .agents/skills/configure-site/references/example-site/products/payments/reporting/custom-reports.md
+  - .agents/skills/configure-site/references/example-site/products/payments/reporting/exporting.md
+  - .agents/skills/configure-site/references/example-site/products/payments/reporting/sharing-exports.md
+  - .agents/skills/configure-site/references/example-site/products/payments/reporting/standard-reports.md
+  - .agents/skills/configure-site/references/example-site/structure.json
+  - .agents/skills/configure-site/references/git-sync-handoff.md
+  - .agents/skills/configure-site/references/mcp-and-api-auth.md
+  - .agents/skills/configure-site/references/migration-from-other-platforms.md
+  - .agents/skills/configure-site/references/site-structure-design.md
+  - .agents/skills/cr-create
+  - .agents/skills/cr-create/LICENSE
+  - .agents/skills/cr-create/SKILL.md
+  - .agents/skills/cr-create/references/gitbook-review.config.json
+  - .agents/skills/cr-review
+  - .agents/skills/cr-review/LICENSE
+  - .agents/skills/cr-review/SKILL.md
+  - .agents/skills/document-code-change
+  - .agents/skills/document-code-change/LICENSE
+  - .agents/skills/document-code-change/SKILL.md
+  - .agents/skills/document-code-change/references/adapters.md
+  - .agents/skills/document-code-change/references/doc-templates.md
+  - .agents/skills/document-code-change/references/docs-flow.example.yaml
+  - .agents/skills/document-code-change/references/gitbook-and-github.md
+  - .agents/skills/document-code-change/references/radar.md
+  - .agents/skills/write-docs
+  - .agents/skills/write-docs/LICENSE
+  - .agents/skills/write-docs/SKILL.md
+  - .agents/skills/write-docs/references/blocks.md
+  - .agents/skills/write-docs/references/configuration.md
+  - .agents/skills/write-docs/references/frontmatter.md
+  - .agents/skills/write-docs/references/git-sync-previews.md
+  - .agents/skills/write-docs/references/git-sync-serialisation.md
+  - .agents/skills/write-docs/references/markdown.md
+  deployed_file_hashes:
+    .agents/skills/configure-site/LICENSE: sha256:6d858edc962b5d227b88be5e9f22b18bbf50c68af4dfba3dad75cacf46ab177e
+    .agents/skills/configure-site/SKILL.md: sha256:c1217bded7d47f179711b32c7f2e7facc2524d3199e039fe1fbe130324484573
+    .agents/skills/configure-site/references/api-cheatsheet.md: sha256:26ae21f52e8fb91c92e8cc3cc59c61aa5156df86a9c4ac8680bc774e73ae11dc
+    .agents/skills/configure-site/references/block-ecosystem.md: sha256:3c95763eadc349614d6ca1f50ec0b51f7690e2e06d6ceaece485cc368d0fe607
+    .agents/skills/configure-site/references/cross-space-links.md: sha256:a82a7b4e34b79e052d85a7f5a6d890fe2037fd46854b80bf7dd24fcee3bc616a
+    .agents/skills/configure-site/references/customization-recipes.md: sha256:c75cf5b122a58ccc8d2cddf7b3e1262730b55562fb287829324536a6f8c16c04
+    .agents/skills/configure-site/references/example-site/.nojekyll: sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    .agents/skills/configure-site/references/example-site/CLAUDE.md: sha256:6a3958788d662c86fa36c90a336f09be31bb69c45847cbc11cdb412a7b19665d
+    .agents/skills/configure-site/references/example-site/PRUNE-NOTES.md: sha256:cd6b842d778add5d68b353d36bb82d38cf2215d4647ad25ef857e057725d67d2
+    .agents/skills/configure-site/references/example-site/README.md: sha256:261454611a5fdac69f42bb5845bcd12f6919c38908bfc12ed2b9983adc503e21
+    .agents/skills/configure-site/references/example-site/changelog/.gitbook/tags.yaml: sha256:7bb166b3a8fab7329205cd001ed8b3a11d349787f8410b4290d59355431f3344
+    .agents/skills/configure-site/references/example-site/changelog/.gitbook/vars.yaml: sha256:5e776171468384c6d9a1da0d143a53ac233e3796eb2e6f988126964a97fe1680
+    .agents/skills/configure-site/references/example-site/changelog/README.md: sha256:2c3c14cd77cb8b2315160c234f87ebecd9b860aad65e0653570f007f8e1c877c
+    .agents/skills/configure-site/references/example-site/changelog/SUMMARY.md: sha256:aa8ec9e60c354d518433d2adff02c8b63e7d200d3029c0b06d95171c3101ae5d
+    .agents/skills/configure-site/references/example-site/connections/blog/index.html: sha256:a757cc1605ba3a29e222039ee730ea727548683fbc2e8dfa06e28e8c8483345a
+    .agents/skills/configure-site/references/example-site/connections/blog/same-day-payouts-tradeoffs.html: sha256:e4695d4bfb05ac1f72c22ecbd5bd474e888c1f2195b777ae9d8dc7669a8a4765
+    .agents/skills/configure-site/references/example-site/connections/community/index.html: sha256:336c86571fe49b99eadae176463905d2027075ea892f13dead90e1164fa94824
+    .agents/skills/configure-site/references/example-site/connections/community/webhook-retries-backoff.html: sha256:cd7cbe02f232ea09f7d4e3473057583c928568d4807cb1b6c0ccc1f62d81e2fe
+    .agents/skills/configure-site/references/example-site/connections/index.html: sha256:b6b712ca029f05f7d14fdcd82e7e8841361b2b22608eba44dfca9b93799d500e
+    .agents/skills/configure-site/references/example-site/connections/youtube/index.html: sha256:123f92a31a0f99e4123d6024e516253b1e0172facc04742e402686cfb28f224a
+    .agents/skills/configure-site/references/example-site/connections/youtube/webhooks-deep-dive.html: sha256:3a5ba5ebb9e4f7e77a1e577122662a29a0ebb15b0601f2e4ad8a8c577b8ce751
+    .agents/skills/configure-site/references/example-site/customization.json: sha256:36e8f71e9dbbb098f566687d5cfd52122a6ada643e5dc2c23c19657b36409726
+    .agents/skills/configure-site/references/example-site/developers/openapi/v1/connect.yaml: sha256:3869f82661de090f7e9bcb48fde7bcc9ad7551bbcd57cb23c4010498d4775384
+    .agents/skills/configure-site/references/example-site/developers/openapi/v1/identity.yaml: sha256:42fbf110eacea39735cf99eda44f773f82494ada030e470f8884cd9ef94b3082
+    .agents/skills/configure-site/references/example-site/developers/openapi/v1/payments.yaml: sha256:36afa30942655f13b9500e612490219f6c4804050bb6a5a815bfa135e5641b81
+    .agents/skills/configure-site/references/example-site/developers/openapi/v2/connect.yaml: sha256:3869f82661de090f7e9bcb48fde7bcc9ad7551bbcd57cb23c4010498d4775384
+    .agents/skills/configure-site/references/example-site/developers/openapi/v2/identity.yaml: sha256:42fbf110eacea39735cf99eda44f773f82494ada030e470f8884cd9ef94b3082
+    .agents/skills/configure-site/references/example-site/developers/openapi/v2/payments.yaml: sha256:cdcb5d21591e9150936fc0d4b359a9ca4a0cbb0b774de77c7cbc554655b644cc
+    .agents/skills/configure-site/references/example-site/developers/openapi/v3/connect.yaml: sha256:3869f82661de090f7e9bcb48fde7bcc9ad7551bbcd57cb23c4010498d4775384
+    .agents/skills/configure-site/references/example-site/developers/openapi/v3/identity.yaml: sha256:42fbf110eacea39735cf99eda44f773f82494ada030e470f8884cd9ef94b3082
+    .agents/skills/configure-site/references/example-site/developers/openapi/v3/payments.yaml: sha256:da90141e5f0b4759b2318e2c6f3a119c97afb9d0753de7c1b7b019a8c8ce1122
+    .agents/skills/configure-site/references/example-site/developers/v2/.gitbook/vars.yaml: sha256:b6832e8b1ce0cf6d5e5fdab79592d18c9e5ba9b779bcb61ee9392efa50c7851d
+    .agents/skills/configure-site/references/example-site/developers/v2/README.md: sha256:4118f514ca1a60150ce5446a1ac23c0cdb53a1aa2a9ce915a41cd19611a08c84
+    .agents/skills/configure-site/references/example-site/developers/v2/SUMMARY.md: sha256:ef45c5954f91ed88e277c78992fef52618644eb2478e08d25595cd3462108ad8
+    .agents/skills/configure-site/references/example-site/developers/v2/connect-api/README.md: sha256:e9d96b17556149575a2aa47d9380138baf88f254f42cb11cbc0daa9b445c0b10
+    .agents/skills/configure-site/references/example-site/developers/v2/getting-started/authentication.md: sha256:f5fde3c3d6bf0229fc555bddef7bc507203ad8afaf57cd03e4703a39a92abd24
+    .agents/skills/configure-site/references/example-site/developers/v2/getting-started/conventions.md: sha256:d77aa00e10ea022218846334547a1d08e853ba5940042b2c4fdeee555ea0279a
+    .agents/skills/configure-site/references/example-site/developers/v2/getting-started/for-ai-agents.md: sha256:3b598ab9297fbd8d212d4cd94e399d8a02f21002849f6db492984829c0d44f43
+    .agents/skills/configure-site/references/example-site/developers/v2/getting-started/quickstart.md: sha256:0a2b80e1c14d05fad2706e2f54f9a95ff6e266cfc6468c1dbc06360cbed7b35f
+    .agents/skills/configure-site/references/example-site/developers/v2/getting-started/sdks.md: sha256:26ae77342c53ae124e130fe67e61dba2abd4edd8fc586923e6e403e5936898a4
+    .agents/skills/configure-site/references/example-site/developers/v2/identity-api/README.md: sha256:c6b78bc0a86a5c9c83c7392f84f506daf46cd1f4cc2d647ce1f1d0da2431c8bf
+    .agents/skills/configure-site/references/example-site/developers/v2/mcp/README.md: sha256:e0221e525f1dd9556110f3a4a5f7b90707f3b7993763a68779838ee363537cd7
+    .agents/skills/configure-site/references/example-site/developers/v2/mcp/connecting-an-agent.md: sha256:f24ad718f69fbabd21ac842770f7e0c4558f4b8918141d1412fb5949432a98f7
+    .agents/skills/configure-site/references/example-site/developers/v2/payments-api/README.md: sha256:7f17eca209376143293f67abbe94f083f607689bcad04d830477b92540ec8185
+    .agents/skills/configure-site/references/example-site/developers/v2/webhooks/README.md: sha256:69bdf53b7b1127bf4959ff15c50ccc1d2b65a1a88e8e554f28b87e5737680d11
+    .agents/skills/configure-site/references/example-site/developers/v2/webhooks/event-catalog.md: sha256:51c7fff06e1baeb8a1cea00c0a811eced48678995ebe4cf7ab436a44178769fe
+    .agents/skills/configure-site/references/example-site/developers/v2/webhooks/retries-and-replay.md: sha256:2a95ec39d16d3d492bf141239ed01afbb0abfc9874ed4f8b7e798ea184f7619c
+    .agents/skills/configure-site/references/example-site/developers/v2/webhooks/verifying-signatures.md: sha256:9d884285f205a22222d0a5e4d76f30518be6c073ecd559d5a6de486aa15bf8aa
+    .agents/skills/configure-site/references/example-site/guides/help-center/.gitbook/vars.yaml: sha256:98320090ee574ab21e394e8ce579ce99f108d4fb1af3e5fec854925aad461ee6
+    .agents/skills/configure-site/references/example-site/guides/help-center/README.md: sha256:519214881bad2d675e54a4b94b4c80f741ff2d22bc20c16b6ba0308fa74d5897
+    .agents/skills/configure-site/references/example-site/guides/help-center/SUMMARY.md: sha256:1cb560d503982880c806794e2921332cedc22a45cbd146ea94382fffda6005ad
+    .agents/skills/configure-site/references/example-site/guides/help-center/account-and-security.md: sha256:b97a706c714ba7ae6feb3949e39cb87db36de2a707a6a5d7ef177f99d292e46a
+    .agents/skills/configure-site/references/example-site/guides/help-center/billing-and-plans.md: sha256:65b56fc28423caff0ad71c96b835b7285c20340e6d0d828176d799c64b9808a3
+    .agents/skills/configure-site/references/example-site/guides/help-center/connect-questions.md: sha256:d5fee30e28568e0b52086972db8ea89fdff2c4a94ce44e86755e74ac1285b216
+    .agents/skills/configure-site/references/example-site/guides/help-center/getting-started.md: sha256:884a0246b254430e428b5bbcefecdb86af2982aaf95eaed926217902e028d922
+    .agents/skills/configure-site/references/example-site/guides/help-center/identity-questions.md: sha256:8875af927142a8f7722cddb1e6273e74eb9a4b09da9e0a2e51054d8aa34508bc
+    .agents/skills/configure-site/references/example-site/guides/help-center/payments-questions.md: sha256:841d18daae8069666a233bdbc02e5faa1832558eb568ab88d22db1a8acb79705
+    .agents/skills/configure-site/references/example-site/guides/integrations/.gitbook/vars.yaml: sha256:07a8e1606862666adb413f92abe46e5175425265de8c80706f9e02078e6bae72
+    .agents/skills/configure-site/references/example-site/guides/integrations/README.md: sha256:ae6928b01a3c20e2e0b64ff2a972cd9f8681c5a2911508d778ce040027e20e64
+    .agents/skills/configure-site/references/example-site/guides/integrations/SUMMARY.md: sha256:4be049c9c89ec96c2d0eb61598a238cddbe46847cabf18856df3d8e71da5adbe
+    .agents/skills/configure-site/references/example-site/guides/integrations/netsuite/README.md: sha256:949f9dc36b86217dcf75e0eb7344b632422cec36a81ac1accf5fe7397f99ed0f
+    .agents/skills/configure-site/references/example-site/guides/integrations/netsuite/custom-field-mapping.md: sha256:53acbd53539bc00383941f31ccdbde4de73c1b5591b7270ead9467eff8c526e6
+    .agents/skills/configure-site/references/example-site/guides/integrations/quickbooks/README.md: sha256:cc0b4fa6eecdebb4feb1c01b3d8f0fe498156051abc0be9f7eed726585fa42b0
+    .agents/skills/configure-site/references/example-site/guides/integrations/quickbooks/reconciliation-mapping.md: sha256:4a3b965383b7379612ebf5c0e8c95f9038c2cc9358d9332748d02c8503fc4dd7
+    .agents/skills/configure-site/references/example-site/guides/integrations/segment/README.md: sha256:a76705aca589540e373c9ed48acd6da340d6aca9fd92574a455beba91c10afe0
+    .agents/skills/configure-site/references/example-site/guides/integrations/segment/event-mapping.md: sha256:4e267a3cf10832492af618bbe9a76b0d2adbac0f9a118be9c7b02e30838c745c
+    .agents/skills/configure-site/references/example-site/guides/integrations/slack/README.md: sha256:6ae1c87079b40fb3694b6f973280724d2964cbf8fbe163ceb76852528b69bb6b
+    .agents/skills/configure-site/references/example-site/guides/integrations/slack/configuring-alerts.md: sha256:252864689ed1e0f58a10e4e6c71b6db0bd2e10a56f8dab5aa1721832e1e6bb58
+    .agents/skills/configure-site/references/example-site/guides/integrations/zapier/README.md: sha256:2b6fb3d9ff95ede64377782738f6e5f3eb0810d23c09340a7ae75b5399b8b6aa
+    .agents/skills/configure-site/references/example-site/guides/integrations/zapier/triggers-and-actions.md: sha256:12766d238b193933f6d25b6a029d95626aaa8188bd7156976f0a9fc9320e0b03
+    .agents/skills/configure-site/references/example-site/guides/tutorials/.gitbook/vars.yaml: sha256:b2a9dbea0d9c0d0ef5683799c1ea3542638e0a0412a5a19983a0138bef8261e7
+    .agents/skills/configure-site/references/example-site/guides/tutorials/README.md: sha256:5924bc7f8a8d7579a171c70af82d1137768d2bed8f2a467a37b9944fd39c5d0b
+    .agents/skills/configure-site/references/example-site/guides/tutorials/SUMMARY.md: sha256:a384a7cb51ef3029744ac1aef269b9bdf4317a1edfbc9d9d759d5082295f2696
+    .agents/skills/configure-site/references/example-site/guides/tutorials/marketplace/custom-onboarding.md: sha256:67291a09cff059e6d4dd6a663393926fbcb20c4c56657fc584961a2e145f5fcc
+    .agents/skills/configure-site/references/example-site/guides/tutorials/marketplace/disputes-at-scale.md: sha256:285895263475bc151538fa2858094d1906df7692d8b4498ba4822c2d90006f6b
+    .agents/skills/configure-site/references/example-site/guides/tutorials/marketplace/onboard-sellers.md: sha256:7d12b3e42eb6448efc357e3e8e3de6b01472660d45c7ac608f66d153c585774e
+    .agents/skills/configure-site/references/example-site/guides/tutorials/marketplace/payout-schedules.md: sha256:989d8a5e1bf357216e9aa3c41bb950a1c7d1f68618c4b3453f85f6ad8936065d
+    .agents/skills/configure-site/references/example-site/guides/tutorials/marketplace/split-payments.md: sha256:f2affb3ce3155e58313d4a9dfdc64bec066ca7b54e05d295148ade18c5684edf
+    .agents/skills/configure-site/references/example-site/guides/tutorials/payment-flows/3d-secure.md: sha256:abd946db5a367d8736267454bd68011dfbb9443c212503aca3227a0b66d183ea
+    .agents/skills/configure-site/references/example-site/guides/tutorials/payment-flows/accept-one-time-payment.md: sha256:f40a18cb690712768bb2acc42487afb703c027b149ec7b80a6de4a8d108adf66
+    .agents/skills/configure-site/references/example-site/guides/tutorials/payment-flows/chargeback-prevention.md: sha256:760f240a88a32f3cae8b03e8660ff856f928a99de9ffbb168478d7be9add9190
+    .agents/skills/configure-site/references/example-site/guides/tutorials/payment-flows/migrate-from-stripe.md: sha256:4f08dcd5afb0e78c295ac87b9a82e308b230e5bb056722f01619f6eec6005a79
+    .agents/skills/configure-site/references/example-site/guides/tutorials/payment-flows/save-cards.md: sha256:8e6676f1237f79aefb42a3a3e0314e48edfc9e5d2874aa100e8c9967c783504b
+    .agents/skills/configure-site/references/example-site/guides/tutorials/payment-flows/subscription-billing.md: sha256:1fb37e33466995cdc34a23d8b806b0c17495e5af74e2d25ffde345b530528ca6
+    .agents/skills/configure-site/references/example-site/guides/tutorials/verification/identity-on-signup.md: sha256:79610e572555f5178f240f7196054b4b9cf5d5f2d9e5bdc9d702e85534cee8c3
+    .agents/skills/configure-site/references/example-site/guides/tutorials/verification/kyb.md: sha256:c41c9ce2d0c5a63bb65f276a650537c2813274e4b082dcdf523f7aae0a9c43a7
+    .agents/skills/configure-site/references/example-site/guides/tutorials/verification/plaid-bank-verification.md: sha256:de2e368bdda43cce62853fb857064bb52b7fa476a55b4bfe204b1c7011df917a
+    .agents/skills/configure-site/references/example-site/guides/tutorials/verification/re-verification-trigger.md: sha256:d08e00792669b7b1d50cf4528d07eaa7da2f4e8a8e7d6484886e068889ce5643
+    .agents/skills/configure-site/references/example-site/home/.gitbook/includes/persona-switcher.md: sha256:e915a97bfd621ed72b6d664083e6376cdecae86b3b1a592f1157826f373f20fc
+    .agents/skills/configure-site/references/example-site/home/.gitbook/vars.yaml: sha256:f20a6916805d4794b830dcdb316e5b454235e85ec59e1bfa38cb31a8d7cd140e
+    .agents/skills/configure-site/references/example-site/home/README.md: sha256:3c2f8e8bc5d979f6942eeb3c4610e392139d79efba959ecd36cdd4d5d81ba622
+    .agents/skills/configure-site/references/example-site/home/SUMMARY.md: sha256:39ccafc4f7ad0ac858b5e62f527e7faed917ecda9018e814de1d8df137ab6417
+    .agents/skills/configure-site/references/example-site/partners/.gitbook/vars.yaml: sha256:0039f521319c49b6318d6a0589f0515e549b6be16a608120acf27f06a3681a59
+    .agents/skills/configure-site/references/example-site/partners/README.md: sha256:94cc5d8f107f99ccb6790f7c7f3d84ef014382e8f6f6d59af792a005a08443ee
+    .agents/skills/configure-site/references/example-site/partners/SUMMARY.md: sha256:58036f839570511474977d1b51f2e59a15efc350b371246d5d5f688fb6ba4548
+    .agents/skills/configure-site/references/example-site/partners/deal-registration.md: sha256:2a93d1e819944e16f137dd2b8d2ff2c507302a4609284a41b1a548073dd4dd40
+    .agents/skills/configure-site/references/example-site/partners/marketing-resources.md: sha256:20c6c5c326799d9f9cee58a4cf3868e346cd8b1583d30f7d1b3d3951521a59db
+    .agents/skills/configure-site/references/example-site/partners/support.md: sha256:4c01323e2f73a9c2d1e49e47c5f9b95179e4f0a00520e59c30c2eebc56581a74
+    .agents/skills/configure-site/references/example-site/partners/training.md: sha256:dc722861964c978c4b882e99097f6025efe550bf7b588fb6cf814761b98d2497
+    .agents/skills/configure-site/references/example-site/products/connect/.gitbook/includes/environments.md: sha256:0d99946ef234b029308bf6c00f7df65c2ad80e02fb1938ecf2b85772a6c03ad6
+    .agents/skills/configure-site/references/example-site/products/connect/.gitbook/vars.yaml: sha256:5565491f0e3b6bdd94b928deb415d5d3c90313e62b6c700b001b3bdbfb0795c0
+    .agents/skills/configure-site/references/example-site/products/connect/README.md: sha256:7cf691b6f0512be222f0b127e2d3f1e4f1b312a523597c927084946a37b90a1c
+    .agents/skills/configure-site/references/example-site/products/connect/SUMMARY.md: sha256:7c175311d1ff1a820a280dfa9c2e71640952d856a8a04a6431a13657d6c6b541
+    .agents/skills/configure-site/references/example-site/products/connect/embedded-checkout/README.md: sha256:05824c1fd202a5868fdab2958c6b7197fa51b68e424258bb47c690129c78366e
+    .agents/skills/configure-site/references/example-site/products/connect/embedded-checkout/buyer-experience.md: sha256:645c13d0e12ab0fefdcb17d52ed904177dd5b628766902e44feb8e0615dd4fc1
+    .agents/skills/configure-site/references/example-site/products/connect/embedded-checkout/customization.md: sha256:58722dbcd6d5c0f518d5f3d666c7fc6aa3029499e7a23f8fc558d497d2b7e385
+    .agents/skills/configure-site/references/example-site/products/connect/embedded-checkout/hosted-vs-embedded.md: sha256:14ed52f693ec49384501d93546e776df21f802af374924f255dc44908570d007
+    .agents/skills/configure-site/references/example-site/products/connect/platform-setup/README.md: sha256:12f53e84087fb266f36aa9f900056e1555e064aadc027124f3a0dc085f362de1
+    .agents/skills/configure-site/references/example-site/products/connect/platform-setup/onboarding-sellers.md: sha256:4450dc06ad1529a8a17affff11983014d8882af659a1a1021ce3299bd0b06347
+    .agents/skills/configure-site/references/example-site/products/connect/platform-setup/payouts.md: sha256:f578da5cd2c834127daccf026fcef3045f003c9b6955ef8b7c77da132999f352
+    .agents/skills/configure-site/references/example-site/products/connect/platform-setup/refunds-and-disputes.md: sha256:975bbd45b0d58c9a297927aec121c87c23f321f4184ac140e1dce3f24eb22a5a
+    .agents/skills/configure-site/references/example-site/products/connect/platform-setup/splitting-payments.md: sha256:126c0cdd254dc5a2cbd93b814a40d781d4929c627555787b426ffc3b2c11d7b0
+    .agents/skills/configure-site/references/example-site/products/connect/quickstart/onboard-your-first-seller.md: sha256:9526ace201f95e98e0a3f966a11ce83bd8e6ee3ceb79b22f412f684497a1f4f4
+    .agents/skills/configure-site/references/example-site/products/connect/quickstart/test-and-live-mode.md: sha256:8eb123b0cd5d9c40b6f80786534329e13ae58da916435109f7cae70316a9344b
+    .agents/skills/configure-site/references/example-site/products/identity/.gitbook/includes/environments.md: sha256:a606cd1d60f4c09086c4a4ab57bf12f261f65789e47e7b1cb2368234ff5e3fe3
+    .agents/skills/configure-site/references/example-site/products/identity/.gitbook/vars.yaml: sha256:50747bd328a6ee1091f424d38ae97e12c4a80460a47e270a84a81e040ab9ce70
+    .agents/skills/configure-site/references/example-site/products/identity/README.md: sha256:8f9cb5174903f886974f15e8e37201270877f710775806bb0d9d0d2bb24da79a
+    .agents/skills/configure-site/references/example-site/products/identity/SUMMARY.md: sha256:e3d53dd7b73dab3c56c551b4187a431df5f0fa3bb81d84c9d191f4d9f832a0af
+    .agents/skills/configure-site/references/example-site/products/identity/compliance/audit-logs.md: sha256:8d68390e6fadbc8699aa5627153297515850d413a2da448da8a31e01e0cc26ad
+    .agents/skills/configure-site/references/example-site/products/identity/compliance/data-retention.md: sha256:fd8320f5bf3f46b2cbcc1e8659bd0ebc836309af9b8953cf42dc5e18d0560016
+    .agents/skills/configure-site/references/example-site/products/identity/compliance/regional-requirements.md: sha256:98a1ab2e0d462049abd1e1e5ff5d6af2587a1c1339e5de1d7c13fc29a1059728
+    .agents/skills/configure-site/references/example-site/products/identity/quickstart/run-your-first-verification.md: sha256:8f8a90c3e576d6f75207ab5b709ba1bfc59ceaa7efdd4723fcb2f0142b9906ed
+    .agents/skills/configure-site/references/example-site/products/identity/quickstart/test-and-live-mode.md: sha256:978500d7459668bf29f9258cfd601f0600918faf89c2710de9db7e39f466db99
+    .agents/skills/configure-site/references/example-site/products/identity/verification-flows/README.md: sha256:060629cbde422c998e4334750b37e1c37da78b924dbe3e5707043a99fb21af81
+    .agents/skills/configure-site/references/example-site/products/identity/verification-flows/bank-account/README.md: sha256:aef8e5af19b4bcdad5df7a9718e2c64ca5f95fa37292b1449075f50c3945f460
+    .agents/skills/configure-site/references/example-site/products/identity/verification-flows/bank-account/micro-deposits.md: sha256:69f83cbb374cd8529625d5a46f15cfa4012f61f9b3c49f57842a3e506828b6ff
+    .agents/skills/configure-site/references/example-site/products/identity/verification-flows/bank-account/plaid-instant.md: sha256:c63cdf957766cfca3966cb1398e82ecf12d6d117704caa8c48d26acb56fd3fff
+    .agents/skills/configure-site/references/example-site/products/identity/verification-flows/business/README.md: sha256:9aeb690a11af8e3f6aa3238c6917b39f10a173192e1941feaa9108e03f5d5e49
+    ? .agents/skills/configure-site/references/example-site/products/identity/verification-flows/business/beneficial-ownership.md
+    : sha256:27df171fd5598d3d2422572a04afad34f25594b26d558027470fd724f69b6b7a
+    .agents/skills/configure-site/references/example-site/products/identity/verification-flows/business/sanctions-screening.md: sha256:98c68bd6b747cb4f9e2d76398e449c850f90979c47497e32829cc225f0fbb7e0
+    .agents/skills/configure-site/references/example-site/products/identity/verification-flows/identity-verification/README.md: sha256:c7de0d685ae4399e458240fcce3a1304701cb5c27653ae6442b58968eceff30c
+    ? .agents/skills/configure-site/references/example-site/products/identity/verification-flows/identity-verification/document-review.md
+    : sha256:e5a3f4838399ec635d6b65c5d1520a186fe898ebef01e17ada4a96587886f026
+    ? .agents/skills/configure-site/references/example-site/products/identity/verification-flows/identity-verification/selfie-and-liveness.md
+    : sha256:d2c36c93c29b6a2d2d879f21d2cd31c54f7d2d676bb1a764f6d12ca7aa44a9b4
+    ? .agents/skills/configure-site/references/example-site/products/identity/verification-flows/identity-verification/watchlist-screening.md
+    : sha256:0e075e8c051348506f49a148a8d6703460d250930dcb466de272cd8b957f33f9
+    .agents/skills/configure-site/references/example-site/products/payments/.gitbook/includes/environments.md: sha256:a8f8ac30fe56b8610f0ee972b46c8286601d33a075d497952591a4f0f7b8ccb7
+    .agents/skills/configure-site/references/example-site/products/payments/.gitbook/vars.yaml: sha256:74b04cb4e51380aa29eeaa56748c4e32e4617b3e32e2e89f01a5ad21b4cd07ce
+    .agents/skills/configure-site/references/example-site/products/payments/README.md: sha256:931da94f2f1d6a04f5fdf68aae7c5bd92c8592ca8a3a980b2659fedb5abff97b
+    .agents/skills/configure-site/references/example-site/products/payments/SUMMARY.md: sha256:9f6e887b67231b3bfa1639cbed90e9d907d085b1f8ce79d2960cdaa1a6d929cd
+    .agents/skills/configure-site/references/example-site/products/payments/accept-payments/3d-secure.md: sha256:8f4c3c0c9504c7cbbb03246263b748082fef21fb7a3c53af251082a2fd481dfc
+    .agents/skills/configure-site/references/example-site/products/payments/accept-payments/README.md: sha256:2d5a9cb3446b080c588a0a1d0336c0b192148be9aa9dae32964e1bd7dba75ff3
+    .agents/skills/configure-site/references/example-site/products/payments/accept-payments/failover.md: sha256:efdb912184cdf541cd9e9d420b39da148f04a218a02c5059a93b35e3ef121c87
+    .agents/skills/configure-site/references/example-site/products/payments/accept-payments/saved-payment-methods.md: sha256:ef09a80ed10c66aaed42a0dfdefd090bd10a86cc50d0bad9978cc20d7448fb28
+    .agents/skills/configure-site/references/example-site/products/payments/accept-payments/smart-routing.md: sha256:57249aeba30e9ca9e7cbf0a3ce0b03a1487112f6efac0e8200ba8b45f385162d
+    .agents/skills/configure-site/references/example-site/products/payments/accept-payments/take-a-payment.md: sha256:3f3c5f6db02901194fc8a381c17ff04ce978cf7f09bbed4104e04ef789bf3d7a
+    .agents/skills/configure-site/references/example-site/products/payments/concepts/fees-and-pricing.md: sha256:e8c55f382a79f3ee496e967c1fcfbd2bed3851d2baad566efacf8ac7571cbb87
+    .agents/skills/configure-site/references/example-site/products/payments/concepts/money-movement.md: sha256:d3ebf7b8c74fe91ef241712f7219f611a051e24dce138ac05689b10f8398f72a
+    .agents/skills/configure-site/references/example-site/products/payments/concepts/payment-lifecycle.md: sha256:d08b12a0ca754cbb63b70d2bc02a15a65b88267c960b3185ed3542a5ed0b29b5
+    .agents/skills/configure-site/references/example-site/products/payments/concepts/payment-methods.md: sha256:f9ef01b7f23c0651df52b9b92deff9048ee6930a21b5bb24b6947cffaabec6f0
+    .agents/skills/configure-site/references/example-site/products/payments/quickstart/accept-your-first-payment.md: sha256:903a6c189a65dcdacacc8021ddaf90cc3efbf2063af8d176d4714dfc0d8425f8
+    .agents/skills/configure-site/references/example-site/products/payments/quickstart/test-and-live-mode.md: sha256:9018cdde849228a4c08bfca3133946738b70f00e27392d0c512aaec95cc7bcfd
+    .agents/skills/configure-site/references/example-site/products/payments/reconciliation/README.md: sha256:0027ebc1aa911060a4deb9b149c7e754d6644b74cc3d648dcd84f47511fd128c
+    .agents/skills/configure-site/references/example-site/products/payments/reconciliation/disputes.md: sha256:1ed1ed3b50f7a562b77c1fd0c864fa1f53cfb9574678e6907a1c53b036ec4563
+    .agents/skills/configure-site/references/example-site/products/payments/reconciliation/refunds.md: sha256:9ff3f1107dfc56c97279319df09e61ae7cfabc7a9b46d841b1cc27e23b977cae
+    .agents/skills/configure-site/references/example-site/products/payments/reconciliation/settlement-files.md: sha256:294083cbdb923210bed21d1467a059a1e5b5a5c845cabe11f3f020385a0b752b
+    .agents/skills/configure-site/references/example-site/products/payments/reporting/README.md: sha256:25a72c339aebad432c322ca0acdfb31bd566682fca4db2ba9721d2c29af24777
+    .agents/skills/configure-site/references/example-site/products/payments/reporting/custom-reports.md: sha256:0162cd7c2a5a451f95cf053d9f5444aaa871b224a8c8d5cf590b493d45f0f3c0
+    .agents/skills/configure-site/references/example-site/products/payments/reporting/exporting.md: sha256:497aeaf067cbe239ddda2b90c13819a3cbe135cf6ef2b2bab0988b5b83b9bc8e
+    .agents/skills/configure-site/references/example-site/products/payments/reporting/sharing-exports.md: sha256:491f4f02e0da71766e24505c64b5e5c1c902fa6ad53e18e30dd58b50bbbe3e83
+    .agents/skills/configure-site/references/example-site/products/payments/reporting/standard-reports.md: sha256:f4c09c2c2035ff5514b03d10068a204f4e98069bde4d31e42c96dee760a5bdf6
+    .agents/skills/configure-site/references/example-site/structure.json: sha256:db9ac3fd95dd41cc3209af6c36c6b9e2bea342f58292b6a91b504e1e7ce8fab8
+    .agents/skills/configure-site/references/git-sync-handoff.md: sha256:33811bd3af198088ca67670c803a8dc46074d0dc27bd9feb97593710c0eeee69
+    .agents/skills/configure-site/references/mcp-and-api-auth.md: sha256:579ea23010445cfe3b435a8f2c5e7baa1f49c382131f2cbb2c3ccf6de0a1c927
+    .agents/skills/configure-site/references/migration-from-other-platforms.md: sha256:0bdaa62877c0127b96518e6a702b676750777a4d8c8eae18fe9176be60b519d8
+    .agents/skills/configure-site/references/site-structure-design.md: sha256:c351f09b1fde9cf989ca37d7f884b6025711fe1ab798bda468e05c8abb00a43e
+    .agents/skills/cr-create/LICENSE: sha256:6d858edc962b5d227b88be5e9f22b18bbf50c68af4dfba3dad75cacf46ab177e
+    .agents/skills/cr-create/SKILL.md: sha256:8227e0c3043d614e9bce76afe586a0dd34a9b396da5bdec1bfadf8c385771113
+    .agents/skills/cr-create/references/gitbook-review.config.json: sha256:8e547aac05e1a89f3f3362dad6876f77d82e6ad40756fbaef9b79d3909e8d1dc
+    .agents/skills/cr-review/LICENSE: sha256:6d858edc962b5d227b88be5e9f22b18bbf50c68af4dfba3dad75cacf46ab177e
+    .agents/skills/cr-review/SKILL.md: sha256:ac884847776eb4d08ba2d5381ecf4eddce690f7c6436c5788709566028a2511a
+    .agents/skills/document-code-change/LICENSE: sha256:6d858edc962b5d227b88be5e9f22b18bbf50c68af4dfba3dad75cacf46ab177e
+    .agents/skills/document-code-change/SKILL.md: sha256:62de4ab63344a2a80d850cb777ae4a7c438852032bd3ef93f8d8730dc04e84e0
+    .agents/skills/document-code-change/references/adapters.md: sha256:7c6463fc8b2dbd7d5acc38a7964e3ffa334af622191188594e6fa6d145353351
+    .agents/skills/document-code-change/references/doc-templates.md: sha256:358ffcb7d37c35f7d013bd11a15af3895861dcb396a11a5843afa8ec23ec04eb
+    .agents/skills/document-code-change/references/docs-flow.example.yaml: sha256:412ce62017ff91cf1dc6a686a4fd7799cdca64f698d42f80f39c33be16f022c5
+    .agents/skills/document-code-change/references/gitbook-and-github.md: sha256:84cc3cf57932fab05d34445eed9714927943f2a646da7539316cc64605e7dc23
+    .agents/skills/document-code-change/references/radar.md: sha256:cda2d2ba8b2801b4b68911e22047b4b1c582c760c5b1c47daeb3f478641a8cde
+    .agents/skills/write-docs/LICENSE: sha256:6d858edc962b5d227b88be5e9f22b18bbf50c68af4dfba3dad75cacf46ab177e
+    .agents/skills/write-docs/SKILL.md: sha256:f9b7ff4f57993fb81e8a4f735d24557d5a046d6a0d6e7d2feabe148a2561b430
+    .agents/skills/write-docs/references/blocks.md: sha256:67b1c3d8361225852583cd6dac070ca7a04b27ea0d3f14a5df45363661f274ba
+    .agents/skills/write-docs/references/configuration.md: sha256:3da7d5698354cef2a277baad2d012ba5985dfb17919910cab24a4b61b9206518
+    .agents/skills/write-docs/references/frontmatter.md: sha256:8b6cf3fe2db9e1293ef5a6caa48a0ce19487bb31ae4bef6bbd5a36551aa2cbd5
+    .agents/skills/write-docs/references/git-sync-previews.md: sha256:17ac61ce44007814816120e02a670d4f9dd392a1fcad1b3f2b80d213ae818c6a
+    .agents/skills/write-docs/references/git-sync-serialisation.md: sha256:fe3afed618daff6958fab78a8992682babef5f463d007f9d2937080909a9a32e
+    .agents/skills/write-docs/references/markdown.md: sha256:25a8575756d5b2c6597ddd92dad885effc7772de6065883ce4f49d93d446c04f
+  content_hash: sha256:44d7ff48f2fd4e4fea352d37ac41ba107c0f59d142ed6d6534fd7af25334be5c
+  skill_subset:
+  - configure-site
+  - cr-create
+  - cr-review
+  - document-code-change
+  - write-docs
+  declared_license: MIT
+  carried_licenses:
+  - path: .apm/skills/build-integration/LICENSE
+    source: LICENSE
+    hash: sha256:6d858edc962b5d227b88be5e9f22b18bbf50c68af4dfba3dad75cacf46ab177e
+  - path: .apm/skills/configure-site/LICENSE
+    source: LICENSE
+    hash: sha256:6d858edc962b5d227b88be5e9f22b18bbf50c68af4dfba3dad75cacf46ab177e
+  - path: .apm/skills/cr-create/LICENSE
+    source: LICENSE
+    hash: sha256:6d858edc962b5d227b88be5e9f22b18bbf50c68af4dfba3dad75cacf46ab177e
+  - path: .apm/skills/cr-review/LICENSE
+    source: LICENSE
+    hash: sha256:6d858edc962b5d227b88be5e9f22b18bbf50c68af4dfba3dad75cacf46ab177e
+  - path: .apm/skills/document-code-change/LICENSE
+    source: LICENSE
+    hash: sha256:6d858edc962b5d227b88be5e9f22b18bbf50c68af4dfba3dad75cacf46ab177e
+  - path: .apm/skills/write-docs/LICENSE
+    source: LICENSE
+    hash: sha256:6d858edc962b5d227b88be5e9f22b18bbf50c68af4dfba3dad75cacf46ab177e
+  - path: .apm/skills/write-openapi/LICENSE
+    source: LICENSE
+    hash: sha256:6d858edc962b5d227b88be5e9f22b18bbf50c68af4dfba3dad75cacf46ab177e
+  - path: skills/build-integration/LICENSE
+    source: LICENSE
+    hash: sha256:6d858edc962b5d227b88be5e9f22b18bbf50c68af4dfba3dad75cacf46ab177e
+  - path: skills/configure-site/LICENSE
+    source: LICENSE
+    hash: sha256:6d858edc962b5d227b88be5e9f22b18bbf50c68af4dfba3dad75cacf46ab177e
+  - path: skills/cr-create/LICENSE
+    source: LICENSE
+    hash: sha256:6d858edc962b5d227b88be5e9f22b18bbf50c68af4dfba3dad75cacf46ab177e
+  - path: skills/cr-review/LICENSE
+    source: LICENSE
+    hash: sha256:6d858edc962b5d227b88be5e9f22b18bbf50c68af4dfba3dad75cacf46ab177e
+  - path: skills/document-code-change/LICENSE
+    source: LICENSE
+    hash: sha256:6d858edc962b5d227b88be5e9f22b18bbf50c68af4dfba3dad75cacf46ab177e
+  - path: skills/write-docs/LICENSE
+    source: LICENSE
+    hash: sha256:6d858edc962b5d227b88be5e9f22b18bbf50c68af4dfba3dad75cacf46ab177e
+  - path: skills/write-openapi/LICENSE
+    source: LICENSE
+    hash: sha256:6d858edc962b5d227b88be5e9f22b18bbf50c68af4dfba3dad75cacf46ab177e
 - repo_url: mattpocock/skills
   name: mattpocock-skills
   host: github.com
@@ -436,6 +873,1626 @@ dependencies:
     source: LICENSE
     hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
 deployments:
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:6d858edc962b5d227b88be5e9f22b18bbf50c68af4dfba3dad75cacf46ab177e
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:c1217bded7d47f179711b32c7f2e7facc2524d3199e039fe1fbe130324484573
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/api-cheatsheet.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:26ae21f52e8fb91c92e8cc3cc59c61aa5156df86a9c4ac8680bc774e73ae11dc
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/block-ecosystem.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:3c95763eadc349614d6ca1f50ec0b51f7690e2e06d6ceaece485cc368d0fe607
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/cross-space-links.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:a82a7b4e34b79e052d85a7f5a6d890fe2037fd46854b80bf7dd24fcee3bc616a
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/customization-recipes.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:c75cf5b122a58ccc8d2cddf7b3e1262730b55562fb287829324536a6f8c16c04
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/.nojekyll
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/CLAUDE.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:6a3958788d662c86fa36c90a336f09be31bb69c45847cbc11cdb412a7b19665d
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/PRUNE-NOTES.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:cd6b842d778add5d68b353d36bb82d38cf2215d4647ad25ef857e057725d67d2
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/README.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:261454611a5fdac69f42bb5845bcd12f6919c38908bfc12ed2b9983adc503e21
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/changelog/.gitbook/tags.yaml
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:7bb166b3a8fab7329205cd001ed8b3a11d349787f8410b4290d59355431f3344
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/changelog/.gitbook/vars.yaml
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:5e776171468384c6d9a1da0d143a53ac233e3796eb2e6f988126964a97fe1680
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/changelog/README.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:2c3c14cd77cb8b2315160c234f87ebecd9b860aad65e0653570f007f8e1c877c
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/changelog/SUMMARY.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:aa8ec9e60c354d518433d2adff02c8b63e7d200d3029c0b06d95171c3101ae5d
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/connections/blog/index.html
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:a757cc1605ba3a29e222039ee730ea727548683fbc2e8dfa06e28e8c8483345a
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/connections/blog/same-day-payouts-tradeoffs.html
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:e4695d4bfb05ac1f72c22ecbd5bd474e888c1f2195b777ae9d8dc7669a8a4765
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/connections/community/index.html
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:336c86571fe49b99eadae176463905d2027075ea892f13dead90e1164fa94824
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/connections/community/webhook-retries-backoff.html
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:cd7cbe02f232ea09f7d4e3473057583c928568d4807cb1b6c0ccc1f62d81e2fe
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/connections/index.html
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:b6b712ca029f05f7d14fdcd82e7e8841361b2b22608eba44dfca9b93799d500e
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/connections/youtube/index.html
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:123f92a31a0f99e4123d6024e516253b1e0172facc04742e402686cfb28f224a
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/connections/youtube/webhooks-deep-dive.html
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:3a5ba5ebb9e4f7e77a1e577122662a29a0ebb15b0601f2e4ad8a8c577b8ce751
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/customization.json
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:36e8f71e9dbbb098f566687d5cfd52122a6ada643e5dc2c23c19657b36409726
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/developers/openapi/v1/connect.yaml
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:3869f82661de090f7e9bcb48fde7bcc9ad7551bbcd57cb23c4010498d4775384
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/developers/openapi/v1/identity.yaml
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:42fbf110eacea39735cf99eda44f773f82494ada030e470f8884cd9ef94b3082
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/developers/openapi/v1/payments.yaml
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:36afa30942655f13b9500e612490219f6c4804050bb6a5a815bfa135e5641b81
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/developers/openapi/v2/connect.yaml
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:3869f82661de090f7e9bcb48fde7bcc9ad7551bbcd57cb23c4010498d4775384
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/developers/openapi/v2/identity.yaml
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:42fbf110eacea39735cf99eda44f773f82494ada030e470f8884cd9ef94b3082
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/developers/openapi/v2/payments.yaml
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:cdcb5d21591e9150936fc0d4b359a9ca4a0cbb0b774de77c7cbc554655b644cc
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/developers/openapi/v3/connect.yaml
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:3869f82661de090f7e9bcb48fde7bcc9ad7551bbcd57cb23c4010498d4775384
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/developers/openapi/v3/identity.yaml
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:42fbf110eacea39735cf99eda44f773f82494ada030e470f8884cd9ef94b3082
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/developers/openapi/v3/payments.yaml
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:da90141e5f0b4759b2318e2c6f3a119c97afb9d0753de7c1b7b019a8c8ce1122
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/developers/v2/.gitbook/vars.yaml
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:b6832e8b1ce0cf6d5e5fdab79592d18c9e5ba9b779bcb61ee9392efa50c7851d
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/developers/v2/README.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:4118f514ca1a60150ce5446a1ac23c0cdb53a1aa2a9ce915a41cd19611a08c84
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/developers/v2/SUMMARY.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:ef45c5954f91ed88e277c78992fef52618644eb2478e08d25595cd3462108ad8
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/developers/v2/connect-api/README.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:e9d96b17556149575a2aa47d9380138baf88f254f42cb11cbc0daa9b445c0b10
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/developers/v2/getting-started/authentication.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:f5fde3c3d6bf0229fc555bddef7bc507203ad8afaf57cd03e4703a39a92abd24
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/developers/v2/getting-started/conventions.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:d77aa00e10ea022218846334547a1d08e853ba5940042b2c4fdeee555ea0279a
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/developers/v2/getting-started/for-ai-agents.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:3b598ab9297fbd8d212d4cd94e399d8a02f21002849f6db492984829c0d44f43
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/developers/v2/getting-started/quickstart.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:0a2b80e1c14d05fad2706e2f54f9a95ff6e266cfc6468c1dbc06360cbed7b35f
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/developers/v2/getting-started/sdks.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:26ae77342c53ae124e130fe67e61dba2abd4edd8fc586923e6e403e5936898a4
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/developers/v2/identity-api/README.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:c6b78bc0a86a5c9c83c7392f84f506daf46cd1f4cc2d647ce1f1d0da2431c8bf
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/developers/v2/mcp/README.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:e0221e525f1dd9556110f3a4a5f7b90707f3b7993763a68779838ee363537cd7
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/developers/v2/mcp/connecting-an-agent.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:f24ad718f69fbabd21ac842770f7e0c4558f4b8918141d1412fb5949432a98f7
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/developers/v2/payments-api/README.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:7f17eca209376143293f67abbe94f083f607689bcad04d830477b92540ec8185
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/developers/v2/webhooks/README.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:69bdf53b7b1127bf4959ff15c50ccc1d2b65a1a88e8e554f28b87e5737680d11
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/developers/v2/webhooks/event-catalog.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:51c7fff06e1baeb8a1cea00c0a811eced48678995ebe4cf7ab436a44178769fe
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/developers/v2/webhooks/retries-and-replay.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:2a95ec39d16d3d492bf141239ed01afbb0abfc9874ed4f8b7e798ea184f7619c
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/developers/v2/webhooks/verifying-signatures.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:9d884285f205a22222d0a5e4d76f30518be6c073ecd559d5a6de486aa15bf8aa
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/help-center/.gitbook/vars.yaml
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:98320090ee574ab21e394e8ce579ce99f108d4fb1af3e5fec854925aad461ee6
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/help-center/README.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:519214881bad2d675e54a4b94b4c80f741ff2d22bc20c16b6ba0308fa74d5897
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/help-center/SUMMARY.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:1cb560d503982880c806794e2921332cedc22a45cbd146ea94382fffda6005ad
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/help-center/account-and-security.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:b97a706c714ba7ae6feb3949e39cb87db36de2a707a6a5d7ef177f99d292e46a
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/help-center/billing-and-plans.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:65b56fc28423caff0ad71c96b835b7285c20340e6d0d828176d799c64b9808a3
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/help-center/connect-questions.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:d5fee30e28568e0b52086972db8ea89fdff2c4a94ce44e86755e74ac1285b216
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/help-center/getting-started.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:884a0246b254430e428b5bbcefecdb86af2982aaf95eaed926217902e028d922
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/help-center/identity-questions.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:8875af927142a8f7722cddb1e6273e74eb9a4b09da9e0a2e51054d8aa34508bc
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/help-center/payments-questions.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:841d18daae8069666a233bdbc02e5faa1832558eb568ab88d22db1a8acb79705
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/integrations/.gitbook/vars.yaml
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:07a8e1606862666adb413f92abe46e5175425265de8c80706f9e02078e6bae72
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/integrations/README.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:ae6928b01a3c20e2e0b64ff2a972cd9f8681c5a2911508d778ce040027e20e64
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/integrations/SUMMARY.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:4be049c9c89ec96c2d0eb61598a238cddbe46847cabf18856df3d8e71da5adbe
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/integrations/netsuite/README.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:949f9dc36b86217dcf75e0eb7344b632422cec36a81ac1accf5fe7397f99ed0f
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/integrations/netsuite/custom-field-mapping.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:53acbd53539bc00383941f31ccdbde4de73c1b5591b7270ead9467eff8c526e6
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/integrations/quickbooks/README.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:cc0b4fa6eecdebb4feb1c01b3d8f0fe498156051abc0be9f7eed726585fa42b0
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/integrations/quickbooks/reconciliation-mapping.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:4a3b965383b7379612ebf5c0e8c95f9038c2cc9358d9332748d02c8503fc4dd7
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/integrations/segment/README.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:a76705aca589540e373c9ed48acd6da340d6aca9fd92574a455beba91c10afe0
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/integrations/segment/event-mapping.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:4e267a3cf10832492af618bbe9a76b0d2adbac0f9a118be9c7b02e30838c745c
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/integrations/slack/README.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:6ae1c87079b40fb3694b6f973280724d2964cbf8fbe163ceb76852528b69bb6b
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/integrations/slack/configuring-alerts.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:252864689ed1e0f58a10e4e6c71b6db0bd2e10a56f8dab5aa1721832e1e6bb58
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/integrations/zapier/README.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:2b6fb3d9ff95ede64377782738f6e5f3eb0810d23c09340a7ae75b5399b8b6aa
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/integrations/zapier/triggers-and-actions.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:12766d238b193933f6d25b6a029d95626aaa8188bd7156976f0a9fc9320e0b03
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/tutorials/.gitbook/vars.yaml
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:b2a9dbea0d9c0d0ef5683799c1ea3542638e0a0412a5a19983a0138bef8261e7
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/tutorials/README.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:5924bc7f8a8d7579a171c70af82d1137768d2bed8f2a467a37b9944fd39c5d0b
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/tutorials/SUMMARY.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:a384a7cb51ef3029744ac1aef269b9bdf4317a1edfbc9d9d759d5082295f2696
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/tutorials/marketplace/custom-onboarding.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:67291a09cff059e6d4dd6a663393926fbcb20c4c56657fc584961a2e145f5fcc
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/tutorials/marketplace/disputes-at-scale.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:285895263475bc151538fa2858094d1906df7692d8b4498ba4822c2d90006f6b
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/tutorials/marketplace/onboard-sellers.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:7d12b3e42eb6448efc357e3e8e3de6b01472660d45c7ac608f66d153c585774e
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/tutorials/marketplace/payout-schedules.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:989d8a5e1bf357216e9aa3c41bb950a1c7d1f68618c4b3453f85f6ad8936065d
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/tutorials/marketplace/split-payments.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:f2affb3ce3155e58313d4a9dfdc64bec066ca7b54e05d295148ade18c5684edf
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/tutorials/payment-flows/3d-secure.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:abd946db5a367d8736267454bd68011dfbb9443c212503aca3227a0b66d183ea
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/tutorials/payment-flows/accept-one-time-payment.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:f40a18cb690712768bb2acc42487afb703c027b149ec7b80a6de4a8d108adf66
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/tutorials/payment-flows/chargeback-prevention.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:760f240a88a32f3cae8b03e8660ff856f928a99de9ffbb168478d7be9add9190
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/tutorials/payment-flows/migrate-from-stripe.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:4f08dcd5afb0e78c295ac87b9a82e308b230e5bb056722f01619f6eec6005a79
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/tutorials/payment-flows/save-cards.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:8e6676f1237f79aefb42a3a3e0314e48edfc9e5d2874aa100e8c9967c783504b
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/tutorials/payment-flows/subscription-billing.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:1fb37e33466995cdc34a23d8b806b0c17495e5af74e2d25ffde345b530528ca6
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/tutorials/verification/identity-on-signup.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:79610e572555f5178f240f7196054b4b9cf5d5f2d9e5bdc9d702e85534cee8c3
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/tutorials/verification/kyb.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:c41c9ce2d0c5a63bb65f276a650537c2813274e4b082dcdf523f7aae0a9c43a7
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/tutorials/verification/plaid-bank-verification.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:de2e368bdda43cce62853fb857064bb52b7fa476a55b4bfe204b1c7011df917a
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/guides/tutorials/verification/re-verification-trigger.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:d08e00792669b7b1d50cf4528d07eaa7da2f4e8a8e7d6484886e068889ce5643
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/home/.gitbook/includes/persona-switcher.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:e915a97bfd621ed72b6d664083e6376cdecae86b3b1a592f1157826f373f20fc
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/home/.gitbook/vars.yaml
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:f20a6916805d4794b830dcdb316e5b454235e85ec59e1bfa38cb31a8d7cd140e
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/home/README.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:3c2f8e8bc5d979f6942eeb3c4610e392139d79efba959ecd36cdd4d5d81ba622
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/home/SUMMARY.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:39ccafc4f7ad0ac858b5e62f527e7faed917ecda9018e814de1d8df137ab6417
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/partners/.gitbook/vars.yaml
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:0039f521319c49b6318d6a0589f0515e549b6be16a608120acf27f06a3681a59
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/partners/README.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:94cc5d8f107f99ccb6790f7c7f3d84ef014382e8f6f6d59af792a005a08443ee
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/partners/SUMMARY.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:58036f839570511474977d1b51f2e59a15efc350b371246d5d5f688fb6ba4548
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/partners/deal-registration.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:2a93d1e819944e16f137dd2b8d2ff2c507302a4609284a41b1a548073dd4dd40
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/partners/marketing-resources.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:20c6c5c326799d9f9cee58a4cf3868e346cd8b1583d30f7d1b3d3951521a59db
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/partners/support.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:4c01323e2f73a9c2d1e49e47c5f9b95179e4f0a00520e59c30c2eebc56581a74
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/partners/training.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:dc722861964c978c4b882e99097f6025efe550bf7b588fb6cf814761b98d2497
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/connect/.gitbook/includes/environments.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:0d99946ef234b029308bf6c00f7df65c2ad80e02fb1938ecf2b85772a6c03ad6
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/connect/.gitbook/vars.yaml
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:5565491f0e3b6bdd94b928deb415d5d3c90313e62b6c700b001b3bdbfb0795c0
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/connect/README.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:7cf691b6f0512be222f0b127e2d3f1e4f1b312a523597c927084946a37b90a1c
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/connect/SUMMARY.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:7c175311d1ff1a820a280dfa9c2e71640952d856a8a04a6431a13657d6c6b541
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/connect/embedded-checkout/README.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:05824c1fd202a5868fdab2958c6b7197fa51b68e424258bb47c690129c78366e
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/connect/embedded-checkout/buyer-experience.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:645c13d0e12ab0fefdcb17d52ed904177dd5b628766902e44feb8e0615dd4fc1
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/connect/embedded-checkout/customization.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:58722dbcd6d5c0f518d5f3d666c7fc6aa3029499e7a23f8fc558d497d2b7e385
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/connect/embedded-checkout/hosted-vs-embedded.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:14ed52f693ec49384501d93546e776df21f802af374924f255dc44908570d007
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/connect/platform-setup/README.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:12f53e84087fb266f36aa9f900056e1555e064aadc027124f3a0dc085f362de1
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/connect/platform-setup/onboarding-sellers.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:4450dc06ad1529a8a17affff11983014d8882af659a1a1021ce3299bd0b06347
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/connect/platform-setup/payouts.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:f578da5cd2c834127daccf026fcef3045f003c9b6955ef8b7c77da132999f352
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/connect/platform-setup/refunds-and-disputes.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:975bbd45b0d58c9a297927aec121c87c23f321f4184ac140e1dce3f24eb22a5a
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/connect/platform-setup/splitting-payments.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:126c0cdd254dc5a2cbd93b814a40d781d4929c627555787b426ffc3b2c11d7b0
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/connect/quickstart/onboard-your-first-seller.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:9526ace201f95e98e0a3f966a11ce83bd8e6ee3ceb79b22f412f684497a1f4f4
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/connect/quickstart/test-and-live-mode.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:8eb123b0cd5d9c40b6f80786534329e13ae58da916435109f7cae70316a9344b
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/identity/.gitbook/includes/environments.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:a606cd1d60f4c09086c4a4ab57bf12f261f65789e47e7b1cb2368234ff5e3fe3
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/identity/.gitbook/vars.yaml
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:50747bd328a6ee1091f424d38ae97e12c4a80460a47e270a84a81e040ab9ce70
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/identity/README.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:8f9cb5174903f886974f15e8e37201270877f710775806bb0d9d0d2bb24da79a
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/identity/SUMMARY.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:e3d53dd7b73dab3c56c551b4187a431df5f0fa3bb81d84c9d191f4d9f832a0af
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/identity/compliance/audit-logs.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:8d68390e6fadbc8699aa5627153297515850d413a2da448da8a31e01e0cc26ad
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/identity/compliance/data-retention.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:fd8320f5bf3f46b2cbcc1e8659bd0ebc836309af9b8953cf42dc5e18d0560016
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/identity/compliance/regional-requirements.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:98a1ab2e0d462049abd1e1e5ff5d6af2587a1c1339e5de1d7c13fc29a1059728
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/identity/quickstart/run-your-first-verification.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:8f8a90c3e576d6f75207ab5b709ba1bfc59ceaa7efdd4723fcb2f0142b9906ed
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/identity/quickstart/test-and-live-mode.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:978500d7459668bf29f9258cfd601f0600918faf89c2710de9db7e39f466db99
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/identity/verification-flows/README.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:060629cbde422c998e4334750b37e1c37da78b924dbe3e5707043a99fb21af81
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/identity/verification-flows/bank-account/README.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:aef8e5af19b4bcdad5df7a9718e2c64ca5f95fa37292b1449075f50c3945f460
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/identity/verification-flows/bank-account/micro-deposits.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:69f83cbb374cd8529625d5a46f15cfa4012f61f9b3c49f57842a3e506828b6ff
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/identity/verification-flows/bank-account/plaid-instant.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:c63cdf957766cfca3966cb1398e82ecf12d6d117704caa8c48d26acb56fd3fff
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/identity/verification-flows/business/README.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:9aeb690a11af8e3f6aa3238c6917b39f10a173192e1941feaa9108e03f5d5e49
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/identity/verification-flows/business/beneficial-ownership.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:27df171fd5598d3d2422572a04afad34f25594b26d558027470fd724f69b6b7a
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/identity/verification-flows/business/sanctions-screening.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:98c68bd6b747cb4f9e2d76398e449c850f90979c47497e32829cc225f0fbb7e0
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/identity/verification-flows/identity-verification/README.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:c7de0d685ae4399e458240fcce3a1304701cb5c27653ae6442b58968eceff30c
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/identity/verification-flows/identity-verification/document-review.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:e5a3f4838399ec635d6b65c5d1520a186fe898ebef01e17ada4a96587886f026
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/identity/verification-flows/identity-verification/selfie-and-liveness.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:d2c36c93c29b6a2d2d879f21d2cd31c54f7d2d676bb1a764f6d12ca7aa44a9b4
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/identity/verification-flows/identity-verification/watchlist-screening.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:0e075e8c051348506f49a148a8d6703460d250930dcb466de272cd8b957f33f9
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/payments/.gitbook/includes/environments.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:a8f8ac30fe56b8610f0ee972b46c8286601d33a075d497952591a4f0f7b8ccb7
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/payments/.gitbook/vars.yaml
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:74b04cb4e51380aa29eeaa56748c4e32e4617b3e32e2e89f01a5ad21b4cd07ce
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/payments/README.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:931da94f2f1d6a04f5fdf68aae7c5bd92c8592ca8a3a980b2659fedb5abff97b
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/payments/SUMMARY.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:9f6e887b67231b3bfa1639cbed90e9d907d085b1f8ce79d2960cdaa1a6d929cd
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/payments/accept-payments/3d-secure.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:8f4c3c0c9504c7cbbb03246263b748082fef21fb7a3c53af251082a2fd481dfc
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/payments/accept-payments/README.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:2d5a9cb3446b080c588a0a1d0336c0b192148be9aa9dae32964e1bd7dba75ff3
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/payments/accept-payments/failover.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:efdb912184cdf541cd9e9d420b39da148f04a218a02c5059a93b35e3ef121c87
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/payments/accept-payments/saved-payment-methods.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:ef09a80ed10c66aaed42a0dfdefd090bd10a86cc50d0bad9978cc20d7448fb28
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/payments/accept-payments/smart-routing.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:57249aeba30e9ca9e7cbf0a3ce0b03a1487112f6efac0e8200ba8b45f385162d
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/payments/accept-payments/take-a-payment.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:3f3c5f6db02901194fc8a381c17ff04ce978cf7f09bbed4104e04ef789bf3d7a
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/payments/concepts/fees-and-pricing.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:e8c55f382a79f3ee496e967c1fcfbd2bed3851d2baad566efacf8ac7571cbb87
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/payments/concepts/money-movement.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:d3ebf7b8c74fe91ef241712f7219f611a051e24dce138ac05689b10f8398f72a
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/payments/concepts/payment-lifecycle.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:d08b12a0ca754cbb63b70d2bc02a15a65b88267c960b3185ed3542a5ed0b29b5
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/payments/concepts/payment-methods.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:f9ef01b7f23c0651df52b9b92deff9048ee6930a21b5bb24b6947cffaabec6f0
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/payments/quickstart/accept-your-first-payment.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:903a6c189a65dcdacacc8021ddaf90cc3efbf2063af8d176d4714dfc0d8425f8
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/payments/quickstart/test-and-live-mode.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:9018cdde849228a4c08bfca3133946738b70f00e27392d0c512aaec95cc7bcfd
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/payments/reconciliation/README.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:0027ebc1aa911060a4deb9b149c7e754d6644b74cc3d648dcd84f47511fd128c
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/payments/reconciliation/disputes.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:1ed1ed3b50f7a562b77c1fd0c864fa1f53cfb9574678e6907a1c53b036ec4563
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/payments/reconciliation/refunds.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:9ff3f1107dfc56c97279319df09e61ae7cfabc7a9b46d841b1cc27e23b977cae
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/payments/reconciliation/settlement-files.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:294083cbdb923210bed21d1467a059a1e5b5a5c845cabe11f3f020385a0b752b
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/payments/reporting/README.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:25a72c339aebad432c322ca0acdfb31bd566682fca4db2ba9721d2c29af24777
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/payments/reporting/custom-reports.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:0162cd7c2a5a451f95cf053d9f5444aaa871b224a8c8d5cf590b493d45f0f3c0
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/payments/reporting/exporting.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:497aeaf067cbe239ddda2b90c13819a3cbe135cf6ef2b2bab0988b5b83b9bc8e
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/payments/reporting/sharing-exports.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:491f4f02e0da71766e24505c64b5e5c1c902fa6ad53e18e30dd58b50bbbe3e83
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/products/payments/reporting/standard-reports.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:f4c09c2c2035ff5514b03d10068a204f4e98069bde4d31e42c96dee760a5bdf6
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/example-site/structure.json
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:db9ac3fd95dd41cc3209af6c36c6b9e2bea342f58292b6a91b504e1e7ce8fab8
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/git-sync-handoff.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:33811bd3af198088ca67670c803a8dc46074d0dc27bd9feb97593710c0eeee69
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/mcp-and-api-auth.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:579ea23010445cfe3b435a8f2c5e7baa1f49c382131f2cbb2c3ccf6de0a1c927
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/migration-from-other-platforms.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:0bdaa62877c0127b96518e6a702b676750777a4d8c8eae18fe9176be60b519d8
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/configure-site/references/site-structure-design.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:c351f09b1fde9cf989ca37d7f884b6025711fe1ab798bda468e05c8abb00a43e
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/cr-create
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/cr-create/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:6d858edc962b5d227b88be5e9f22b18bbf50c68af4dfba3dad75cacf46ab177e
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/cr-create/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:8227e0c3043d614e9bce76afe586a0dd34a9b396da5bdec1bfadf8c385771113
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/cr-create/references/gitbook-review.config.json
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:8e547aac05e1a89f3f3362dad6876f77d82e6ad40756fbaef9b79d3909e8d1dc
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/cr-review
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/cr-review/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:6d858edc962b5d227b88be5e9f22b18bbf50c68af4dfba3dad75cacf46ab177e
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/cr-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:ac884847776eb4d08ba2d5381ecf4eddce690f7c6436c5788709566028a2511a
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/document-code-change
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/document-code-change/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:6d858edc962b5d227b88be5e9f22b18bbf50c68af4dfba3dad75cacf46ab177e
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/document-code-change/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:62de4ab63344a2a80d850cb777ae4a7c438852032bd3ef93f8d8730dc04e84e0
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/document-code-change/references/adapters.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:7c6463fc8b2dbd7d5acc38a7964e3ffa334af622191188594e6fa6d145353351
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/document-code-change/references/doc-templates.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:358ffcb7d37c35f7d013bd11a15af3895861dcb396a11a5843afa8ec23ec04eb
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/document-code-change/references/docs-flow.example.yaml
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:412ce62017ff91cf1dc6a686a4fd7799cdca64f698d42f80f39c33be16f022c5
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/document-code-change/references/gitbook-and-github.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:84cc3cf57932fab05d34445eed9714927943f2a646da7539316cc64605e7dc23
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/document-code-change/references/radar.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:cda2d2ba8b2801b4b68911e22047b4b1c582c760c5b1c47daeb3f478641a8cde
 - kind: project-relative
   target: antigravity
   value: .agents/skills/grill-me
@@ -1255,6 +3312,96 @@ deployments:
   - dietrichgebert/ponytail/skills/ponytail
   active_owner: dietrichgebert/ponytail/skills/ponytail
   content_hash: sha256:9badd22a32e19cb884e46dfa8d3aae82bb81dfa5484105b8b4f0262df823a509
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/write-docs
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/write-docs/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:6d858edc962b5d227b88be5e9f22b18bbf50c68af4dfba3dad75cacf46ab177e
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/write-docs/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:f9b7ff4f57993fb81e8a4f735d24557d5a046d6a0d6e7d2feabe148a2561b430
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/write-docs/references/blocks.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:67b1c3d8361225852583cd6dac070ca7a04b27ea0d3f14a5df45363661f274ba
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/write-docs/references/configuration.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:3da7d5698354cef2a277baad2d012ba5985dfb17919910cab24a4b61b9206518
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/write-docs/references/frontmatter.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:8b6cf3fe2db9e1293ef5a6caa48a0ce19487bb31ae4bef6bbd5a36551aa2cbd5
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/write-docs/references/git-sync-previews.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:17ac61ce44007814816120e02a670d4f9dd392a1fcad1b3f2b80d213ae818c6a
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/write-docs/references/git-sync-serialisation.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:fe3afed618daff6958fab78a8992682babef5f463d007f9d2937080909a9a32e
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/write-docs/references/markdown.md
+  runtime: null
+  scope: project
+  owners:
+  - gitbookio/gitbook-skills
+  active_owner: gitbookio/gitbook-skills
+  content_hash: sha256:25a8575756d5b2c6597ddd92dad885effc7772de6065883ce4f49d93d446c04f
+- kind: uri
+  target: mcp
+  value: gitbook
+  runtime: antigravity
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:feda1d8e58d60cf20af5a216002329a4a1e022bc2d9a962aa85b3e1fafee728a
 - kind: uri
   target: mcp
   value: supabase
@@ -1265,8 +3412,14 @@ deployments:
   active_owner: .
   content_hash: sha256:5b300330ffd9288ca6e8a89e8d1fd399c4cc8f55bb1663c0e993d8f68b48bbb8
 mcp_servers:
+- gitbook
 - supabase
 mcp_configs:
+  gitbook:
+    name: gitbook
+    transport: streamable-http
+    registry: false
+    url: https://mcp.gitbook.com/mcp
   supabase:
     name: supabase
     transport: streamable-http
@@ -1274,4 +3427,5 @@ mcp_configs:
     url: https://mcp.supabase.com/mcp
 mcp_target_servers:
   antigravity:
+  - gitbook
   - supabase
