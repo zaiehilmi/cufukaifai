@@ -54,13 +54,13 @@ class KategoriRebatRepositoryImpl(
 
     override suspend fun tambah(item: KategoriRebat): Resource<Unit> {
         return clientManager.safeCall { client ->
-            client.from("kategori_rebat").insert(item.toDto())
+            client.from("kategori_rebat").insert(item.toDto().copy(id = null, created_at = null))
         }
     }
 
     override suspend fun tambahBanyak(items: List<KategoriRebat>): Resource<Unit> {
         return clientManager.safeCall { client ->
-            client.from("kategori_rebat").insert(items.map { it.toDto() })
+            client.from("kategori_rebat").insert(items.map { it.toDto().copy(id = null, created_at = null) })
         }
     }
 

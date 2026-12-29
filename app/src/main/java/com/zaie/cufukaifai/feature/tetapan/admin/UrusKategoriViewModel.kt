@@ -272,36 +272,74 @@ class UrusKategoriViewModel(
     fun salinKategoriDariTahun(dariTahunId: String) {
         if (sekatJikaDikunci()) return
         val keTahunId = uiState.value.selectedTahunId ?: return
-        uiState.update { it.copy(isLoading = true) }
+        uiState.update { it.copy(isLoading = true, error = null) }
         viewModelScope.launch {
-            // Salin Pelepasan
-            val resultPelepasan = repository.dapatkanMengikutTahun(dariTahunId)
-                .first { it !is Resource.Loading }
+            val sediaAdaKat = uiState.value.kategoriList
+                .map { "${it.kod.uppercase()}|${it.nama.lowercase()}" }
+                .toSet()
+            val sediaAdaRebat = uiState.value.rebatList
+                .map { it.nama.lowercase() }
+                .toSet()
 
-            if (resultPelepasan is Resource.Success) {
-                val senaraiBaru = resultPelepasan.data.map { kat ->
-                    kat.copy(id = "", tahunId = keTahunId, createdAt = sekarang())
+            var ralatPertama: String? = null
+
+            // Salin Pelepasan
+            when (val resultPelepasan = repository.dapatkanMengikutTahun(dariTahunId)
+                .first { it !is Resource.Loading }) {
+                is Resource.Success -> {
+                    val senaraiBaru = resultPelepasan.data
+                        .filter { "${it.kod.uppercase()}|${it.nama.lowercase()}" !in sediaAdaKat }
+                        .map { kat ->
+                            kat.copy(id = "", tahunId = keTahunId, createdAt = sekarang())
+                        }
+                    if (senaraiBaru.isNotEmpty()) {
+                        val simpanKat = repository.tambahBanyak(senaraiBaru)
+                        if (simpanKat is Resource.Error) {
+                            ralatPertama = simpanKat.error.asString()
+                        }
+                    }
                 }
-                if (senaraiBaru.isNotEmpty()) {
-                    repository.tambahBanyak(senaraiBaru)
+
+                is Resource.Error -> {
+                    ralatPertama = resultPelepasan.error.asString()
                 }
+
+                is Resource.Loading -> Unit
             }
 
             // Salin Rebat
-            val resultRebat = rebatRepository.getKategoriRebat(dariTahunId)
-                .first { it !is Resource.Loading }
+            when (val resultRebat = rebatRepository.getKategoriRebat(dariTahunId)
+                .first { it !is Resource.Loading }) {
+                is Resource.Success -> {
+                    val senaraiBaru = resultRebat.data
+                        .filter { it.nama.lowercase() !in sediaAdaRebat }
+                        .map { peng ->
+                            peng.copy(id = "", tahunId = keTahunId)
+                        }
+                    if (senaraiBaru.isNotEmpty()) {
+                        val simpanRebat = rebatRepository.tambahBanyak(senaraiBaru)
+                        if (simpanRebat is Resource.Error && ralatPertama == null) {
+                            ralatPertama = simpanRebat.error.asString()
+                        }
+                    }
+                }
 
-            if (resultRebat is Resource.Success) {
-                val senaraiBaru = resultRebat.data.map { peng ->
-                    peng.copy(id = "", tahunId = keTahunId)
+                is Resource.Error -> {
+                    if (ralatPertama == null) {
+                        ralatPertama = resultRebat.error.asString()
+                    }
                 }
-                if (senaraiBaru.isNotEmpty()) {
-                    rebatRepository.tambahBanyak(senaraiBaru)
-                }
+
+                is Resource.Loading -> Unit
+            }
+
+            if (ralatPertama != null) {
+                uiState.update { it.copy(isLoading = false, error = ralatPertama) }
             }
 
             muatKategori(keTahunId)
             muatRebat(keTahunId)
+            muatSejarahKategori()
         }
     }
 
