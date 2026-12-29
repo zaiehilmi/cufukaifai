@@ -15,9 +15,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.feature.tetapan.components.DisconnectSupabaseDialog
+import com.zaie.cufukaifai.ui.asString
 import com.zaie.cufukaifai.ui.components.AppButton
 import com.zaie.cufukaifai.ui.components.AppTopBar
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.AppTextFieldShape
 import com.zaie.cufukaifai.ui.theme.autoScrollOnImeFocus
 import com.zaie.cufukaifai.ui.theme.bottomFade
@@ -55,7 +58,7 @@ fun TetapanSupabaseScreen(
             .bottomFade(),
         topBar = {
             AppTopBar(
-                titleText = "Supabase",
+                titleText = R.string.tetapan_menu_supabase(),
                 onPressNavIcon = onBack,
                 scrollBehavior = topAppBarScrollBehavior,
             )
@@ -74,7 +77,7 @@ fun TetapanSupabaseScreen(
                     isLoading = uiState.isLoading,
                 ) {
                     Text(
-                        text = "Simpan Perubahan",
+                        text = R.string.acara_btn_save(),
                         style = MaterialTheme.typography.labelLarge,
                         modifier = Modifier.padding(vertical = 4.dp),
                     )
@@ -92,7 +95,7 @@ fun TetapanSupabaseScreen(
                     ),
                 ) {
                     Text(
-                        text = "Putuskan Sambungan",
+                        text = R.string.supabase_btn_disconnect_full(),
                         style = MaterialTheme.typography.labelLarge,
                         modifier = Modifier.padding(vertical = 4.dp),
                     )
@@ -115,14 +118,14 @@ fun TetapanSupabaseScreen(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = "Kemaskini sambungan Supabase anda.",
+                text = R.string.supabase_edit_desc(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            if (uiState.error != null) {
+            uiState.error?.let { err ->
                 Text(
-                    text = uiState.error!!,
+                    text = err.asString(),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
                 )
@@ -131,7 +134,7 @@ fun TetapanSupabaseScreen(
             OutlinedTextField(
                 value = uiState.url,
                 onValueChange = { viewModel.onUrlChange(it) },
-                label = { Text("Supabase URL") },
+                label = { Text(R.string.login_label_url()) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .autoScrollOnImeFocus(),
@@ -147,8 +150,8 @@ fun TetapanSupabaseScreen(
             OutlinedTextField(
                 value = uiState.anonKey,
                 onValueChange = { viewModel.onAnonKeyChange(it) },
-                label = { Text("Publishable Key") },
-                placeholder = { Text("sb_publishable_xxxx") },
+                label = { Text(R.string.login_label_key()) },
+                placeholder = { Text(R.string.login_hint_key()) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .autoScrollOnImeFocus(),
@@ -163,7 +166,7 @@ fun TetapanSupabaseScreen(
             )
 
             Text(
-                text = "Jumpa dalam Supabase Dashboard → Project Settings → API",
+                text = R.string.login_info_api(),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
             )

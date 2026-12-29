@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.domain.model.KategoriRebat
 import com.zaie.cufukaifai.core.model.enum.PelepasanSortOption
 import com.zaie.cufukaifai.core.util.formatKod
@@ -27,6 +28,8 @@ import com.zaie.cufukaifai.ui.components.AppLinearWavyProgressIndicator
 import com.zaie.cufukaifai.ui.icons.FeatherX
 import com.zaie.cufukaifai.ui.icons.HeroiconsAdjustmentsHorizontal
 import com.zaie.cufukaifai.ui.icons.HeroiconsMagnifyingGlass
+import com.zaie.cufukaifai.ui.invoke
+import com.zaie.cufukaifai.ui.labelRes
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Preview(showBackground = true, showSystemUi = true)
@@ -154,7 +157,7 @@ private fun PelepasanHeader(
         scrollBehavior = scrollBehavior,
         title = {
             Text(
-                text = if (tahun != null) "Pelepasan $tahun" else "Pelepasan",
+                text = if (tahun != null) R.string.pelepasan_title_tahun(tahun) else R.string.pelepasan_title_short(),
                 style = MaterialTheme.typography.headlineSmallEmphasized,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -170,7 +173,7 @@ private fun PelepasanHeader(
             ) {
                 Icon(
                     imageVector = HeroiconsAdjustmentsHorizontal,
-                    contentDescription = "Urus Kategori",
+                    contentDescription = R.string.dashboard_btn_urus_kategori(),
                     tint = MaterialTheme.colorScheme.primary,
                 )
             }
@@ -194,7 +197,7 @@ private fun PelepasanSearchField(
         onExpandedChange = onSearchActiveChange,
         placeholder = {
             Text(
-                "Cari nama atau kod pelepasan...",
+                R.string.pelepasan_search_placeholder(),
                 color = MaterialTheme.colorScheme.onSecondaryContainer
             )
         },
@@ -210,7 +213,7 @@ private fun PelepasanSearchField(
                 IconButton(onClick = { onQueryChange("") }) {
                     Icon(
                         imageVector = FeatherX,
-                        contentDescription = "Padam",
+                        contentDescription = R.string.pelepasan_cd_padam(),
                         tint = MaterialTheme.colorScheme.onSecondaryContainer,
                     )
                 }
@@ -260,7 +263,7 @@ private fun PelepasanSearchEmptyState() {
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = "Cari kod atau nama pelepasan",
+                text = R.string.pelepasan_search_empty(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
             )
@@ -282,10 +285,10 @@ private fun PelepasanSearchResultsList(
         if (flatItems.isEmpty() && filteredRebat.isEmpty()) {
             item {
                 ListItem(
-                    supportingContent = { Text("Cuba gunakan kata kunci berbeza") },
+                    supportingContent = { Text(R.string.pelepasan_search_no_result_hint()) },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent)
                 ) {
-                    Text("Tiada hasil dijumpai untuk \"$searchQuery\"")
+                    Text(R.string.pelepasan_search_no_result(searchQuery))
                 }
             }
         }
@@ -316,7 +319,7 @@ private fun PelepasanSearchResultsList(
         if (filteredRebat.isNotEmpty()) {
             item {
                 Text(
-                    text = "Rebat Cukai",
+                    text = R.string.dashboard_rebat_cukai(),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary,
@@ -327,7 +330,7 @@ private fun PelepasanSearchResultsList(
                 ListItem(
                     supportingContent = {
                         Text(
-                            text = "Rebat Cukai",
+                            text = R.string.dashboard_rebat_cukai(),
                             style = MaterialTheme.typography.bodySmall
                         )
                     },
@@ -364,16 +367,16 @@ private fun PelepasanFooter(
     ) {
         Text(
             text = if (tidakBerkaitanSize > 0) {
-                "$kategoriSize kategori · $tidakBerkaitanSize dikecualikan"
+                R.string.pelepasan_footer_count_excluded(kategoriSize, tidakBerkaitanSize)
             } else {
-                "$kategoriSize kategori"
+                R.string.pelepasan_footer_count(kategoriSize)
             },
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
         )
         Box {
             Text(
-                text = sortOption.label,
+                text = sortOption.labelRes()(),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.clickable { showSortMenu = true }
@@ -387,7 +390,7 @@ private fun PelepasanFooter(
                     DropdownMenuItem(
                         text = {
                             Text(
-                                text = option.label,
+                                text = option.labelRes()(),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = if (option == sortOption)
                                     FontWeight.SemiBold else FontWeight.Normal,

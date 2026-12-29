@@ -13,9 +13,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.model.PelepasanItemModel
 import com.zaie.cufukaifai.core.util.formatPeratus
 import com.zaie.cufukaifai.core.util.formatRM
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -156,7 +158,7 @@ private fun TopRow(
                         shape = MaterialTheme.shapes.extraLarge,
                     ) {
                         Text(
-                            text = "✨ Auto",
+                            text = R.string.dashboard_badge_auto(),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -174,13 +176,13 @@ private fun TopRow(
             // Status indicator
             when {
                 isFull -> StatusBadge(
-                    text = "✓ Penuh",
+                    text = R.string.pelepasan_status_penuh(),
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                 )
 
                 isEmpty -> StatusBadge(
-                    text = "Kosong",
+                    text = R.string.pelepasan_status_kosong(),
                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                 )
@@ -235,13 +237,13 @@ private fun BottomRow(
     ) {
         if (isEmpty) {
             Text(
-                text = "Had: ${hadMaksimum.formatRM()}",
+                text = R.string.pelepasan_label_had(hadMaksimum.formatRM().removePrefix("RM ")),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
             )
         } else {
             Text(
-                text = "${jumlahDiguna.formatRM()} digunakan",
+                text = R.string.pelepasan_digunakan_amount(jumlahDiguna.formatRM()),
                 style = MaterialTheme.typography.labelSmall,
                 color = if (isFull)
                     MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
@@ -249,7 +251,7 @@ private fun BottomRow(
                     MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
             )
             Text(
-                text = "baki ${baki.formatRM()}",
+                text = R.string.pelepasan_baki_amount(baki.formatRM()),
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.SemiBold,
                 color = if (isFull)

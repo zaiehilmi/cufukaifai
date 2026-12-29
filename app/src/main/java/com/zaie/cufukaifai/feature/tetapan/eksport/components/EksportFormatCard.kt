@@ -7,7 +7,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.feature.tetapan.eksport.EksportFormat
+import com.zaie.cufukaifai.feature.tetapan.eksport.labelText
+import com.zaie.cufukaifai.ui.invoke
 
 @Composable
 fun EksportFormatCard(
@@ -16,9 +19,9 @@ fun EksportFormatCard(
     onClick: () -> Unit,
 ) {
     val description = when (format) {
-        EksportFormat.PDF -> "Laporan ringkasan pelepasan dalam format PDF"
-        EksportFormat.CSV -> "Data mentah dalam format spreadsheet"
-        EksportFormat.ZIP -> "Semua data + gambar resit dalam satu fail ZIP"
+        EksportFormat.PDF -> R.string.eksport_format_pdf_desc()
+        EksportFormat.CSV -> R.string.eksport_format_csv_desc()
+        EksportFormat.ZIP -> R.string.eksport_format_zip_desc()
     }
 
     Card(
@@ -51,7 +54,7 @@ fun EksportFormatCard(
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = format.label,
+                    text = format.labelText(),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = if (isSelected)

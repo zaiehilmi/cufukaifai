@@ -1,6 +1,7 @@
 package com.zaie.cufukaifai.core.domain.model
 
 import com.zaie.cufukaifai.core.data.remote.enum.TahunStatus
+import com.zaie.cufukaifai.core.domain.model.utils.DataError
 import com.zaie.cufukaifai.core.util.tarikhHariIni
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.number
@@ -29,16 +30,19 @@ fun TahunTaksiran.perluAmaranFinalisasi(): Boolean =
 fun TahunTaksiran.tarikhSahUntukResit(tarikhResit: LocalDate): Boolean =
     tarikhResit in tarikhMula..tarikhAkhir
 
+fun TahunTaksiran.semakRalatMuatNaikResit(
+    tarikhResit: LocalDate,
+    hariIni: LocalDate = tarikhHariIni(),
+): DataError? = when {
+    belumBermula(hariIni) -> DataError.ReceiptYearNotStarted(tahun)
+    !tarikhSahUntukResit(tarikhResit) -> DataError.ReceiptDateOutOfRange(tahun)
+    else -> null
+}
+
 fun TahunTaksiran.semakKelayakanMuatNaikResit(
     tarikhResit: LocalDate,
     hariIni: LocalDate = tarikhHariIni(),
-): String? = when {
-    belumBermula(hariIni) ->
-        "Tahun Taksiran $tahun belum bermula. Muat naik resit dibuka mulai 1 Januari $tahun."
-    !tarikhSahUntukResit(tarikhResit) ->
-        "Tarikh resit mestilah antara 1 Januari $tahun hingga 31 Disember $tahun."
-    else -> null
-}
+): String? = semakRalatMuatNaikResit(tarikhResit, hariIni)?.asString()
 
 fun List<TahunTaksiran>.pilihTahunLalai(hariIni: LocalDate = tarikhHariIni()): TahunTaksiran? =
     find { it.tahun == hariIni.year }

@@ -24,6 +24,9 @@ import com.zaie.cufukaifai.core.domain.usecase.resit.SimpanResitUseCase
 import com.zaie.cufukaifai.core.util.ImageUtils
 import com.zaie.cufukaifai.core.util.hitungEkspresi
 import com.zaie.cufukaifai.core.util.tarikhHariIni
+import com.zaie.cufukaifai.R
+import com.zaie.cufukaifai.ui.UiText
+import com.zaie.cufukaifai.ui.toUiText
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
@@ -41,7 +44,7 @@ data class TambahResitUiState(
     val gambarUri: Uri? = null,
     val gambarNama: String? = null,
     val isSubmitting: Boolean = false,
-    val error: String? = null,
+    val error: UiText? = null,
     val selectedKategoriId: String? = null,
     val isRebat: Boolean = false,
     val tahunAktif: TahunTaksiran? = null,
@@ -60,7 +63,7 @@ data class TambahResitUiState(
     // Pengesanan Teks Imej (ML Kit)
     val isScanning: Boolean = false,
     val medanDariGambar: Set<String> = emptySet(),
-    val mesejImbas: String? = null,
+    val mesejImbas: UiText? = null,
     val showImbasPreview: Boolean = false,
     val hasilImbasResit: HasilImbasResit? = null,
     val tagTerakhir: Map<MedanResit, List<Int>> = emptyMap(),
@@ -71,12 +74,12 @@ data class TambahResitUiState(
     val perluAmaranFinalisasi: Boolean
         get() = tahunAktif?.perluAmaranFinalisasi() == true
 
-    val ralatTarikh: String?
+    val ralatTarikh: UiText?
         get() {
             val t = tarikh ?: return null
             val tahun = tahunAktif ?: return null
             return if (!tahun.tarikhSahUntukResit(t)) {
-                "Tarikh resit mestilah antara 1 Januari ${tahun.tahun} hingga 31 Disember ${tahun.tahun}."
+                UiText.of(R.string.error_receipt_date_out_of_range, tahun.tahun)
             } else {
                 null
             }
@@ -246,7 +249,7 @@ class TambahResitViewModel(
                             uiState.update {
                                 it.copy(
                                     isLoadingKategori = false,
-                                    error = katResource.error.asString()
+                                    error = katResource.error.toUiText()
                                 )
                             }
                         }
@@ -255,7 +258,7 @@ class TambahResitViewModel(
                             uiState.update {
                                 it.copy(
                                     isLoadingKategori = false,
-                                    error = rebResource.error.asString()
+                                    error = rebResource.error.toUiText()
                                 )
                             }
                         }
@@ -303,7 +306,7 @@ class TambahResitViewModel(
                     }
 
                     is Resource.Error -> {
-                        uiState.update { it.copy(error = resource.error.asString()) }
+                        uiState.update { it.copy(error = resource.error.toUiText()) }
                     }
 
                     else -> {}
@@ -362,7 +365,7 @@ class TambahResitViewModel(
                             hasilImbasResit = hasil,
                             tagTerakhir = hasil.tagAwal,
                             mesejImbas = if (hasil.blokTeks.isEmpty()) {
-                                "Tiada teks dapat dikesan pada gambar ini. Sila isi secara manual."
+                                UiText.of(R.string.resit_imbas_tiada_teks_manual)
                             } else null,
                         )
                     }
@@ -372,7 +375,7 @@ class TambahResitViewModel(
                     uiState.update {
                         it.copy(
                             isScanning = false,
-                            mesejImbas = res.error.asString(),
+                            mesejImbas = res.error.toUiText(),
                         )
                     }
                 }
@@ -507,9 +510,9 @@ class TambahResitViewModel(
             uiState.update {
                 it.copy(
                     error = if (tahun != null) {
-                        "Tahun Taksiran $tahun belum bermula. Muat naik resit dibuka mulai 1 Januari $tahun."
+                        UiText.of(R.string.error_receipt_year_not_started, tahun)
                     } else {
-                        "Tahun taksiran belum bermula."
+                        UiText.of(R.string.resit_ralat_tahun_belum_mula)
                     }
                 )
             }
@@ -575,7 +578,7 @@ class TambahResitViewModel(
             if (result is Resource.Success) {
                 onSuccess()
             } else if (result is Resource.Error) {
-                uiState.update { it.copy(error = result.error.asString()) }
+                uiState.update { it.copy(error = result.error.toUiText()) }
             }
         }
     }

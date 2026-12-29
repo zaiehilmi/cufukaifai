@@ -6,6 +6,7 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.data.local.UserPreferencesDataStore
 import com.zaie.cufukaifai.core.data.remote.SupabaseClientManager
 import com.zaie.cufukaifai.core.util.sekarang
@@ -45,8 +46,8 @@ class PeringatanPelepasanWorker(
             SystemNotificationHelper.showNotification(
                 context = applicationContext,
                 id = NOTIFIKASI_ID,
-                tajuk = "Peringatan Pelepasan Cukai",
-                kandungan = "Ada resit pelepasan cukai baru? Jangan lupa rekodkan dalam Cufukaifai!"
+                tajuk = applicationContext.getString(R.string.notif_peringatan_tajuk),
+                kandungan = applicationContext.getString(R.string.notif_peringatan_kandungan)
             )
         }
 

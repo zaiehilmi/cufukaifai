@@ -13,6 +13,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.feature.pelepasan.components.KesimpulanUtamaPelepasanCard
 import com.zaie.cufukaifai.feature.pelepasan.components.KesimpulanUtamaRebatCard
 import com.zaie.cufukaifai.feature.pelepasan.components.PelepasanTopBar
@@ -20,6 +21,7 @@ import com.zaie.cufukaifai.feature.pelepasan.tambahResit.components.TambahResitB
 import com.zaie.cufukaifai.ui.components.KategoriTidakBerkaitanSection
 import com.zaie.cufukaifai.ui.components.NotisTahunBelumBermulaCard
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptFilled
+import com.zaie.cufukaifai.ui.invoke
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -85,7 +87,7 @@ fun PelepasanScreen(
                     onClick = { showAddResitSheet = true },
                     expanded = isFabExtended,
                     icon = { Icon(FluentuiSystemIconsReceiptFilled, contentDescription = null) },
-                    text = { Text("Tambah Resit") },
+                    text = { Text(R.string.pelepasan_btn_tambah_resit()) },
                     containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                     contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                 )
@@ -130,7 +132,7 @@ fun PelepasanScreen(
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                text = "Tiada kategori dijumpai",
+                                text = R.string.pelepasan_empty_kategori(),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                             )
@@ -157,7 +159,7 @@ fun PelepasanScreen(
                             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                         )
                         Text(
-                            text = "Rebat Cukai",
+                            text = R.string.dashboard_rebat_cukai(),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary,

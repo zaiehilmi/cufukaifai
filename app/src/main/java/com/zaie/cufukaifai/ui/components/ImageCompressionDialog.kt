@@ -12,7 +12,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.util.ImageUtils
+import com.zaie.cufukaifai.ui.invoke
 
 @Composable
 fun ImageCompressionDialog(
@@ -25,7 +27,7 @@ fun ImageCompressionDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                "Kecilkan Saiz Gambar?",
+                R.string.mampat_tajuk(),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
@@ -33,25 +35,22 @@ fun ImageCompressionDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    text = "Gambar anda agak besar (${ImageUtils.bytesToSizeString(originalBytes)}). " +
-                            "Adakah anda mahu mengecilkan saiznya kepada ${
-                                ImageUtils.bytesToSizeString(
-                                    compressedBytes
-                                )
-                            } " +
-                            "untuk penjimatan ruang?",
+                    text = R.string.mampat_penerangan(
+                        ImageUtils.bytesToSizeString(originalBytes),
+                        ImageUtils.bytesToSizeString(compressedBytes),
+                    ),
                     style = MaterialTheme.typography.bodyMedium
                 )
 
                 Text(
-                    text = "Pratinjau gambar dikecilkan:",
+                    text = R.string.mampat_label_pratonton(),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary
                 )
 
                 AsyncImage(
                     model = compressedBytes,
-                    contentDescription = "Pratinjau mampatan",
+                    contentDescription = R.string.mampat_cd_pratonton(),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(200.dp)
@@ -60,7 +59,7 @@ fun ImageCompressionDialog(
                 )
 
                 Text(
-                    text = "Boleh nampak butiran penting lagi tak? Jika tidak, pilih 'Guna Asal'.",
+                    text = R.string.mampat_nota(),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -71,14 +70,14 @@ fun ImageCompressionDialog(
                 onClick = { onConfirm(true) },
                 shape = MaterialTheme.shapes.medium
             ) {
-                Text("Ya, Kecilkan")
+                Text(R.string.mampat_btn_ya())
             }
         },
         dismissButton = {
             TextButton(
                 onClick = { onConfirm(false) }
             ) {
-                Text("Guna Asal")
+                Text(R.string.mampat_btn_asal())
             }
         },
         shape = MaterialTheme.shapes.extraLarge

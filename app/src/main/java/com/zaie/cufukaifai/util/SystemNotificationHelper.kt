@@ -18,8 +18,6 @@ import com.zaie.cufukaifai.R
  */
 object SystemNotificationHelper {
     private const val CHANNEL_ID = "cufukaifai_notifikasi_sistem"
-    private const val CHANNEL_NAME = "Pemberitahuan Sistem"
-    private const val CHANNEL_DESC = "Notifikasi untuk pengumuman dan tarikh akhir penting."
 
     fun showNotification(context: Context, id: String, tajuk: String, kandungan: String): Boolean {
         createNotificationChannel(context)
@@ -65,8 +63,12 @@ object SystemNotificationHelper {
 
     private fun createNotificationChannel(context: Context) {
         val importance = NotificationManager.IMPORTANCE_HIGH
-        val channel = NotificationChannel(CHANNEL_ID, CHANNEL_NAME, importance).apply {
-            description = CHANNEL_DESC
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            context.getString(R.string.notif_channel_name),
+            importance,
+        ).apply {
+            description = context.getString(R.string.notif_channel_desc)
         }
         val notificationManager: NotificationManager =
             context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager

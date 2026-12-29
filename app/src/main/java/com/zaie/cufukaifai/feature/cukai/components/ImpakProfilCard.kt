@@ -26,12 +26,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.domain.model.AnggaranCukai
 import com.zaie.cufukaifai.core.domain.model.ProfilPengguna
 import com.zaie.cufukaifai.core.domain.model.StatusPerkahwinan
 import com.zaie.cufukaifai.core.util.formatRM
 import com.zaie.cufukaifai.ui.icons.FeatherEdit2
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsPerson
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -42,30 +44,33 @@ fun ImpakProfilCard(
     modifier: Modifier = Modifier,
 ) {
     val profil = anggaran.profil
+    val statusText = when (profil.statusPerkahwinan) {
+        StatusPerkahwinan.BUJANG -> R.string.eksport_doc_status_single()
+        StatusPerkahwinan.BERKAHWIN -> if (profil.pasanganTiadaPendapatan) {
+            R.string.eksport_doc_status_married_no_income()
+        } else {
+            R.string.eksport_doc_status_married()
+        }
+    }
+    val anakText = if (profil.bilanganAnak > 0) {
+        R.string.cukai_impak_anak_count(profil.bilanganAnak)
+    } else {
+        R.string.cukai_impak_tiada_anak()
+    }
+    val okuLabel = R.string.cukai_impak_oku()
     val tagProfil = buildList {
-        add(
-            when (profil.statusPerkahwinan) {
-                StatusPerkahwinan.BUJANG -> "Bujang"
-                StatusPerkahwinan.BERKAHWIN -> if (profil.pasanganTiadaPendapatan) {
-                    "Berkahwin (Pasangan Tiada Pendapatan)"
-                } else {
-                    "Berkahwin"
-                }
-            }
-        )
-        add(
-            if (profil.bilanganAnak > 0) "${profil.bilanganAnak} anak" else "Tiada anak"
-        )
+        add(statusText)
+        add(anakText)
         if (profil.isOku) {
-            add("OKU")
+            add(okuLabel)
         }
     }
 
     val marginalInt = anggaran.kadarMarginal.toInt()
     val tipMarginal = if (anggaran.cukaiBersih > 0.0) {
-        "Pada tangga cukai $marginalInt%, setiap RM100 pelepasan baharu menjimatkan sehingga ~RM$marginalInt cukai."
+        R.string.cukai_impak_tip_nonzero(marginalInt)
     } else {
-        "Anggaran cukai anda sudah RM0 — pelepasan tambahan tidak lagi mengurangkan cukai tahun ini."
+        R.string.cukai_impak_tip_zero()
     }
 
     Card(
@@ -94,7 +99,7 @@ fun ImpakProfilCard(
                     modifier = Modifier.size(20.dp),
                 )
                 Text(
-                    text = "Impak Maklumat Peribadi",
+                    text = R.string.cukai_impak_title(),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
@@ -131,9 +136,9 @@ fun ImpakProfilCard(
                 ) {
                     Text(
                         text = if (anggaran.penjimatanProfil > 0.0) {
-                            "Anggaran penjimatan daripada profil: ${anggaran.penjimatanProfil.formatRM()}"
+                            R.string.cukai_impak_jimat(anggaran.penjimatanProfil.formatRM())
                         } else {
-                            "Tiada penjimatan tambahan daripada profil asas bujang."
+                            R.string.cukai_impak_tiada_jimat()
                         },
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
@@ -159,7 +164,7 @@ fun ImpakProfilCard(
                     modifier = Modifier.size(16.dp),
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Ubah Maklumat Peribadi")
+                Text(R.string.cukai_impak_btn_ubah())
             }
         }
     }

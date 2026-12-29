@@ -9,6 +9,9 @@ import com.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import com.zaie.cufukaifai.core.domain.usecase.eksport.HasilEksport
 import com.zaie.cufukaifai.core.domain.usecase.eksport.JanaEksportAuditUseCase
 import com.zaie.cufukaifai.core.domain.usecase.eksport.JenisEksport
+import com.zaie.cufukaifai.core.domain.usecase.eksport.LabelEksport
+import com.zaie.cufukaifai.ui.UiText
+import com.zaie.cufukaifai.ui.toUiText
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
@@ -20,7 +23,7 @@ data class EksportUiState(
     val tahunDipilih: TahunTaksiran? = null,
     val formatDipilih: EksportFormat = EksportFormat.PDF,
     val hasilEksport: HasilEksport? = null,
-    val ralat: String? = null,
+    val ralat: UiText? = null,
 )
 
 @KoinViewModel
@@ -58,7 +61,7 @@ class EksportViewModel(
                         uiState.update {
                             it.copy(
                                 isLoading = false,
-                                ralat = resource.error.asString()
+                                ralat = resource.error.toUiText()
                             )
                         }
                     }
@@ -75,7 +78,7 @@ class EksportViewModel(
         uiState.update { it.copy(formatDipilih = format) }
     }
 
-    fun mulakanEksport() {
+    fun mulakanEksport(label: LabelEksport = LabelEksport()) {
         val state = uiState.value
         val tahun = state.tahunDipilih ?: return
         if (state.isExporting) return
@@ -88,7 +91,7 @@ class EksportViewModel(
 
         viewModelScope.launch {
             uiState.update { it.copy(isExporting = true, ralat = null, hasilEksport = null) }
-            when (val res = janaEksportAuditUseCase(bagiTahun = tahun, format = jenis)) {
+            when (val res = janaEksportAuditUseCase(bagiTahun = tahun, format = jenis, label = label)) {
                 is Resource.Success -> {
                     uiState.update {
                         it.copy(
@@ -102,7 +105,7 @@ class EksportViewModel(
                     uiState.update {
                         it.copy(
                             isExporting = false,
-                            ralat = res.error.asString(),
+                            ralat = res.error.toUiText(),
                         )
                     }
                 }

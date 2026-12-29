@@ -10,9 +10,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.domain.model.ProfilPengguna
 import com.zaie.cufukaifai.core.domain.model.StatusPerkahwinan
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsPerson
+import com.zaie.cufukaifai.ui.invoke
 
 @Composable
 fun ProfilHeader(
@@ -34,21 +36,26 @@ fun ProfilHeader(
         Column {
             Text(
                 text = when (profile.statusPerkahwinan) {
-                    StatusPerkahwinan.BUJANG -> "Bujang"
-                    StatusPerkahwinan.BERKAHWIN -> "Berkahwin"
+                    StatusPerkahwinan.BUJANG -> R.string.suaikenal_kahwin_bujang()
+                    StatusPerkahwinan.BERKAHWIN -> R.string.suaikenal_kahwin_berkahwin()
                 },
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
             )
+            val taLabel = tahunAktif?.let { R.string.dashboard_ta_short(it) }
+            val pasanganLabel = R.string.profil_edit_pasangan_tiada()
+            val anakLabel = R.string.cukai_impak_anak_count(profile.bilanganAnak)
+            val okuLabel = R.string.cukai_impak_oku()
+            val tiadaTanggunganLabel = R.string.profil_tiada_tanggungan()
             Text(
                 text = buildList {
-                    if (tahunAktif != null) add("TA $tahunAktif")
+                    if (taLabel != null) add(taLabel)
                     if (profile.statusPerkahwinan == StatusPerkahwinan.BERKAHWIN && profile.pasanganTiadaPendapatan) {
-                        add("Pasangan tiada pendapatan")
+                        add(pasanganLabel)
                     }
-                    if (profile.bilanganAnak > 0) add("${profile.bilanganAnak} anak")
-                    if (profile.isOku) add("OKU")
-                    if (size <= (if (tahunAktif != null) 1 else 0)) add("Tiada tanggungan")
+                    if (profile.bilanganAnak > 0) add(anakLabel)
+                    if (profile.isOku) add(okuLabel)
+                    if (size <= (if (tahunAktif != null) 1 else 0)) add(tiadaTanggunganLabel)
                 }.joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

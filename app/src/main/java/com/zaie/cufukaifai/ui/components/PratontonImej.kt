@@ -22,7 +22,9 @@ import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsImageOff
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 
 private enum class StatusPratontonImej {
@@ -37,14 +39,15 @@ private enum class StatusPratontonImej {
 fun PratontonImej(
     modifier: Modifier = Modifier,
     gambar: String? = null,
-    keteranganTiadaGambar: String = "Tiada gambar",
+    keteranganTiadaGambar: String? = null,
     height: Dp = 240.dp,
     onPress: (() -> Unit)? = null,
 ) {
+    val keteranganKosong = keteranganTiadaGambar ?: R.string.imej_tiada()
     if (gambar.isNullOrBlank()) {
         PratontonImejKonten(
             status = StatusPratontonImej.KOSONG,
-            keteranganTiadaGambar = keteranganTiadaGambar,
+            keteranganTiadaGambar = keteranganKosong,
             height = height,
             modifier = modifier,
         )
@@ -73,7 +76,7 @@ fun PratontonImej(
 
     PratontonImejKonten(
         status = status,
-        keteranganTiadaGambar = keteranganTiadaGambar,
+        keteranganTiadaGambar = keteranganKosong,
         height = height,
         modifier = modifier,
         onPress = onPress,
@@ -160,7 +163,7 @@ private fun PratontonImejKonten(
                 ) {
                     LoadingIndicator()
                     Text(
-                        text = "Memuatkan gambar...",
+                        text = R.string.imej_memuatkan(),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -184,7 +187,7 @@ private fun PratontonImejKonten(
                         tint = Color.Unspecified
                     )
                     Text(
-                        text = "Gambar tidak dapat dipaparkan buat masa ini",
+                        text = R.string.imej_gagal(),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -194,7 +197,7 @@ private fun PratontonImejKonten(
                             onClick = onCubaLagi,
                             shapes = ButtonDefaults.shapes(),
                         ) {
-                            Text("Cuba lagi")
+                            Text(R.string.common_cuba_lagi())
                         }
                     }
                 }
@@ -218,7 +221,7 @@ private fun PratontonImejKonten(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        "Tekan untuk besarkan",
+                        R.string.imej_tekan_besarkan(),
                         style = MaterialTheme.typography.labelSmall
                     )
                 }

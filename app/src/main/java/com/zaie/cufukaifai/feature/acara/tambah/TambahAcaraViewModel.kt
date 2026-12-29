@@ -2,9 +2,12 @@ package com.zaie.cufukaifai.feature.acara.tambah
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.data.remote.pemberitahuan.PemberitahuanDto
 import com.zaie.cufukaifai.core.domain.model.utils.Resource
 import com.zaie.cufukaifai.core.domain.repository.PemberitahuanRepository
+import com.zaie.cufukaifai.ui.UiText
+import com.zaie.cufukaifai.ui.toUiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -23,7 +26,7 @@ data class TambahAcaraUiState(
     val hantarNotifikasiSistem: Boolean = false,
     val isLoading: Boolean = false,
     val isSuccess: Boolean = false,
-    val error: String? = null,
+    val error: UiText? = null,
     val editId: String? = null
 ) {
     val isFormValid: Boolean get() = tajuk.isNotBlank() && tarikhMula != null
@@ -57,7 +60,7 @@ class TambahAcaraViewModel(
             val res = repo.getPemberitahuanAktif().first { it !is Resource.Loading }
             val item = (res as? Resource.Success)?.data?.find { it.id == id }
             if (item == null) {
-                uiState.update { it.copy(isLoading = false, error = "Acara tidak dijumpai.") }
+                uiState.update { it.copy(isLoading = false, error = UiText.of(R.string.acara_tidak_dijumpai)) }
                 return@launch
             }
             uiState.update {
@@ -79,7 +82,7 @@ class TambahAcaraViewModel(
     fun simpan() {
         val state = uiState.value
         if (!state.isFormValid) {
-            uiState.update { it.copy(error = "Tajuk dan sekurang-kurangnya satu tarikh diperlukan") }
+            uiState.update { it.copy(error = UiText.of(R.string.acara_ralat_validasi)) }
             return
         }
 
@@ -109,7 +112,7 @@ class TambahAcaraViewModel(
                 is Resource.Error -> uiState.update {
                     it.copy(
                         isLoading = false,
-                        error = res.error.asString()
+                        error = res.error.toUiText()
                     )
                 }
 

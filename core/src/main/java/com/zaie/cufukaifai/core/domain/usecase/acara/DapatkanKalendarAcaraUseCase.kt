@@ -74,9 +74,7 @@ class DapatkanKalendarAcaraUseCase(
                 notifRes is Resource.Error -> Resource.Error(notifRes.error)
                 resitRes is Resource.Error -> Resource.Error(resitRes.error)
                 else -> Resource.Error(
-                    com.zaie.cufukaifai.core.domain.model.utils.DataError.Network(
-                        "Ralat tidak diketahui"
-                    )
+                    com.zaie.cufukaifai.core.domain.model.utils.DataError.Unknown
                 )
             }
         }

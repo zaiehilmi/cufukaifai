@@ -15,11 +15,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.feature.suaikenal.components.SlipGajiSheet
 import com.zaie.cufukaifai.feature.suaikenal.components.steps.OkuStep
 import com.zaie.cufukaifai.feature.suaikenal.components.steps.StatusPerkahwinanStep
 import com.zaie.cufukaifai.feature.suaikenal.components.steps.TanggunganAnakStep
 import com.zaie.cufukaifai.ui.icons.FeatherChevronLeft
+import com.zaie.cufukaifai.ui.invoke
 import org.koin.androidx.compose.koinViewModel
 
 @Preview
@@ -89,7 +91,7 @@ fun SuaiKenalScreen(
                         ) {
                             Icon(
                                 imageVector = FeatherChevronLeft,
-                                contentDescription = "Kembali",
+                                contentDescription = R.string.common_kembali(),
                                 tint = contentColor.copy(alpha = 0.85f),
                             )
                         }
@@ -123,7 +125,7 @@ fun SuaiKenalScreen(
 
                 // Step label
                 Text(
-                    text = "LANGKAH ${uiState.step.index} DARIPADA ${uiState.step.total}",
+                    text = R.string.suaikenal_langkah(uiState.step.index, uiState.step.total),
                     style = MaterialTheme.typography.labelSmall,
                     color = contentColor.copy(alpha = 0.7f),
                 )
@@ -166,7 +168,7 @@ fun SuaiKenalScreen(
                         ),
                     ) {
                         Text(
-                            text = "Seterusnya",
+                            text = R.string.suaikenal_btn_seterusnya(),
                             style = MaterialTheme.typography.labelLarge,
                             modifier = Modifier.padding(vertical = 4.dp),
                         )

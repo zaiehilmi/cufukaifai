@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zaie.cufukaifai.core.domain.model.utils.Resource
 import com.zaie.cufukaifai.core.domain.usecase.auth.LoginUseCase
+import com.zaie.cufukaifai.ui.UiText
+import com.zaie.cufukaifai.ui.toUiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -15,7 +17,7 @@ data class LoginUiState(
     val url: String = "",
     val anonKey: String = "",
     val isLoading: Boolean = false,
-    val error: String? = null,
+    val error: UiText? = null,
     val isSuccess: Boolean = false,
 ) {
     val isFormValid: Boolean
@@ -49,7 +51,7 @@ class LoginViewModel(
                 }
 
                 is Resource.Error -> {
-                    uiState.update { it.copy(isLoading = false, error = result.error.asString()) }
+                    uiState.update { it.copy(isLoading = false, error = result.error.toUiText()) }
                 }
 
                 else -> {}

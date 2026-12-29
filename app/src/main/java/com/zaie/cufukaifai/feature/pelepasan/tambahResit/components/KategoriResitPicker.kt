@@ -6,9 +6,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.domain.model.KategoriPelepasan
 import com.zaie.cufukaifai.core.domain.model.KategoriRebat
 import com.zaie.cufukaifai.ui.icons.HeroiconsPuzzlePieceOutlined
+import com.zaie.cufukaifai.ui.invoke
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,10 +39,10 @@ fun KategoriResitPicker(
         modifier = modifier.fillMaxWidth()
     ) {
         OutlinedTextField(
-            value = selectedName ?: if (isLoading) "Memuat..." else "Pilih Kategori",
+            value = selectedName ?: if (isLoading) R.string.resit_picker_loading() else R.string.resit_placeholder_kategori(),
             onValueChange = {},
             readOnly = true,
-            label = { Text("Kategori *") },
+            label = { Text(R.string.resit_label_kategori()) },
             trailingIcon = {
                 if (!isFixed) {
                     ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
@@ -77,7 +79,7 @@ fun KategoriResitPicker(
             ) {
                 if (senaraiKategori.isNotEmpty()) {
                     Text(
-                        text = "PELEPASAN CUKAI",
+                        text = R.string.resit_picker_pelepasan(),
                         style = MaterialTheme.typography.labelSmall,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                         color = MaterialTheme.colorScheme.primary
@@ -96,7 +98,7 @@ fun KategoriResitPicker(
                 if (senaraiRebat.isNotEmpty()) {
                     if (senaraiKategori.isNotEmpty()) HorizontalDivider()
                     Text(
-                        text = "REBAT CUKAI",
+                        text = R.string.resit_picker_rebat(),
                         style = MaterialTheme.typography.labelSmall,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                         color = MaterialTheme.colorScheme.secondary
@@ -117,7 +119,7 @@ fun KategoriResitPicker(
                 DropdownMenuItem(
                     text = {
                         Text(
-                            "Urus Kategori",
+                            R.string.dashboard_btn_urus_kategori(),
                             color = MaterialTheme.colorScheme.primary
                         )
                     },

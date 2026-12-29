@@ -7,8 +7,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.domain.model.KategoriRebat
 import com.zaie.cufukaifai.core.util.formatRM
+import com.zaie.cufukaifai.ui.invoke
 
 @Composable
 fun KesimpulanUtamaRebatCard(
@@ -49,7 +51,7 @@ fun KesimpulanUtamaRebatCard(
                 verticalAlignment = Alignment.Bottom
             ) {
                 Text(
-                    text = "Jumlah Terkumpul",
+                    text = R.string.pelepasan_jumlah_terkumpul(),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

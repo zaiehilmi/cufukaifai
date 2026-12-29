@@ -21,7 +21,7 @@ class LoginUseCase(
         val trimmedUrl = url.trim().trimEnd('/')
         val trimmedKey = anonKey.trim()
         if (!trimmedUrl.startsWith("https://")) {
-            return Resource.Error(DataError.Network("URL mesti bermula dengan https://"))
+            return Resource.Error(DataError.InvalidUrlProtocol)
         }
 
         return try {
@@ -44,7 +44,7 @@ class LoginUseCase(
                     paksaBinaSemula = true,
                 )
                 if (!sedia) {
-                    return Resource.Error(DataError.Network("Gagal memulakan sambungan Supabase."))
+                    return Resource.Error(DataError.SupabaseInitFailed)
                 }
             }
 
@@ -52,7 +52,7 @@ class LoginUseCase(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Resource.Error(DataError.Network("Gagal menyambung: ${e.message}"))
+            Resource.Error(DataError.ConnectException(e.message))
         }
     }
 }

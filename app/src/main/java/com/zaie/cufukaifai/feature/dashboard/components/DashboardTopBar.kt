@@ -20,6 +20,7 @@ import com.zaie.cufukaifai.ui.components.AppLinearWavyProgressIndicator
 import com.zaie.cufukaifai.ui.icons.FeatherChevronDown
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptSparklesOutlined
 import com.zaie.cufukaifai.ui.icons.HeroiconsCalendar
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -64,7 +65,7 @@ fun DashboardTopBar(
                     ) {
                         Icon(
                             imageVector = HeroiconsCalendar,
-                            contentDescription = "Acara",
+                            contentDescription = R.string.dashboard_cd_acara(),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -132,7 +133,7 @@ private fun PratontonTahunAkanDatangPill(
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = "TA ${tahunDepan.tahun}",
+                text = R.string.dashboard_ta_short(tahunDepan.tahun),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -159,7 +160,7 @@ private fun PratontonTahunAkanDatangPill(
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = if (sedangPratonton) "TA ${tahunAktif.tahun}" else "Akan Datang",
+                text = if (sedangPratonton) R.string.dashboard_ta_short(tahunAktif.tahun) else R.string.dashboard_akan_datang(),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -180,7 +181,7 @@ private fun PratontonTahunAkanDatangPill(
                 DropdownMenuItem(
                     text = {
                         Text(
-                            text = "Tahun ${tahun.tahun}",
+                            text = R.string.dashboard_tahun_label(tahun.tahun),
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                             color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                         )
@@ -194,7 +195,7 @@ private fun PratontonTahunAkanDatangPill(
             if (sedangPratonton) {
                 HorizontalDivider()
                 DropdownMenuItem(
-                    text = { Text("Kembali ke Tahun Semasa") },
+                    text = { Text(R.string.dashboard_kembali_tahun_semasa()) },
                     onClick = {
                         expanded = false
                         onKembaliTahunSemasa()

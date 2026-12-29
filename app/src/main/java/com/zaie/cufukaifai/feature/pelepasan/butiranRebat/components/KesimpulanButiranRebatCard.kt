@@ -10,7 +10,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.util.formatRM
+import com.zaie.cufukaifai.ui.invoke
 
 @Composable
 fun KesimpulanButiranRebatCard(
@@ -31,7 +33,7 @@ fun KesimpulanButiranRebatCard(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Jumlah Terkumpul",
+                text = R.string.pelepasan_jumlah_terkumpul(),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.7f),
             )
@@ -48,7 +50,7 @@ fun KesimpulanButiranRebatCard(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Rebat cukai sepenuhnya",
+                text = R.string.pelepasan_rebat_sepenuhnya(),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.6f),
             )

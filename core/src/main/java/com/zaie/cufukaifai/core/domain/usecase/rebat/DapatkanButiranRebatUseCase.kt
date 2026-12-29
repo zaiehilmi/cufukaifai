@@ -58,9 +58,7 @@ class DapatkanButiranRebatUseCase(
 
                 rebatRes is Resource.Error -> Resource.Error(rebatRes.error)
                 resitRes is Resource.Error -> Resource.Error(resitRes.error)
-                else -> Resource.Error(
-                    DataError.Network("Ralat tidak diketahui")
-                )
+                else -> Resource.Error(DataError.Unknown)
             }
         }
     }

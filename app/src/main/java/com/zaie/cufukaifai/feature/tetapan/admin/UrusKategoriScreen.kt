@@ -16,6 +16,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.data.remote.enum.TahunStatus
 import com.zaie.cufukaifai.core.domain.model.KategoriPelepasan
 import com.zaie.cufukaifai.core.domain.model.KategoriRebat
@@ -26,10 +27,12 @@ import com.zaie.cufukaifai.feature.tetapan.admin.components.RebatCard
 import com.zaie.cufukaifai.feature.tetapan.admin.components.SalinKategoriSheet
 import com.zaie.cufukaifai.feature.tetapan.admin.components.TambahKategoriSheet
 import com.zaie.cufukaifai.feature.tetapan.admin.components.TambahRebatSheet
+import com.zaie.cufukaifai.ui.asString
 import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.icons.FeatherPlus
 import com.zaie.cufukaifai.ui.icons.HeroiconsAdjustmentsHorizontal
 import com.zaie.cufukaifai.ui.icons.HeroiconsPuzzlePieceOutlined
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 import com.zaie.cufukaifai.ui.theme.bottomFade
 import org.koin.androidx.compose.koinViewModel
@@ -44,7 +47,7 @@ fun UrusKategoriScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
-    val tabs = listOf("Pelepasan", "Rebat")
+    val tabs = listOf(R.string.admin_tab_pelepasan(), R.string.admin_tab_rebat())
 
     LaunchedEffect(initialTahunId) {
         if (initialTahunId != null) {
@@ -70,8 +73,9 @@ fun UrusKategoriScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val tahunDipilih = uiState.tahunList.find { it.id == uiState.selectedTahunId }
 
-    LaunchedEffect(uiState.error) {
-        uiState.error?.let {
+    val errorText = uiState.error?.asString()
+    LaunchedEffect(errorText) {
+        errorText?.let {
             snackbarHostState.showSnackbar(it)
             viewModel.clearError()
         }
@@ -99,7 +103,7 @@ fun UrusKategoriScreen(
         topBar = {
             Column {
                 AppTopBar(
-                    titleText = "Urus Kategori",
+                    titleText = R.string.dashboard_btn_urus_kategori(),
                     onPressNavIcon = onBack,
                     isLoading = uiState.isLoading || uiState.updatingIds.isNotEmpty(),
                     scrollBehavior = topAppBarScrollBehavior,
@@ -128,7 +132,7 @@ fun UrusKategoriScreen(
                     showTambahSheet = true
                 },
                 icon = { Icon(imageVector = FeatherPlus, contentDescription = null) },
-                text = { Text(if (selectedTab == 0) "Tambah Kategori" else "Tambah Rebat") },
+                text = { Text(if (selectedTab == 0) R.string.admin_btn_tambah_kategori() else R.string.admin_btn_tambah_rebat()) },
                 containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                 contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
             )
@@ -151,7 +155,7 @@ fun UrusKategoriScreen(
             // ── Pemilihan Tahun ──
             item {
                 Text(
-                    text = "Tahun Taksiran",
+                    text = R.string.tambah_slip_section_tahun(),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -177,19 +181,19 @@ fun UrusKategoriScreen(
                     FilterChip(
                         selected = uiState.filterAktif == null,
                         onClick = { viewModel.setFilterAktif(null) },
-                        label = { Text("Semua") },
+                        label = { Text(R.string.admin_filter_semua()) },
                         shape = MaterialTheme.shapes.extraLarge,
                     )
                     FilterChip(
                         selected = uiState.filterAktif == true,
                         onClick = { viewModel.setFilterAktif(true) },
-                        label = { Text("Aktif") },
+                        label = { Text(R.string.admin_filter_aktif()) },
                         shape = MaterialTheme.shapes.extraLarge,
                     )
                     FilterChip(
                         selected = uiState.filterAktif == false,
                         onClick = { viewModel.setFilterAktif(false) },
-                        label = { Text("Tidak Aktif") },
+                        label = { Text(R.string.admin_filter_tidak_aktif()) },
                         shape = MaterialTheme.shapes.extraLarge,
                     )
                 }
@@ -207,7 +211,7 @@ fun UrusKategoriScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "$currentListSize item untuk tahun ${tahunDipilih?.tahun ?: ""}",
+                        text = R.string.admin_item_count(currentListSize, tahunDipilih?.tahun?.toString().orEmpty()),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                     )
@@ -225,7 +229,7 @@ fun UrusKategoriScreen(
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                "Salin dari tahun lain",
+                                R.string.admin_btn_salin_dari(),
                                 style = MaterialTheme.typography.labelSmall
                             )
                         }
@@ -399,8 +403,8 @@ private fun KadKategoriKosong(
     onPressTambah: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val labelJenis = if (adalahRebat) "rebat" else "kategori"
-    val labelTambah = if (adalahRebat) "Tambah Rebat" else "Tambah Kategori"
+    val labelJenis = if (adalahRebat) R.string.admin_jenis_rebat() else R.string.admin_jenis_kategori()
+    val labelTambah = if (adalahRebat) R.string.admin_btn_tambah_rebat() else R.string.admin_btn_tambah_kategori()
 
     Card(
         modifier = modifier
@@ -426,7 +430,7 @@ private fun KadKategoriKosong(
                 tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
             )
             Text(
-                text = "Belum ada $labelJenis untuk $tahun",
+                text = R.string.admin_empty_title(labelJenis, tahun),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
@@ -434,9 +438,9 @@ private fun KadKategoriKosong(
             )
             Text(
                 text = if (adaTahunLain) {
-                    "Salin daripada tahun sebelumnya atau tambah secara manual."
+                    R.string.admin_empty_desc_copy()
                 } else {
-                    "Tambah $labelJenis pertama untuk mula menjejak resit anda."
+                    R.string.admin_empty_desc_first(labelJenis)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 textAlign = TextAlign.Center,
@@ -451,14 +455,14 @@ private fun KadKategoriKosong(
                         shape = MaterialTheme.shapes.extraLarge,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("Salin dari Tahun Lain")
+                        Text(R.string.admin_btn_salin_tahun_lain())
                     }
                     OutlinedButton(
                         onClick = onPressTambah,
                         shape = MaterialTheme.shapes.extraLarge,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("Tambah Manual")
+                        Text(R.string.admin_btn_tambah_manual())
                     }
                 } else {
                     Button(

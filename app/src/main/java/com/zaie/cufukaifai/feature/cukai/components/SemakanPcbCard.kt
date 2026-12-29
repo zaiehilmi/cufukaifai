@@ -18,10 +18,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.domain.model.PuncaSemakanPcb
 import com.zaie.cufukaifai.core.domain.model.SemakanPcb
 import com.zaie.cufukaifai.core.domain.model.StatusSemakanPcb
 import com.zaie.cufukaifai.core.util.formatRM
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 import kotlin.math.abs
 
@@ -44,25 +46,17 @@ fun SemakanPcbCard(
 
     val bezaBulananAbs = abs(semakan.bezaBulanan).formatRM()
     val tajuk = when (semakan.status) {
-        StatusSemakanPcb.TERLEBIH_POTONG -> "Potongan PCB Terlebih (~$bezaBulananAbs/bln)"
-        StatusSemakanPcb.TERKURANG_POTONG -> "Potongan PCB Terkurang (~$bezaBulananAbs/bln)"
-        StatusSemakanPcb.SELARAS -> "Potongan PCB Selaras"
+        StatusSemakanPcb.TERLEBIH_POTONG -> R.string.cukai_pcb_terlebih(bezaBulananAbs)
+        StatusSemakanPcb.TERKURANG_POTONG -> R.string.cukai_pcb_terkurang(bezaBulananAbs)
+        StatusSemakanPcb.SELARAS -> R.string.cukai_pcb_selaras()
     }
 
     val penerangan = when (semakan.punca) {
-        PuncaSemakanPcb.CUKAI_SIFAR_PCB_MASIH_DIPOTONG ->
-            "Anggaran cukai bersih anda RM0.00 tetapi PCB masih dipotong. Semak status cukai dengan HR supaya potongan bulanan dapat dikurangkan."
-
-        PuncaSemakanPcb.PROFIL_KELUARGA_OKU_BELUM_KEMASKINI ->
-            "Status perkahwinan, tanggungan anak, OKU atau tuntutan Borang TP1 mungkin belum dikemas kini dengan HR. Mengemas kininya dapat membantu aliran tunai bulanan anda."
-
-        PuncaSemakanPcb.PELEPASAN_ATAU_ZAKAT_TP1 ->
-            "Potongan PCB mungkin belum mengambil kira resit pelepasan atau zakat tahun ini. Anda boleh menghantar Borang TP1 kepada HR atau menunggu pulangan semasa e-Filing."
-
-        PuncaSemakanPcb.PCB_KURANG_DARIPADA_ANGGARAN ->
-            "Potongan PCB lebih rendah daripada anggaran cukai tahunan. Pertimbangkan asingkan simpanan bulanan atau semak tetapan PCB dengan HR (terutama jika bertukar majikan atau menerima bonus)."
-
-        null -> "Potongan PCB bulanan anda sepadan dengan anggaran cukai semasa."
+        PuncaSemakanPcb.CUKAI_SIFAR_PCB_MASIH_DIPOTONG -> R.string.cukai_pcb_punca_sifar()
+        PuncaSemakanPcb.PROFIL_KELUARGA_OKU_BELUM_KEMASKINI -> R.string.cukai_pcb_punca_profil()
+        PuncaSemakanPcb.PELEPASAN_ATAU_ZAKAT_TP1 -> R.string.cukai_pcb_punca_tp1()
+        PuncaSemakanPcb.PCB_KURANG_DARIPADA_ANGGARAN -> R.string.cukai_pcb_punca_kurang()
+        null -> R.string.cukai_pcb_punca_selaras()
     }
 
     Card(
@@ -82,7 +76,7 @@ fun SemakanPcbCard(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = "SEMAKAN PCB MAJIKAN",
+                    text = R.string.cukai_pcb_label(),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
                     color = contentColor.copy(alpha = 0.75f),
@@ -100,13 +94,13 @@ fun SemakanPcbCard(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 PetakPerbandinganPcb(
-                    label = "PCB Semasa / bln",
+                    label = R.string.cukai_pcb_semasa_bln(),
                     nilai = semakan.pcbBulananPurata.formatRM(),
                     contentColor = contentColor,
                     modifier = Modifier.weight(1f),
                 )
                 PetakPerbandinganPcb(
-                    label = "Anggaran Cukai / bln",
+                    label = R.string.cukai_pcb_anggaran_bln(),
                     nilai = semakan.cukaiBulananAnggaran.formatRM(),
                     contentColor = contentColor,
                     modifier = Modifier.weight(1f),
@@ -121,7 +115,7 @@ fun SemakanPcbCard(
 
             if (semakan.adalahUnjuran && semakan.bilBulanRujukan < 3) {
                 Text(
-                    text = "Berdasarkan unjuran ${semakan.bilBulanRujukan} bulan slip — ketepatan meningkat apabila lebih banyak slip direkodkan.",
+                    text = R.string.cukai_pcb_nota_unjuran(semakan.bilBulanRujukan),
                     style = MaterialTheme.typography.labelSmall,
                     color = contentColor.copy(alpha = 0.75f),
                 )
@@ -133,7 +127,7 @@ fun SemakanPcbCard(
                     shape = MaterialTheme.shapes.large,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text("Semak Maklumat Peribadi")
+                    Text(R.string.cukai_pcb_btn_semak_profil())
                 }
             }
         }

@@ -11,11 +11,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.domain.model.Resit
 import com.zaie.cufukaifai.core.util.formatRM
 import com.zaie.cufukaifai.core.util.keStringTarikh
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptFilled
 import com.zaie.cufukaifai.ui.icons.HeroiconsCalendar
+import com.zaie.cufukaifai.ui.invoke
 
 @Composable
 fun ResitCard(
@@ -57,7 +59,7 @@ fun ResitCard(
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = dataResit.vendor ?: "Tiada Nama Vendor",
+                    text = dataResit.vendor ?: R.string.resit_tiada_vendor(),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

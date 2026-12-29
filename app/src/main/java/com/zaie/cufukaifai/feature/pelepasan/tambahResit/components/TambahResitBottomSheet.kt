@@ -18,9 +18,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.feature.pelepasan.tambahResit.TambahResitViewModel
+import com.zaie.cufukaifai.ui.asString
 import com.zaie.cufukaifai.ui.components.AppButton
 import com.zaie.cufukaifai.ui.components.ImageCompressionDialog
+import com.zaie.cufukaifai.ui.invoke
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -83,7 +86,7 @@ fun TambahResitBottomSheet(
                     .padding(horizontal = 24.dp)
             ) {
                 Text(
-                    text = "Tambah Resit Baru",
+                    text = R.string.resit_sheet_title_baru(),
                     style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
@@ -142,7 +145,7 @@ fun TambahResitBottomSheet(
                     horizontalPadding = 24.dp,
                     modifier = Modifier.padding(bottom = 32.dp)
                 ) {
-                    Text("Simpan Resit")
+                    Text(R.string.resit_btn_simpan())
                 }
             }
         }
@@ -154,7 +157,7 @@ fun TambahResitBottomSheet(
             isScanning = uiState.isScanning,
             hasilImbas = uiState.hasilImbasResit,
             tagAwal = uiState.tagTerakhir,
-            mesejImbas = uiState.mesejImbas,
+            mesejImbas = uiState.mesejImbas?.asString(),
             onGunakan = viewModel::terapkanHasilTag,
             onDismiss = viewModel::tutupImbasPreview,
         )

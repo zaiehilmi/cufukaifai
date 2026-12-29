@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.R.string.dashboard_label_perincian
 import com.zaie.cufukaifai.feature.dashboard.components.*
 import com.zaie.cufukaifai.ui.components.AppSectionLabel
@@ -153,13 +154,13 @@ fun DashboardScreen(
                     if (uiState.tahunAktif == null) {
                         PaparanPelepasanKosong(
                             modifier = Modifier.padding(horizontal = 20.dp),
-                            teksButang = "Tambah Tahun Taksiran",
+                            teksButang = R.string.dashboard_btn_tambah_tahun(),
                             onPressTindakan = onUrusTahun,
                         )
                     } else {
                         PaparanPelepasanKosong(
                             modifier = Modifier.padding(horizontal = 20.dp),
-                            teksButang = "Urus Kategori",
+                            teksButang = R.string.dashboard_btn_urus_kategori(),
                             onPressTindakan = { onUrusKategori(uiState.tahunAktif!!.id) },
                         )
                     }

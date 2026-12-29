@@ -16,7 +16,7 @@ class PadamSlipGajiUseCase(
             }
 
             is Resource.Error -> Resource.Error(result.error)
-            else -> Resource.Error(com.zaie.cufukaifai.core.domain.model.utils.DataError.Network("Ralat tidak diketahui"))
+            else -> Resource.Error(com.zaie.cufukaifai.core.domain.model.utils.DataError.Unknown)
         }
     }
 }

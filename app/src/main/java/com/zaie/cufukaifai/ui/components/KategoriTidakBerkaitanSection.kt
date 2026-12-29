@@ -33,10 +33,12 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.model.PelepasanItemModel
 import com.zaie.cufukaifai.core.util.formatRM
 import com.zaie.cufukaifai.ui.icons.FeatherChevronDown
 import com.zaie.cufukaifai.ui.icons.FeatherChevronRight
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 
 @Composable
@@ -79,14 +81,14 @@ fun KategoriTidakBerkaitanSection(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Tidak Berkaitan Profil (${items.size})",
+                    text = R.string.tidak_berkaitan_tajuk(items.size),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "Dikecualikan daripada had maksimum",
+                    text = R.string.tidak_berkaitan_subtajuk(),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                 )
@@ -94,7 +96,7 @@ fun KategoriTidakBerkaitanSection(
 
             Icon(
                 imageVector = FeatherChevronDown,
-                contentDescription = if (isExpanded) "Tutup" else "Buka",
+                contentDescription = if (isExpanded) R.string.common_tutup() else R.string.common_buka(),
                 modifier = Modifier
                     .size(20.dp)
                     .rotate(rotationAngle),
@@ -170,7 +172,7 @@ private fun KategoriTidakBerkaitanRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
-                    text = "Had: ${item.hadMaksimum.formatRM()}",
+                    text = R.string.pelepasan_label_had(item.hadMaksimum.formatRM().removePrefix("RM ")),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                 )
@@ -192,7 +194,7 @@ private fun KategoriTidakBerkaitanRow(
 
         Icon(
             imageVector = FeatherChevronRight,
-            contentDescription = "Lihat butiran",
+            contentDescription = R.string.common_lihat_butiran(),
             modifier = Modifier.size(18.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
         )

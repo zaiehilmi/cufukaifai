@@ -9,9 +9,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.util.keStringTarikh
 import com.zaie.cufukaifai.core.util.tarikhHariIni
 import com.zaie.cufukaifai.ui.icons.HeroiconsCalendar
+import com.zaie.cufukaifai.ui.invoke
 import kotlinx.datetime.*
 import java.util.Locale
 
@@ -21,13 +23,15 @@ fun AppDateCard(
     tarikh: LocalDate?,
     onDateSelected: (LocalDate?) -> Unit,
     modifier: Modifier = Modifier,
-    label: String = "Pilih Tarikh",
-    hint: String = "Tekan untuk tukar tarikh",
+    label: String? = null,
+    hint: String? = null,
     icon: ImageVector = HeroiconsCalendar,
     tarikhMula: LocalDate? = null,
     tarikhAkhir: LocalDate? = null,
     mesejRalat: String? = null,
 ) {
+    val labelText = label ?: R.string.date_pilih_tarikh()
+    val hintText = hint ?: R.string.date_hint_tukar()
     var showDatePicker by remember { mutableStateOf(false) }
     val localeSistem = remember { Locale.getDefault() }
 
@@ -70,13 +74,13 @@ fun AppDateCard(
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = tarikh?.keStringTarikh(localeSistem) ?: label,
+                        text = tarikh?.keStringTarikh(localeSistem) ?: labelText,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = hint,
+                        text = hintText,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -140,10 +144,10 @@ fun AppDateCard(
                         onDateSelected(millis.keLocalDateUtc())
                     }
                     showDatePicker = false
-                }) { Text("OK") }
+                }) { Text(R.string.common_ok()) }
             },
             dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) { Text("Batal") }
+                TextButton(onClick = { showDatePicker = false }) { Text(R.string.common_batal()) }
             }
         ) {
             DatePicker(state = datePickerState)

@@ -37,7 +37,7 @@ class ProsesNotifikasiUseCase(
             } else if (activeRes is Resource.Loading || readRes is Resource.Loading || notifiedRes is Resource.Loading) {
                 Resource.Loading()
             } else {
-                Resource.Error(com.zaie.cufukaifai.core.domain.model.utils.DataError.Network("Gagal memuat notifikasi"))
+                Resource.Error(com.zaie.cufukaifai.core.domain.model.utils.DataError.NotificationLoadFailed)
             }
         }.onEach { res ->
             if (res is Resource.Success) {

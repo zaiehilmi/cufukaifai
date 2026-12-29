@@ -15,7 +15,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.domain.model.KategoriRebat
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.autoScrollOnImeFocus
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -52,7 +54,7 @@ fun TambahRebatSheet(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(
-                text = if (rebatToEdit == null) "Tambah Rebat" else "Kemaskini Rebat",
+                text = if (rebatToEdit == null) R.string.admin_btn_tambah_rebat() else R.string.admin_btn_kemaskini_rebat(),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
@@ -60,7 +62,7 @@ fun TambahRebatSheet(
             OutlinedTextField(
                 value = formNama,
                 onValueChange = { formNama = it },
-                label = { Text("Nama Rebat *") },
+                label = { Text(R.string.admin_label_nama_rebat()) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .autoScrollOnImeFocus(),
@@ -75,7 +77,7 @@ fun TambahRebatSheet(
             OutlinedTextField(
                 value = formDeskripsi,
                 onValueChange = { formDeskripsi = it },
-                label = { Text("Deskripsi Ringkas (Optional)") },
+                label = { Text(R.string.admin_label_deskripsi()) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .autoScrollOnImeFocus(),
@@ -93,7 +95,7 @@ fun TambahRebatSheet(
                 horizontalArrangement = Arrangement.End,
             ) {
                 TextButton(onClick = onDismiss) {
-                    Text("Batal")
+                    Text(R.string.common_batal())
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 TextButton(
@@ -105,7 +107,7 @@ fun TambahRebatSheet(
                     },
                     enabled = formNama.isNotBlank(),
                 ) {
-                    Text(if (rebatToEdit == null) "Tambah" else "Simpan")
+                    Text(if (rebatToEdit == null) R.string.common_tambah() else R.string.common_simpan())
                 }
             }
         }

@@ -14,12 +14,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.util.bersihkanKeDouble
 import com.zaie.cufukaifai.core.util.formatRM
 import com.zaie.cufukaifai.feature.profil.slipGaji.tambah.components.PreviewRow
+import com.zaie.cufukaifai.ui.asString
 import com.zaie.cufukaifai.ui.components.AppButton
 import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.components.ImageCompressionDialog
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.bottomFade
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -33,8 +36,9 @@ fun TambahSlipGajiPreviewScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
-    LaunchedEffect(uiState.error) {
-        uiState.error?.let {
+    val errorText = uiState.error?.asString()
+    LaunchedEffect(errorText) {
+        errorText?.let {
             snackbarHostState.showSnackbar(it)
             viewModel.clearError()
         }
@@ -47,7 +51,7 @@ fun TambahSlipGajiPreviewScreen(
             .bottomFade(),
         topBar = {
             AppTopBar(
-                titleText = "Semak Maklumat",
+                titleText = R.string.slip_preview_title(),
                 onPressNavIcon = onBack,
                 scrollBehavior = topAppBarScrollBehavior,
             )
@@ -66,7 +70,7 @@ fun TambahSlipGajiPreviewScreen(
                     isLoading = uiState.isSubmitting,
                 ) {
                     Text(
-                        text = if (uiState.isSubmitting) "Menyimpan..." else "Simpan Slip",
+                        text = if (uiState.isSubmitting) R.string.resit_btn_menyimpan() else R.string.slip_preview_btn_simpan(),
                         style = MaterialTheme.typography.labelLarge,
                         modifier = Modifier.padding(vertical = 4.dp),
                     )
@@ -80,7 +84,7 @@ fun TambahSlipGajiPreviewScreen(
                         .padding(horizontal = 20.dp),
                 ) {
                     Text(
-                        text = "Edit Semula",
+                        text = R.string.slip_preview_btn_edit(),
                         style = MaterialTheme.typography.labelLarge,
                         modifier = Modifier.padding(vertical = 4.dp),
                     )
@@ -102,7 +106,7 @@ fun TambahSlipGajiPreviewScreen(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = "Pastikan semua maklumat betul sebelum disimpan.",
+                text = R.string.slip_preview_hint(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -118,11 +122,11 @@ fun TambahSlipGajiPreviewScreen(
             ) {
                 // Tahun & Bulan
                 PreviewRow(
-                    label = "Tahun Taksiran",
+                    label = R.string.tambah_slip_section_tahun(),
                     value = uiState.tahunDipilih?.tahun?.toString() ?: "-",
                 )
                 PreviewRow(
-                    label = "Bulan",
+                    label = R.string.tambah_slip_section_bulan(),
                     value = uiState.bulanDipilih?.label ?: "-",
                 )
 
@@ -133,20 +137,24 @@ fun TambahSlipGajiPreviewScreen(
 
                 // Maklumat pekerjaan
                 PreviewRow(
-                    label = "Majikan",
+                    label = R.string.slip_majikan_default(),
                     value = uiState.namaMajikan.ifBlank { "-" },
                 )
                 if (uiState.noPendaftaran.isNotBlank()) {
                     PreviewRow(
-                        label = "No. Pendaftaran",
+                        label = R.string.pekerjaan_label_ssm(),
                         value = uiState.noPendaftaran,
                     )
                 }
 
                 // Status Majikan
                 PreviewRow(
-                    label = "Status",
-                    value = if (uiState.pekerjaanDipilih != null) "Sedia ada" else "Pekerjaan Baru",
+                    label = R.string.slip_preview_status(),
+                    value = if (uiState.pekerjaanDipilih != null) {
+                        R.string.slip_preview_status_sedia_ada()
+                    } else {
+                        R.string.slip_preview_status_baru()
+                    },
                 )
 
                 HorizontalDivider(
@@ -156,20 +164,20 @@ fun TambahSlipGajiPreviewScreen(
 
                 // Nilai gaji
                 PreviewRow(
-                    label = "Gaji Kasar",
+                    label = R.string.tambah_slip_label_gaji_kasar(),
                     value = uiState.gajiKasar.formatRM(),
                     isHighlight = true,
                 )
                 PreviewRow(
-                    label = "KWSP",
+                    label = R.string.slip_label_kwsp(),
                     value = uiState.kwsp.formatRM(),
                 )
                 PreviewRow(
-                    label = "SOCSO & EIS",
+                    label = R.string.tambah_slip_label_socso_eis(),
                     value = uiState.socsoEis.formatRM(),
                 )
                 PreviewRow(
-                    label = "PCB",
+                    label = R.string.slip_label_pcb(),
                     value = uiState.pcb.formatRM(),
                 )
 
@@ -186,7 +194,7 @@ fun TambahSlipGajiPreviewScreen(
                 )
 
                 PreviewRow(
-                    label = "Anggaran Gaji Bersih",
+                    label = R.string.slip_preview_anggaran_bersih(),
                     value = gajiBersih.formatRM(),
                     isHighlight = true,
                 )
@@ -198,7 +206,7 @@ fun TambahSlipGajiPreviewScreen(
                         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
                     )
                     PreviewRow(
-                        label = "Dokumen",
+                        label = R.string.slip_preview_dokumen(),
                         value = uiState.dokumenNama ?: "-",
                     )
                 }

@@ -44,7 +44,7 @@ class SimpanSlipGajiUseCase(
             )
             val resPekerjaan = pekerjaanRepo.tambah(pekerjaanBaru)
             if (resPekerjaan is Resource.Error) {
-                return Resource.Error(com.zaie.cufukaifai.core.domain.model.utils.DataError.Network("Gagal simpan majikan"))
+                return Resource.Error(com.zaie.cufukaifai.core.domain.model.utils.DataError.EmployerSaveFailed)
             }
             if (resPekerjaan is Resource.Success) {
                 pekerjaanId = resPekerjaan.data.id
@@ -52,7 +52,7 @@ class SimpanSlipGajiUseCase(
         }
 
         if (pekerjaanId == null) {
-            return Resource.Error(com.zaie.cufukaifai.core.domain.model.utils.DataError.Network("Gagal mencari ID Majikan"))
+            return Resource.Error(com.zaie.cufukaifai.core.domain.model.utils.DataError.EmployerIdNotFound)
         }
 
         var dokumenUrl: String? = existingDokumenUrl
@@ -71,7 +71,7 @@ class SimpanSlipGajiUseCase(
             if (uploadResult is Resource.Success) {
                 dokumenUrl = uploadResult.data
             } else if (uploadResult is Resource.Error) {
-                return Resource.Error(com.zaie.cufukaifai.core.domain.model.utils.DataError.Network("Gagal muat naik: ${uploadResult.error.asString()}"))
+                return Resource.Error(com.zaie.cufukaifai.core.domain.model.utils.DataError.UploadFailed(uploadResult.error))
             }
         }
 
@@ -107,6 +107,6 @@ class SimpanSlipGajiUseCase(
             return Resource.Error(result.error)
         }
 
-        return Resource.Error(com.zaie.cufukaifai.core.domain.model.utils.DataError.Network("Ralat tidak diketahui"))
+        return Resource.Error(com.zaie.cufukaifai.core.domain.model.utils.DataError.Unknown)
     }
 }

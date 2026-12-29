@@ -11,10 +11,12 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.feature.profil.senaraiPekerjaan.components.PekerjaanBottomSheet
 import com.zaie.cufukaifai.feature.profil.senaraiPekerjaan.components.PekerjaanTimelineItem
 import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.icons.FeatherPlus
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.bottomFade
 import org.koin.androidx.compose.koinViewModel
 
@@ -37,7 +39,7 @@ fun SenaraiPekerjaanScreen(
             .bottomFade(),
         topBar = {
             AppTopBar(
-                titleText = "Pekerjaan",
+                titleText = R.string.pekerjaan_title(),
                 onPressNavIcon = onBack,
                 isLoading = uiState.isLoading,
                 scrollBehavior = topAppBarScrollBehavior,
@@ -48,7 +50,7 @@ fun SenaraiPekerjaanScreen(
                 ExtendedFloatingActionButton(
                     onClick = { showAddSheet = true },
                     icon = { Icon(FeatherPlus, contentDescription = null) },
-                    text = { Text("Tambah Pekerjaan") },
+                    text = { Text(R.string.pekerjaan_btn_tambah()) },
                     shape = MaterialTheme.shapes.extraLarge,
                     containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                     contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
@@ -64,7 +66,7 @@ fun SenaraiPekerjaanScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "Tiada rekod pekerjaan.",
+                    text = R.string.pekerjaan_kosong(),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -102,20 +104,20 @@ fun SenaraiPekerjaanScreen(
 
     if (pekerjaanIdPadam != null) {
         val namaMajikan = uiState.senaraiPekerjaan.find { it.id == pekerjaanIdPadam }?.namaMajikan
-            ?: "pekerjaan ini"
+            ?: R.string.pekerjaan_padam_default()
         AlertDialog(
             onDismissRequest = { pekerjaanIdPadam = null },
             shape = MaterialTheme.shapes.extraLarge,
             title = {
                 Text(
-                    text = "Padam Rekod?",
+                    text = R.string.pekerjaan_padam_title(),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
             },
             text = {
                 Text(
-                    text = "Adakah anda pasti untuk memadam rekod perkhidmatan di \"$namaMajikan\"?",
+                    text = R.string.pekerjaan_padam_desc(namaMajikan),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             },
@@ -128,10 +130,10 @@ fun SenaraiPekerjaanScreen(
                     colors = ButtonDefaults.textButtonColors(
                         contentColor = MaterialTheme.colorScheme.error,
                     ),
-                ) { Text("Padam") }
+                ) { Text(R.string.common_padam()) }
             },
             dismissButton = {
-                TextButton(onClick = { pekerjaanIdPadam = null }) { Text("Batal") }
+                TextButton(onClick = { pekerjaanIdPadam = null }) { Text(R.string.common_batal()) }
             },
         )
     }

@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.domain.usecase.imbas.BlokTeksImbas
 import com.zaie.cufukaifai.core.domain.usecase.imbas.EkstrakTeksImejUseCase
 import com.zaie.cufukaifai.core.domain.usecase.imbas.HasilImbasResit
@@ -66,6 +67,7 @@ import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.components.GayaTagBlok
 import com.zaie.cufukaifai.ui.components.KawasanImbasInteraktif
 import com.zaie.cufukaifai.ui.icons.FeatherX
+import com.zaie.cufukaifai.ui.invoke
 import kotlinx.datetime.LocalDate
 import java.util.Locale
 
@@ -93,7 +95,7 @@ fun ImbasResitPreviewDialog(
     }
     var medanAktif by remember { mutableStateOf<MedanResit?>(null) }
     var blokDipilih by remember { mutableStateOf<BlokTeksImbas?>(null) }
-    var ralatTag by remember { mutableStateOf<String?>(null) }
+    var ralatTag by remember { mutableStateOf<Int?>(null) }
 
     LaunchedEffect(hasilImbas, tagAwal) {
         tagMap.clear()
@@ -145,7 +147,7 @@ fun ImbasResitPreviewDialog(
             MedanResit.AMAUN -> {
                 val amaun = EkstrakTeksImejUseCase.ekstrakAmaunDariTeks(blok.teks)
                 if (amaun == null) {
-                    ralatTag = "Teks dipilih tidak mengandungi amaun yang sah."
+                    ralatTag = R.string.resit_imbas_ralat_amaun
                     return
                 }
                 buangBlokDariMedanLain(tagMap, blok.id, kecuali = MedanResit.AMAUN)
@@ -160,7 +162,7 @@ fun ImbasResitPreviewDialog(
             MedanResit.TARIKH -> {
                 val tarikh = EkstrakTeksImejUseCase.ekstrakTarikhDariTeks(blok.teks)
                 if (tarikh == null) {
-                    ralatTag = "Teks dipilih tidak mengandungi tarikh yang sah."
+                    ralatTag = R.string.resit_imbas_ralat_tarikh
                     return
                 }
                 buangBlokDariMedanLain(tagMap, blok.id, kecuali = MedanResit.TARIKH)
@@ -209,7 +211,7 @@ fun ImbasResitPreviewDialog(
         Scaffold(
             topBar = {
                 AppTopBar(
-                    titleText = "Tag Maklumat Resit",
+                    titleText = R.string.resit_imbas_dialog_title(),
                     onPressNavIcon = onDismiss,
                     transparentOnScroll = false,
                 )
@@ -235,7 +237,7 @@ fun ImbasResitPreviewDialog(
                             ) {
                                 LoadingIndicator()
                                 Text(
-                                    text = "Membaca teks dari gambar...",
+                                    text = R.string.resit_imbas_dialog_loading(),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -254,7 +256,7 @@ fun ImbasResitPreviewDialog(
                         ) {
                             AsyncImage(
                                 model = gambarUri,
-                                contentDescription = "Pratonton resit",
+                                contentDescription = R.string.resit_imbas_cd_pratonton(),
                                 contentScale = ContentScale.Fit,
                                 modifier = Modifier
                                     .weight(1f)
@@ -262,7 +264,7 @@ fun ImbasResitPreviewDialog(
                                     .clip(MaterialTheme.shapes.large),
                             )
                             Text(
-                                text = mesejImbas ?: "Tiada teks dapat dikesan pada gambar ini.",
+                                text = mesejImbas ?: R.string.resit_imbas_tiada_teks(),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center,
@@ -271,7 +273,7 @@ fun ImbasResitPreviewDialog(
                                 onClick = onDismiss,
                                 shapes = ButtonDefaults.shapes(),
                             ) {
-                                Text("Tutup & Isi Manual")
+                                Text(R.string.resit_imbas_tutup_manual())
                             }
                         }
                     }
@@ -289,9 +291,14 @@ fun ImbasResitPreviewDialog(
                         val notaUtamaId = notaIds.minOrNull()
                         val bilanganNota = notaIds.size
 
+                        val notaLabel = labelMedan(MedanResit.NOTA)
+                        val vendorLabel = labelMedan(MedanResit.VENDOR)
+                        val amaunLabel = labelMedan(MedanResit.AMAUN)
+                        val tarikhLabel = labelMedan(MedanResit.TARIKH)
+
                         KawasanImbasInteraktif(
                             imejModel = gambarUri,
-                            contentDescription = "Pratonton resit",
+                            contentDescription = R.string.resit_imbas_cd_pratonton(),
                             blokTeks = hasilImbas.blokTeks,
                             lebarImej = hasilImbas.lebarImej,
                             tinggiImej = hasilImbas.tinggiImej,
@@ -304,10 +311,16 @@ fun ImbasResitPreviewDialog(
                                     MedanResit.TARIKH -> secondary to onSecondary
                                     MedanResit.NOTA -> inverseSurface to inverseOnSurface
                                 }
+                                val labelMedanTeks = when (medan) {
+                                    MedanResit.VENDOR -> vendorLabel
+                                    MedanResit.AMAUN -> amaunLabel
+                                    MedanResit.TARIKH -> tarikhLabel
+                                    MedanResit.NOTA -> notaLabel
+                                }
                                 val labelBadge = when {
-                                    medan != MedanResit.NOTA -> labelMedan(medan)
-                                    blok.id == notaUtamaId && bilanganNota > 1 -> "${labelMedan(medan)} ($bilanganNota)"
-                                    blok.id == notaUtamaId -> labelMedan(medan)
+                                    medan != MedanResit.NOTA -> labelMedanTeks
+                                    blok.id == notaUtamaId && bilanganNota > 1 -> "$labelMedanTeks ($bilanganNota)"
+                                    blok.id == notaUtamaId -> labelMedanTeks
                                     else -> null
                                 }
                                 GayaTagBlok(warna = warna, onWarna = onWarna, labelBadge = labelBadge)
@@ -428,7 +441,7 @@ private fun BarTindakanCepat(
                 ) {
                     Icon(
                         imageVector = FeatherX,
-                        contentDescription = "Tutup",
+                        contentDescription = R.string.common_tutup(),
                         modifier = Modifier.size(16.dp),
                     )
                 }
@@ -442,7 +455,7 @@ private fun BarTindakanCepat(
             ) {
                 MedanResit.entries.forEach { medan ->
                     val teksCip = if (medan == MedanResit.NOTA && adaNotaSediaAda && medanSediaAda != MedanResit.NOTA) {
-                        "+ Tambah Nota"
+                        R.string.resit_imbas_tambah_nota()
                     } else {
                         labelMedan(medan)
                     }
@@ -458,7 +471,7 @@ private fun BarTindakanCepat(
                         onClick = onBuangTag,
                         label = {
                             Text(
-                                text = "Buang",
+                                text = R.string.resit_imbas_buang(),
                                 color = MaterialTheme.colorScheme.error,
                             )
                         },
@@ -472,7 +485,7 @@ private fun BarTindakanCepat(
 @Composable
 private fun PanelKawalanBawah(
     medanAktif: MedanResit?,
-    ralatTag: String?,
+    ralatTag: Int?,
     vendorSemasa: String?,
     amaunSemasa: String?,
     tarikhSemasa: String?,
@@ -495,10 +508,10 @@ private fun PanelKawalanBawah(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             val petunjukTeks = when {
-                ralatTag != null -> ralatTag
-                medanAktif == MedanResit.NOTA -> "Tekan teks produk pada gambar untuk tambah ke Nota (boleh lebih dari satu)"
-                medanAktif != null -> "Tekan teks pada gambar untuk tetapkan ${labelMedan(medanAktif)}"
-                else -> "Tekan mana-mana teks pada gambar, atau pilih medan di bawah"
+                ralatTag != null -> ralatTag()
+                medanAktif == MedanResit.NOTA -> R.string.resit_imbas_hint_nota()
+                medanAktif != null -> R.string.resit_imbas_hint_medan(labelMedan(medanAktif))
+                else -> R.string.resit_imbas_hint_umum()
             }
             Text(
                 text = petunjukTeks,
@@ -572,7 +585,7 @@ private fun PanelKawalanBawah(
                 horizontalPadding = 0.dp,
             ) {
                 Text(
-                    text = "Gunakan Maklumat",
+                    text = R.string.resit_imbas_btn_gunakan(),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                 )
@@ -629,7 +642,7 @@ private fun KadMedanTag(
                 }
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = nilai ?: "Belum dipilih",
+                    text = nilai ?: R.string.resit_imbas_belum_dipilih(),
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = if (nilai != null) FontWeight.Medium else FontWeight.Normal,
                     color = if (nilai != null) {
@@ -652,7 +665,7 @@ private fun KadMedanTag(
                 ) {
                     Icon(
                         imageVector = FeatherX,
-                        contentDescription = "Buang ${labelMedan(medan)}",
+                        contentDescription = R.string.resit_imbas_buang_medan(labelMedan(medan)),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(14.dp),
                     )
@@ -682,9 +695,10 @@ private fun buangBlokDariMedanLain(
     }
 }
 
+@Composable
 private fun labelMedan(medan: MedanResit): String = when (medan) {
-    MedanResit.VENDOR -> "Vendor"
-    MedanResit.AMAUN -> "Amaun"
-    MedanResit.TARIKH -> "Tarikh"
-    MedanResit.NOTA -> "Nota"
+    MedanResit.VENDOR -> R.string.resit_imbas_medan_vendor()
+    MedanResit.AMAUN -> R.string.resit_imbas_medan_amaun()
+    MedanResit.TARIKH -> R.string.resit_imbas_medan_tarikh()
+    MedanResit.NOTA -> R.string.resit_imbas_medan_nota()
 }

@@ -16,8 +16,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.util.formatPeratus
 import com.zaie.cufukaifai.core.util.formatRM
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 @Composable
 fun KesimpulanPelepasanCard(
@@ -80,7 +82,11 @@ fun KesimpulanPelepasanCard(
                 .padding(24.dp),
         ) {
             Text(
-                text = if (jumlahRebat > 0) "Jumlah Pelepasan & Rebat" else "Jumlah Pelepasan",
+                text = if (jumlahRebat > 0) {
+                    R.string.dashboard_jumlah_pelepasan_rebat()
+                } else {
+                    R.string.dashboard_jumlah_pelepasan()
+                },
                 style = MaterialTheme.typography.labelLarge,
                 color = contentColor.copy(alpha = 0.78f),
             )
@@ -97,7 +103,7 @@ fun KesimpulanPelepasanCard(
             Spacer(modifier = Modifier.height(2.dp))
 
             Text(
-                text = "Had Pelepasan: ${hadMaksimum.formatRM()}",
+                text = R.string.dashboard_had_pelepasan(hadMaksimum.formatRM()),
                 style = MaterialTheme.typography.bodyMedium,
                 color = contentColor.copy(alpha = 0.75f),
             )
@@ -153,7 +159,7 @@ fun KesimpulanPelepasanCard(
             ) {
                 val bakiPelepasan = (hadMaksimum - jumlahDiguna).coerceAtLeast(0.0)
                 Text(
-                    text = "Baki Pelepasan: ${bakiPelepasan.formatRM()}",
+                    text = R.string.dashboard_baki_pelepasan(bakiPelepasan.formatRM()),
                     style = MaterialTheme.typography.labelMedium,
                     color = contentColor.copy(alpha = 0.75f),
                     modifier = Modifier.weight(1f),
@@ -202,7 +208,7 @@ private fun RebatRingkasanStrip(
             )
 
             Text(
-                text = "Rebat Cukai",
+                text = R.string.dashboard_rebat_cukai(),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),

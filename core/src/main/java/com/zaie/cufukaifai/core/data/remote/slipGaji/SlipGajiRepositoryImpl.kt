@@ -164,7 +164,7 @@ class SlipGajiRepositoryImpl(
                 .trim('_')
                 .ifBlank { "majikan" }
             val namaBulan = try {
-                Month.of(bulan).getDisplayName(TextStyle.FULL, Locale.forLanguageTag("ms-MY"))
+                Month.of(bulan).getDisplayName(TextStyle.FULL, Locale.getDefault())
             } catch (_: Exception) {
                 "Bulan_$bulan"
             }

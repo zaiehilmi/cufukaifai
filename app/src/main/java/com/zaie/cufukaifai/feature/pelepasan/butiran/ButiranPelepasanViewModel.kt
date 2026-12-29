@@ -8,6 +8,8 @@ import com.zaie.cufukaifai.core.domain.model.TahunTaksiran
 import com.zaie.cufukaifai.core.domain.model.belumBermula
 import com.zaie.cufukaifai.core.domain.model.utils.Resource
 import com.zaie.cufukaifai.core.domain.usecase.pelepasan.DapatkanButiranPelepasanUseCase
+import com.zaie.cufukaifai.ui.UiText
+import com.zaie.cufukaifai.ui.toUiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -23,7 +25,7 @@ data class ButiranPelepasanUiState(
     val jumlahDiguna: Double = 0.0,
     val baki: Double = 0.0,
     val peratusan: Float = 0f,
-    val error: String? = null,
+    val error: UiText? = null,
 ) {
     val tahunBelumBermula: Boolean
         get() = tahunTaksiran?.belumBermula() == true
@@ -62,7 +64,7 @@ class ButiranPelepasanViewModel(
                     is Resource.Error -> {
                         uiState.update {
                             it.copy(
-                                error = res.error.asString(),
+                                error = res.error.toUiText(),
                                 isLoading = false
                             )
                         }

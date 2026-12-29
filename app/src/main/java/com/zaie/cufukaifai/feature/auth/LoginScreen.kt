@@ -18,6 +18,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zaie.cufukaifai.R.string.*
+import com.zaie.cufukaifai.ui.asString
 import com.zaie.cufukaifai.ui.components.AppButton
 import com.zaie.cufukaifai.ui.components.AppSnackbarHost
 import com.zaie.cufukaifai.ui.components.AppTopBar
@@ -54,8 +55,9 @@ fun LoginScreen(
     }
 
     // Tunjuk error via Snackbar
-    LaunchedEffect(uiState.error) {
-        uiState.error?.let { error ->
+    val errorText = uiState.error?.asString()
+    LaunchedEffect(errorText) {
+        errorText?.let { error ->
             snackbarHostState.showSnackbar(error)
             viewModel.dismissError()
         }

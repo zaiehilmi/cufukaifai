@@ -13,6 +13,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.util.keStringTarikh
 import com.zaie.cufukaifai.feature.pelepasan.butiran.components.ButiranPelepasanSectionTitle
 import com.zaie.cufukaifai.feature.pelepasan.butiran.components.ResitUntukPelepasanItem
@@ -22,6 +23,7 @@ import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.components.NotisTahunBelumBermulaCard
 import com.zaie.cufukaifai.ui.icons.FeatherPlus
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptFilled
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.bottomFade
 import org.koin.androidx.compose.koinViewModel
 
@@ -59,7 +61,7 @@ fun ButiranRebatScreen(
                 SmallExtendedFloatingActionButton(
                     onClick = { showAddResitSheet = true },
                     icon = { Icon(FeatherPlus, null) },
-                    text = { Text("Tambah Resit") },
+                    text = { Text(R.string.pelepasan_btn_tambah_resit()) },
                     containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                     contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                 )
@@ -111,15 +113,15 @@ fun ButiranRebatScreen(
                         modifier = Modifier.padding(horizontal = 20.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        ButiranPelepasanSectionTitle("Tentang Rebat Ini")
+                        ButiranPelepasanSectionTitle(R.string.pelepasan_rebat_tentang())
                         Text(
-                            text = rebat.deskripsiRingkas ?: "Tiada deskripsi tersedia.",
+                            text = rebat.deskripsiRingkas ?: R.string.pelepasan_butiran_tiada_desc(),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             lineHeight = 22.sp,
                         )
                         Spacer(modifier = Modifier.height(4.dp))
-                        ButiranPelepasanSectionTitle("Resit (${uiState.resitList.size})")
+                        ButiranPelepasanSectionTitle(R.string.pelepasan_butiran_resit_count(uiState.resitList.size))
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                 }
@@ -151,7 +153,7 @@ fun ButiranRebatScreen(
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
                                     )
                                     Text(
-                                        "Tiada resit lagi",
+                                        R.string.pelepasan_butiran_tiada_resit(),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                                     )
@@ -163,7 +165,7 @@ fun ButiranRebatScreen(
 
                 items(items = uiState.resitList, key = { it.id }) { resit ->
                     ResitUntukPelepasanItem(
-                        vendor = resit.vendor ?: "Tiada Nama",
+                        vendor = resit.vendor ?: R.string.pelepasan_butiran_tiada_nama(),
                         tarikh = resit.tarikh.keStringTarikh(),
                         amaun = resit.amaun,
                         nota = resit.nota,

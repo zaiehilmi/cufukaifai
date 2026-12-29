@@ -5,13 +5,15 @@ import androidx.lifecycle.viewModelScope
 import com.zaie.cufukaifai.core.domain.model.Resit
 import com.zaie.cufukaifai.core.domain.model.utils.Resource
 import com.zaie.cufukaifai.core.domain.repository.ResitRepository
+import com.zaie.cufukaifai.ui.UiText
+import com.zaie.cufukaifai.ui.toUiText
 import kotlinx.coroutines.flow.*
 import org.koin.core.annotation.KoinViewModel
 
 data class SenaraiResitUiState(
     val isLoading: Boolean = false,
     val senaraiResit: List<Resit> = emptyList(),
-    val error: String? = null
+    val error: UiText? = null
 )
 
 @KoinViewModel
@@ -44,7 +46,7 @@ class SenaraiResitViewModel(
                     is Resource.Error -> uiState.update {
                         it.copy(
                             isLoading = false,
-                            error = resource.error.asString()
+                            error = resource.error.toUiText()
                         )
                     }
                 }

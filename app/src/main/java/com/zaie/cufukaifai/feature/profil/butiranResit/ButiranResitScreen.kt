@@ -12,6 +12,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.util.formatRM
 import com.zaie.cufukaifai.core.util.keStringTarikh
 import com.zaie.cufukaifai.ui.components.AppTopBar
@@ -20,6 +21,7 @@ import com.zaie.cufukaifai.ui.components.PratontonImej
 import com.zaie.cufukaifai.ui.icons.FeatherEdit2
 import com.zaie.cufukaifai.ui.icons.FeatherTrash2
 import com.zaie.cufukaifai.ui.icons.HeroiconsCalendar
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.bottomFade
 import org.koin.androidx.compose.koinViewModel
 
@@ -61,13 +63,13 @@ fun ButiranResitScreen(
                     AppTopBarActionButton(
                         onPress = { onEdit(resitId) },
                         icon = FeatherEdit2,
-                        contentDescription = "Edit",
+                        contentDescription = R.string.common_edit(),
                         isPrimary = true,
                     )
                     AppTopBarActionButton(
                         onPress = { showDeleteDialog = true },
                         icon = FeatherTrash2,
-                        contentDescription = "Padam",
+                        contentDescription = R.string.common_padam(),
                         isDestructive = true,
                     )
                 }
@@ -80,14 +82,14 @@ fun ButiranResitScreen(
                 shape = MaterialTheme.shapes.extraLarge,
                 title = {
                     Text(
-                        text = "Padam Resit?",
+                        text = R.string.resit_padam_title(),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                     )
                 },
                 text = {
                     Text(
-                        text = "Rekod resit ini akan dipadamkan secara kekal.",
+                        text = R.string.resit_padam_desc(),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 },
@@ -100,10 +102,10 @@ fun ButiranResitScreen(
                         colors = ButtonDefaults.textButtonColors(
                             contentColor = MaterialTheme.colorScheme.error,
                         ),
-                    ) { Text("Padam") }
+                    ) { Text(R.string.common_padam()) }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showDeleteDialog = false }) { Text("Batal") }
+                    TextButton(onClick = { showDeleteDialog = false }) { Text(R.string.common_batal()) }
                 },
             )
         }
@@ -130,17 +132,18 @@ fun ButiranResitScreen(
                         ),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
+                    val defaultResitTitle = R.string.resit_label_single()
                     PratontonImej(
                         gambar = resit.gambarUrl,
-                        keteranganTiadaGambar = "Tiada gambar resit",
+                        keteranganTiadaGambar = R.string.resit_tiada_gambar(),
                         onPress = {
-                            resit.gambarUrl?.let { onPreview(it, resit.vendor ?: "Resit") }
+                            resit.gambarUrl?.let { onPreview(it, resit.vendor ?: defaultResitTitle) }
                         }
                     )
 
                     // Maklumat
                     Text(
-                        text = resit.vendor ?: "Tiada Nama Vendor",
+                        text = resit.vendor ?: R.string.resit_tiada_vendor(),
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -167,7 +170,7 @@ fun ButiranResitScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Jumlah", style = MaterialTheme.typography.titleMedium)
+                        Text(R.string.resit_label_jumlah(), style = MaterialTheme.typography.titleMedium)
                         Text(
                             text = resit.amaun.formatRM(),
                             style = MaterialTheme.typography.headlineSmall,
@@ -178,7 +181,7 @@ fun ButiranResitScreen(
 
                     if (!resit.nota.isNullOrBlank()) {
                         Spacer(modifier = Modifier.height(8.dp))
-                        Text("Nota", style = MaterialTheme.typography.titleSmall)
+                        Text(R.string.resit_imbas_medan_nota(), style = MaterialTheme.typography.titleSmall)
                         Surface(
                             tonalElevation = 2.dp,
                             shape = MaterialTheme.shapes.medium,

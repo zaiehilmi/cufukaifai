@@ -12,6 +12,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.model.enum.Bulan
 import com.zaie.cufukaifai.core.util.formatRM
 import com.zaie.cufukaifai.ui.components.AppTopBar
@@ -20,6 +21,7 @@ import com.zaie.cufukaifai.ui.components.PratontonImej
 import com.zaie.cufukaifai.ui.icons.FeatherEdit2
 import com.zaie.cufukaifai.ui.icons.FeatherTrash2
 import com.zaie.cufukaifai.ui.icons.HeroiconsCalendar
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.bottomFade
 import org.koin.androidx.compose.koinViewModel
 
@@ -61,13 +63,13 @@ fun ButiranSlipScreen(
                     AppTopBarActionButton(
                         onPress = { onEdit(slipId) },
                         icon = FeatherEdit2,
-                        contentDescription = "Edit",
+                        contentDescription = R.string.common_edit(),
                         isPrimary = true,
                     )
                     AppTopBarActionButton(
                         onPress = { showDeleteDialog = true },
                         icon = FeatherTrash2,
-                        contentDescription = "Padam",
+                        contentDescription = R.string.common_padam(),
                         isDestructive = true,
                     )
                 }
@@ -80,14 +82,14 @@ fun ButiranSlipScreen(
                 shape = MaterialTheme.shapes.extraLarge,
                 title = {
                     Text(
-                        text = "Padam Slip Gaji?",
+                        text = R.string.slip_padam_title(),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                     )
                 },
                 text = {
                     Text(
-                        text = "Rekod slip gaji ini akan dipadamkan secara kekal.",
+                        text = R.string.slip_padam_desc(),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 },
@@ -100,10 +102,10 @@ fun ButiranSlipScreen(
                         colors = ButtonDefaults.textButtonColors(
                             contentColor = MaterialTheme.colorScheme.error,
                         ),
-                    ) { Text("Padam") }
+                    ) { Text(R.string.common_padam()) }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showDeleteDialog = false }) { Text("Batal") }
+                    TextButton(onClick = { showDeleteDialog = false }) { Text(R.string.common_batal()) }
                 },
             )
         }
@@ -119,7 +121,8 @@ fun ButiranSlipScreen(
         } else {
             uiState.slip?.let { slip ->
                 val namaBulan = Bulan.entries.find { it.nilai == slip.bulan }?.label
-                    ?: "Bulan ${slip.bulan}"
+                    ?: R.string.eksport_doc_month_label(slip.bulan)
+                val tajukSlip = R.string.slip_nama_bulan(namaBulan)
 
                 Column(
                     modifier = Modifier
@@ -136,15 +139,15 @@ fun ButiranSlipScreen(
                     // Gambar Preview Card
                     PratontonImej(
                         gambar = slip.dokumenUrl,
-                        keteranganTiadaGambar = "Tiada gambar slip gaji",
+                        keteranganTiadaGambar = R.string.slip_tiada_gambar(),
                         onPress = {
-                            slip.dokumenUrl?.let { onPreview(it, "Slip Gaji $namaBulan") }
+                            slip.dokumenUrl?.let { onPreview(it, tajukSlip) }
                         }
                     )
 
                     // Maklumat
                     Text(
-                        text = "Slip Gaji $namaBulan",
+                        text = tajukSlip,
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -168,7 +171,7 @@ fun ButiranSlipScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Gaji Kasar", style = MaterialTheme.typography.titleMedium)
+                        Text(R.string.tambah_slip_label_gaji_kasar(), style = MaterialTheme.typography.titleMedium)
                         Text(
                             text = slip.gajiKasar.formatRM(),
                             style = MaterialTheme.typography.headlineSmall,
@@ -179,9 +182,9 @@ fun ButiranSlipScreen(
 
                     HorizontalDivider()
 
-                    DetailRow("KWSP (Pekerja)", slip.kwsp.formatRM())
-                    DetailRow("SOCSO (Pekerja)", slip.socso.formatRM())
-                    DetailRow("PCB / CP38", slip.pcb.formatRM())
+                    DetailRow(R.string.slip_label_kwsp_pekerja(), slip.kwsp.formatRM())
+                    DetailRow(R.string.slip_label_socso_pekerja(), slip.socso.formatRM())
+                    DetailRow(R.string.slip_label_pcb_cp38(), slip.pcb.formatRM())
 
                     HorizontalDivider()
 
@@ -190,7 +193,7 @@ fun ButiranSlipScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Gaji Bersih (Anggaran)", style = MaterialTheme.typography.titleMedium)
+                        Text(R.string.slip_label_gaji_bersih_anggaran(), style = MaterialTheme.typography.titleMedium)
                         val gajiBersih = slip.gajiKasar - slip.kwsp - slip.socso - slip.pcb
                         Text(
                             text = gajiBersih.formatRM(),

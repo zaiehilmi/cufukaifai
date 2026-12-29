@@ -41,8 +41,7 @@ class MigrationManagerTest {
         )
 
         assertTrue(hasil is Resource.Error)
-        val error = (hasil as Resource.Error).error as DataError.Network
-        assertTrue(error.message.contains("jalankan_migrasi"))
+        assertEquals(DataError.MigrationSqlFunctionMissing, (hasil as Resource.Error).error)
     }
 
     @Test
@@ -53,8 +52,6 @@ class MigrationManagerTest {
         )
 
         assertTrue(hasil is Resource.Error)
-        val error = (hasil as Resource.Error).error as DataError.Network
-        assertTrue(error.message.contains("URL"))
-        assertTrue(error.message.contains("Publishable Key"))
+        assertEquals(DataError.ConnectionFailed, (hasil as Resource.Error).error)
     }
 }

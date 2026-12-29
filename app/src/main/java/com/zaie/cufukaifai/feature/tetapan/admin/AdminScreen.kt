@@ -12,11 +12,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.ui.components.AppMenuCard
 import com.zaie.cufukaifai.ui.components.AppMenuItem
 import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.icons.HeroiconsCalendar
 import com.zaie.cufukaifai.ui.icons.HeroiconsPuzzlePieceOutlined
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.bottomFade
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -35,7 +37,7 @@ fun AdminScreen(
             .bottomFade(),
         topBar = {
             AppTopBar(
-                titleText = "Panel Admin",
+                titleText = R.string.tetapan_menu_admin(),
                 onPressNavIcon = onBack,
                 scrollBehavior = topAppBarScrollBehavior,
             )
@@ -55,7 +57,7 @@ fun AdminScreen(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = "Urus data utama yang digunakan oleh semua pengguna.",
+                text = R.string.admin_desc(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -65,16 +67,16 @@ fun AdminScreen(
             AppMenuCard {
                 AppMenuItem(
                     icon = HeroiconsCalendar,
-                    title = "Tahun Taksiran",
-                    subtitle = "Tambah, finalize atau archive tahun taksiran",
+                    title = R.string.tambah_slip_section_tahun(),
+                    subtitle = R.string.admin_tahun_desc(),
                     onPress = onNavigateToUrusTahun,
                     index = 0,
                     count = 2,
                 )
                 AppMenuItem(
                     icon = HeroiconsPuzzlePieceOutlined,
-                    title = "Kategori & Pengecualian",
-                    subtitle = "Tambah, edit dan susun pelepasan atau pengecualian",
+                    title = R.string.admin_kategori_title(),
+                    subtitle = R.string.admin_kategori_desc(),
                     onPress = onNavigateToUrusKategori,
                     index = 1,
                     count = 2,

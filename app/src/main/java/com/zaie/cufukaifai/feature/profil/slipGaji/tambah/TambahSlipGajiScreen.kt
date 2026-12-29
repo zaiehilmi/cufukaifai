@@ -23,7 +23,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.R.string.*
+import com.zaie.cufukaifai.ui.asString
 import com.zaie.cufukaifai.core.domain.model.Pekerjaan
 import com.zaie.cufukaifai.core.model.TahunTaksiranModel
 import com.zaie.cufukaifai.core.model.enum.Bulan
@@ -87,8 +89,9 @@ fun TambahSlipGajiScreen(
 
     var showTambahPekerjaanSheet by remember { mutableStateOf(false) }
 
-    LaunchedEffect(uiState.error) {
-        uiState.error?.let {
+    val errorText = uiState.error?.asString()
+    LaunchedEffect(errorText) {
+        errorText?.let {
             snackbarHostState.showSnackbar(it)
             viewModel.clearError()
         }
@@ -131,7 +134,7 @@ fun TambahSlipGajiScreen(
             isScanning = uiState.isScanning,
             hasilImbas = uiState.hasilImbasSlip,
             tagAwal = uiState.tagTerakhir,
-            mesejImbas = uiState.mesejImbas,
+            mesejImbas = uiState.mesejImbas?.asString(),
             onPressGunakan = viewModel::terapkanHasilTag,
             onDismiss = viewModel::tutupImbasPreview,
         )
@@ -178,7 +181,7 @@ private fun TambahSlipGajiContent(
             .bottomFade(),
         topBar = {
             AppTopBar(
-                titleText = if (uiState.editSlipId != null) tambah_slip_title_edit() else "Tambah Slip Gaji",
+                titleText = if (uiState.editSlipId != null) tambah_slip_title_edit() else R.string.slip_title_tambah(),
                 onPressNavIcon = onBack,
                 isLoading = uiState.isLoading,
                 scrollBehavior = topAppBarScrollBehavior
@@ -230,7 +233,7 @@ private fun TambahSlipGajiContent(
                         existingDokumenUrl = uiState.existingDokumenUrl,
                         dokumenNama = uiState.dokumenNama,
                         isScanning = uiState.isScanning,
-                        mesejImbas = uiState.mesejImbas,
+                        mesejImbas = uiState.mesejImbas?.asString(),
                         onPressKamera = onPressKamera,
                         onPressGaleri = onPressGaleri,
                         onPressPdf = onPressPdf,
@@ -386,7 +389,7 @@ private fun DokumenSlipSection(
                         modifier = Modifier.fillMaxWidth()
                     )
                     Text(
-                        text = "Membaca maklumat slip dari dokumen...",
+                        text = R.string.slip_imbas_membaca(),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -411,7 +414,7 @@ private fun DokumenSlipSection(
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Semak & Tag Dokumen")
+                    Text(R.string.slip_imbas_btn_semak())
                 }
             }
         }
@@ -446,13 +449,13 @@ private fun DokumenSlipSection(
 
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    text = "Imbas atau lampirkan slip gaji",
+                    text = R.string.slip_imbas_prompt(),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    text = "Bulan, gaji, KWSP, SOCSO/EIS & PCB dikesan automatik",
+                    text = R.string.slip_imbas_prompt_desc(),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                     textAlign = TextAlign.Center,
@@ -469,7 +472,7 @@ private fun DokumenSlipSection(
                     modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
                 ) {
-                    Text("Kamera", maxLines = 1)
+                    Text(R.string.resit_imbas_btn_kamera(), maxLines = 1)
                 }
 
                 OutlinedButton(
@@ -478,7 +481,7 @@ private fun DokumenSlipSection(
                     modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
                 ) {
-                    Text("Galeri", maxLines = 1)
+                    Text(R.string.resit_imbas_btn_galeri(), maxLines = 1)
                 }
 
                 OutlinedButton(
@@ -487,7 +490,7 @@ private fun DokumenSlipSection(
                     modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
                 ) {
-                    Text("PDF", maxLines = 1)
+                    Text(R.string.slip_imbas_btn_pdf(), maxLines = 1)
                 }
             }
         }

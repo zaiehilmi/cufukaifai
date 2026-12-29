@@ -15,8 +15,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.feature.acara.tambah.TambahAcaraViewModel
 import com.zaie.cufukaifai.ui.components.AppButton
+import com.zaie.cufukaifai.ui.invoke
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -59,7 +61,7 @@ fun TambahAcaraBottomSheet(
                     .padding(bottom = 120.dp) // Space for floating button
             ) {
                 Text(
-                    text = "Cipta Acara Baru",
+                    text = R.string.acara_sheet_title(),
                     style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.padding(bottom = 24.dp)
                 )
@@ -105,7 +107,7 @@ fun TambahAcaraBottomSheet(
                     horizontalPadding = 24.dp,
                     modifier = Modifier.padding(bottom = 32.dp)
                 ) {
-                    Text("Simpan Acara")
+                    Text(R.string.acara_btn_simpan())
                 }
             }
         }

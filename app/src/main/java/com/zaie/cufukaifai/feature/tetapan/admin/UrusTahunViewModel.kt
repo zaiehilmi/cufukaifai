@@ -2,8 +2,11 @@ package com.zaie.cufukaifai.feature.tetapan.admin
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.data.remote.enum.TahunStatus
 import com.zaie.cufukaifai.core.domain.model.TahunTaksiran
+import com.zaie.cufukaifai.ui.UiText
+import com.zaie.cufukaifai.ui.toUiText
 import com.zaie.cufukaifai.core.domain.model.utils.Resource
 import com.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
 import com.zaie.cufukaifai.core.domain.repository.KategoriRebatRepository
@@ -19,7 +22,7 @@ import org.koin.core.annotation.KoinViewModel
 data class UrusTahunUiState(
     val isLoading: Boolean = false,
     val tahunList: List<TahunTaksiran> = emptyList(),
-    val error: String? = null,
+    val error: UiText? = null,
     val selectedYear: Int? = null,
     val availableYears: List<Int> = emptyList(),
     val formTahun: String = "",
@@ -64,7 +67,11 @@ class UrusTahunViewModel(
                 }
                 .catch { e ->
                     uiState.update {
-                        it.copy(isLoading = false, error = e.message ?: "Ralat tidak diketahui")
+                        it.copy(
+                            isLoading = false,
+                            error = e.message?.takeIf { m -> m.isNotBlank() }?.let(UiText::Dynamic)
+                                ?: UiText.of(R.string.error_unknown),
+                        )
                     }
                 }
                 .collect { resource ->
@@ -73,7 +80,7 @@ class UrusTahunViewModel(
                             uiState.update { it.copy(isLoading = false, tahunList = list) }
                         },
                         onError = { error ->
-                            uiState.update { it.copy(isLoading = false, error = error.asString()) }
+                            uiState.update { it.copy(isLoading = false, error = error.toUiText()) }
                         }
                     )
                 }
@@ -157,7 +164,7 @@ class UrusTahunViewModel(
                     uiState.update {
                         it.copy(
                             isSubmitting = false,
-                            error = error.asString(),
+                            error = error.toUiText(),
                         )
                     }
                 }
@@ -185,7 +192,7 @@ class UrusTahunViewModel(
                 onSuccess = {},
                 onError = { error ->
                     uiState.update {
-                        it.copy(error = error.asString())
+                        it.copy(error = error.toUiText())
                     }
                 }
             )
@@ -212,7 +219,7 @@ class UrusTahunViewModel(
                 onSuccess = {},
                 onError = { error ->
                     uiState.update {
-                        it.copy(error = error.asString())
+                        it.copy(error = error.toUiText())
                     }
                 }
             )

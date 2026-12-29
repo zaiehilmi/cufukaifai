@@ -11,9 +11,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.domain.model.KategoriPelepasan
 import com.zaie.cufukaifai.core.util.formatRM
 import com.zaie.cufukaifai.ui.icons.*
+import com.zaie.cufukaifai.ui.invoke
 
 @Composable
 fun KategoriCard(
@@ -47,7 +49,7 @@ fun KategoriCard(
         ) {
             Icon(
                 imageVector = HeroiconsBars2,
-                contentDescription = "Susun semula",
+                contentDescription = R.string.admin_cd_susun(),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
                 modifier = Modifier.size(20.dp),
             )
@@ -69,7 +71,7 @@ fun KategoriCard(
                     if (!kategori.aktif) {
                         Icon(
                             imageVector = HeroiconsEyeSlash,
-                            contentDescription = "Tidak aktif",
+                            contentDescription = R.string.admin_cd_tidak_aktif(),
                             modifier = Modifier.size(14.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
                         )
@@ -77,7 +79,7 @@ fun KategoriCard(
                 }
 
                 Text(
-                    text = "${kategori.kod} · Had ${kategori.hadMaksimum.formatRM()}",
+                    text = R.string.admin_kategori_meta(kategori.kod, kategori.hadMaksimum.formatRM()),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
                         alpha = if (kategori.aktif) 0.6f else 0.3f
@@ -98,7 +100,7 @@ fun KategoriCard(
                 ) {
                     Icon(
                         imageVector = HeroiconsEllipsisVertical,
-                        contentDescription = "Pilihan",
+                        contentDescription = R.string.admin_cd_pilihan(),
                         modifier = Modifier.size(18.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                     )
@@ -109,7 +111,7 @@ fun KategoriCard(
                     shape = MaterialTheme.shapes.extraLarge,
                 ) {
                     DropdownMenuItem(
-                        text = { Text("Kemaskini") },
+                        text = { Text(R.string.common_kemaskini()) },
                         onClick = {
                             showMenu = false
                             onEdit()
@@ -119,7 +121,7 @@ fun KategoriCard(
                     DropdownMenuItem(
                         text = {
                             Text(
-                                "Padam",
+                                R.string.common_padam(),
                                 color = MaterialTheme.colorScheme.error,
                             )
                         },
@@ -146,14 +148,14 @@ fun KategoriCard(
             shape = MaterialTheme.shapes.extraLarge,
             title = {
                 Text(
-                    text = "Padam Kategori?",
+                    text = R.string.admin_padam_kategori_title(),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
             },
             text = {
                 Text(
-                    text = "\"${kategori.nama}\" akan dipadam. Semua resit yang berkaitan kategori ini turut terpadam.",
+                    text = R.string.admin_padam_kategori_desc(kategori.nama),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             },
@@ -166,10 +168,10 @@ fun KategoriCard(
                     colors = ButtonDefaults.textButtonColors(
                         contentColor = MaterialTheme.colorScheme.error,
                     ),
-                ) { Text("Padam") }
+                ) { Text(R.string.common_padam()) }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteDialog = false }) { Text("Batal") }
+                TextButton(onClick = { showDeleteDialog = false }) { Text(R.string.common_batal()) }
             },
         )
     }

@@ -12,9 +12,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.domain.model.KategoriRebat
 import com.zaie.cufukaifai.core.util.formatRM
 import com.zaie.cufukaifai.ui.components.AppSectionLabel
+import com.zaie.cufukaifai.ui.invoke
 
 @Composable
 fun RebatGroupSection(
@@ -30,7 +32,7 @@ fun RebatGroupSection(
     ) {
         AppSectionLabel(
             modifier = Modifier.padding(horizontal = 20.dp),
-            text = "Perincian rebat"
+            text = R.string.dashboard_perincian_rebat()
         )
 
         LazyRow(

@@ -33,17 +33,17 @@ class DapatkanButiranSlipUseCase(
         val pekRes =
             pekerjaanRepo.dapatkan(slip.pekerjaanId).filterNot { it is Resource.Loading }.first()
         if (pekRes !is Resource.Success || pekRes.data == null) {
-            return Resource.Error(com.zaie.cufukaifai.core.domain.model.utils.DataError.Network("Pekerjaan tidak dijumpai"))
+            return Resource.Error(com.zaie.cufukaifai.core.domain.model.utils.DataError.EmployerNotFound)
         }
 
         val pekerjaan = pekRes.data
         val tahunRes = tahunRepo.getTahunList().filterNot { it is Resource.Loading }.first()
         if (tahunRes !is Resource.Success) {
-            return Resource.Error(com.zaie.cufukaifai.core.domain.model.utils.DataError.Network("Gagal mendapatkan senarai tahun"))
+            return Resource.Error(com.zaie.cufukaifai.core.domain.model.utils.DataError.YearListFailed)
         }
 
         val tahun = tahunRes.data.find { it.id == pekerjaan.tahunId }
-            ?: return Resource.Error(com.zaie.cufukaifai.core.domain.model.utils.DataError.Network("Tahun tidak dijumpai"))
+            ?: return Resource.Error(com.zaie.cufukaifai.core.domain.model.utils.DataError.YearNotFound)
 
         return Resource.Success(ButiranSlipData(slip, pekerjaan, tahun))
     }

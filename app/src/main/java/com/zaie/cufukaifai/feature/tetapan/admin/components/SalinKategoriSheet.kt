@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.data.remote.enum.TahunStatus
 import com.zaie.cufukaifai.core.domain.model.KategoriPelepasan
 import com.zaie.cufukaifai.core.domain.model.KategoriRebat
@@ -51,6 +52,7 @@ import com.zaie.cufukaifai.core.util.sekarang
 import com.zaie.cufukaifai.feature.tetapan.admin.SalinKategoriUiState
 import com.zaie.cufukaifai.feature.tetapan.admin.kunciSalin
 import com.zaie.cufukaifai.ui.components.AppLinearWavyProgressIndicator
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 import kotlinx.datetime.LocalDate
 
@@ -144,12 +146,12 @@ fun SalinKategoriSheetContent(
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
-                text = if (tahunSasaran != null) "Salin ke Tahun $tahunSasaran" else "Salin Kategori",
+                text = if (tahunSasaran != null) R.string.admin_salin_title_tahun(tahunSasaran) else R.string.admin_salin_title(),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                text = "Pilih tahun asal dan tanda item yang ingin disalin.",
+                text = R.string.admin_salin_desc(),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -167,7 +169,7 @@ fun SalinKategoriSheetContent(
                 FilterChip(
                     selected = salinState.dariTahunId == tahun.id,
                     onClick = { onPilihTahunSumber(tahun.id) },
-                    label = { Text("Tahun ${tahun.tahun}") },
+                    label = { Text(R.string.dashboard_tahun_label(tahun.tahun)) },
                     enabled = !salinState.isSubmitting,
                     shape = MaterialTheme.shapes.large,
                 )
@@ -189,7 +191,7 @@ fun SalinKategoriSheetContent(
         ) {
             if (!salinState.isLoadingSumber && adaSumber) {
                 Text(
-                    text = "$jumlahDipilih daripada $jumlahBolehPilih dipilih",
+                    text = R.string.admin_salin_count(jumlahDipilih, jumlahBolehPilih),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -198,7 +200,7 @@ fun SalinKategoriSheetContent(
                     enabled = jumlahBolehPilih > 0 && !salinState.isSubmitting,
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                 ) {
-                    Text(if (semuaDipilih) "Nyahpilih Semua" else "Pilih Semua")
+                    Text(if (semuaDipilih) R.string.admin_salin_nyahpilih_semua() else R.string.admin_salin_pilih_semua())
                 }
             }
         }
@@ -232,7 +234,7 @@ fun SalinKategoriSheetContent(
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                text = "Tiada kategori atau rebat dalam tahun ini.",
+                                text = R.string.admin_salin_empty(),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                             )
@@ -248,7 +250,7 @@ fun SalinKategoriSheetContent(
                             if (salinState.sumberKategori.isNotEmpty()) {
                                 item(key = "header_pelepasan") {
                                     Text(
-                                        text = "PELEPASAN CUKAI (${salinState.sumberKategori.size})",
+                                        text = R.string.admin_salin_header_pelepasan(salinState.sumberKategori.size),
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.primary,
@@ -261,10 +263,13 @@ fun SalinKategoriSheetContent(
                                 ) { kat ->
                                     val sudahAda = kat.kunciSalin() in sediaAdaKatKeys
                                     val isSelected = kat.id in salinState.selectedKategoriIds
+                                    val baseMeta = R.string.admin_kategori_meta(kat.kod, kat.hadMaksimum.formatRM())
+                                    val sudahAdaText = R.string.admin_salin_sudah_ada()
+                                    val tidakAktifText = R.string.admin_filter_tidak_aktif()
                                     val subtitle = buildString {
-                                        append("${kat.kod} · Had ${kat.hadMaksimum.formatRM()}")
-                                        if (sudahAda) append(" · Sudah ada")
-                                        else if (!kat.aktif) append(" · Tidak aktif")
+                                        append(baseMeta)
+                                        if (sudahAda) append(" · $sudahAdaText")
+                                        else if (!kat.aktif) append(" · $tidakAktifText")
                                     }
                                     SalinPilihanRow(
                                         tajuk = kat.nama,
@@ -279,7 +284,7 @@ fun SalinKategoriSheetContent(
                             if (salinState.sumberRebat.isNotEmpty()) {
                                 item(key = "header_rebat") {
                                     Text(
-                                        text = "REBAT CUKAI (${salinState.sumberRebat.size})",
+                                        text = R.string.admin_salin_header_rebat(salinState.sumberRebat.size),
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.secondary,
@@ -293,9 +298,9 @@ fun SalinKategoriSheetContent(
                                     val sudahAda = rebat.kunciSalin() in sediaAdaRebatKeys
                                     val isSelected = rebat.id in salinState.selectedRebatIds
                                     val subtitle = if (sudahAda) {
-                                        "Sudah ada"
+                                        R.string.admin_salin_sudah_ada()
                                     } else {
-                                        rebat.deskripsiRingkas?.takeIf { it.isNotBlank() } ?: "Rebat cukai"
+                                        rebat.deskripsiRingkas?.takeIf { it.isNotBlank() } ?: R.string.admin_salin_rebat_default()
                                     }
                                     SalinPilihanRow(
                                         tajuk = rebat.nama,
@@ -330,7 +335,7 @@ fun SalinKategoriSheetContent(
                 enabled = !salinState.isSubmitting,
                 modifier = Modifier.defaultMinSize(minHeight = 44.dp),
             ) {
-                Text("Batal")
+                Text(R.string.common_batal())
             }
             Spacer(modifier = Modifier.width(8.dp))
             Button(
@@ -339,7 +344,7 @@ fun SalinKategoriSheetContent(
                 shape = MaterialTheme.shapes.extraLarge,
                 modifier = Modifier.defaultMinSize(minHeight = 44.dp),
             ) {
-                Text(if (jumlahDipilih > 0) "Salin ($jumlahDipilih)" else "Salin")
+                Text(if (jumlahDipilih > 0) R.string.admin_salin_btn_count(jumlahDipilih) else R.string.admin_salin_btn())
             }
         }
     }

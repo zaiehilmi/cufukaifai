@@ -19,11 +19,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.model.PelepasanItemModel
 import com.zaie.cufukaifai.core.util.formatPeratus
 import com.zaie.cufukaifai.core.util.formatRM
 import com.zaie.cufukaifai.feature.dashboard.DashboardGroupUiModel
 import com.zaie.cufukaifai.ui.icons.FeatherChevronDown
+import com.zaie.cufukaifai.ui.invoke
 
 @Composable
 fun PelepasanGroupSection(
@@ -101,7 +103,7 @@ fun PelepasanGroupSection(
 
                 Icon(
                     imageVector = FeatherChevronDown,
-                    contentDescription = if (group.isExpanded) "Tutup" else "Buka",
+                    contentDescription = if (group.isExpanded) R.string.common_tutup() else R.string.common_buka(),
                     modifier = Modifier
                         .size(20.dp)
                         .rotate(rotationAngle),
@@ -190,7 +192,7 @@ private fun ReliefItemRow(
                         shape = RoundedCornerShape(4.dp),
                     ) {
                         Text(
-                            text = "✨ Auto",
+                            text = R.string.dashboard_badge_auto(),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -243,7 +245,7 @@ private fun ReliefItemRow(
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                text = "had: ${item.hadMaksimum.formatRM()}",
+                text = R.string.dashboard_had_kecil(item.hadMaksimum.formatRM()),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
             )

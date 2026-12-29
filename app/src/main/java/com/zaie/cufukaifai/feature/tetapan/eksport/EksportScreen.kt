@@ -17,7 +17,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.feature.tetapan.eksport.components.EksportFormatCard
+import com.zaie.cufukaifai.ui.asString
+import com.zaie.cufukaifai.ui.binaLabelEksport
 import com.zaie.cufukaifai.ui.components.AppButton
 import com.zaie.cufukaifai.ui.components.AppLinearWavyProgressIndicator
 import com.zaie.cufukaifai.ui.components.AppSection
@@ -26,13 +29,21 @@ import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsDocumentCsv
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsDocumentPdf
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsFolderZip
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.bottomFade
 import org.koin.androidx.compose.koinViewModel
 
 enum class EksportFormat(val label: String, val icon: ImageVector) {
     PDF("PDF", FluentuiSystemIconsDocumentPdf),
     CSV("CSV", FluentuiSystemIconsDocumentCsv),
-    ZIP("ZIP + Resit", FluentuiSystemIconsFolderZip),
+    ZIP("ZIP", FluentuiSystemIconsFolderZip),
+}
+
+@Composable
+fun EksportFormat.labelText(): String = when (this) {
+    EksportFormat.PDF -> "PDF"
+    EksportFormat.CSV -> "CSV"
+    EksportFormat.ZIP -> R.string.eksport_format_zip()
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -46,8 +57,9 @@ fun EksportScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
-    LaunchedEffect(uiState.ralat) {
-        uiState.ralat?.let {
+    val ralatText = uiState.ralat?.asString()
+    LaunchedEffect(ralatText) {
+        ralatText?.let {
             snackbarHostState.showSnackbar(it)
             viewModel.clearRalat()
         }
@@ -67,12 +79,15 @@ fun EksportScreen(
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         context.startActivity(
-            Intent.createChooser(shareIntent, "Simpan atau Kongsi ${hasil.fail.name}")
+            Intent.createChooser(
+                shareIntent,
+                context.getString(R.string.eksport_chooser_title, hasil.fail.name),
+            )
         )
         val mesej = if (hasil.bilFailLampiran > 0) {
-            "Pakej audit dijana (${hasil.bilFailLampiran} lampiran disertakan)."
+            context.getString(R.string.eksport_success_zip, hasil.bilFailLampiran)
         } else {
-            "Fail ${hasil.fail.name} berjaya dijana."
+            context.getString(R.string.eksport_success_file, hasil.fail.name)
         }
         snackbarHostState.showSnackbar(mesej)
         viewModel.selesaiKongsi()
@@ -85,7 +100,7 @@ fun EksportScreen(
             .bottomFade(),
         topBar = {
             AppTopBar(
-                titleText = "Eksport Rekod",
+                titleText = R.string.tetapan_menu_eksport(),
                 onPressNavIcon = onBack,
                 isLoading = uiState.isExporting,
                 scrollBehavior = topAppBarScrollBehavior,
@@ -95,7 +110,7 @@ fun EksportScreen(
         bottomBar = {
             AppButton(
                 onPress = {
-                    viewModel.mulakanEksport()
+                    viewModel.mulakanEksport(label = binaLabelEksport(context))
                 },
                 enabled = !uiState.isLoading && !uiState.isExporting && uiState.tahunDipilih != null,
                 isLoading = uiState.isExporting,
@@ -106,11 +121,12 @@ fun EksportScreen(
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
                 )
+                val formatLabel = uiState.formatDipilih.labelText()
                 Text(
                     text = if (uiState.isExporting) {
-                        "  Menjana ${uiState.formatDipilih.label}..."
+                        R.string.eksport_btn_generating(formatLabel)
                     } else {
-                        "  Eksport ${uiState.formatDipilih.label} — ${uiState.tahunDipilih?.tahun ?: ""}"
+                        R.string.eksport_btn_export(formatLabel, uiState.tahunDipilih?.tahun?.toString().orEmpty())
                     },
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.padding(vertical = 4.dp),
@@ -132,13 +148,13 @@ fun EksportScreen(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = "Muat turun ringkasan e-Filing LHDN atau pakej audit lengkap (PDF + resit tersusun mengikut kategori) untuk simpanan 7 tahun.",
+                text = R.string.eksport_desc(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             // ── Pilih Tahun ──
-            AppSection(title = "Tahun Taksiran") {
+            AppSection(title = R.string.tambah_slip_section_tahun()) {
                 if (uiState.isLoading && uiState.tahunList.isEmpty()) {
                     AppLinearWavyProgressIndicator(
                         isLoading = true,
@@ -168,7 +184,7 @@ fun EksportScreen(
             }
 
             // ── Pilih Format ──
-            AppSection(title = "Format") {
+            AppSection(title = R.string.eksport_section_format()) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     EksportFormat.entries.forEach { format ->
                         EksportFormatCard(

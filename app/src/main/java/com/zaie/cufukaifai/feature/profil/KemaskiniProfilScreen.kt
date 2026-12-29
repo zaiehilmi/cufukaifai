@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.domain.model.AnggaranCukai
 import com.zaie.cufukaifai.core.domain.model.StatusBakiCukai
 import com.zaie.cufukaifai.core.domain.model.StatusPerkahwinan
@@ -25,6 +26,7 @@ import com.zaie.cufukaifai.ui.components.AppButton
 import com.zaie.cufukaifai.ui.components.AppCounterButton
 import com.zaie.cufukaifai.ui.components.AppSection
 import com.zaie.cufukaifai.ui.components.AppTopBar
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 import com.zaie.cufukaifai.ui.theme.bottomFade
 import org.koin.androidx.compose.koinViewModel
@@ -46,7 +48,7 @@ fun KemaskiniProfilScreen(
             .bottomFade(),
         topBar = {
             AppTopBar(
-                titleText = "Maklumat Peribadi",
+                titleText = R.string.profil_menu_peribadi(),
                 onPressNavIcon = onBack,
                 isLoading = uiState.isLoading,
                 scrollBehavior = topAppBarScrollBehavior,
@@ -60,7 +62,7 @@ fun KemaskiniProfilScreen(
                 positionedAtBottom = true,
             ) {
                 Text(
-                    text = if (uiState.isSaving) "Menyimpan..." else "Simpan",
+                    text = if (uiState.isSaving) R.string.resit_btn_menyimpan() else R.string.common_simpan(),
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.padding(vertical = 4.dp),
                 )
@@ -82,7 +84,7 @@ fun KemaskiniProfilScreen(
 
             // ── Pilih Tahun Taksiran ──
             if (uiState.tahunList.isNotEmpty()) {
-                AppSection(title = "Tahun Taksiran") {
+                AppSection(title = R.string.tambah_slip_section_tahun()) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -104,7 +106,7 @@ fun KemaskiniProfilScreen(
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "Profil disimpan berasingan bagi setiap tahun taksiran untuk ketepatan sejarah audit.",
+                        text = R.string.profil_edit_tahun_nota(),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                     )
@@ -112,15 +114,15 @@ fun KemaskiniProfilScreen(
             }
 
             // ── Status Perkahwinan ──
-            AppSection(title = "Status Perkahwinan") {
+            AppSection(title = R.string.profil_edit_status_kahwin()) {
                 EditOptionRow(
-                    label = "Bujang",
+                    label = R.string.suaikenal_kahwin_bujang(),
                     isSelected = profil.statusPerkahwinan == StatusPerkahwinan.BUJANG,
                     onClick = { viewModel.setStatusPerkahwinan(StatusPerkahwinan.BUJANG) },
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 EditOptionRow(
-                    label = "Berkahwin",
+                    label = R.string.suaikenal_kahwin_berkahwin(),
                     isSelected = profil.statusPerkahwinan == StatusPerkahwinan.BERKAHWIN,
                     onClick = { viewModel.setStatusPerkahwinan(StatusPerkahwinan.BERKAHWIN) },
                 )
@@ -133,13 +135,13 @@ fun KemaskiniProfilScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Pasangan tiada pendapatan",
+                                text = R.string.profil_edit_pasangan_tiada(),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Medium,
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
                             Text(
-                                text = "Pelepasan pasangan sehingga RM4,000",
+                                text = R.string.profil_edit_pasangan_desc(),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                             )
@@ -153,15 +155,15 @@ fun KemaskiniProfilScreen(
             }
 
             // ── Tanggungan Anak ──
-            AppSection(title = "Tanggungan Anak") {
+            AppSection(title = R.string.profil_edit_tanggungan_anak()) {
                 EditOptionRow(
-                    label = "Tiada",
+                    label = R.string.suaikenal_anak_tiada(),
                     isSelected = profil.bilanganAnak == 0,
                     onClick = { viewModel.setBilanganAnak(0) },
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 EditOptionRow(
-                    label = "Ada anak",
+                    label = R.string.suaikenal_anak_ada(),
                     isSelected = profil.bilanganAnak > 0,
                     onClick = { if (profil.bilanganAnak == 0) viewModel.setBilanganAnak(1) },
                 )
@@ -174,12 +176,12 @@ fun KemaskiniProfilScreen(
                     ) {
                         Column {
                             Text(
-                                text = "Bilangan anak",
+                                text = R.string.suaikenal_anak_bilangan(),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             Text(
-                                text = "RM2,000 bagi setiap anak",
+                                text = R.string.profil_edit_rm_per_anak(),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                             )
@@ -205,7 +207,7 @@ fun KemaskiniProfilScreen(
             }
 
             // ── OKU ──
-            AppSection(title = "Status OKU") {
+            AppSection(title = R.string.profil_edit_status_oku()) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -213,13 +215,13 @@ fun KemaskiniProfilScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Saya seorang OKU",
+                            text = R.string.profil_edit_saya_oku(),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                         Text(
-                            text = "Pelepasan tambahan sehingga ${uiState.hadOkuSemasa.formatRM()}",
+                            text = R.string.profil_edit_oku_desc(uiState.hadOkuSemasa.formatRM()),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                         )
@@ -269,7 +271,7 @@ private fun PratontonImpakProfilCard(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                text = "Pratonton Impak Profil",
+                text = R.string.profil_edit_pratonton_title(),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
             )
@@ -279,7 +281,7 @@ private fun PratontonImpakProfilCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Jumlah Pelepasan Profil",
+                    text = R.string.profil_edit_jumlah_pelepasan(),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
                 )
@@ -320,7 +322,7 @@ private fun PratontonImpakProfilCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "Anggaran Cukai Bersih",
+                        text = R.string.profil_edit_anggaran_cukai_bersih(),
                         style = MaterialTheme.typography.bodySmall,
                     )
                     Text(
@@ -330,9 +332,9 @@ private fun PratontonImpakProfilCard(
                     )
                 }
                 val labelBaki = when (anggaranCukai.statusBaki) {
-                    StatusBakiCukai.PULANGAN -> "Anggaran Pulangan PCB"
-                    StatusBakiCukai.BAKI_BAYAR -> "Anggaran Baki Bayar"
-                    StatusBakiCukai.SEIMBANG -> "Anggaran Seimbang"
+                    StatusBakiCukai.PULANGAN -> R.string.profil_edit_anggaran_pulangan_pcb()
+                    StatusBakiCukai.BAKI_BAYAR -> R.string.profil_edit_anggaran_baki_bayar()
+                    StatusBakiCukai.SEIMBANG -> R.string.profil_edit_anggaran_seimbang()
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -356,7 +358,7 @@ private fun PratontonImpakProfilCard(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = "Penjimatan daripada Profil",
+                            text = R.string.profil_edit_penjimatan_profil(),
                             style = MaterialTheme.typography.bodySmall,
                         )
                         Text(

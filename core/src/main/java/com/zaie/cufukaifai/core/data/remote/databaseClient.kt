@@ -150,7 +150,7 @@ suspend fun <T> SupabaseClientManager.safeCall(
             DataError.PermissionDenied
         }
 
-        else -> DataError.Network(e.message ?: "Unknown error")
+        else -> DataError.Network(e.message ?: "")
     }
     Resource.Error(error)
 }
@@ -183,6 +183,6 @@ fun SupabaseClientManager.downloadWithProgress(
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        emit(Resource.Error(DataError.Network(e.message ?: "Ralat muat turun")))
+        emit(Resource.Error(DataError.DownloadFailed(e.message)))
     }
 }

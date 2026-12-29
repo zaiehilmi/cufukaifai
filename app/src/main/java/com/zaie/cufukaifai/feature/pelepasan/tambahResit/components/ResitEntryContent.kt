@@ -19,6 +19,7 @@ import com.zaie.cufukaifai.core.data.remote.enum.TahunStatus
 import com.zaie.cufukaifai.core.domain.model.TahunTaksiran
 import com.zaie.cufukaifai.core.util.sekarang
 import com.zaie.cufukaifai.feature.pelepasan.tambahResit.TambahResitUiState
+import com.zaie.cufukaifai.ui.asString
 import com.zaie.cufukaifai.ui.components.AmaranTahunFinalisasiCard
 import com.zaie.cufukaifai.ui.components.NotisTahunBelumBermulaCard
 import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
@@ -67,7 +68,7 @@ fun ResitEntryContent(
                 contentColor = MaterialTheme.colorScheme.onErrorContainer,
             ) {
                 Text(
-                    text = mesejRalat,
+                    text = mesejRalat.asString(),
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                 )
@@ -90,7 +91,7 @@ fun ResitEntryContent(
             existingGambarUrl = uiState.existingGambarUrl,
             gambarNama = uiState.gambarNama,
             isScanning = uiState.isScanning,
-            mesejImbas = uiState.mesejImbas,
+            mesejImbas = uiState.mesejImbas?.asString(),
             onBukaPreview = onBukaPreview,
             onGambarSelected = onGambarSelected,
             onClearGambar = onClearGambar,
@@ -108,7 +109,7 @@ fun ResitEntryContent(
             medanDariGambar = uiState.medanDariGambar,
             tarikhMula = tahunAktif?.tarikhMula,
             tarikhAkhir = tahunAktif?.tarikhAkhir,
-            mesejRalatTarikh = uiState.ralatTarikh,
+            mesejRalatTarikh = uiState.ralatTarikh?.asString(),
         )
     }
 }

@@ -14,6 +14,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zaie.cufukaifai.R.string.acara_btn_save
 import com.zaie.cufukaifai.R.string.acara_title_edit
 import com.zaie.cufukaifai.feature.acara.tambah.components.AcaraForm
+import com.zaie.cufukaifai.ui.asString
 import com.zaie.cufukaifai.ui.components.AppButton
 import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.invoke
@@ -96,10 +97,10 @@ fun TambahAcaraScreen(
                 onHantarNotifikasiChange = viewModel::onHantarNotifikasiSistemChange
             )
 
-            if (uiState.error != null) {
+            uiState.error?.let { err ->
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = uiState.error!!,
+                    text = err.asString(),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall
                 )

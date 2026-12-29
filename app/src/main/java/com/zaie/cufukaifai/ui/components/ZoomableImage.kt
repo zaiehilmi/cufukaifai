@@ -31,7 +31,9 @@ import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsImageOff
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 import kotlinx.coroutines.launch
 
@@ -200,7 +202,7 @@ private fun ZoomableImageStatusOverlay(
         ) {
             LoadingIndicator()
             Text(
-                text = "Memuatkan gambar...",
+                text = R.string.imej_memuatkan(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -224,7 +226,7 @@ private fun ZoomableImageStatusOverlay(
                 tint = Color.Unspecified,
             )
             Text(
-                text = "Gambar tidak dapat dipaparkan buat masa ini",
+                text = R.string.imej_gagal(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -234,7 +236,7 @@ private fun ZoomableImageStatusOverlay(
                     onClick = onCubaLagi,
                     shapes = ButtonDefaults.shapes(),
                 ) {
-                    Text("Cuba lagi")
+                    Text(R.string.common_cuba_lagi())
                 }
             }
         }

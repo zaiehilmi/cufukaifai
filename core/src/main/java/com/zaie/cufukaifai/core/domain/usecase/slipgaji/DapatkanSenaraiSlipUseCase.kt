@@ -40,9 +40,7 @@ class DapatkanSenaraiSlipUseCase(
                 }
 
                 else -> Resource.Error(
-                    com.zaie.cufukaifai.core.domain.model.utils.DataError.Network(
-                        "Ralat tidak diketahui"
-                    )
+                    com.zaie.cufukaifai.core.domain.model.utils.DataError.Unknown
                 )
             }
         }

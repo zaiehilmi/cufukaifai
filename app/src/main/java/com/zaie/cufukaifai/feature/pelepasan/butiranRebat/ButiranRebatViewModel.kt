@@ -8,6 +8,8 @@ import com.zaie.cufukaifai.core.domain.model.TahunTaksiran
 import com.zaie.cufukaifai.core.domain.model.belumBermula
 import com.zaie.cufukaifai.core.domain.model.utils.Resource
 import com.zaie.cufukaifai.core.domain.usecase.rebat.DapatkanButiranRebatUseCase
+import com.zaie.cufukaifai.ui.UiText
+import com.zaie.cufukaifai.ui.toUiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -20,7 +22,7 @@ data class ButiranRebatUiState(
     val tahunTaksiran: TahunTaksiran? = null,
     val resitList: List<Resit> = emptyList(),
     val jumlahDiguna: Double = 0.0,
-    val error: String? = null
+    val error: UiText? = null
 ) {
     val tahunBelumBermula: Boolean
         get() = tahunTaksiran?.belumBermula() == true
@@ -55,7 +57,7 @@ class ButiranRebatViewModel(
                         uiState.update {
                             it.copy(
                                 isLoading = false,
-                                error = res.error.asString()
+                                error = res.error.toUiText()
                             )
                         }
                     }

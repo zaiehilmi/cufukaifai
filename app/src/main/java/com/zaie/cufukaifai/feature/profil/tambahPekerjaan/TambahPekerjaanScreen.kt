@@ -18,10 +18,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.feature.profil.senaraiPekerjaan.components.PekerjaanForm
+import com.zaie.cufukaifai.ui.asString
 import com.zaie.cufukaifai.ui.components.AppButton
 import com.zaie.cufukaifai.ui.components.AppSnackbarHost
 import com.zaie.cufukaifai.ui.components.AppTopBar
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.bottomFade
 import com.zaie.cufukaifai.ui.theme.imeViewportPadding
 import org.koin.androidx.compose.koinViewModel
@@ -45,8 +48,9 @@ fun TambahPekerjaanScreen(
         }
     }
 
-    LaunchedEffect(uiState.error) {
-        uiState.error?.let {
+    val errorText = uiState.error?.asString()
+    LaunchedEffect(errorText) {
+        errorText?.let {
             snackbarHostState.showSnackbar(it)
             viewModel.clearError()
         }
@@ -58,7 +62,11 @@ fun TambahPekerjaanScreen(
             .bottomFade(),
         topBar = {
             AppTopBar(
-                titleText = if (pekerjaanId != null) "Kemaskini Pekerjaan" else "Tambah Pekerjaan",
+                titleText = if (pekerjaanId != null) {
+                    R.string.pekerjaan_title_kemaskini()
+                } else {
+                    R.string.pekerjaan_btn_tambah()
+                },
                 onPressNavIcon = onBack,
                 scrollBehavior = topAppBarScrollBehavior,
             )
@@ -71,7 +79,7 @@ fun TambahPekerjaanScreen(
                 isLoading = uiState.isSubmitting,
                 positionedAtBottom = true
             ) {
-                Text("Simpan Maklumat")
+                Text(R.string.pekerjaan_btn_simpan_maklumat())
             }
         }
     ) { innerPadding ->

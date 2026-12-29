@@ -1,7 +1,7 @@
 package com.zaie.cufukaifai.core.domain.usecase.resit
 
 import com.zaie.cufukaifai.core.domain.model.Resit
-import com.zaie.cufukaifai.core.domain.model.semakKelayakanMuatNaikResit
+import com.zaie.cufukaifai.core.domain.model.semakRalatMuatNaikResit
 import com.zaie.cufukaifai.core.domain.model.utils.DataError
 import com.zaie.cufukaifai.core.domain.model.utils.Resource
 import com.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
@@ -39,27 +39,27 @@ class SimpanResitUseCase(
             when (val res = rebatRepo.getKategoriRebatById(kategoriId)) {
                 is Resource.Success -> res.data.tahunId
                 is Resource.Error -> return Resource.Error(res.error)
-                is Resource.Loading -> return Resource.Error(DataError.Network("Ralat tidak diketahui"))
+                is Resource.Loading -> return Resource.Error(DataError.Unknown)
             }
         } else {
             when (val res = kategoriRepo.dapatkan(kategoriId).first { it !is Resource.Loading }) {
                 is Resource.Success -> res.data?.tahunId ?: return Resource.Error(DataError.NotFound)
                 is Resource.Error -> return Resource.Error(res.error)
-                is Resource.Loading -> return Resource.Error(DataError.Network("Ralat tidak diketahui"))
+                is Resource.Loading -> return Resource.Error(DataError.Unknown)
             }
         }
 
         val tahunTaksiran = when (val res = tahunRepo.getTahunById(tahunId)) {
             is Resource.Success -> res.data ?: return Resource.Error(DataError.NotFound)
             is Resource.Error -> return Resource.Error(res.error)
-            is Resource.Loading -> return Resource.Error(DataError.Network("Ralat tidak diketahui"))
+            is Resource.Loading -> return Resource.Error(DataError.Unknown)
         }
 
-        tahunTaksiran.semakKelayakanMuatNaikResit(
+        tahunTaksiran.semakRalatMuatNaikResit(
             tarikhResit = tarikh,
             hariIni = hariIni,
-        )?.let { mesejRalat ->
-            return Resource.Error(DataError.Network(mesejRalat))
+        )?.let { ralat ->
+            return Resource.Error(ralat)
         }
 
         var gambarUrl: String? = existingGambarUrl
@@ -75,7 +75,7 @@ class SimpanResitUseCase(
             if (uploadResult is Resource.Success) {
                 gambarUrl = uploadResult.data
             } else if (uploadResult is Resource.Error) {
-                return Resource.Error(DataError.Network("Gagal memuat naik gambar: ${uploadResult.error.asString()}"))
+                return Resource.Error(DataError.ImageUploadFailed(uploadResult.error))
             }
         }
 
@@ -110,6 +110,6 @@ class SimpanResitUseCase(
             return Resource.Error(result.error)
         }
 
-        return Resource.Error(DataError.Network("Ralat tidak diketahui"))
+        return Resource.Error(DataError.Unknown)
     }
 }

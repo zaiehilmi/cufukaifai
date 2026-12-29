@@ -12,8 +12,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.feature.suaikenal.components.SuaiKenalOption
 import com.zaie.cufukaifai.feature.suaikenal.components.SuaiKenalStepContent
+import com.zaie.cufukaifai.ui.invoke
 
 @Composable
 fun TanggunganAnakStep(
@@ -23,17 +25,17 @@ fun TanggunganAnakStep(
     val contentColor = LocalContentColor.current
 
     SuaiKenalStepContent(
-        title = "Ada tanggungan anak?",
-        subtitle = "Setiap anak layak mendapat pelepasan tambahan.",
+        title = R.string.suaikenal_anak_tajuk(),
+        subtitle = R.string.suaikenal_anak_subtajuk(),
     ) {
         SuaiKenalOption(
-            label = "Tiada",
+            label = R.string.suaikenal_anak_tiada(),
             isSelected = childCount == 0,
             onClick = { onCountChange(0) },
         )
         Spacer(modifier = Modifier.height(10.dp))
         SuaiKenalOption(
-            label = "Ada anak",
+            label = R.string.suaikenal_anak_ada(),
             isSelected = childCount > 0,
             onClick = { if (childCount == 0) onCountChange(1) },
         )
@@ -50,7 +52,7 @@ fun TanggunganAnakStep(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    text = "Bilangan anak",
+                    text = R.string.suaikenal_anak_bilangan(),
                     style = MaterialTheme.typography.bodySmall,
                     color = contentColor.copy(alpha = 0.75f),
                 )

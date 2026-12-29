@@ -16,9 +16,11 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.domain.model.KategoriPelepasan
 import com.zaie.cufukaifai.ui.icons.FeatherPlus
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsPersonShield
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.autoScrollOnImeFocus
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -71,14 +73,14 @@ fun TambahKategoriSheet(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(
-                text = if (kategoriToEdit == null) "Tambah Kategori" else "Kemaskini Kategori",
+                text = if (kategoriToEdit == null) R.string.admin_btn_tambah_kategori() else R.string.admin_btn_kemaskini_kategori(),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
 
             if (kategoriToEdit == null) {
                 Text(
-                    text = "Pilihan Pantas",
+                    text = R.string.admin_pilihan_pantas(),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -109,7 +111,7 @@ fun TambahKategoriSheet(
 
             if (kodSediaAda.isNotEmpty()) {
                 Text(
-                    text = "Guna Kod Sedia Ada",
+                    text = R.string.admin_guna_kod_sedia(),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -158,7 +160,7 @@ fun TambahKategoriSheet(
                         onClick = {
                             isCustomKod = true
                         },
-                        label = { Text("Kod Baru") },
+                        label = { Text(R.string.admin_kod_baru()) },
                         leadingIcon = {
                             Icon(
                                 FeatherPlus,
@@ -181,8 +183,8 @@ fun TambahKategoriSheet(
                             formIsAutoClaim = true
                         }
                     },
-                    label = { Text("Kod Kategori *") },
-                    placeholder = { Text("Contoh: GAYA_HIDUP") },
+                    label = { Text(R.string.admin_label_kod_kategori()) },
+                    placeholder = { Text(R.string.admin_hint_kod_kategori()) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .autoScrollOnImeFocus(),
@@ -198,7 +200,7 @@ fun TambahKategoriSheet(
             OutlinedTextField(
                 value = formNama,
                 onValueChange = { formNama = it },
-                label = { Text("Nama Kategori *") },
+                label = { Text(R.string.admin_label_nama_kategori()) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .autoScrollOnImeFocus(),
@@ -213,7 +215,7 @@ fun TambahKategoriSheet(
             OutlinedTextField(
                 value = formHad,
                 onValueChange = { formHad = it.filter { c -> c.isDigit() || c == '.' } },
-                label = { Text("Had Maksimum (RM) *") },
+                label = { Text(R.string.admin_label_had_maks()) },
                 prefix = { Text("RM ") },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -229,7 +231,7 @@ fun TambahKategoriSheet(
             OutlinedTextField(
                 value = formDeskripsi,
                 onValueChange = { formDeskripsi = it },
-                label = { Text("Deskripsi Ringkas (Optional)") },
+                label = { Text(R.string.admin_label_deskripsi()) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .autoScrollOnImeFocus(),
@@ -245,8 +247,8 @@ fun TambahKategoriSheet(
             OutlinedTextField(
                 value = formContohItem,
                 onValueChange = { formContohItem = it },
-                label = { Text("Contoh Item (Optional)") },
-                placeholder = { Text("Asingkan dengan koma: Buku, Komputer, Sukan") },
+                label = { Text(R.string.admin_label_contoh_item()) },
+                placeholder = { Text(R.string.admin_hint_contoh_item()) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .autoScrollOnImeFocus(),
@@ -263,8 +265,8 @@ fun TambahKategoriSheet(
             ListItem(
                 supportingContent = {
                     Text(
-                        if (isSocso) "Untuk PERKESO, kiraan ini dituntut secara automatik melalui slip gaji yang anda masukkan."
-                        else "Tanda jika item ini dikira secara automatik oleh sistem (cth: Individu RM9,000)"
+                        if (isSocso) R.string.admin_auto_claim_socso()
+                        else R.string.admin_auto_claim_desc()
                     )
                 },
                 trailingContent = {
@@ -276,7 +278,7 @@ fun TambahKategoriSheet(
                 colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                 modifier = Modifier.padding(horizontal = 0.dp)
             ) {
-                Text("Auto-claim")
+                Text(R.string.admin_auto_claim_label())
             }
 
             Row(
@@ -284,7 +286,7 @@ fun TambahKategoriSheet(
                 horizontalArrangement = Arrangement.End,
             ) {
                 TextButton(onClick = onDismiss) {
-                    Text("Batal")
+                    Text(R.string.common_batal())
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 TextButton(
@@ -307,7 +309,7 @@ fun TambahKategoriSheet(
                     },
                     enabled = formNama.isNotBlank() && formKod.isNotBlank() && formHad.isNotBlank(),
                 ) {
-                    Text(if (kategoriToEdit == null) "Tambah" else "Simpan")
+                    Text(if (kategoriToEdit == null) R.string.common_tambah() else R.string.common_simpan())
                 }
             }
         }

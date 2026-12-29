@@ -11,12 +11,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.feature.pelepasan.tambahResit.components.ImbasResitPreviewDialog
 import com.zaie.cufukaifai.feature.pelepasan.tambahResit.components.ResitEntryContent
+import com.zaie.cufukaifai.ui.asString
 import com.zaie.cufukaifai.ui.components.AppButton
 import com.zaie.cufukaifai.ui.components.AppSnackbarHost
 import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.components.ImageCompressionDialog
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.bottomFade
 import com.zaie.cufukaifai.ui.theme.imeViewportPadding
 import org.koin.androidx.compose.koinViewModel
@@ -44,8 +47,9 @@ fun TambahResitScreen(
         }
     }
 
-    LaunchedEffect(uiState.error) {
-        uiState.error?.let {
+    val errorText = uiState.error?.asString()
+    LaunchedEffect(errorText) {
+        errorText?.let {
             snackbarHostState.showSnackbar(it)
             viewModel.clearError()
         }
@@ -57,7 +61,11 @@ fun TambahResitScreen(
             .bottomFade(),
         topBar = {
             AppTopBar(
-                titleText = if (uiState.editResitId != null) "Kemaskini Resit" else "Tambah Resit",
+                titleText = if (uiState.editResitId != null) {
+                    R.string.pelepasan_btn_kemaskini_resit()
+                } else {
+                    R.string.pelepasan_btn_tambah_resit()
+                },
                 onPressNavIcon = onBack,
                 scrollBehavior = topAppBarScrollBehavior
             )
@@ -75,7 +83,7 @@ fun TambahResitScreen(
                 positionedAtBottom = true
             ) {
                 Text(
-                    text = if (uiState.isSubmitting) "Menyimpan..." else "Simpan Resit",
+                    text = if (uiState.isSubmitting) R.string.resit_btn_menyimpan() else R.string.resit_btn_simpan(),
                     style = MaterialTheme.typography.labelLarge,
                 )
             }
@@ -111,7 +119,7 @@ fun TambahResitScreen(
             isScanning = uiState.isScanning,
             hasilImbas = uiState.hasilImbasResit,
             tagAwal = uiState.tagTerakhir,
-            mesejImbas = uiState.mesejImbas,
+            mesejImbas = uiState.mesejImbas?.asString(),
             onGunakan = viewModel::terapkanHasilTag,
             onDismiss = viewModel::tutupImbasPreview,
         )

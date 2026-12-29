@@ -10,9 +10,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.ui.components.AppAmountField
 import com.zaie.cufukaifai.ui.components.AppDateCard
 import com.zaie.cufukaifai.ui.components.DiambilDariGambarBadge
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.AppTextFieldShape
 import com.zaie.cufukaifai.ui.theme.autoScrollOnImeFocus
 import kotlinx.datetime.LocalDate
@@ -47,8 +49,8 @@ fun TambahResitForm(
             OutlinedTextField(
                 value = vendor,
                 onValueChange = onVendorChange,
-                label = { Text("Nama Kedai / Vendor *") },
-                placeholder = { Text("Contoh: Popular Bookstore") },
+                label = { Text(R.string.resit_label_vendor()) },
+                placeholder = { Text(R.string.resit_hint_vendor()) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .autoScrollOnImeFocus(),
@@ -67,7 +69,7 @@ fun TambahResitForm(
                 DiambilDariGambarBadge()
             }
             AppAmountField(
-                label = "Amaun",
+                label = R.string.resit_label_amaun(),
                 value = amaun,
                 onValueChange = onAmaunChange,
                 isRequired = true,
@@ -83,8 +85,8 @@ fun TambahResitForm(
             OutlinedTextField(
                 value = nota,
                 onValueChange = onNotaChange,
-                label = { Text("Nota (Optional)") },
-                placeholder = { Text("Contoh: Kasut lari Nike") },
+                label = { Text(R.string.resit_label_nota()) },
+                placeholder = { Text(R.string.resit_hint_nota()) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .autoScrollOnImeFocus(),
@@ -106,8 +108,8 @@ fun TambahResitForm(
             AppDateCard(
                 tarikh = tarikh,
                 onDateSelected = onTarikhSelected,
-                label = "Tarikh Resit",
-                hint = "Tekan untuk pilih tarikh",
+                label = R.string.resit_label_tarikh(),
+                hint = R.string.resit_hint_tarikh(),
                 tarikhMula = tarikhMula,
                 tarikhAkhir = tarikhAkhir,
                 mesejRalat = mesejRalatTarikh,

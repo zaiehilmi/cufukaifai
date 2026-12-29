@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.domain.model.ModPengiraanCukai
 import com.zaie.cufukaifai.core.domain.model.StatusSemakanPcb
 import com.zaie.cufukaifai.feature.cukai.components.HeroAnggaranCukaiCard
@@ -43,7 +44,9 @@ import com.zaie.cufukaifai.feature.cukai.components.PeluangPenjimatanCard
 import com.zaie.cufukaifai.feature.cukai.components.SemakanPcbCard
 import com.zaie.cufukaifai.feature.cukai.components.sampleAnggaranCukaiPreview
 import com.zaie.cufukaifai.feature.cukai.components.sampleSemakanPcbTerlebihPreview
+import com.zaie.cufukaifai.ui.asString
 import com.zaie.cufukaifai.ui.components.AppTopBar
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 import org.koin.androidx.compose.koinViewModel
 
@@ -93,7 +96,7 @@ private fun AnggaranCukaiContent(
         modifier = Modifier.nestedScroll(topAppBarScrollBehavior.nestedScrollConnection),
         topBar = {
             AppTopBar(
-                titleText = "Anggaran Cukai $tahun",
+                titleText = R.string.cukai_title(tahun),
                 onPressNavIcon = onBack,
                 scrollBehavior = topAppBarScrollBehavior,
                 isLoading = uiState.isLoading,
@@ -128,12 +131,12 @@ private fun AnggaranCukaiContent(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(
-                        text = uiState.error ?: "Tiada slip gaji direkodkan untuk tahun $tahun.",
+                        text = uiState.error?.asString() ?: R.string.cukai_empty_title(tahun),
                         style = MaterialTheme.typography.titleMedium,
                         textAlign = TextAlign.Center,
                     )
                     Text(
-                        text = "Muat naik sekurang-kurangnya satu slip gaji untuk menjana anggaran cukai dan pulangan PCB.",
+                        text = R.string.cukai_empty_desc(),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -143,7 +146,7 @@ private fun AnggaranCukaiContent(
                         onClick = onPressMuatNaikSlip,
                         shape = MaterialTheme.shapes.large,
                     ) {
-                        Text("Muat Naik Slip Gaji")
+                        Text(R.string.cukai_btn_muat_naik_slip())
                     }
                 }
             }
@@ -176,7 +179,7 @@ private fun AnggaranCukaiContent(
                             FilterChip(
                                 selected = anggaran.modAktif == ModPengiraanCukai.UNJURAN,
                                 onClick = { onPressPilihMod(ModPengiraanCukai.UNJURAN) },
-                                label = { Text("Unjuran 12 Bulan") },
+                                label = { Text(R.string.cukai_mod_unjuran()) },
                                 shape = MaterialTheme.shapes.extraLarge,
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -186,7 +189,7 @@ private fun AnggaranCukaiContent(
                             FilterChip(
                                 selected = anggaran.modAktif == ModPengiraanCukai.SEBENAR,
                                 onClick = { onPressPilihMod(ModPengiraanCukai.SEBENAR) },
-                                label = { Text("Sebenar (${anggaran.bilBulanSlipUnik}/12 bln)") },
+                                label = { Text(R.string.cukai_mod_sebenar(anggaran.bilBulanSlipUnik)) },
                                 shape = MaterialTheme.shapes.extraLarge,
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -196,9 +199,9 @@ private fun AnggaranCukaiContent(
                         }
                         Text(
                             text = if (anggaran.modAktif == ModPengiraanCukai.UNJURAN) {
-                                "Gaji kasar, PCB, dan KWSP Auto diunjurkan kepada 12 bulan berdasarkan purata ${anggaran.bilBulanSlipUnik} bulan slip. Resit, SOCSO, dan pelepasan profil kekal pada nilai direkodkan."
+                                R.string.cukai_mod_unjuran_desc(anggaran.bilBulanSlipUnik)
                             } else {
-                                "Menggunakan jumlah sebenar daripada ${anggaran.bilBulanSlipUnik} bulan slip gaji yang direkodkan (YTD)."
+                                R.string.cukai_mod_sebenar_desc(anggaran.bilBulanSlipUnik)
                             },
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -242,7 +245,7 @@ private fun AnggaranCukaiContent(
 
             item {
                 Text(
-                    text = "Penafian: Angka ini ialah anggaran rujukan berdasarkan jadual kadar cukai pendapatan individu bermastautin LHDN Malaysia (YA 2023–2026) dan bukan nasihat cukai rasmi. Sila semak MyTax / e-Filing untuk pengiraan rasmi.",
+                    text = R.string.cukai_penafian(),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
                     textAlign = TextAlign.Center,

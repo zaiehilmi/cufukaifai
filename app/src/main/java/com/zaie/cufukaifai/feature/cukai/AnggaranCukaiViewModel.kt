@@ -6,6 +6,8 @@ import com.zaie.cufukaifai.core.domain.model.AnggaranCukai
 import com.zaie.cufukaifai.core.domain.model.ModPengiraanCukai
 import com.zaie.cufukaifai.core.domain.model.utils.Resource
 import com.zaie.cufukaifai.core.domain.usecase.cukai.KiraAnggaranCukaiUseCase
+import com.zaie.cufukaifai.ui.UiText
+import com.zaie.cufukaifai.ui.toUiText
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,7 +21,7 @@ data class AnggaranCukaiUiState(
     val anggaran: AnggaranCukai? = null,
     val modDipilih: ModPengiraanCukai? = null,
     val isBanjaranExpanded: Boolean = false,
-    val error: String? = null,
+    val error: UiText? = null,
 )
 
 @KoinViewModel
@@ -71,7 +73,7 @@ class AnggaranCukaiViewModel(
                             uiState.update {
                                 it.copy(
                                     isLoading = false,
-                                    error = res.error.asString(),
+                                    error = res.error.toUiText(),
                                 )
                             }
                         }

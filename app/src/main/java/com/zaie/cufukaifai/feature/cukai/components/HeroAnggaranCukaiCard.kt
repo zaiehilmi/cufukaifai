@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.domain.model.AnggaranCukai
 import com.zaie.cufukaifai.core.domain.model.ModPengiraanCukai
 import com.zaie.cufukaifai.core.domain.model.PecahanBanjaranCukai
@@ -39,6 +40,7 @@ import com.zaie.cufukaifai.core.domain.model.ProfilPengguna
 import com.zaie.cufukaifai.core.domain.model.StatusBakiCukai
 import com.zaie.cufukaifai.core.domain.model.StatusPerkahwinan
 import com.zaie.cufukaifai.core.util.formatRM
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 import java.util.Locale
 
@@ -57,31 +59,26 @@ fun HeroAnggaranCukaiCard(
         StatusBakiCukai.PULANGAN -> Triple(
             MaterialTheme.colorScheme.secondaryContainer,
             MaterialTheme.colorScheme.onSecondaryContainer,
-            "Anggaran Pulangan (Refund)",
+            R.string.dashboard_anggaran_pulangan(),
         )
 
         StatusBakiCukai.BAKI_BAYAR -> Triple(
             MaterialTheme.colorScheme.errorContainer,
             MaterialTheme.colorScheme.onErrorContainer,
-            "Anggaran Baki Perlu Dibayar",
+            R.string.dashboard_anggaran_baki_bayar(),
         )
 
         StatusBakiCukai.SEIMBANG -> Triple(
             MaterialTheme.colorScheme.surfaceContainerHigh,
             MaterialTheme.colorScheme.onSurface,
-            "Anggaran Cukai Seimbang",
+            R.string.dashboard_anggaran_seimbang(),
         )
     }
 
     val peneranganStatus = when (anggaran.statusBaki) {
-        StatusBakiCukai.PULANGAN ->
-            "Potongan PCB melebihi anggaran cukai tahun ini."
-
-        StatusBakiCukai.BAKI_BAYAR ->
-            "Potongan PCB kurang daripada anggaran cukai tahun ini."
-
-        StatusBakiCukai.SEIMBANG ->
-            "Potongan PCB menyamai anggaran cukai bersih tahun ini."
+        StatusBakiCukai.PULANGAN -> R.string.cukai_hero_desc_pulangan()
+        StatusBakiCukai.BAKI_BAYAR -> R.string.cukai_hero_desc_baki()
+        StatusBakiCukai.SEIMBANG -> R.string.cukai_hero_desc_seimbang()
     }
 
     val marginalInt = anggaran.kadarMarginal.toInt()
@@ -128,7 +125,7 @@ fun HeroAnggaranCukaiCard(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 MetricTile(
-                    label = "Tangga",
+                    label = R.string.cukai_label_tangga(),
                     nilai = "$marginalInt%",
                     contentColor = contentColor,
                     selected = infoAktif == InfoKadarCukai.MARGINAL,
@@ -142,7 +139,7 @@ fun HeroAnggaranCukaiCard(
                     modifier = Modifier.weight(1f),
                 )
                 MetricTile(
-                    label = "Efektif",
+                    label = R.string.cukai_label_efektif(),
                     nilai = kadarEfektifText,
                     contentColor = contentColor,
                     selected = infoAktif == InfoKadarCukai.EFEKTIF,
@@ -243,23 +240,23 @@ private fun InfoKadarBox(
 ) {
     val [tajuk, maksud, kegunaan] = when (infoAktif) {
         InfoKadarCukai.MARGINAL -> Triple(
-            "Tangga Cukai (Kadar Marginal) · $marginalInt%",
+            R.string.cukai_info_marginal_title(marginalInt),
             if (marginalInt > 0) {
-                "Bukan kadar ke atas seluruh gaji anda — hanya kadar bagi bahagian tertinggi pendapatan bercukai anda."
+                R.string.cukai_info_marginal_desc_nonzero()
             } else {
-                "Pendapatan bercukai anda berada dalam banjaran 0% (≤ RM5,000), jadi tiada cukai kasar dikenakan."
+                R.string.cukai_info_marginal_desc_zero()
             },
             if (marginalInt > 0) {
-                "Kegunaan: setiap RM100 pelepasan baharu yang dituntut boleh menjimatkan sehingga ~RM$marginalInt cukai."
+                R.string.cukai_info_marginal_use_nonzero(marginalInt)
             } else {
-                "Kegunaan: anda tidak perlu menambah resit pelepasan semata-mata untuk mengurangkan cukai tahun ini."
+                R.string.cukai_info_marginal_use_zero()
             },
         )
 
         InfoKadarCukai.EFEKTIF -> Triple(
-            "Kadar Cukai Efektif · $kadarEfektifText",
-            "Peratusan sebenar cukai bersih ($cukaiBersihText) berbanding jumlah gaji kasar tahunan anda ($pendapatanTahunanText).",
-            "Kegunaan: menunjukkan purata cukai sebenar yang anda bayar daripada setiap RM1 gaji, lebih tepat untuk menilai beban cukai keseluruhan.",
+            R.string.cukai_info_efektif_title(kadarEfektifText),
+            R.string.cukai_info_efektif_desc(cukaiBersihText, pendapatanTahunanText),
+            R.string.cukai_info_efektif_use(),
         )
     }
 

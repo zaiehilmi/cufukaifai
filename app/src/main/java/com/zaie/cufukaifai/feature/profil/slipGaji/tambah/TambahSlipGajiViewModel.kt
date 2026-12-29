@@ -21,6 +21,9 @@ import com.zaie.cufukaifai.core.model.enum.Bulan
 import com.zaie.cufukaifai.core.util.ImageUtils
 import com.zaie.cufukaifai.core.util.formatInput
 import com.zaie.cufukaifai.core.util.hitungEkspresi
+import com.zaie.cufukaifai.R
+import com.zaie.cufukaifai.ui.UiText
+import com.zaie.cufukaifai.ui.toUiText
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -70,7 +73,7 @@ class TambahSlipGajiViewModel(
         val isLoading: Boolean = false,
         val isSubmitting: Boolean = false,
         val isReadyToPreview: Boolean = false,
-        val error: String? = null,
+        val error: UiText? = null,
         val editSlipId: String? = null,
         val existingDokumenUrl: String? = null,
         val urlAsal: String? = null,
@@ -83,7 +86,7 @@ class TambahSlipGajiViewModel(
         // Pengesanan Teks Imej (ML Kit)
         val isScanning: Boolean = false,
         val medanDariGambar: Set<String> = emptySet(),
-        val mesejImbas: String? = null,
+        val mesejImbas: UiText? = null,
         val hasilImbasSlip: HasilImbasSlipGaji? = null,
         val tagTerakhir: Map<MedanSlipGaji, List<Int>> = emptyMap(),
         val showImbasPreview: Boolean = false,
@@ -227,7 +230,7 @@ class TambahSlipGajiViewModel(
                         uiState.update {
                             it.copy(
                                 isLoading = false,
-                                error = res.error.asString()
+                                error = res.error.toUiText()
                             )
                         }
                     }
@@ -292,7 +295,7 @@ class TambahSlipGajiViewModel(
                     }
 
                     is Resource.Error -> {
-                        uiState.update { it.copy(isLoading = false, error = res.error.asString()) }
+                        uiState.update { it.copy(isLoading = false, error = res.error.toUiText()) }
                     }
 
                     is Resource.Loading -> {
@@ -378,7 +381,7 @@ class TambahSlipGajiViewModel(
                 }
 
                 is Resource.Error -> {
-                    uiState.update { it.copy(isLoading = false, error = res.error.asString()) }
+                    uiState.update { it.copy(isLoading = false, error = res.error.toUiText()) }
                 }
 
                 else -> {}
@@ -471,7 +474,7 @@ class TambahSlipGajiViewModel(
                             hasilImbasSlip = hasil,
                             tagTerakhir = hasil.tagAwal,
                             mesejImbas = if (hasil.blokTeks.isEmpty()) {
-                                "Tiada teks dapat dikesan pada dokumen ini. Sila isi secara manual."
+                                UiText.of(R.string.slip_imbas_tiada_teks_manual)
                             } else null,
                         )
                     }
@@ -481,7 +484,7 @@ class TambahSlipGajiViewModel(
                     uiState.update {
                         it.copy(
                             isScanning = false,
-                            mesejImbas = res.error.asString(),
+                            mesejImbas = res.error.toUiText(),
                         )
                     }
                 }
@@ -732,7 +735,7 @@ class TambahSlipGajiViewModel(
                 clearSelepasSimpan()
                 onSuccess()
             } else if (result is Resource.Error) {
-                uiState.update { it.copy(error = result.error.asString()) }
+                uiState.update { it.copy(error = result.error.toUiText()) }
             }
         }
     }

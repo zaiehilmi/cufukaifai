@@ -15,29 +15,31 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.feature.dashboard.DashboardScreen
 import com.zaie.cufukaifai.feature.pelepasan.PelepasanScreen
 import com.zaie.cufukaifai.feature.profil.ProfilScreen
 import com.zaie.cufukaifai.ui.icons.*
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.util.AppUpdateManager
 import org.koin.compose.koinInject
 
 private val bottomNavItems = listOf(
     HomeItem(
         BottomNavTab.Dashboard,
-        "Utama",
+        R.string.nav_utama,
         HeroiconsHomeFilled,
         HeroiconsHomeOutlined,
     ),
     HomeItem(
         BottomNavTab.Pelepasan,
-        "Pelepasan",
+        R.string.nav_pelepasan,
         HeroiconsDocumentTextFilled,
         HeroiconsDocumentTextOutlined,
     ),
     HomeItem(
         BottomNavTab.Profil,
-        "Profil",
+        R.string.nav_profil,
         HeroiconsUserFilled,
         HeroiconsUserOutlined,
     ),
@@ -185,7 +187,7 @@ private fun BottomBar(
                         )
                     }
                 },
-                label = { Text(item.label) },
+                label = { Text(item.labelRes()) },
                 selected = selected == item.key,
                 onClick = { onSelect(item.key) },
             )
@@ -195,7 +197,7 @@ private fun BottomBar(
 
 data class HomeItem(
     val key: BottomNavTab,
-    val label: String,
+    val labelRes: Int,
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector,
 )

@@ -11,10 +11,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.domain.model.Pekerjaan
 import com.zaie.cufukaifai.core.util.keStringTarikh
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsDocumentBriefcase
 import com.zaie.cufukaifai.ui.icons.HeroiconsCalendar
+import com.zaie.cufukaifai.ui.invoke
 
 @Composable
 fun PekerjaanCard(
@@ -65,7 +67,7 @@ fun PekerjaanCard(
 
                 if (!pekerjaan.noPendaftaran.isNullOrBlank()) {
                     Text(
-                        text = "No. Reg: ${pekerjaan.noPendaftaran}",
+                        text = R.string.pekerjaan_no_reg(pekerjaan.noPendaftaran!!),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                     )
@@ -84,8 +86,8 @@ fun PekerjaanCard(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                     )
 
-                    val tarikhMula = pekerjaan.tarikhMula?.keStringTarikh() ?: "Mula"
-                    val tarikhTamat = pekerjaan.tarikhTamat?.keStringTarikh() ?: "Kini"
+                    val tarikhMula = pekerjaan.tarikhMula?.keStringTarikh() ?: R.string.pekerjaan_mula()
+                    val tarikhTamat = pekerjaan.tarikhTamat?.keStringTarikh() ?: R.string.pekerjaan_kini()
                     Text(
                         text = "$tarikhMula - $tarikhTamat",
                         style = MaterialTheme.typography.labelSmall,

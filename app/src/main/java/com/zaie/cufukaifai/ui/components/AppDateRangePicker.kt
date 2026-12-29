@@ -6,6 +6,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
+import com.zaie.cufukaifai.ui.invoke
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -14,8 +16,9 @@ fun AppDateRangePicker(
     onDatesSelected: (Long?, Long?) -> Unit,
     initialSelectedStartDateMillis: Long? = null,
     initialSelectedEndDateMillis: Long? = null,
-    title: String = "Pilih Julat Tarikh"
+    title: String? = null
 ) {
+    val titleText = title ?: R.string.date_range_pilih()
     val dateRangePickerState = rememberDateRangePickerState(
         initialSelectedStartDateMillis = initialSelectedStartDateMillis,
         initialSelectedEndDateMillis = initialSelectedEndDateMillis,
@@ -32,10 +35,10 @@ fun AppDateRangePicker(
                     )
                     onDismiss()
                 }
-            ) { Text("Simpan") }
+            ) { Text(R.string.common_simpan()) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Batal") }
+            TextButton(onClick = onDismiss) { Text(R.string.common_batal()) }
         },
         shape = MaterialTheme.shapes.extraLarge,
     ) {
@@ -43,7 +46,7 @@ fun AppDateRangePicker(
             state = dateRangePickerState,
             title = {
                 Text(
-                    text = title,
+                    text = titleText,
                     style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)
                 )

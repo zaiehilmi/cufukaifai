@@ -13,11 +13,13 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.domain.model.Pekerjaan
 import com.zaie.cufukaifai.core.util.keStringTarikh
 import com.zaie.cufukaifai.ui.icons.FeatherEdit2
 import com.zaie.cufukaifai.ui.icons.FeatherTrash2
 import com.zaie.cufukaifai.ui.icons.HeroiconsEllipsisVertical
+import com.zaie.cufukaifai.ui.invoke
 
 @Composable
 fun PekerjaanTimelineItem(
@@ -160,8 +162,8 @@ private fun PekerjaanInfo(
 
         Spacer(modifier = Modifier.height(4.dp))
 
-        val tarikhMula = pekerjaan.tarikhMula?.keStringTarikh() ?: "Mula"
-        val tarikhTamat = pekerjaan.tarikhTamat?.keStringTarikh() ?: "Kini"
+        val tarikhMula = pekerjaan.tarikhMula?.keStringTarikh() ?: R.string.pekerjaan_mula()
+        val tarikhTamat = pekerjaan.tarikhTamat?.keStringTarikh() ?: R.string.pekerjaan_kini()
 
         Surface(
             shape = MaterialTheme.shapes.small,
@@ -188,7 +190,7 @@ private fun PekerjaanActionMenu(
         IconButton(onClick = { showMenu = true }) {
             Icon(
                 imageVector = HeroiconsEllipsisVertical,
-                contentDescription = "Opsyen",
+                contentDescription = R.string.common_opsyen(),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -199,7 +201,7 @@ private fun PekerjaanActionMenu(
             shape = MaterialTheme.shapes.extraLarge,
         ) {
             DropdownMenuItem(
-                text = { Text("Kemaskini") },
+                text = { Text(R.string.common_kemaskini()) },
                 onClick = {
                     showMenu = false
                     onPress()
@@ -209,7 +211,7 @@ private fun PekerjaanActionMenu(
             DropdownMenuItem(
                 text = {
                     Text(
-                        "Padam",
+                        R.string.common_padam(),
                         color = MaterialTheme.colorScheme.error
                     )
                 },

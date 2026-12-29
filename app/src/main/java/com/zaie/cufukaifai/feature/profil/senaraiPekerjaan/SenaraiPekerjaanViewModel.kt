@@ -7,6 +7,8 @@ import com.zaie.cufukaifai.core.domain.model.TahunTaksiran
 import com.zaie.cufukaifai.core.domain.model.utils.Resource
 import com.zaie.cufukaifai.core.domain.repository.PekerjaanRepository
 import com.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
+import com.zaie.cufukaifai.ui.UiText
+import com.zaie.cufukaifai.ui.toUiText
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
@@ -15,7 +17,7 @@ data class SenaraiPekerjaanUiState(
     val isLoading: Boolean = false,
     val tahunList: List<TahunTaksiran> = emptyList(),
     val senaraiPekerjaan: List<Pekerjaan> = emptyList(),
-    val error: String? = null
+    val error: UiText? = null
 )
 
 @KoinViewModel
@@ -39,8 +41,8 @@ class SenaraiPekerjaanViewModel(
             pekerjaanRepository.dapatkanSemua()
         ) { tahunRes, pekerjaanRes ->
             val isLoading = tahunRes is Resource.Loading || pekerjaanRes is Resource.Loading
-            val error = (tahunRes as? Resource.Error)?.error?.asString()
-                ?: (pekerjaanRes as? Resource.Error)?.error?.asString()
+            val error = (tahunRes as? Resource.Error)?.error?.toUiText()
+                ?: (pekerjaanRes as? Resource.Error)?.error?.toUiText()
 
             val tahunList = (tahunRes as? Resource.Success)?.data ?: emptyList()
             val pekerjaanList = (pekerjaanRes as? Resource.Success)?.data ?: emptyList()
@@ -67,7 +69,7 @@ class SenaraiPekerjaanViewModel(
             uiState.update { it.copy(isLoading = true) }
             val result = pekerjaanRepository.padam(id)
             if (result is Resource.Error) {
-                uiState.update { it.copy(isLoading = false, error = result.error.asString()) }
+                uiState.update { it.copy(isLoading = false, error = result.error.toUiText()) }
             }
             // Refresh automatik sebab flow didengari dalam init
         }

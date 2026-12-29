@@ -13,11 +13,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.domain.model.Pekerjaan
 import com.zaie.cufukaifai.core.domain.model.SlipGaji
 import com.zaie.cufukaifai.core.model.enum.Bulan
 import com.zaie.cufukaifai.core.util.formatRM
 import com.zaie.cufukaifai.core.util.sekarang
+import com.zaie.cufukaifai.ui.invoke
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
@@ -145,7 +147,7 @@ fun SlipGajiGridItem(
                                 .clickable { onPressSlip(slip.id) }
                         ) {
                             Text(
-                                text = pekerjaan?.namaMajikan ?: "Majikan",
+                                text = pekerjaan?.namaMajikan ?: R.string.slip_majikan_default(),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontSize = 8.sp,
                                 maxLines = 1,

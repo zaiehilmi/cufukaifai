@@ -7,6 +7,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
+import com.zaie.cufukaifai.ui.invoke
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -32,14 +34,14 @@ fun SlipGajiSheet(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = "Muat naik slip gaji?",
+                text = R.string.suaikenal_slip_tajuk(),
                 style = MaterialTheme.typography.titleLarge,
             )
 
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Slip gaji membantu AI mengira anggaran cukai anda dengan lebih tepat. Anda boleh muat naik kemudian jika mahu. (akan datang)",
+                text = R.string.suaikenal_slip_desc(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -52,7 +54,7 @@ fun SlipGajiSheet(
                 shapes = ButtonDefaults.shapes(),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("Muat naik sekarang")
+                Text(R.string.suaikenal_slip_btn_sekarang())
             }
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -61,7 +63,7 @@ fun SlipGajiSheet(
                 onClick = onSkip,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("Langkau buat masa ini")
+                Text(R.string.suaikenal_slip_btn_langkau())
             }
         }
     }

@@ -21,9 +21,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.data.remote.enum.TahunStatus
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsDocumentLock
 import com.zaie.cufukaifai.ui.icons.HeroiconsCalendar
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 
 @Composable
@@ -66,12 +68,12 @@ fun NotisTahunBelumBermulaCard(
             }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = "Tahun Taksiran $tahun belum bermula",
+                    text = R.string.notis_tahun_belum_mula_tajuk(tahun),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    text = "Muat naik resit dibuka mulai 1 Januari $tahun. Anda boleh menyemak kategori pelepasan terlebih dahulu.",
+                    text = R.string.notis_tahun_belum_mula_desc(tahun),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.85f),
                 )
@@ -86,7 +88,11 @@ fun AmaranTahunFinalisasiCard(
     status: TahunStatus,
     modifier: Modifier = Modifier,
 ) {
-    val labelStatus = if (status == TahunStatus.ARCHIVED) "diarkibkan" else "difinalisasi"
+    val labelStatus = if (status == TahunStatus.ARCHIVED) {
+        R.string.notis_tahun_status_diarkibkan()
+    } else {
+        R.string.notis_tahun_status_difinalisasi()
+    }
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
@@ -113,12 +119,12 @@ fun AmaranTahunFinalisasiCard(
             )
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = "Tahun Taksiran $tahun telah $labelStatus",
+                    text = R.string.notis_tahun_finalisasi_tajuk(tahun, labelStatus),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    text = "Rekod tahun ini telah ditanda selesai untuk e-Filing. Anda masih boleh memuat naik resit sebagai simpanan bukti/backup.",
+                    text = R.string.notis_tahun_finalisasi_desc(),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.85f),
                 )

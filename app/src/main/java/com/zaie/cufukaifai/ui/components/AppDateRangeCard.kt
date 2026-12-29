@@ -12,8 +12,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.util.keStringTarikh
 import com.zaie.cufukaifai.ui.icons.HeroiconsCalendarDateRangeOutlined
+import com.zaie.cufukaifai.ui.invoke
 import kotlinx.datetime.*
 import java.util.Locale
 
@@ -23,10 +25,12 @@ fun AppDateRangeCard(
     tarikhAkhir: LocalDate?,
     onDatesSelected: (LocalDate?, LocalDate?) -> Unit,
     modifier: Modifier = Modifier,
-    label: String = "Pilih Julat Tarikh",
-    hint: String = "Tekan untuk tukar julat tarikh",
+    label: String? = null,
+    hint: String? = null,
     icon: ImageVector = HeroiconsCalendarDateRangeOutlined,
 ) {
+    val labelText = label ?: R.string.date_range_pilih()
+    val hintText = hint ?: R.string.date_range_hint_tukar()
     var showDatePicker by remember { mutableStateOf(false) }
     val localeSistem = remember { Locale.getDefault() }
 
@@ -59,7 +63,7 @@ fun AppDateRangeCard(
 
             Column(modifier = Modifier.weight(1f)) {
                 val text = when {
-                    tarikhMula == null -> label
+                    tarikhMula == null -> labelText
                     tarikhAkhir == null || tarikhMula == tarikhAkhir -> tarikhMula.keStringTarikh(
                         localeSistem
                     )
@@ -78,7 +82,7 @@ fun AppDateRangeCard(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = hint,
+                    text = hintText,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

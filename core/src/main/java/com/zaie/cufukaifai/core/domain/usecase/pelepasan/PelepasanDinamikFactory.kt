@@ -5,6 +5,13 @@ import com.zaie.cufukaifai.core.domain.model.ProfilPengguna
 import com.zaie.cufukaifai.core.domain.model.StatusPerkahwinan
 import com.zaie.cufukaifai.core.util.sekarang
 
+enum class JenisPelepasanDinamik {
+    INDIVIDU,
+    PASANGAN,
+    ANAK,
+    OKU,
+}
+
 object PelepasanDinamikFactory {
 
     private const val PREFIX = "dinamik:"
@@ -12,6 +19,14 @@ object PelepasanDinamikFactory {
     private const val TYPE_PASANGAN = "pasangan"
     private const val TYPE_ANAK = "anak"
     private const val TYPE_OKU = "oku"
+
+    fun jenisBagi(kategoriId: String): JenisPelepasanDinamik? = when {
+        kategoriId.startsWith("$PREFIX$TYPE_INDIVIDU:") -> JenisPelepasanDinamik.INDIVIDU
+        kategoriId.startsWith("$PREFIX$TYPE_PASANGAN:") -> JenisPelepasanDinamik.PASANGAN
+        kategoriId.startsWith("$PREFIX$TYPE_ANAK:") -> JenisPelepasanDinamik.ANAK
+        kategoriId.startsWith("$PREFIX$TYPE_OKU:") -> JenisPelepasanDinamik.OKU
+        else -> null
+    }
 
     const val HAD_INDIVIDU = 9000.0
     const val HAD_PASANGAN = 4000.0

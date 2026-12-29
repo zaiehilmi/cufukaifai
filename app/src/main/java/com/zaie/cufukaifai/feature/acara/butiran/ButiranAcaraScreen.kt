@@ -12,7 +12,10 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zaie.cufukaifai.R
+import com.zaie.cufukaifai.ui.asString
 import com.zaie.cufukaifai.ui.components.AppTopBar
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.bottomFade
 import org.koin.androidx.compose.koinViewModel
 
@@ -66,7 +69,7 @@ fun ButiranAcaraScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "Tarikh: ${notif.tarikhMula}",
+                    text = R.string.acara_tarikh_label(notif.tarikhMula.toString()),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -81,9 +84,9 @@ fun ButiranAcaraScreen(
                 )
             }
 
-            if (uiState.error != null) {
+            uiState.error?.let { err ->
                 Text(
-                    text = uiState.error ?: "",
+                    text = err.asString(),
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(top = 16.dp)
                 )

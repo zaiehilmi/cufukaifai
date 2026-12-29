@@ -17,9 +17,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.util.sekarang
 import com.zaie.cufukaifai.ui.icons.FeatherChevronLeft
 import com.zaie.cufukaifai.ui.icons.FeatherChevronRight
+import com.zaie.cufukaifai.ui.invoke
 import kotlinx.datetime.*
 import java.time.format.TextStyle
 import java.util.Locale
@@ -67,7 +69,7 @@ fun KalendarBulanan(
             ) {
                 Icon(
                     imageVector = FeatherChevronLeft,
-                    contentDescription = "Bulan Lepas",
+                    contentDescription = R.string.kalendar_bulan_lepas(),
                     modifier = Modifier.size(24.dp)
                 )
             }
@@ -89,7 +91,7 @@ fun KalendarBulanan(
             ) {
                 Icon(
                     imageVector = FeatherChevronRight,
-                    contentDescription = "Bulan Depan",
+                    contentDescription = R.string.kalendar_bulan_depan(),
                     modifier = Modifier.size(24.dp)
                 )
             }

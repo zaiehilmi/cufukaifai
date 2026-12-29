@@ -8,8 +8,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.util.formatRM
 import com.zaie.cufukaifai.feature.profil.slipGaji.SlipSummary
+import com.zaie.cufukaifai.ui.invoke
 
 @Composable
 fun SlipMiniDashboard(
@@ -35,7 +37,7 @@ fun SlipMiniDashboard(
             ) {
                 Column {
                     Text(
-                        text = "Gaji Bersih Setahun",
+                        text = R.string.slip_gaji_bersih_setahun(),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.7f)
                     )
@@ -48,9 +50,9 @@ fun SlipMiniDashboard(
                 }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    MiniSummaryItem(label = "Kasar", value = summary.totalGajiKasar.formatRM())
+                    MiniSummaryItem(label = R.string.slip_label_kasar(), value = summary.totalGajiKasar.formatRM())
                     MiniSummaryItem(
-                        label = "Potongan",
+                        label = R.string.slip_label_potongan(),
                         value = (summary.totalKWSP + summary.totalSocso + summary.totalPCB).formatRM()
                     )
                 }
@@ -65,9 +67,9 @@ fun SlipMiniDashboard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                MiniBreakdownItem(label = "KWSP", value = summary.totalKWSP.formatRM())
-                MiniBreakdownItem(label = "SOCSO", value = summary.totalSocso.formatRM())
-                MiniBreakdownItem(label = "PCB", value = summary.totalPCB.formatRM())
+                MiniBreakdownItem(label = R.string.slip_label_kwsp(), value = summary.totalKWSP.formatRM())
+                MiniBreakdownItem(label = R.string.slip_label_socso(), value = summary.totalSocso.formatRM())
+                MiniBreakdownItem(label = R.string.slip_label_pcb(), value = summary.totalPCB.formatRM())
             }
         }
     }

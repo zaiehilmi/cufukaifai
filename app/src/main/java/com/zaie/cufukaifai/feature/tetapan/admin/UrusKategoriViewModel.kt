@@ -15,7 +15,10 @@ import com.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
 import com.zaie.cufukaifai.core.domain.repository.KategoriRebatRepository
 import com.zaie.cufukaifai.core.domain.repository.ResitRepository
 import com.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.util.sekarang
+import com.zaie.cufukaifai.ui.UiText
+import com.zaie.cufukaifai.ui.toUiText
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -48,7 +51,7 @@ data class UrusKategoriUiState(
     val selectedTahunId: String? = null,
     val filterAktif: Boolean? = null,
     val salinState: SalinKategoriUiState = SalinKategoriUiState(),
-    val error: String? = null,
+    val error: UiText? = null,
     val isSuccess: Boolean = false,
 )
 
@@ -135,7 +138,7 @@ class UrusKategoriViewModel(
                         uiState.update {
                             it.copy(
                                 isLoading = false,
-                                error = result.error.asString()
+                                error = result.error.toUiText()
                             )
                         }
                     }
@@ -176,7 +179,7 @@ class UrusKategoriViewModel(
                         uiState.update {
                             it.copy(
                                 isLoading = false,
-                                error = result.error.asString()
+                                error = result.error.toUiText()
                             )
                         }
                     }
@@ -210,7 +213,7 @@ class UrusKategoriViewModel(
                         uiState.update {
                             it.copy(
                                 isLoading = false,
-                                error = result.error.asString()
+                                error = result.error.toUiText()
                             )
                         }
                     }
@@ -242,7 +245,7 @@ class UrusKategoriViewModel(
     private fun sekatJikaDikunci(): Boolean {
         val tahun = uiState.value.tahunList.find { it.id == uiState.value.selectedTahunId }
         if (tahun != null && tahun.status != TahunStatus.DRAFT) {
-            uiState.update { it.copy(error = "Tahun ${tahun.tahun} telah difinalisasi/diarkibkan dan tidak boleh diubah.") }
+            uiState.update { it.copy(error = UiText.of(R.string.admin_tahun_dikunci, tahun.tahun)) }
             return true
         }
         return false
@@ -277,7 +280,7 @@ class UrusKategoriViewModel(
             if (result is Resource.Success) {
                 muatKategori(tId)
             } else if (result is Resource.Error) {
-                uiState.update { it.copy(error = result.error.asString()) }
+                uiState.update { it.copy(error = result.error.toUiText()) }
             }
         }
     }
@@ -302,7 +305,7 @@ class UrusKategoriViewModel(
             if (result is Resource.Success) {
                 muatRebat(tId)
             } else if (result is Resource.Error) {
-                uiState.update { it.copy(error = result.error.asString()) }
+                uiState.update { it.copy(error = result.error.toUiText()) }
             }
         }
     }
@@ -351,8 +354,8 @@ class UrusKategoriViewModel(
             val rebRes = rebatRepository.getKategoriRebat(dariTahunId)
                 .first { it !is Resource.Loading }
 
-            val ralat = (katRes as? Resource.Error)?.error?.asString()
-                ?: (rebRes as? Resource.Error)?.error?.asString()
+            val ralat = (katRes as? Resource.Error)?.error?.toUiText()
+                ?: (rebRes as? Resource.Error)?.error?.toUiText()
             if (ralat != null) {
                 uiState.update {
                     it.copy(
@@ -462,17 +465,17 @@ class UrusKategoriViewModel(
                     )
                 }
 
-            var ralatPertama: String? = null
+            var ralatPertama: UiText? = null
             if (katBaru.isNotEmpty()) {
                 val res = repository.tambahBanyak(katBaru)
                 if (res is Resource.Error) {
-                    ralatPertama = res.error.asString()
+                    ralatPertama = res.error.toUiText()
                 }
             }
             if (rebBaru.isNotEmpty()) {
                 val res = rebatRepository.tambahBanyak(rebBaru)
                 if (res is Resource.Error && ralatPertama == null) {
-                    ralatPertama = res.error.asString()
+                    ralatPertama = res.error.toUiText()
                 }
             }
 
@@ -499,7 +502,7 @@ class UrusKategoriViewModel(
             uiState.update { it.copy(updatingIds = it.updatingIds + rebat.id) }
             val result = rebatRepository.kemaskini(rebat)
             if (result is Resource.Error) {
-                uiState.update { it.copy(error = result.error.asString()) }
+                uiState.update { it.copy(error = result.error.toUiText()) }
             }
             uiState.update { it.copy(updatingIds = it.updatingIds - rebat.id) }
         }
@@ -512,7 +515,7 @@ class UrusKategoriViewModel(
             val updated = rebat.copy(aktif = !rebat.aktif)
             val result = rebatRepository.kemaskini(updated)
             if (result is Resource.Error) {
-                uiState.update { it.copy(error = result.error.asString()) }
+                uiState.update { it.copy(error = result.error.toUiText()) }
             }
             uiState.update { it.copy(updatingIds = it.updatingIds - rebat.id) }
         }
@@ -542,7 +545,7 @@ class UrusKategoriViewModel(
             )
             val result = repository.kemaskini(cleanedKategori)
             if (result is Resource.Error) {
-                uiState.update { it.copy(error = result.error.asString()) }
+                uiState.update { it.copy(error = result.error.toUiText()) }
             }
             uiState.update { it.copy(updatingIds = it.updatingIds - kategori.id) }
         }
@@ -555,7 +558,7 @@ class UrusKategoriViewModel(
             val updated = kategori.copy(aktif = !kategori.aktif)
             val result = repository.kemaskini(updated)
             if (result is Resource.Error) {
-                uiState.update { it.copy(error = result.error.asString()) }
+                uiState.update { it.copy(error = result.error.toUiText()) }
             }
             uiState.update { it.copy(updatingIds = it.updatingIds - kategori.id) }
         }

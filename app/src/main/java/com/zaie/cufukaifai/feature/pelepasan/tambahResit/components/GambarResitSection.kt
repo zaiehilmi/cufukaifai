@@ -16,11 +16,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.ui.components.AppLinearWavyProgressIndicator
 import com.zaie.cufukaifai.ui.components.ciptaUriKamera
 import com.zaie.cufukaifai.ui.icons.FeatherX
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptSparklesOutlined
 import com.zaie.cufukaifai.ui.icons.HeroiconsPhoto
+import com.zaie.cufukaifai.ui.invoke
 @Composable
 fun GambarResitSection(
     gambarUri: Uri?,
@@ -39,7 +41,7 @@ fun GambarResitSection(
     val galleryLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
-        uri?.let { onGambarSelected(it, "Gambar dari galeri") }
+        uri?.let { onGambarSelected(it, context.getString(R.string.resit_gambar_galeri)) }
     }
 
     val cameraLauncher = rememberLauncherForActivityResult(
@@ -47,14 +49,14 @@ fun GambarResitSection(
     ) { success: Boolean ->
         if (success) {
             pendingCameraUri?.let { uri ->
-                onGambarSelected(uri, "Gambar dari kamera")
+                onGambarSelected(uri, context.getString(R.string.resit_gambar_kamera))
             }
         }
     }
 
     Column(modifier = modifier) {
         Text(
-            text = "GAMBAR RESIT",
+            text = R.string.resit_section_gambar(),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
         )
@@ -79,8 +81,11 @@ fun GambarResitSection(
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
-                        text = if (gambarUri != null) (gambarNama
-                            ?: "Gambar dipilih") else "Resit sedia ada",
+                        text = if (gambarUri != null) {
+                            gambarNama ?: R.string.resit_gambar_dipilih()
+                        } else {
+                            R.string.resit_gambar_sedia_ada()
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.weight(1f),
@@ -91,7 +96,7 @@ fun GambarResitSection(
                     ) {
                         Icon(
                             imageVector = FeatherX,
-                            contentDescription = "Buang gambar",
+                            contentDescription = R.string.resit_cd_buang_gambar(),
                             modifier = Modifier.size(16.dp),
                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
@@ -105,7 +110,7 @@ fun GambarResitSection(
                             modifier = Modifier.fillMaxWidth()
                         )
                         Text(
-                            text = "Membaca maklumat resit dari gambar...",
+                            text = R.string.resit_imbas_membaca(),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary,
                         )
@@ -130,7 +135,7 @@ fun GambarResitSection(
                             modifier = Modifier.size(18.dp),
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Semak & Tag Gambar")
+                        Text(R.string.resit_imbas_btn_semak())
                     }
                 }
             }
@@ -165,13 +170,13 @@ fun GambarResitSection(
 
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = "Imbas atau lampirkan resit",
+                        text = R.string.resit_imbas_prompt(),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        text = "Amaun, vendor & tarikh akan diisi automatik dari gambar",
+                        text = R.string.resit_imbas_prompt_desc(),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                         textAlign = TextAlign.Center,
@@ -191,7 +196,7 @@ fun GambarResitSection(
                         shapes = ButtonDefaults.shapes(),
                         modifier = Modifier.weight(1f),
                     ) {
-                        Text("Kamera")
+                        Text(R.string.resit_imbas_btn_kamera())
                     }
 
                     OutlinedButton(
@@ -199,7 +204,7 @@ fun GambarResitSection(
                         shapes = ButtonDefaults.shapes(),
                         modifier = Modifier.weight(1f),
                     ) {
-                        Text("Galeri")
+                        Text(R.string.resit_imbas_btn_galeri())
                     }
                 }
             }

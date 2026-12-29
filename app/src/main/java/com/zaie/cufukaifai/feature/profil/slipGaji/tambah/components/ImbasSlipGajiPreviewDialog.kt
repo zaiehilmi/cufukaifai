@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.domain.usecase.imbas.BlokTeksImbas
 import com.zaie.cufukaifai.core.domain.usecase.imbas.EkstrakTeksImejUseCase
 import com.zaie.cufukaifai.core.domain.usecase.imbas.HasilImbasSlipGaji
@@ -67,6 +68,7 @@ import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.components.GayaTagBlok
 import com.zaie.cufukaifai.ui.components.KawasanImbasInteraktif
 import com.zaie.cufukaifai.ui.icons.FeatherX
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 import java.io.File
 
@@ -132,7 +134,7 @@ internal fun ImbasSlipGajiPreviewContent(
     var bulanDipilih by remember(hasilImbas) { mutableStateOf(hasilImbas?.bulan) }
     var medanAktif by remember { mutableStateOf<MedanSlipGaji?>(null) }
     var blokDipilih by remember { mutableStateOf<BlokTeksImbas?>(null) }
-    var ralatTag by remember { mutableStateOf<String?>(null) }
+    var ralatTag by remember { mutableStateOf<Int?>(null) }
 
     LaunchedEffect(hasilImbas, tagAwal) {
         tagMap.clear()
@@ -171,7 +173,7 @@ internal fun ImbasSlipGajiPreviewContent(
     fun tetapkanTag(medan: MedanSlipGaji, blok: BlokTeksImbas) {
         val amaun = EkstrakTeksImejUseCase.ekstrakAmaunDariTeks(blok.teks)
         if (amaun == null) {
-            ralatTag = "Teks dipilih tidak mengandungi amaun yang sah."
+            ralatTag = R.string.resit_imbas_ralat_amaun
             return
         }
         ralatTag = null
@@ -212,7 +214,7 @@ internal fun ImbasSlipGajiPreviewContent(
     Scaffold(
         topBar = {
             AppTopBar(
-                titleText = "Tag Maklumat Slip Gaji",
+                titleText = R.string.slip_imbas_dialog_title(),
                 onPressNavIcon = onDismiss,
                 transparentOnScroll = false,
             )
@@ -238,7 +240,7 @@ internal fun ImbasSlipGajiPreviewContent(
                         ) {
                             LoadingIndicator()
                             Text(
-                                text = "Membaca maklumat slip dari dokumen...",
+                                text = R.string.slip_imbas_membaca(),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -257,7 +259,7 @@ internal fun ImbasSlipGajiPreviewContent(
                     ) {
                         AsyncImage(
                             model = imejModel,
-                            contentDescription = "Pratonton slip gaji",
+                            contentDescription = R.string.slip_imbas_cd_pratonton(),
                             contentScale = ContentScale.Fit,
                             modifier = Modifier
                                 .weight(1f)
@@ -265,7 +267,7 @@ internal fun ImbasSlipGajiPreviewContent(
                                 .clip(MaterialTheme.shapes.large),
                         )
                         Text(
-                            text = mesejImbas ?: "Tiada teks dapat dikesan pada dokumen ini.",
+                            text = mesejImbas ?: R.string.slip_imbas_tiada_teks(),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
@@ -274,7 +276,7 @@ internal fun ImbasSlipGajiPreviewContent(
                             onClick = onDismiss,
                             shapes = ButtonDefaults.shapes(),
                         ) {
-                            Text("Tutup & Isi Manual")
+                            Text(R.string.resit_imbas_tutup_manual())
                         }
                     }
                 }
@@ -291,9 +293,14 @@ internal fun ImbasSlipGajiPreviewContent(
                     val socsoUtamaId = socsoIds.minOrNull()
                     val bilSocso = socsoIds.size
 
+                    val gajiLabel = labelMedanSlip(MedanSlipGaji.GAJI_KASAR)
+                    val kwspLabel = labelMedanSlip(MedanSlipGaji.KWSP)
+                    val socsoLabel = labelMedanSlip(MedanSlipGaji.SOCSO_EIS)
+                    val pcbLabel = labelMedanSlip(MedanSlipGaji.PCB)
+
                     KawasanImbasInteraktif(
                         imejModel = imejModel,
-                        contentDescription = "Pratonton slip gaji",
+                        contentDescription = R.string.slip_imbas_cd_pratonton(),
                         blokTeks = hasilImbas.blokTeks,
                         lebarImej = hasilImbas.lebarImej,
                         tinggiImej = hasilImbas.tinggiImej,
@@ -306,10 +313,16 @@ internal fun ImbasSlipGajiPreviewContent(
                                 MedanSlipGaji.SOCSO_EIS -> tertiary to onTertiary
                                 MedanSlipGaji.PCB -> inverseSurface to inverseOnSurface
                             }
+                            val labelMedan = when (medan) {
+                                MedanSlipGaji.GAJI_KASAR -> gajiLabel
+                                MedanSlipGaji.KWSP -> kwspLabel
+                                MedanSlipGaji.SOCSO_EIS -> socsoLabel
+                                MedanSlipGaji.PCB -> pcbLabel
+                            }
                             val labelBadge = when {
-                                medan != MedanSlipGaji.SOCSO_EIS -> labelMedanSlip(medan)
-                                blok.id == socsoUtamaId && bilSocso > 1 -> "${labelMedanSlip(medan)} ($bilSocso)"
-                                blok.id == socsoUtamaId -> labelMedanSlip(medan)
+                                medan != MedanSlipGaji.SOCSO_EIS -> labelMedan
+                                blok.id == socsoUtamaId && bilSocso > 1 -> "$labelMedan ($bilSocso)"
+                                blok.id == socsoUtamaId -> labelMedan
                                 else -> null
                             }
                             GayaTagBlok(warna = warna, onWarna = onWarna, labelBadge = labelBadge)
@@ -432,7 +445,7 @@ private fun BarTindakanCepatSlip(
                 ) {
                     Icon(
                         imageVector = FeatherX,
-                        contentDescription = "Tutup",
+                        contentDescription = R.string.common_tutup(),
                         modifier = Modifier.size(16.dp),
                     )
                 }
@@ -450,7 +463,7 @@ private fun BarTindakanCepatSlip(
                         adaSocsoSediaAda &&
                         medanSediaAda != MedanSlipGaji.SOCSO_EIS
                     ) {
-                        "+ SOCSO/EIS"
+                        R.string.slip_imbas_tambah_socso()
                     } else {
                         labelMedanSlip(medan)
                     }
@@ -466,7 +479,7 @@ private fun BarTindakanCepatSlip(
                         onClick = onPressBuangTag,
                         label = {
                             Text(
-                                text = "Buang",
+                                text = R.string.resit_imbas_buang(),
                                 color = MaterialTheme.colorScheme.error,
                             )
                         },
@@ -481,7 +494,7 @@ private fun BarTindakanCepatSlip(
 private fun PanelKawalanSlipBawah(
     bulanDipilih: Int?,
     medanAktif: MedanSlipGaji?,
-    ralatTag: String?,
+    ralatTag: Int?,
     gajiKasarSemasa: String?,
     kwspSemasa: String?,
     socsoEisSemasa: String?,
@@ -505,10 +518,10 @@ private fun PanelKawalanSlipBawah(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             val petunjukTeks = when {
-                ralatTag != null -> ralatTag
-                medanAktif == MedanSlipGaji.SOCSO_EIS -> "Tekan amaun SOCSO & EIS pada slip untuk jumlahkan kedua-duanya"
-                medanAktif != null -> "Tekan amaun pada slip untuk tetapkan ${labelMedanSlip(medanAktif)}"
-                else -> "Tekan amaun pada slip, atau pilih medan di bawah"
+                ralatTag != null -> ralatTag()
+                medanAktif == MedanSlipGaji.SOCSO_EIS -> R.string.slip_imbas_hint_socso()
+                medanAktif != null -> R.string.slip_imbas_hint_medan(labelMedanSlip(medanAktif))
+                else -> R.string.slip_imbas_hint_umum()
             }
             Text(
                 text = petunjukTeks,
@@ -526,11 +539,11 @@ private fun PanelKawalanSlipBawah(
                 FilterChip(
                     selected = true,
                     onClick = onPressBuangBulan,
-                    label = { Text("Bulan dikesan: $labelBulan") },
+                    label = { Text(R.string.slip_imbas_bulan_dikesan(labelBulan)) },
                     trailingIcon = {
                         Icon(
                             imageVector = FeatherX,
-                            contentDescription = "Buang bulan dikesan",
+                            contentDescription = R.string.slip_imbas_cd_buang_bulan(),
                             modifier = Modifier.size(14.dp),
                         )
                     },
@@ -597,7 +610,7 @@ private fun PanelKawalanSlipBawah(
                 horizontalPadding = 0.dp,
             ) {
                 Text(
-                    text = "Gunakan Maklumat",
+                    text = R.string.resit_imbas_btn_gunakan(),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                 )
@@ -655,7 +668,7 @@ private fun KadMedanSlipTag(
                 }
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = nilai ?: "Belum dipilih",
+                    text = nilai ?: R.string.resit_imbas_belum_dipilih(),
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = if (nilai != null) FontWeight.Medium else FontWeight.Normal,
                     color = if (nilai != null) {
@@ -678,7 +691,7 @@ private fun KadMedanSlipTag(
                 ) {
                     Icon(
                         imageVector = FeatherX,
-                        contentDescription = "Buang ${labelMedanSlip(medan)}",
+                        contentDescription = R.string.resit_imbas_buang_medan(labelMedanSlip(medan)),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(14.dp),
                     )
@@ -708,11 +721,12 @@ private fun buangBlokDariMedanLainSlip(
     }
 }
 
+@Composable
 private fun labelMedanSlip(medan: MedanSlipGaji): String = when (medan) {
-    MedanSlipGaji.GAJI_KASAR -> "Gaji Kasar"
-    MedanSlipGaji.KWSP -> "KWSP"
-    MedanSlipGaji.SOCSO_EIS -> "SOCSO/EIS"
-    MedanSlipGaji.PCB -> "PCB"
+    MedanSlipGaji.GAJI_KASAR -> R.string.tambah_slip_label_gaji_kasar()
+    MedanSlipGaji.KWSP -> R.string.slip_label_kwsp()
+    MedanSlipGaji.SOCSO_EIS -> R.string.slip_imbas_medan_socso_eis()
+    MedanSlipGaji.PCB -> R.string.slip_label_pcb()
 }
 
 @Preview(name = "Tag Slip - Light", showBackground = true)

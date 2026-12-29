@@ -6,6 +6,8 @@ import com.zaie.cufukaifai.core.domain.model.Pekerjaan
 import com.zaie.cufukaifai.core.domain.model.utils.Resource
 import com.zaie.cufukaifai.core.domain.repository.PekerjaanRepository
 import com.zaie.cufukaifai.core.util.sekarang
+import com.zaie.cufukaifai.ui.UiText
+import com.zaie.cufukaifai.ui.toUiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -23,7 +25,7 @@ data class TambahPekerjaanUiState(
     val noPendaftaran: String = "",
     val tarikhMula: LocalDate? = null,
     val tarikhTamat: LocalDate? = null,
-    val error: String? = null,
+    val error: UiText? = null,
     val success: Boolean = false
 ) {
     val isFormValid: Boolean get() = namaMajikan.isNotBlank() && tahunId.isNotBlank()
@@ -55,7 +57,7 @@ class TambahPekerjaanViewModel(
                         )
                     }
                 } else if (resource is Resource.Error) {
-                    uiState.update { it.copy(isLoading = false, error = resource.error.asString()) }
+                    uiState.update { it.copy(isLoading = false, error = resource.error.toUiText()) }
                 }
             }
         }
@@ -111,7 +113,7 @@ class TambahPekerjaanViewModel(
                     uiState.update {
                         it.copy(
                             isSubmitting = false,
-                            error = result.error.asString()
+                            error = result.error.toUiText()
                         )
                     }
                 }

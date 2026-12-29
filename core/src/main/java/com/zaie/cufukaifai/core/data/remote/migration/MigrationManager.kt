@@ -45,7 +45,7 @@ class MigrationManager(
         val trimmedUrl = url.trim().trimEnd('/')
         val trimmedKey = anonKey.trim()
         if (!trimmedUrl.startsWith("https://")) {
-            return Resource.Error(DataError.Network("URL mesti bermula dengan https://"))
+            return Resource.Error(DataError.InvalidUrlProtocol)
         }
 
         val tempClient = try {
@@ -53,13 +53,13 @@ class MigrationManager(
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
-            return Resource.Error(DataError.Network("Format URL Supabase tidak sah."))
+            return Resource.Error(DataError.InvalidSupabaseUrl)
         }
 
         return try {
             for (migration in migrations) {
                 val sql = readSqlFromAssets(migration.fileName)
-                    ?: return Resource.Error(DataError.Network("Skrip migrasi tidak dijumpai"))
+                    ?: return Resource.Error(DataError.MigrationScriptNotFound)
 
                 tempClient.postgrest.rpc(
                     function = "jalankan_migrasi",
@@ -110,7 +110,7 @@ class MigrationManager(
             val sql = readSqlFromAssets(migration.fileName)
             if (sql == null) {
                 Log.e(tag, "Skrip SQL tidak dijumpai untuk versi ${migration.version}")
-                return Resource.Error(DataError.Network("Skrip migrasi tidak dijumpai"))
+                return Resource.Error(DataError.MigrationScriptNotFound)
             }
 
             Log.d(tag, "Menjalankan migrasi versi ${migration.version} (${migration.fileName})...")
@@ -147,22 +147,12 @@ class MigrationManager(
 
             return when {
                 bolehSambung && migrasiDikunci -> Resource.Success(false)
-                bolehSambung -> Resource.Error(
-                    DataError.Network(
-                        "Berjaya sambung tetapi migrasi gagal. Pastikan fungsi SQL 'jalankan_migrasi' telah dimasukkan."
-                    )
-                )
+                bolehSambung -> Resource.Error(DataError.MigrationFailed)
                 mesej.contains("jalankan_migrasi", ignoreCase = true) ||
                     mesej.contains("PGRST202", ignoreCase = true) -> Resource.Error(
-                    DataError.Network(
-                        "Fungsi SQL 'jalankan_migrasi' tidak dijumpai. Sila jalankan skrip SQL Gateway di konsol Supabase."
-                    )
+                    DataError.MigrationSqlFunctionMissing
                 )
-                else -> Resource.Error(
-                    DataError.Network(
-                        "Tidak dapat menyambung. Semak URL dan Publishable Key Supabase anda."
-                    )
-                )
+                else -> Resource.Error(DataError.ConnectionFailed)
             }
         }
     }

@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.domain.model.AnggaranCukai
 import com.zaie.cufukaifai.core.domain.model.ModPengiraanCukai
 import com.zaie.cufukaifai.core.domain.model.PeluangPenjimatan
@@ -34,6 +35,7 @@ import com.zaie.cufukaifai.core.domain.model.StatusBakiCukai
 import com.zaie.cufukaifai.core.util.formatRM
 import com.zaie.cufukaifai.ui.icons.FeatherChevronRight
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsBookCoinsOutlined
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 
 @Composable
@@ -70,19 +72,19 @@ private fun AnggaranCukaiSummaryCard(
         StatusBakiCukai.PULANGAN -> Triple(
             MaterialTheme.colorScheme.secondaryContainer,
             MaterialTheme.colorScheme.onSecondaryContainer,
-            "Anggaran Pulangan (Refund)",
+            R.string.dashboard_anggaran_pulangan(),
         )
 
         StatusBakiCukai.BAKI_BAYAR -> Triple(
             MaterialTheme.colorScheme.errorContainer,
             MaterialTheme.colorScheme.onErrorContainer,
-            "Anggaran Baki Perlu Dibayar",
+            R.string.dashboard_anggaran_baki_bayar(),
         )
 
         StatusBakiCukai.SEIMBANG -> Triple(
             MaterialTheme.colorScheme.surfaceContainerHigh,
             MaterialTheme.colorScheme.onSurface,
-            "Anggaran Cukai Seimbang",
+            R.string.dashboard_anggaran_seimbang(),
         )
     }
 
@@ -126,9 +128,9 @@ private fun AnggaranCukaiSummaryCard(
                 ) {
                     if (anggaran.bolehTukarMod) {
                         val teksMod = if (anggaran.modAktif == ModPengiraanCukai.UNJURAN) {
-                            "Unjuran 12 bln"
+                            R.string.dashboard_anggaran_unjuran()
                         } else {
-                            "Sebenar ${anggaran.bilBulanSlipUnik}/12 bln"
+                            R.string.dashboard_anggaran_sebenar(anggaran.bilBulanSlipUnik)
                         }
                         BadgePill(
                             text = teksMod,
@@ -136,18 +138,18 @@ private fun AnggaranCukaiSummaryCard(
                         )
                     }
                     BadgePill(
-                        text = "Tangga ${anggaran.kadarMarginal.toInt()}%",
+                        text = R.string.dashboard_anggaran_tangga(anggaran.kadarMarginal.toInt()),
                         contentColor = contentColor,
                     )
                     anggaran.peluangPenjimatan?.let { peluang ->
                         if (!peluang.sudahSifarCukai && peluang.potensiPenjimatanMaksimum > 0.0) {
                             BadgePill(
-                                text = "Jimat hingga ${peluang.potensiPenjimatanMaksimum.formatRM()}",
+                                text = R.string.dashboard_anggaran_jimat(peluang.potensiPenjimatanMaksimum.formatRM()),
                                 contentColor = contentColor,
                             )
                         } else if (peluang.sudahSifarCukai) {
                             BadgePill(
-                                text = "Cukai RM0",
+                                text = R.string.dashboard_anggaran_cukai_sifar(),
                                 contentColor = contentColor,
                             )
                         }
@@ -157,7 +159,7 @@ private fun AnggaranCukaiSummaryCard(
 
             Icon(
                 imageVector = FeatherChevronRight,
-                contentDescription = "Lihat perincian anggaran cukai",
+                contentDescription = R.string.dashboard_anggaran_cd_perincian(),
                 tint = contentColor.copy(alpha = 0.8f),
                 modifier = Modifier.size(22.dp),
             )
@@ -222,12 +224,12 @@ private fun AnggaranCukaiEmptyCard(
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Anggaran Cukai & Pulangan PCB",
+                        text = R.string.dashboard_anggaran_kosong_tajuk(),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        text = "Muat naik slip gaji untuk lihat anggaran cukai dan pulangan PCB anda.",
+                        text = R.string.dashboard_anggaran_kosong_desc(),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -238,7 +240,7 @@ private fun AnggaranCukaiEmptyCard(
                 onClick = onPressMuatNaikSlip,
                 shape = MaterialTheme.shapes.large,
             ) {
-                Text("Muat Naik Slip")
+                Text(R.string.dashboard_anggaran_btn_muat_naik())
             }
         }
     }

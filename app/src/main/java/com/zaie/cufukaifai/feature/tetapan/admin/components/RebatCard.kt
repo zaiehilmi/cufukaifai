@@ -11,8 +11,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.domain.model.KategoriRebat
 import com.zaie.cufukaifai.ui.icons.*
+import com.zaie.cufukaifai.ui.invoke
 
 @Composable
 fun RebatCard(
@@ -45,7 +47,7 @@ fun RebatCard(
         ) {
             Icon(
                 imageVector = HeroiconsBars2,
-                contentDescription = "Susun semula",
+                contentDescription = R.string.admin_cd_susun(),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
                 modifier = Modifier.size(20.dp),
             )
@@ -67,7 +69,7 @@ fun RebatCard(
                     if (!rebat.aktif) {
                         Icon(
                             imageVector = HeroiconsEyeSlash,
-                            contentDescription = "Tidak aktif",
+                            contentDescription = R.string.admin_cd_tidak_aktif(),
                             modifier = Modifier.size(14.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
                         )
@@ -99,7 +101,7 @@ fun RebatCard(
                 ) {
                     Icon(
                         imageVector = HeroiconsEllipsisVertical,
-                        contentDescription = "Pilihan",
+                        contentDescription = R.string.admin_cd_pilihan(),
                         modifier = Modifier.size(18.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                     )
@@ -110,7 +112,7 @@ fun RebatCard(
                     shape = MaterialTheme.shapes.extraLarge,
                 ) {
                     DropdownMenuItem(
-                        text = { Text("Kemaskini") },
+                        text = { Text(R.string.common_kemaskini()) },
                         onClick = {
                             showMenu = false
                             onEdit()
@@ -120,7 +122,7 @@ fun RebatCard(
                     DropdownMenuItem(
                         text = {
                             Text(
-                                "Padam",
+                                R.string.common_padam(),
                                 color = MaterialTheme.colorScheme.error,
                             )
                         },
@@ -147,14 +149,14 @@ fun RebatCard(
             shape = MaterialTheme.shapes.extraLarge,
             title = {
                 Text(
-                    text = "Padam Rebat?",
+                    text = R.string.admin_padam_rebat_title(),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
             },
             text = {
                 Text(
-                    text = "\"${rebat.nama}\" akan dipadam.",
+                    text = R.string.admin_padam_rebat_desc(rebat.nama),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             },
@@ -167,10 +169,10 @@ fun RebatCard(
                     colors = ButtonDefaults.textButtonColors(
                         contentColor = MaterialTheme.colorScheme.error,
                     ),
-                ) { Text("Padam") }
+                ) { Text(R.string.common_padam()) }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteDialog = false }) { Text("Batal") }
+                TextButton(onClick = { showDeleteDialog = false }) { Text(R.string.common_batal()) }
             },
         )
     }

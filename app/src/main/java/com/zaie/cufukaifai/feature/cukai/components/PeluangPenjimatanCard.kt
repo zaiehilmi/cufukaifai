@@ -31,12 +31,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.domain.model.PeluangKategori
 import com.zaie.cufukaifai.core.domain.model.PeluangPenjimatan
 import com.zaie.cufukaifai.core.domain.model.PeluangRebatStatutori
 import com.zaie.cufukaifai.core.util.formatRM
 import com.zaie.cufukaifai.ui.icons.FeatherChevronRight
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsBookCoinsOutlined
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -77,7 +79,7 @@ fun PeluangPenjimatanCard(
                     modifier = Modifier.size(20.dp),
                 )
                 Text(
-                    text = "Peluang Penjimatan",
+                    text = R.string.cukai_peluang_title(),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
@@ -91,7 +93,7 @@ fun PeluangPenjimatanCard(
                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                 ) {
                     Text(
-                        text = "Jimat hingga ${peluang.potensiPenjimatanMaksimum.formatRM()}",
+                        text = R.string.dashboard_anggaran_jimat(peluang.potensiPenjimatanMaksimum.formatRM()),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
@@ -112,12 +114,12 @@ fun PeluangPenjimatanCard(
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Text(
-                            text = "Anggaran cukai bersih anda sudah RM0.00",
+                            text = R.string.cukai_peluang_sifar_title(),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
                         )
                         Text(
-                            text = "Pelepasan tambahan tidak lagi mengurangkan cukai tahun ini.",
+                            text = R.string.cukai_peluang_sifar_desc(),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.85f),
                         )
@@ -128,7 +130,7 @@ fun PeluangPenjimatanCard(
 
             if (peluang.senaraiPeluang.isEmpty()) {
                 Text(
-                    text = "Semua kategori pelepasan relevan telah dimanfaatkan sepenuhnya.",
+                    text = R.string.cukai_peluang_semua_penuh(),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -136,7 +138,7 @@ fun PeluangPenjimatanCard(
             }
 
             Text(
-                text = "Baki pelepasan relevan: ${peluang.jumlahBakiBolehTuntut.formatRM()}",
+                text = R.string.cukai_peluang_baki_relevan(peluang.jumlahBakiBolehTuntut.formatRM()),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -149,7 +151,10 @@ fun PeluangPenjimatanCard(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(
-                        text = "Tambah ${rebat.perluTambahPelepasan.formatRM()} pelepasan lagi untuk layak rebat ${rebat.amaunRebat.formatRM()} (pendapatan bercukai ≤ RM35,000).",
+                        text = R.string.cukai_peluang_rebat_statutori(
+                            rebat.perluTambahPelepasan.formatRM(),
+                            rebat.amaunRebat.formatRM(),
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier.padding(12.dp),
@@ -183,7 +188,11 @@ fun PeluangPenjimatanCard(
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                 ) {
                     Text(
-                        if (tunjukSemua) "Ringkaskan" else "Lihat semua (${peluang.senaraiPeluang.size})"
+                        if (tunjukSemua) {
+                            R.string.cukai_peluang_ringkaskan()
+                        } else {
+                            R.string.cukai_peluang_lihat_semua(peluang.senaraiPeluang.size)
+                        }
                     )
                 }
             }
@@ -221,7 +230,7 @@ private fun BarisPeluangKategori(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
-                    text = "Baki: ${item.baki.formatRM()}",
+                    text = R.string.cukai_peluang_baki_item(item.baki.formatRM()),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -231,7 +240,7 @@ private fun BarisPeluangKategori(
                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                 ) {
                     Text(
-                        text = "~Jimat ${item.anggaranPenjimatan.formatRM()}",
+                        text = R.string.cukai_peluang_jimat_item(item.anggaranPenjimatan.formatRM()),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
@@ -242,7 +251,7 @@ private fun BarisPeluangKategori(
 
         Icon(
             imageVector = FeatherChevronRight,
-            contentDescription = "Lihat kategori",
+            contentDescription = R.string.cukai_peluang_cd_lihat(),
             modifier = Modifier.size(18.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
         )

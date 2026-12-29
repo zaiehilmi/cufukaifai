@@ -50,6 +50,58 @@ enum class JenisEksport {
     ZIP,
 }
 
+data class LabelEksport(
+    val pdfTitle: String = "CUFUKAIFAI — RINGKASAN e-FILING LHDN",
+    val pdfYearGenerated: (tahun: Int, tarikh: String) -> String = { tahun, tarikh ->
+        "Tahun Taksiran: $tahun   |   Dijana pada: $tarikh"
+    },
+    val statusSingle: String = "Bujang",
+    val statusMarried: String = "Berkahwin",
+    val statusMarriedNoIncomeSpouse: String = "Berkahwin (Pasangan Tiada Pendapatan)",
+    val yes: String = "Ya",
+    val no: String = "Tidak",
+    val pdfProfileLine: (status: String, anak: Int, oku: String) -> String = { status, anak, oku ->
+        "Profil: $status  •  Anak: $anak  •  OKU: $oku"
+    },
+    val section1Title: String = "1. RINGKASAN PELEPASAN & REBAT",
+    val totalReliefClaimed: (used: String, limit: String) -> String = { used, limit ->
+        "Jumlah Pelepasan Dituntut: $used / $limit"
+    },
+    val totalRebate: (amount: String) -> String = { amount ->
+        "Jumlah Rebat Cukai (Zakat/Fitrah dll): $amount"
+    },
+    val payslipSummary: (months: Int, gross: String, epf: String, socso: String, pcb: String) -> String = { months, gross, epf, socso, pcb ->
+        "Rekod Slip Gaji ($months bulan): Kasar $gross | KWSP $epf | SOCSO $socso | PCB $pcb"
+    },
+    val section2Title: String = "2. PERINCIAN PELEPASAN CUKAI",
+    val colCategory: String = "Kategori",
+    val colClaimed: String = "Dituntut",
+    val colMaxLimit: String = "Had Maks.",
+    val colBalance: String = "Baki",
+    val autoSuffix: String = "[Auto]",
+    val section3Title: String = "3. REBAT CUKAI",
+    val section4Title: (count: Int) -> String = { count -> "4. SENARAI RESIT ($count rekod)" },
+    val emptyReceipts: String = "Tiada resit direkodkan bagi tahun ini.",
+    val colDate: String = "Tarikh",
+    val colVendor: String = "Vendor",
+    val colAmount: String = "Amaun",
+    val rebatePrefix: (nama: String) -> String = { nama -> "Rebat: $nama" },
+    val pdfFooterNote: String = "Nota: Simpan dokumen & resit sokongan sekurang-kurangnya 7 tahun mengikut keperluan audit LHDN.",
+    val csvHeader: String = "BAHAGIAN,KOD,NAMA / VENDOR,TARIKH / BULAN,AMAUN (RM),HAD MAKSIMUM (RM),NOTA",
+    val csvReliefSection: String = "PELEPASAN",
+    val csvRebateSection: String = "REBAT",
+    val csvReceiptSection: String = "RESIT",
+    val csvPayslipSection: String = "SLIP_GAJI",
+    val csvAutoClaim: String = "Auto-claim",
+    val csvReceipt: String = "Resit",
+    val csvTaxRebate: String = "Rebat Cukai",
+    val defaultEmployer: String = "Majikan",
+    val monthLabel: (bulan: Int) -> String = { bulan -> "Bulan $bulan" },
+    val pdfFileName: (tahun: Int) -> String = { tahun -> "Ringkasan_eFiling_$tahun.pdf" },
+    val csvFileName: (tahun: Int) -> String = { tahun -> "Rekod_Cufukaifai_$tahun.csv" },
+    val zipFileName: (tahun: Int) -> String = { tahun -> "Pakej_Audit_LHDN_$tahun.zip" },
+)
+
 data class HasilEksport(
     val fail: File,
     val mimeType: String,
@@ -82,6 +134,7 @@ class JanaEksportAuditUseCase(
     suspend operator fun invoke(
         bagiTahun: TahunTaksiran,
         format: JenisEksport,
+        label: LabelEksport = LabelEksport(),
     ): Resource<HasilEksport> = withContext(Dispatchers.IO) {
         try {
             val dataRes = kumpulDataAudit(bagiTahun)
@@ -94,20 +147,20 @@ class JanaEksportAuditUseCase(
 
             val hasil = when (format) {
                 JenisEksport.PDF -> {
-                    val pdfFile = File(eksportDir, "Ringkasan_eFiling_${bagiTahun.tahun}.pdf")
-                    janaPdf(data, pdfFile)
+                    val pdfFile = File(eksportDir, label.pdfFileName(bagiTahun.tahun))
+                    janaPdf(data, pdfFile, label)
                     HasilEksport(fail = pdfFile, mimeType = "application/pdf")
                 }
 
                 JenisEksport.CSV -> {
-                    val csvFile = File(eksportDir, "Rekod_Cufukaifai_${bagiTahun.tahun}.csv")
-                    janaCsv(data, csvFile)
+                    val csvFile = File(eksportDir, label.csvFileName(bagiTahun.tahun))
+                    janaCsv(data, csvFile, label)
                     HasilEksport(fail = csvFile, mimeType = "text/csv")
                 }
 
                 JenisEksport.ZIP -> {
-                    val zipFile = File(eksportDir, "Pakej_Audit_LHDN_${bagiTahun.tahun}.zip")
-                    val bilLampiran = janaZipAudit(data, eksportDir, zipFile)
+                    val zipFile = File(eksportDir, label.zipFileName(bagiTahun.tahun))
+                    val bilLampiran = janaZipAudit(data, eksportDir, zipFile, label)
                     HasilEksport(
                         fail = zipFile,
                         mimeType = "application/zip",
@@ -121,7 +174,7 @@ class JanaEksportAuditUseCase(
             throw e
         } catch (e: Exception) {
             Log.e(tag, "Gagal menjana eksport: ${e.message}", e)
-            Resource.Error(DataError.Network("Gagal menjana eksport: ${e.message ?: "Ralat tidak diketahui"}"))
+            Resource.Error(DataError.ExportFailed(e.message))
         }
     }
 
@@ -189,7 +242,7 @@ class JanaEksportAuditUseCase(
         )
     }
 
-    private fun janaPdf(data: DataAuditTahunan, outputFile: File) {
+    private fun janaPdf(data: DataAuditTahunan, outputFile: File, label: LabelEksport) {
         val document = PdfDocument()
         val pageWidth = 595 // A4 width in points (72 dpi)
         val pageHeight = 842 // A4 height in points
@@ -244,26 +297,26 @@ class JanaEksportAuditUseCase(
         val tarikhJana = sekarang().toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date.toString()
 
         // ── Header ──
-        canvas.drawText("CUFUKAIFAI — RINGKASAN e-FILING LHDN", margin, y + 16f, titlePaint)
+        canvas.drawText(label.pdfTitle, margin, y + 16f, titlePaint)
         y += 24f
         canvas.drawText(
-            "Tahun Taksiran: ${data.tahun.tahun}   |   Dijana pada: $tarikhJana",
+            label.pdfYearGenerated(data.tahun.tahun, tarikhJana),
             margin,
             y + 10f,
             subtitlePaint,
         )
         y += 18f
         val statusKahwin = when (data.profil.statusPerkahwinan) {
-            StatusPerkahwinan.BUJANG -> "Bujang"
+            StatusPerkahwinan.BUJANG -> label.statusSingle
             StatusPerkahwinan.BERKAHWIN -> if (data.profil.pasanganTiadaPendapatan) {
-                "Berkahwin (Pasangan Tiada Pendapatan)"
+                label.statusMarriedNoIncomeSpouse
             } else {
-                "Berkahwin"
+                label.statusMarried
             }
         }
-        val okuText = if (data.profil.isOku) "Ya" else "Tidak"
+        val okuText = if (data.profil.isOku) label.yes else label.no
         canvas.drawText(
-            "Profil: $statusKahwin  •  Anak: ${data.profil.bilanganAnak}  •  OKU: $okuText",
+            label.pdfProfileLine(statusKahwin, data.profil.bilanganAnak, okuText),
             margin,
             y + 10f,
             subtitlePaint,
@@ -273,17 +326,20 @@ class JanaEksportAuditUseCase(
         y += 18f
 
         // ── Seksyen 1: Ringkasan Keseluruhan ──
-        canvas.drawText("1. RINGKASAN PELEPASAN & REBAT", margin, y, sectionPaint)
+        canvas.drawText(label.section1Title, margin, y, sectionPaint)
         y += 16f
         canvas.drawText(
-            "Jumlah Pelepasan Dituntut: ${formatRm(data.ringkasan.jumlahDigunaKeseluruhan)} / ${formatRm(data.ringkasan.hadMaksimumKeseluruhan)}",
+            label.totalReliefClaimed(
+                formatRm(data.ringkasan.jumlahDigunaKeseluruhan),
+                formatRm(data.ringkasan.hadMaksimumKeseluruhan),
+            ),
             margin,
             y,
             bodyPaint,
         )
         y += 14f
         canvas.drawText(
-            "Jumlah Rebat Cukai (Zakat/Fitrah dll): ${formatRm(data.ringkasan.jumlahRebatKeseluruhan)}",
+            label.totalRebate(formatRm(data.ringkasan.jumlahRebatKeseluruhan)),
             margin,
             y,
             bodyPaint,
@@ -295,7 +351,13 @@ class JanaEksportAuditUseCase(
             val jumlahSocso = data.slipGajiList.sumOf { it.socso }
             val jumlahPcb = data.slipGajiList.sumOf { it.pcb }
             canvas.drawText(
-                "Rekod Slip Gaji (${data.slipGajiList.size} bulan): Kasar ${formatRm(jumlahGaji)} | KWSP ${formatRm(jumlahKwsp)} | SOCSO ${formatRm(jumlahSocso)} | PCB ${formatRm(jumlahPcb)}",
+                label.payslipSummary(
+                    data.slipGajiList.size,
+                    formatRm(jumlahGaji),
+                    formatRm(jumlahKwsp),
+                    formatRm(jumlahSocso),
+                    formatRm(jumlahPcb),
+                ),
                 margin,
                 y,
                 bodyPaint,
@@ -306,12 +368,12 @@ class JanaEksportAuditUseCase(
 
         // ── Seksyen 2: Perincian Pelepasan Cukai ──
         ensureSpace(40f)
-        canvas.drawText("2. PERINCIAN PELEPASAN CUKAI", margin, y, sectionPaint)
+        canvas.drawText(label.section2Title, margin, y, sectionPaint)
         y += 16f
-        canvas.drawText("Kategori", margin, y, headerRowPaint)
-        canvas.drawText("Dituntut", margin + 310f, y, headerRowPaint)
-        canvas.drawText("Had Maks.", margin + 390f, y, headerRowPaint)
-        canvas.drawText("Baki", margin + 465f, y, headerRowPaint)
+        canvas.drawText(label.colCategory, margin, y, headerRowPaint)
+        canvas.drawText(label.colClaimed, margin + 310f, y, headerRowPaint)
+        canvas.drawText(label.colMaxLimit, margin + 390f, y, headerRowPaint)
+        canvas.drawText(label.colBalance, margin + 465f, y, headerRowPaint)
         y += 6f
         canvas.drawLine(margin, y, pageWidth - margin, y, linePaint)
         y += 12f
@@ -322,11 +384,11 @@ class JanaEksportAuditUseCase(
             y += 13f
             group.items.forEach { item ->
                 ensureSpace(16f)
-                val label = truncate(
-                    if (item.isAutoClaim) "${item.nama} [Auto]" else item.nama,
+                val itemLabel = truncate(
+                    if (item.isAutoClaim) "${item.nama} ${label.autoSuffix}" else item.nama,
                     48,
                 )
-                canvas.drawText(label, margin + 6f, y, bodyPaint)
+                canvas.drawText(itemLabel, margin + 6f, y, bodyPaint)
                 canvas.drawText(formatRm(item.jumlahDiguna), margin + 310f, y, bodyPaint)
                 canvas.drawText(formatRm(item.hadMaksimum), margin + 390f, y, bodyPaint)
                 canvas.drawText(formatRm(item.baki), margin + 465f, y, bodyPaint)
@@ -339,7 +401,7 @@ class JanaEksportAuditUseCase(
         if (data.ringkasan.rebat.isNotEmpty()) {
             y += 8f
             ensureSpace(36f)
-            canvas.drawText("3. REBAT CUKAI", margin, y, sectionPaint)
+            canvas.drawText(label.section3Title, margin, y, sectionPaint)
             y += 16f
             data.ringkasan.rebat.forEach { rebat ->
                 ensureSpace(16f)
@@ -352,16 +414,16 @@ class JanaEksportAuditUseCase(
         // ── Seksyen 4: Senarai Resit ──
         y += 10f
         ensureSpace(40f)
-        canvas.drawText("4. SENARAI RESIT (${data.resitTahunIni.size} rekod)", margin, y, sectionPaint)
+        canvas.drawText(label.section4Title(data.resitTahunIni.size), margin, y, sectionPaint)
         y += 16f
         if (data.resitTahunIni.isEmpty()) {
-            canvas.drawText("Tiada resit direkodkan bagi tahun ini.", margin, y, bodyPaint)
+            canvas.drawText(label.emptyReceipts, margin, y, bodyPaint)
             y += 14f
         } else {
-            canvas.drawText("Tarikh", margin, y, headerRowPaint)
-            canvas.drawText("Vendor", margin + 72f, y, headerRowPaint)
-            canvas.drawText("Kategori", margin + 240f, y, headerRowPaint)
-            canvas.drawText("Amaun", margin + 435f, y, headerRowPaint)
+            canvas.drawText(label.colDate, margin, y, headerRowPaint)
+            canvas.drawText(label.colVendor, margin + 72f, y, headerRowPaint)
+            canvas.drawText(label.colCategory, margin + 240f, y, headerRowPaint)
+            canvas.drawText(label.colAmount, margin + 435f, y, headerRowPaint)
             y += 6f
             canvas.drawLine(margin, y, pageWidth - margin, y, linePaint)
             y += 12f
@@ -369,7 +431,7 @@ class JanaEksportAuditUseCase(
             data.resitTahunIni.forEach { resit ->
                 ensureSpace(16f)
                 val kategoriNama = resit.kategoriId?.let { data.kategoriMap[it]?.nama }
-                    ?: resit.rebatId?.let { "Rebat: ${data.rebatMap[it]?.nama.orEmpty()}" }
+                    ?: resit.rebatId?.let { label.rebatePrefix(data.rebatMap[it]?.nama.orEmpty()) }
                     ?: "-"
                 canvas.drawText(resit.tarikh.toString(), margin, y, bodyPaint)
                 canvas.drawText(truncate(resit.vendor ?: "-", 26), margin + 72f, y, bodyPaint)
@@ -385,7 +447,7 @@ class JanaEksportAuditUseCase(
         canvas.drawLine(margin, y, margin + contentWidth, y, linePaint)
         y += 12f
         canvas.drawText(
-            "Nota: Simpan dokumen & resit sokongan sekurang-kurangnya 7 tahun mengikut keperluan audit LHDN.",
+            label.pdfFooterNote,
             margin,
             y,
             subtitlePaint,
@@ -398,19 +460,19 @@ class JanaEksportAuditUseCase(
         document.close()
     }
 
-    private fun janaCsv(data: DataAuditTahunan, outputFile: File) {
+    private fun janaCsv(data: DataAuditTahunan, outputFile: File, label: LabelEksport) {
         val sb = StringBuilder()
         // UTF-8 BOM supaya Excel buka dengan aksara betul
         sb.append('\uFEFF')
 
-        sb.appendLine("BAHAGIAN,KOD,NAMA / VENDOR,TARIKH / BULAN,AMAUN (RM),HAD MAKSIMUM (RM),NOTA")
+        sb.appendLine(label.csvHeader)
 
         data.ringkasan.groups.forEach { group ->
             group.items.forEach { item ->
-                val nota = if (item.isAutoClaim) "Auto-claim" else "Resit"
+                val nota = if (item.isAutoClaim) label.csvAutoClaim else label.csvReceipt
                 sb.appendLine(
                     listOf(
-                        "PELEPASAN",
+                        label.csvReliefSection,
                         csvEscape(item.kod),
                         csvEscape(item.nama),
                         data.tahun.tahun.toString(),
@@ -425,13 +487,13 @@ class JanaEksportAuditUseCase(
         data.ringkasan.rebat.forEach { rebat ->
             sb.appendLine(
                 listOf(
-                    "REBAT",
+                    label.csvRebateSection,
                     csvEscape(sanitizeSegment(rebat.nama).uppercase()),
                     csvEscape(rebat.nama),
                     data.tahun.tahun.toString(),
                     formatDecimal(rebat.jumlahTerkumpul),
                     "",
-                    "Rebat Cukai",
+                    csvEscape(label.csvTaxRebate),
                 ).joinToString(",")
             )
         }
@@ -442,7 +504,7 @@ class JanaEksportAuditUseCase(
                 ?: "LAIN"
             sb.appendLine(
                 listOf(
-                    "RESIT",
+                    label.csvReceiptSection,
                     csvEscape(kod),
                     csvEscape(resit.vendor ?: "-"),
                     resit.tarikh.toString(),
@@ -454,13 +516,13 @@ class JanaEksportAuditUseCase(
         }
 
         data.slipGajiList.forEach { slip ->
-            val majikan = data.pekerjaanMap[slip.pekerjaanId]?.namaMajikan ?: "Majikan"
+            val majikan = data.pekerjaanMap[slip.pekerjaanId]?.namaMajikan ?: label.defaultEmployer
             sb.appendLine(
                 listOf(
-                    "SLIP_GAJI",
-                    "SLIP_GAJI",
+                    label.csvPayslipSection,
+                    label.csvPayslipSection,
                     csvEscape(majikan),
-                    "Bulan ${slip.bulan}",
+                    label.monthLabel(slip.bulan),
                     formatDecimal(slip.gajiKasar),
                     "",
                     csvEscape("KWSP: ${formatDecimal(slip.kwsp)} | SOCSO: ${formatDecimal(slip.socso)} | PCB: ${formatDecimal(slip.pcb)}"),
@@ -471,15 +533,15 @@ class JanaEksportAuditUseCase(
         outputFile.writeText(sb.toString(), Charsets.UTF_8)
     }
 
-    private fun janaZipAudit(data: DataAuditTahunan, tempDir: File, zipFile: File): Int {
-        val pdfTemp = File(tempDir, "Ringkasan_eFiling_${data.tahun.tahun}.pdf")
-        val csvTemp = File(tempDir, "Rekod_Cufukaifai_${data.tahun.tahun}.csv")
+    private fun janaZipAudit(data: DataAuditTahunan, tempDir: File, zipFile: File, label: LabelEksport): Int {
+        val pdfTemp = File(tempDir, label.pdfFileName(data.tahun.tahun))
+        val csvTemp = File(tempDir, label.csvFileName(data.tahun.tahun))
         var bilLampiran = 0
         val usedPaths = mutableSetOf<String>()
 
         try {
-            janaPdf(data, pdfTemp)
-            janaCsv(data, csvTemp)
+            janaPdf(data, pdfTemp, label)
+            janaCsv(data, csvTemp, label)
 
             ZipOutputStream(BufferedOutputStream(FileOutputStream(zipFile))).use { zos ->
                 // 1. Fail ringkasan di folder utama

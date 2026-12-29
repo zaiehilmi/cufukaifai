@@ -53,7 +53,7 @@ fun DokumenPickerSheet(
                 shapes = ButtonDefaults.shapes(),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("Ambil Gambar (Kamera)")
+                Text(dokumen_btn_kamera())
             }
 
             Spacer(modifier = Modifier.height(10.dp))

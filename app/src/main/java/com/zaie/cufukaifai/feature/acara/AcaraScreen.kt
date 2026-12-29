@@ -16,6 +16,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.domain.model.Pemberitahuan
 import com.zaie.cufukaifai.core.domain.model.Resit
 import com.zaie.cufukaifai.core.util.formatRM
@@ -24,6 +25,7 @@ import com.zaie.cufukaifai.feature.acara.components.KalendarBulanan
 import com.zaie.cufukaifai.feature.acara.tambah.components.TambahAcaraBottomSheet
 import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.icons.*
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.bottomFade
 import org.koin.androidx.compose.koinViewModel
 
@@ -60,7 +62,7 @@ fun AcaraScreen(
             .bottomFade(),
         topBar = {
             AppTopBar(
-                titleText = "Acara",
+                titleText = R.string.acara_title(),
                 onPressNavIcon = onBack,
                 isLoading = uiState.isLoading,
                 scrollBehavior = topAppBarScrollBehavior,
@@ -68,11 +70,11 @@ fun AcaraScreen(
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                text = { Text("Tambah Acara") },
+                text = { Text(R.string.acara_btn_tambah()) },
                 icon = {
                     Icon(
                         imageVector = FeatherPlus,
-                        contentDescription = "Tambah Acara"
+                        contentDescription = R.string.acara_btn_tambah()
                     )
                 },
                 onClick = { showAddSheet = true },
@@ -113,7 +115,7 @@ fun AcaraScreen(
                 )
 
                 Text(
-                    text = "ACARA",
+                    text = R.string.acara_label_uppercase(),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                 )
@@ -138,7 +140,7 @@ fun AcaraScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = "Tiada acara untuk tarikh ini",
+                                text = R.string.acara_kosong(),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                             )
@@ -181,7 +183,7 @@ fun AcaraScreen(
             shape = MaterialTheme.shapes.extraLarge,
             title = {
                 Text(
-                    text = "Padam Acara?",
+                    text = R.string.acara_padam_title(),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -189,9 +191,9 @@ fun AcaraScreen(
             text = {
                 val tajuk =
                     uiState.data?.notifications?.find { it.id == notificationIdToDelete }?.tajuk
-                        ?: "Acara ini"
+                        ?: R.string.acara_padam_default()
                 Text(
-                    text = "\"$tajuk\" akan dipadamkan.",
+                    text = R.string.acara_padam_desc(tajuk),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             },
@@ -204,10 +206,10 @@ fun AcaraScreen(
                     colors = ButtonDefaults.textButtonColors(
                         contentColor = MaterialTheme.colorScheme.error,
                     ),
-                ) { Text("Padam") }
+                ) { Text(R.string.common_padam()) }
             },
             dismissButton = {
-                TextButton(onClick = { notificationIdToDelete = null }) { Text("Batal") }
+                TextButton(onClick = { notificationIdToDelete = null }) { Text(R.string.common_batal()) }
             },
         )
     }
@@ -263,7 +265,7 @@ fun NotificationItem(
             IconButton(onClick = { showMenu = true }) {
                 Icon(
                     imageVector = HeroiconsEllipsisVertical,
-                    contentDescription = "Opsyen",
+                    contentDescription = R.string.common_opsyen(),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
@@ -272,7 +274,7 @@ fun NotificationItem(
                     onDismissRequest = { showMenu = false }
                 ) {
                     DropdownMenuItem(
-                        text = { Text("Kemaskini") },
+                        text = { Text(R.string.common_kemaskini()) },
                         onClick = {
                             showMenu = false
                             onEdit()
@@ -280,7 +282,7 @@ fun NotificationItem(
                         leadingIcon = { Icon(FeatherEdit2, contentDescription = null) }
                     )
                     DropdownMenuItem(
-                        text = { Text("Ingatkan Lagi") },
+                        text = { Text(R.string.acara_ingatkan_lagi()) },
                         onClick = {
                             showMenu = false
                             onIngatkanLagi()
@@ -290,7 +292,7 @@ fun NotificationItem(
                     DropdownMenuItem(
                         text = {
                             Text(
-                                "Padam",
+                                R.string.common_padam(),
                                 color = MaterialTheme.colorScheme.error
                             )
                         },
@@ -336,7 +338,7 @@ fun ReceiptItem(
             )
             Spacer(modifier = Modifier.width(12.dp))
             Column {
-                Text(text = resit.vendor ?: "Resit", style = MaterialTheme.typography.titleSmall)
+                Text(text = resit.vendor ?: R.string.resit_label_single(), style = MaterialTheme.typography.titleSmall)
                 Text(
                     text = resit.amaun.formatRM(),
                     style = MaterialTheme.typography.bodySmall,

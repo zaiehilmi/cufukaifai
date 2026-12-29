@@ -12,6 +12,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.data.remote.enum.TahunStatus
 import com.zaie.cufukaifai.core.domain.model.TahunTaksiran
 import com.zaie.cufukaifai.core.domain.model.belumBermula
@@ -20,6 +21,7 @@ import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsDocumentBriefcase
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsDocumentEdit
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsDocumentLock
 import com.zaie.cufukaifai.ui.icons.HeroiconsEllipsisVertical
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 import kotlinx.datetime.LocalDate
 
@@ -107,7 +109,7 @@ fun TahunCard(
                                 .padding(horizontal = 8.dp, vertical = 3.dp),
                         ) {
                             Text(
-                                "Akan Datang",
+                                R.string.dashboard_akan_datang(),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -124,13 +126,13 @@ fun TahunCard(
                 )
                 if (tahun.tarikhAkhirTuntutan != null) {
                     Text(
-                        "Tamat Tuntutan: ${tahun.tarikhAkhirTuntutan}",
+                        R.string.admin_tahun_tamat_tuntutan(tahun.tarikhAkhirTuntutan.toString()),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
                 Text(
-                    "Simpan rekod sehingga: ${tahun.tarikhExpire}",
+                    R.string.admin_tahun_simpan_sehingga(tahun.tarikhExpire.toString()),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                 )
@@ -139,7 +141,7 @@ fun TahunCard(
             Box {
                 IconButton(onClick = { showMenu = true }) {
                     Icon(
-                        HeroiconsEllipsisVertical, contentDescription = "Pilihan",
+                        HeroiconsEllipsisVertical, contentDescription = R.string.admin_cd_pilihan(),
                     )
                 }
                 DropdownMenu(
@@ -150,11 +152,11 @@ fun TahunCard(
                     when (tahun.status) {
                         TahunStatus.DRAFT -> {
                             DropdownMenuItem(
-                                text = { Text("Finalisasikan") },
+                                text = { Text(R.string.admin_tahun_finalisasikan()) },
                                 onClick = { showMenu = false; showFinalizeDialog = true })
                             DropdownMenuItem(text = {
                                 Text(
-                                    "Padam",
+                                    R.string.common_padam(),
                                     color = MaterialTheme.colorScheme.error
                                 )
                             }, onClick = { showMenu = false; deleteStep = 1 })
@@ -162,16 +164,16 @@ fun TahunCard(
 
                         TahunStatus.FINALIZED -> {
                             DropdownMenuItem(
-                                text = { Text("Arkibkan") },
+                                text = { Text(R.string.admin_tahun_arkibkan()) },
                                 onClick = { showMenu = false; onArchive() })
                             DropdownMenuItem(
-                                text = { Text("Kembali ke Draf") },
+                                text = { Text(R.string.admin_tahun_kembali_draf()) },
                                 onClick = { showMenu = false; onRevertDraft() })
                         }
 
                         TahunStatus.ARCHIVED -> {
                             DropdownMenuItem(
-                                text = { Text("Kembali ke Draf") },
+                                text = { Text(R.string.admin_tahun_kembali_draf()) },
                                 onClick = { showMenu = false; onRevertDraft() })
                         }
                     }
@@ -194,18 +196,18 @@ fun TahunCard(
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary
                     )
-                    Text("Finalisasikan Tahun ${tahun.tahun}?", fontWeight = FontWeight.SemiBold)
+                    Text(R.string.admin_tahun_finalize_title(tahun.tahun), fontWeight = FontWeight.SemiBold)
                 }
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Tahun ${tahun.tahun} akan ditandakan sebagai finalisasi.")
+                    Text(R.string.admin_tahun_finalize_desc(tahun.tahun))
                     Surface(
                         color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f),
                         shape = MaterialTheme.shapes.medium
                     ) {
                         Text(
-                            "AMARAN: Kategori pelepasan tidak boleh diubah atau dipadam selepas ini.",
+                            R.string.admin_tahun_finalize_warn(),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onErrorContainer,
                             modifier = Modifier.padding(12.dp),
@@ -217,12 +219,12 @@ fun TahunCard(
             confirmButton = {
                 Button(onClick = {
                     showFinalizeDialog = false; onFinalize()
-                }) { Text("Finalisasi") }
+                }) { Text(R.string.admin_tahun_finalize_btn()) }
             },
             dismissButton = {
                 TextButton(onClick = {
                     showFinalizeDialog = false
-                }) { Text("Batal") }
+                }) { Text(R.string.common_batal()) }
             },
         )
     }
@@ -231,18 +233,18 @@ fun TahunCard(
         AlertDialog(
             onDismissRequest = { deleteStep = 0 },
             shape = MaterialTheme.shapes.extraLarge,
-            title = { Text("Padam Tahun ${tahun.tahun}?", fontWeight = FontWeight.SemiBold) },
-            text = { Text("Semua data berkaitan tahun ${tahun.tahun} termasuk kategori dan resit akan turut dipadam. Tindakan ini tidak boleh diundur.") },
+            title = { Text(R.string.admin_tahun_padam_title(tahun.tahun), fontWeight = FontWeight.SemiBold) },
+            text = { Text(R.string.admin_tahun_padam_desc(tahun.tahun)) },
             confirmButton = {
                 TextButton(
                     onClick = { deleteStep = 2 },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) { Text("Teruskan") }
+                ) { Text(R.string.admin_btn_teruskan()) }
             },
             dismissButton = {
                 TextButton(onClick = {
                     deleteStep = 0
-                }) { Text("Batal") }
+                }) { Text(R.string.common_batal()) }
             },
         )
     }
@@ -253,12 +255,12 @@ fun TahunCard(
             shape = MaterialTheme.shapes.extraLarge,
             title = {
                 Text(
-                    "Pengesahan Terakhir",
+                    R.string.admin_tahun_padam_final_title(),
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.error
                 )
             },
-            text = { Text("Adakah anda benar-benar pasti ingin memadam Tahun ${tahun.tahun}? Semua rekod akan hilang selama-lamanya.") },
+            text = { Text(R.string.admin_tahun_padam_final_desc(tahun.tahun)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -266,12 +268,12 @@ fun TahunCard(
                         onDelete()
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                ) { Text("Ya, Padam Sekarang") }
+                ) { Text(R.string.admin_tahun_padam_final_btn()) }
             },
             dismissButton = {
                 TextButton(onClick = {
                     deleteStep = 0
-                }) { Text("Batal") }
+                }) { Text(R.string.common_batal()) }
             },
         )
     }

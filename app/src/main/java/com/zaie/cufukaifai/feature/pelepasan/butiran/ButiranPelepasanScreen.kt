@@ -15,16 +15,22 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.util.keStringTarikh
 import com.zaie.cufukaifai.feature.pelepasan.butiran.components.ButiranPelepasanSectionTitle
 import com.zaie.cufukaifai.feature.pelepasan.butiran.components.KesimpulanButiranPelepasanCard
 import com.zaie.cufukaifai.feature.pelepasan.butiran.components.ResitUntukPelepasanItem
 import com.zaie.cufukaifai.feature.pelepasan.tambahResit.components.TambahResitBottomSheet
+import com.zaie.cufukaifai.ui.asString
 import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.components.NotisTahunBelumBermulaCard
+import com.zaie.cufukaifai.ui.contohItemUiTexts
+import com.zaie.cufukaifai.ui.deskripsiUiText
 import com.zaie.cufukaifai.ui.icons.FeatherPlus
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptFilled
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptSparklesFilled
+import com.zaie.cufukaifai.ui.invoke
+import com.zaie.cufukaifai.ui.namaUiText
 import com.zaie.cufukaifai.ui.theme.bottomFade
 import org.koin.androidx.compose.koinViewModel
 
@@ -83,7 +89,7 @@ fun ButiranPelepasanScreen(
                             contentDescription = null,
                         )
                     },
-                    text = { Text("Tambah Resit") },
+                    text = { Text(R.string.pelepasan_btn_tambah_resit()) },
                     containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                     contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                 )
@@ -112,7 +118,7 @@ fun ButiranPelepasanScreen(
             ) {
                 item {
                     Text(
-                        text = kategori.nama,
+                        text = kategori.namaUiText().asString(),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground,
@@ -138,10 +144,11 @@ fun ButiranPelepasanScreen(
                         modifier = Modifier.padding(horizontal = 20.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        ButiranPelepasanSectionTitle("Tentang Pelepasan Ini")
+                        ButiranPelepasanSectionTitle(R.string.pelepasan_butiran_tentang())
 
                         Text(
-                            text = kategori.deskripsiRingkas ?: "Tiada deskripsi tersedia.",
+                            text = kategori.deskripsiUiText()?.asString()
+                                ?: R.string.pelepasan_butiran_tiada_desc(),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             lineHeight = 22.sp,
@@ -149,19 +156,20 @@ fun ButiranPelepasanScreen(
 
                         Spacer(modifier = Modifier.height(4.dp))
 
-                        if (!kategori.contohItem.isNullOrEmpty()) {
-                            ButiranPelepasanSectionTitle("Contoh Item Yang Layak")
+                        val contohItems = kategori.contohItemUiTexts()
+                        if (contohItems.isNotEmpty()) {
+                            ButiranPelepasanSectionTitle(R.string.pelepasan_butiran_contoh())
 
                             FlowRow(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                kategori.contohItem!!.forEach { item ->
+                                contohItems.forEach { item ->
                                     SuggestionChip(
                                         onClick = {},
                                         label = {
                                             Text(
-                                                text = item,
+                                                text = item.asString(),
                                                 style = MaterialTheme.typography.labelMedium,
                                             )
                                         },
@@ -178,7 +186,7 @@ fun ButiranPelepasanScreen(
                             Spacer(modifier = Modifier.height(8.dp))
                         }
 
-                        ButiranPelepasanSectionTitle("Resit (${uiState.resitList.size})")
+                        ButiranPelepasanSectionTitle(R.string.pelepasan_butiran_resit_count(uiState.resitList.size))
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
@@ -212,12 +220,20 @@ fun ButiranPelepasanScreen(
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
                                     )
                                     Text(
-                                        text = if (isAutoClaim) "Pelepasan Automatik" else "Tiada resit lagi",
+                                        text = if (isAutoClaim) {
+                                            R.string.pelepasan_butiran_auto_title()
+                                        } else {
+                                            R.string.pelepasan_butiran_tiada_resit()
+                                        },
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                                     )
                                     Text(
-                                        text = if (isAutoClaim) "Anda tidak perlu menambah resit untuk pelepasan ini." else "Tekan + untuk tambah resit pertama",
+                                        text = if (isAutoClaim) {
+                                            R.string.pelepasan_butiran_auto_desc()
+                                        } else {
+                                            R.string.pelepasan_butiran_tiada_resit_hint()
+                                        },
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
                                         textAlign = TextAlign.Center,
@@ -234,7 +250,7 @@ fun ButiranPelepasanScreen(
                     key = { it.id },
                 ) { resit ->
                     ResitUntukPelepasanItem(
-                        vendor = resit.vendor ?: "Tiada Nama",
+                        vendor = resit.vendor ?: R.string.pelepasan_butiran_tiada_nama(),
                         tarikh = resit.tarikh.keStringTarikh(),
                         amaun = resit.amaun,
                         nota = resit.nota,

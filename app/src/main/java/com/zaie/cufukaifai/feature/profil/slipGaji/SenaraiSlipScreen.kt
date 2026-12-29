@@ -13,11 +13,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.feature.profil.slipGaji.components.SlipGajiGrid
 import com.zaie.cufukaifai.feature.profil.slipGaji.components.SlipMiniDashboard
+import com.zaie.cufukaifai.ui.asString
 import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.icons.FeatherPlus
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsBookCoinsOutlined
+import com.zaie.cufukaifai.ui.invoke
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(
@@ -68,8 +71,9 @@ fun SenaraiSlipScreen(
         }
     }
 
-    LaunchedEffect(uiState.error) {
-        uiState.error?.let {
+    val errorText = uiState.error?.asString()
+    LaunchedEffect(errorText) {
+        errorText?.let {
             snackbarHostState.showSnackbar(it)
             viewModel.clearError()
         }
@@ -81,7 +85,7 @@ fun SenaraiSlipScreen(
             .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection),
         topBar = {
             AppTopBar(
-                titleText = "Slip Gaji",
+                titleText = R.string.profil_menu_slip(),
                 onPressNavIcon = onBack,
                 isLoading = uiState.isLoading,
                 scrollBehavior = topAppBarScrollBehavior
@@ -99,7 +103,7 @@ fun SenaraiSlipScreen(
                         contentDescription = null,
                     )
                 },
-                text = { Text("Tambah Slip") },
+                text = { Text(R.string.slip_btn_tambah()) },
                 containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                 contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
             )
@@ -180,7 +184,7 @@ private fun EmptyState() {
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f),
             )
             Text(
-                text = "Tiada rekod slip gaji",
+                text = R.string.slip_kosong(),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
             )

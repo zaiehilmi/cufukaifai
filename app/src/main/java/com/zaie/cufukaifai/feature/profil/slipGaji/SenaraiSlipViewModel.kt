@@ -13,6 +13,8 @@ import com.zaie.cufukaifai.core.domain.repository.PekerjaanRepository
 import com.zaie.cufukaifai.core.domain.repository.SlipGajiRepository
 import com.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import com.zaie.cufukaifai.core.model.TahunTaksiranModel
+import com.zaie.cufukaifai.ui.UiText
+import com.zaie.cufukaifai.ui.toUiText
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -37,7 +39,7 @@ data class SenaraiSlipUiState(
     val senaraiTahunData: List<YearData> = emptyList(),
     val senaraiPekerjaan: List<Pekerjaan> = emptyList(),
     val tahunAktif: TahunTaksiranModel? = null,
-    val error: String? = null,
+    val error: UiText? = null,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -79,9 +81,9 @@ class SenaraiSlipViewModel(
                 }
 
                 if (pack.tahunRes is Resource.Error || pack.pekerjaanRes is Resource.Error || pack.slipRes is Resource.Error) {
-                    val error = (pack.tahunRes as? Resource.Error)?.error?.asString()
-                        ?: (pack.pekerjaanRes as? Resource.Error)?.error?.asString()
-                        ?: (pack.slipRes as? Resource.Error)?.error?.asString()
+                    val error = (pack.tahunRes as? Resource.Error)?.error?.toUiText()
+                        ?: (pack.pekerjaanRes as? Resource.Error)?.error?.toUiText()
+                        ?: (pack.slipRes as? Resource.Error)?.error?.toUiText()
                     uiState.update { it.copy(isLoading = false, error = error) }
                     return@collectLatest
                 }

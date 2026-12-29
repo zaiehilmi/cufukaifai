@@ -3,12 +3,15 @@ package com.zaie.cufukaifai.feature.tetapan.tetapanSupabase
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.data.local.SupabaseCredentials
 import com.zaie.cufukaifai.core.data.remote.SupabaseClientManager
 import com.zaie.cufukaifai.core.data.session.AppSession
 import com.zaie.cufukaifai.core.domain.model.utils.Resource
 import com.zaie.cufukaifai.core.domain.repository.CredentialRepository
 import com.zaie.cufukaifai.core.domain.usecase.auth.LoginUseCase
+import com.zaie.cufukaifai.ui.UiText
+import com.zaie.cufukaifai.ui.toUiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -23,7 +26,7 @@ data class TetapanSupabaseUiState(
     val isLoading: Boolean = false,
     val isSaved: Boolean = false,
     val isDisconnected: Boolean = false,
-    val error: String? = null,
+    val error: UiText? = null,
 ) {
     val isFormValid: Boolean get() = url.isNotBlank() && anonKey.isNotBlank()
 }
@@ -53,7 +56,7 @@ class TetapanSupabaseViewModel(
                 throw e
             } catch (e: Exception) {
                 Log.e("TetapanSupabaseVM", "Gagal memuatkan data", e)
-                uiState.update { it.copy(error = "Gagal memuatkan data: ${e.message}") }
+                uiState.update { it.copy(error = UiText.of(R.string.supabase_error_load, e.message.orEmpty())) }
             }
         }
     }
@@ -80,7 +83,7 @@ class TetapanSupabaseViewModel(
                     uiState.update {
                         it.copy(
                             isLoading = false,
-                            error = result.error.asString(),
+                            error = result.error.toUiText(),
                         )
                     }
                 }
@@ -107,7 +110,7 @@ class TetapanSupabaseViewModel(
                 uiState.update {
                     it.copy(
                         isLoading = false,
-                        error = "Gagal memutus sambungan: ${e.message}",
+                        error = UiText.of(R.string.supabase_error_disconnect, e.message.orEmpty()),
                     )
                 }
             }

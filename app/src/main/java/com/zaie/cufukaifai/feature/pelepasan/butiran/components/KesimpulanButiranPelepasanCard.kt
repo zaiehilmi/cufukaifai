@@ -17,7 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.util.formatRM
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 @Composable
 fun KesimpulanButiranPelepasanCard(
@@ -96,7 +98,7 @@ fun KesimpulanButiranPelepasanCard(
                         },
                     ) {
                         Text(
-                            text = "Auto-Claim",
+                            text = R.string.pelepasan_butiran_auto_claim(),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
@@ -107,9 +109,9 @@ fun KesimpulanButiranPelepasanCard(
 
             Text(
                 text = if (isAutoClaim) {
-                    "Telah dituntut sepenuhnya secara automatik"
+                    R.string.pelepasan_butiran_auto_full()
                 } else {
-                    "daripada had digunakan"
+                    R.string.pelepasan_butiran_used_of_limit()
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = contentColor.copy(alpha = 0.78f),
@@ -135,12 +137,12 @@ fun KesimpulanButiranPelepasanCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 AmountLabel(
-                    label = "Digunakan",
+                    label = R.string.pelepasan_butiran_digunakan(),
                     amount = jumlahTelahDigunakan.formatRM(),
                     contentColor = contentColor,
                 )
                 AmountLabel(
-                    label = "Baki",
+                    label = R.string.pelepasan_butiran_baki(),
                     amount = baki.formatRM(),
                     contentColor = contentColor,
                     align = Alignment.End,
@@ -150,7 +152,7 @@ fun KesimpulanButiranPelepasanCard(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Had Maksimum: ${hadMaksimum.formatRM()}",
+                text = R.string.pelepasan_butiran_had_maks(hadMaksimum.formatRM()),
                 style = MaterialTheme.typography.labelMedium,
                 color = contentColor.copy(alpha = 0.72f),
             )

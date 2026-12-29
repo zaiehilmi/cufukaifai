@@ -17,10 +17,13 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.util.tarikhHariIni
 import com.zaie.cufukaifai.feature.tetapan.admin.components.TahunCard
+import com.zaie.cufukaifai.ui.asString
 import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.icons.FeatherPlus
+import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.bottomFade
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
@@ -38,8 +41,9 @@ fun UrusTahunScreen(
     var showTambahSheet by rememberSaveable { mutableStateOf(false) }
     val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
-    LaunchedEffect(uiState.error) {
-        uiState.error?.let {
+    val errorText = uiState.error?.asString()
+    LaunchedEffect(errorText) {
+        errorText?.let {
             snackbarHostState.showSnackbar(it)
             viewModel.dismissError()
         }
@@ -52,7 +56,7 @@ fun UrusTahunScreen(
             .bottomFade(),
         topBar = {
             AppTopBar(
-                titleText = "Tahun Taksiran",
+                titleText = R.string.tambah_slip_section_tahun(),
                 onPressNavIcon = onBack,
                 isLoading = uiState.isLoading,
                 scrollBehavior = topAppBarScrollBehavior,
@@ -62,7 +66,7 @@ fun UrusTahunScreen(
             ExtendedFloatingActionButton(
                 onClick = { viewModel.resetForm(); showTambahSheet = true },
                 icon = { Icon(imageVector = FeatherPlus, contentDescription = null) },
-                text = { Text("Tambah Tahun") },
+                text = { Text(R.string.admin_btn_tambah_tahun()) },
                 containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                 contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
             )
@@ -95,12 +99,12 @@ fun UrusTahunScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Text(
-                            text = "Tiada tahun taksiran lagi",
+                            text = R.string.admin_tahun_empty_title(),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                         )
                         Text(
-                            text = "Tekan + untuk tambah tahun pertama",
+                            text = R.string.admin_tahun_empty_hint(),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
                         )
@@ -167,13 +171,13 @@ fun UrusTahunScreen(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Text(
-                        "Tambah Tahun Taksiran",
+                        R.string.dashboard_btn_tambah_tahun(),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
 
                     Text(
-                        "Pilih tahun yang ingin ditambah. Tarikh mula, akhir dan tempoh simpanan rekod (expire) akan dikira secara automatik.",
+                        R.string.admin_tahun_sheet_desc(),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -226,9 +230,9 @@ fun UrusTahunScreen(
                                 .padding(16.dp),
                         ) {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                InfoRow("Tarikh Mula", uiState.formTarikhMula)
-                                InfoRow("Tarikh Akhir", uiState.formTarikhAkhir)
-                                InfoRow("Tarikh Expire", uiState.formTarikhExpire)
+                                InfoRow(R.string.admin_tarikh_mula(), uiState.formTarikhMula)
+                                InfoRow(R.string.admin_tarikh_akhir(), uiState.formTarikhAkhir)
+                                InfoRow(R.string.admin_tarikh_expire(), uiState.formTarikhExpire)
                             }
                             val tahunCatatan = if (adalahTahunDepan) uiState.selectedYear else lastFutureYear
                             AnimatedVisibility(
@@ -254,7 +258,7 @@ fun UrusTahunScreen(
                                         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
                                     )
                                     Text(
-                                        text = "Kategori boleh disediakan lebih awal; muat naik resit dibuka mulai 1 Jan ${tahunCatatan ?: ""}.",
+                                        text = R.string.admin_tahun_depan_nota(tahunCatatan?.toString().orEmpty()),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.primary,
                                     )
@@ -270,7 +274,11 @@ fun UrusTahunScreen(
                         .padding(top = 14.dp),
                     horizontalArrangement = Arrangement.End,
                 ) {
-                    TextButton(onClick = { showTambahSheet = false }) { Text("Batal") }
+                    val addedMsg = androidx.compose.ui.platform.LocalContext.current.let { ctx ->
+                        { tahun: Int -> ctx.getString(R.string.admin_tahun_added, tahun) }
+                    }
+                    val urusLabel = R.string.dashboard_btn_urus_kategori()
+                    TextButton(onClick = { showTambahSheet = false }) { Text(R.string.common_batal()) }
 
                     Spacer(modifier = Modifier.width(8.dp))
 
@@ -280,8 +288,8 @@ fun UrusTahunScreen(
                                 showTambahSheet = false
                                 scope.launch {
                                     val result = snackbarHostState.showSnackbar(
-                                        message = "Tahun ${tahunBaru.tahun} berjaya ditambah.",
-                                        actionLabel = "Urus Kategori",
+                                        message = addedMsg(tahunBaru.tahun),
+                                        actionLabel = urusLabel,
                                         duration = SnackbarDuration.Long,
                                     )
                                     if (result == SnackbarResult.ActionPerformed) {
@@ -293,7 +301,7 @@ fun UrusTahunScreen(
                         enabled = uiState.isFormValid && !uiState.isSubmitting,
                     ) {
                         if (uiState.isSubmitting) LoadingIndicator(modifier = Modifier.size(24.dp))
-                        else Text("Tambah")
+                        else Text(R.string.common_tambah())
                     }
                 }
             }
