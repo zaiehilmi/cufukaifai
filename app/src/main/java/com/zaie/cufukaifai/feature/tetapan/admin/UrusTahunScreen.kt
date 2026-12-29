@@ -1,7 +1,6 @@
 package com.zaie.cufukaifai.feature.tetapan.admin
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -144,58 +143,74 @@ fun UrusTahunScreen(
             shape = MaterialTheme.shapes.extraLarge,
         ) {
             val motionScheme = MaterialTheme.motionScheme
-            var lastSelectedYear by remember { mutableStateOf(uiState.selectedYear) }
+            val tahunSemasa = remember { tarikhHariIni().year }
+            val adalahTahunDepan = (uiState.selectedYear ?: 0) > tahunSemasa
+            var lastFutureYear by remember {
+                mutableStateOf(uiState.selectedYear?.takeIf { it > tahunSemasa })
+            }
             LaunchedEffect(uiState.selectedYear) {
-                uiState.selectedYear?.let { lastSelectedYear = it }
+                val dipilih = uiState.selectedYear
+                if (dipilih != null && dipilih > tahunSemasa) {
+                    lastFutureYear = dipilih
+                }
             }
 
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .animateContentSize(animationSpec = motionScheme.defaultSpatialSpec())
                     .padding(horizontal = 24.dp)
                     .padding(bottom = 32.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Text(
-                    "Tambah Tahun Taksiran",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Text(
+                        "Tambah Tahun Taksiran",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
 
-                Text(
-                    "Pilih tahun yang ingin ditambah. Tarikh mula, akhir dan tempoh simpanan rekod (expire) akan dikira secara automatik.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                    Text(
+                        "Pilih tahun yang ingin ditambah. Tarikh mula, akhir dan tempoh simpanan rekod (expire) akan dikira secara automatik.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
 
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    uiState.availableYears.forEach { year ->
-                        val isSelected = uiState.selectedYear == year
-                        val alreadyExists = uiState.tahunList.any { it.tahun == year }
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        uiState.availableYears.forEach { year ->
+                            val isSelected = uiState.selectedYear == year
+                            val alreadyExists = uiState.tahunList.any { it.tahun == year }
 
-                        FilterChip(
-                            selected = isSelected,
-                            onClick = { if (!alreadyExists) viewModel.setFormTahun(year) },
-                            label = { Text(year.toString()) },
-                            enabled = !alreadyExists,
-                            shape = MaterialTheme.shapes.large
-                        )
+                            FilterChip(
+                                selected = isSelected,
+                                onClick = { if (!alreadyExists) viewModel.setFormTahun(year) },
+                                label = { Text(year.toString()) },
+                                enabled = !alreadyExists,
+                                shape = MaterialTheme.shapes.large
+                            )
+                        }
                     }
                 }
 
                 AnimatedVisibility(
                     visible = uiState.selectedYear != null,
                     enter = fadeIn(animationSpec = motionScheme.defaultEffectsSpec()) +
-                        expandVertically(animationSpec = motionScheme.defaultSpatialSpec()),
-                    exit = fadeOut(animationSpec = motionScheme.defaultEffectsSpec()) +
-                        shrinkVertically(animationSpec = motionScheme.defaultSpatialSpec()),
+                        expandVertically(
+                            animationSpec = motionScheme.defaultSpatialSpec(),
+                            expandFrom = Alignment.Top,
+                        ),
+                    exit = fadeOut(animationSpec = motionScheme.fastEffectsSpec()) +
+                        shrinkVertically(
+                            animationSpec = motionScheme.defaultSpatialSpec(),
+                            shrinkTowards = Alignment.Top,
+                        ),
                 ) {
                     Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 14.dp),
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainerLow
                         ),
@@ -203,24 +218,35 @@ fun UrusTahunScreen(
                     ) {
                         Column(
                             modifier = Modifier
-                                .animateContentSize(animationSpec = motionScheme.defaultSpatialSpec())
+                                .fillMaxWidth()
                                 .padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            InfoRow("Tarikh Mula", uiState.formTarikhMula)
-                            InfoRow("Tarikh Akhir", uiState.formTarikhAkhir)
-                            InfoRow("Tarikh Expire", uiState.formTarikhExpire)
-                            val tahunCatatan = lastSelectedYear ?: uiState.selectedYear
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                InfoRow("Tarikh Mula", uiState.formTarikhMula)
+                                InfoRow("Tarikh Akhir", uiState.formTarikhAkhir)
+                                InfoRow("Tarikh Expire", uiState.formTarikhExpire)
+                            }
+                            val tahunCatatan = if (adalahTahunDepan) uiState.selectedYear else lastFutureYear
                             AnimatedVisibility(
-                                visible = (uiState.selectedYear ?: 0) > tarikhHariIni().year,
+                                visible = adalahTahunDepan,
                                 enter = fadeIn(animationSpec = motionScheme.defaultEffectsSpec()) +
-                                    expandVertically(animationSpec = motionScheme.defaultSpatialSpec()),
-                                exit = fadeOut(animationSpec = motionScheme.defaultEffectsSpec()) +
-                                    shrinkVertically(animationSpec = motionScheme.defaultSpatialSpec()),
+                                    expandVertically(
+                                        animationSpec = motionScheme.defaultSpatialSpec(),
+                                        expandFrom = Alignment.Top,
+                                    ),
+                                exit = fadeOut(animationSpec = motionScheme.fastEffectsSpec()) +
+                                    shrinkVertically(
+                                        animationSpec = motionScheme.defaultSpatialSpec(),
+                                        shrinkTowards = Alignment.Top,
+                                    ),
                             ) {
-                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
                                     HorizontalDivider(
-                                        modifier = Modifier.padding(top = 4.dp),
                                         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
                                     )
                                     Text(
@@ -234,7 +260,12 @@ fun UrusTahunScreen(
                     }
                 }
 
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 14.dp),
+                    horizontalArrangement = Arrangement.End,
+                ) {
                     TextButton(onClick = { showTambahSheet = false }) { Text("Batal") }
 
                     Spacer(modifier = Modifier.width(8.dp))
