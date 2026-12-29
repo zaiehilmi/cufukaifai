@@ -28,6 +28,9 @@ fun TambahResitForm(
     nota: String,
     onNotaChange: (String) -> Unit,
     medanDariGambar: Set<String> = emptySet(),
+    tarikhMula: LocalDate? = null,
+    tarikhAkhir: LocalDate? = null,
+    mesejRalatTarikh: String? = null,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -104,7 +107,10 @@ fun TambahResitForm(
                 tarikh = tarikh,
                 onDateSelected = onTarikhSelected,
                 label = "Tarikh Resit",
-                hint = "Tekan untuk pilih tarikh"
+                hint = "Tekan untuk pilih tarikh",
+                tarikhMula = tarikhMula,
+                tarikhAkhir = tarikhAkhir,
+                mesejRalat = mesejRalatTarikh,
             )
         }
     }

@@ -3,6 +3,7 @@ package com.zaie.cufukaifai.feature.tetapan.eksport
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zaie.cufukaifai.core.domain.model.TahunTaksiran
+import com.zaie.cufukaifai.core.domain.model.pilihTahunLalai
 import com.zaie.cufukaifai.core.domain.model.utils.Resource
 import com.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import com.zaie.cufukaifai.core.domain.usecase.eksport.HasilEksport
@@ -48,7 +49,7 @@ class EksportViewModel(
                             it.copy(
                                 isLoading = false,
                                 tahunList = resource.data,
-                                tahunDipilih = it.tahunDipilih ?: resource.data.firstOrNull()
+                                tahunDipilih = it.tahunDipilih ?: resource.data.pilihTahunLalai()
                             )
                         }
                     }

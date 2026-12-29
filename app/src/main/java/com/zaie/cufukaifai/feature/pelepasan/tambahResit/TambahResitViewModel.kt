@@ -7,6 +7,11 @@ import androidx.lifecycle.viewModelScope
 import com.zaie.cufukaifai.core.data.session.AppSession
 import com.zaie.cufukaifai.core.domain.model.KategoriPelepasan
 import com.zaie.cufukaifai.core.domain.model.KategoriRebat
+import com.zaie.cufukaifai.core.domain.model.TahunTaksiran
+import com.zaie.cufukaifai.core.domain.model.belumBermula
+import com.zaie.cufukaifai.core.domain.model.perluAmaranFinalisasi
+import com.zaie.cufukaifai.core.domain.model.pilihTahunLalai
+import com.zaie.cufukaifai.core.domain.model.tarikhSahUntukResit
 import com.zaie.cufukaifai.core.domain.model.utils.Resource
 import com.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
 import com.zaie.cufukaifai.core.domain.repository.KategoriRebatRepository
@@ -18,7 +23,7 @@ import com.zaie.cufukaifai.core.domain.usecase.imbas.MedanResit
 import com.zaie.cufukaifai.core.domain.usecase.resit.SimpanResitUseCase
 import com.zaie.cufukaifai.core.util.ImageUtils
 import com.zaie.cufukaifai.core.util.hitungEkspresi
-import com.zaie.cufukaifai.core.util.sekarang
+import com.zaie.cufukaifai.core.util.tarikhHariIni
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
@@ -26,8 +31,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZoneContext
-import kotlinx.datetime.toLocalDateTime
 import org.koin.core.annotation.KoinViewModel
 
 data class TambahResitUiState(
@@ -41,6 +44,7 @@ data class TambahResitUiState(
     val error: String? = null,
     val selectedKategoriId: String? = null,
     val isRebat: Boolean = false,
+    val tahunAktif: TahunTaksiran? = null,
     val senaraiKategori: List<KategoriPelepasan> = emptyList(),
     val senaraiRebat: List<KategoriRebat> = emptyList(),
     val isLoadingKategori: Boolean = false,
@@ -61,8 +65,27 @@ data class TambahResitUiState(
     val hasilImbasResit: HasilImbasResit? = null,
     val tagTerakhir: Map<MedanResit, List<Int>> = emptyMap(),
 ) {
+    val tahunBelumBermula: Boolean
+        get() = tahunAktif?.belumBermula() == true
+
+    val perluAmaranFinalisasi: Boolean
+        get() = tahunAktif?.perluAmaranFinalisasi() == true
+
+    val ralatTarikh: String?
+        get() {
+            val t = tarikh ?: return null
+            val tahun = tahunAktif ?: return null
+            return if (!tahun.tarikhSahUntukResit(t)) {
+                "Tarikh resit mestilah antara 1 Januari ${tahun.tahun} hingga 31 Disember ${tahun.tahun}."
+            } else {
+                null
+            }
+        }
+
     val isFormValid: Boolean
-        get() = vendor.isNotBlank() &&
+        get() = !tahunBelumBermula &&
+                ralatTarikh == null &&
+                vendor.isNotBlank() &&
                 (amaun.hitungEkspresi().toDoubleOrNull() ?: 0.0) > 0.0 &&
                 tarikh != null &&
                 selectedKategoriId != null
@@ -83,6 +106,7 @@ data class TambahResitUiState(
         if (error != other.error) return false
         if (selectedKategoriId != other.selectedKategoriId) return false
         if (isRebat != other.isRebat) return false
+        if (tahunAktif != other.tahunAktif) return false
         if (senaraiKategori != other.senaraiKategori) return false
         if (senaraiRebat != other.senaraiRebat) return false
         if (isLoadingKategori != other.isLoadingKategori) return false
@@ -119,6 +143,7 @@ data class TambahResitUiState(
         result = 31 * result + (error?.hashCode() ?: 0)
         result = 31 * result + (selectedKategoriId?.hashCode() ?: 0)
         result = 31 * result + isRebat.hashCode()
+        result = 31 * result + (tahunAktif?.hashCode() ?: 0)
         result = 31 * result + senaraiKategori.hashCode()
         result = 31 * result + senaraiRebat.hashCode()
         result = 31 * result + isLoadingKategori.hashCode()
@@ -170,9 +195,12 @@ class TambahResitViewModel(
             ) { resTahun, sessionTahun ->
                 if (resTahun is Resource.Success) {
                     val domainAktif = resTahun.data.find { it.id == sessionTahun?.id }
-                        ?: resTahun.data.firstOrNull()
+                        ?: resTahun.data.pilihTahunLalai()
                     if (domainAktif != sessionTahun) {
                         appSession.setTahunAktif(domainAktif)
+                    }
+                    if (uiState.value.editResitId == null) {
+                        uiState.update { it.copy(tahunAktif = domainAktif) }
                     }
                     if (domainAktif != null) {
                         combine(
@@ -246,6 +274,16 @@ class TambahResitViewModel(
                 when (resource) {
                     is Resource.Success -> {
                         resource.data?.let { resit ->
+                            val tahunId = when {
+                                resit.rebatId != null ->
+                                    (rebatRepo.getKategoriRebatById(resit.rebatId!!) as? Resource.Success)?.data?.tahunId
+                                resit.kategoriId != null ->
+                                    (kategoriRepo.dapatkan(resit.kategoriId!!).first { it !is Resource.Loading } as? Resource.Success)?.data?.tahunId
+                                else -> null
+                            }
+                            val tahunResit = tahunId?.let { id ->
+                                (tahunTaksiranRepo.getTahunById(id) as? Resource.Success)?.data
+                            }
                             uiState.update {
                                 it.copy(
                                     editResitId = resit.id,
@@ -255,6 +293,7 @@ class TambahResitViewModel(
                                     nota = resit.nota ?: "",
                                     selectedKategoriId = resit.kategoriId ?: resit.rebatId,
                                     isRebat = resit.rebatId != null,
+                                    tahunAktif = tahunResit ?: it.tahunAktif,
                                     existingGambarUrl = resit.gambarUrl,
                                     urlAsal = resit.gambarUrl,
                                     gambarNama = resit.gambarUrl?.substringAfterLast("/")
@@ -429,6 +468,7 @@ class TambahResitViewModel(
         scanJob?.cancel()
         uiState.update {
             TambahResitUiState(
+                tahunAktif = it.tahunAktif,
                 senaraiKategori = it.senaraiKategori,
                 senaraiRebat = it.senaraiRebat
             )
@@ -462,6 +502,19 @@ class TambahResitViewModel(
 
     fun submit(onSuccess: () -> Unit) {
         val state = uiState.value
+        if (state.tahunBelumBermula) {
+            val tahun = state.tahunAktif?.tahun
+            uiState.update {
+                it.copy(
+                    error = if (tahun != null) {
+                        "Tahun Taksiran $tahun belum bermula. Muat naik resit dibuka mulai 1 Januari $tahun."
+                    } else {
+                        "Tahun taksiran belum bermula."
+                    }
+                )
+            }
+            return
+        }
         if (!state.isFormValid || state.isSubmitting) return
         uiState.update { it.copy(isSubmitting = true) }
 
@@ -507,8 +560,7 @@ class TambahResitViewModel(
                 editResitId = state.editResitId,
                 kategoriId = kategoriId,
                 isRebat = state.isRebat,
-                tarikh = state.tarikh
-                    ?: sekarang().toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date,
+                tarikh = state.tarikh ?: tarikhHariIni(),
                 amaun = state.amaun.hitungEkspresi().toDoubleOrNull() ?: 0.0,
                 vendor = state.vendor,
                 nota = state.nota,

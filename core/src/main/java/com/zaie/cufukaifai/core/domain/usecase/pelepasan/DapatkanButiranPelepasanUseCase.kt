@@ -3,6 +3,7 @@ package com.zaie.cufukaifai.core.domain.usecase.pelepasan
 import com.zaie.cufukaifai.core.domain.model.KategoriPelepasan
 import com.zaie.cufukaifai.core.domain.model.Resit
 import com.zaie.cufukaifai.core.domain.model.SlipGaji
+import com.zaie.cufukaifai.core.domain.model.TahunTaksiran
 import com.zaie.cufukaifai.core.domain.model.jumlahTerkumpul
 import com.zaie.cufukaifai.core.domain.model.utils.DataError
 import com.zaie.cufukaifai.core.domain.model.utils.FlowResource
@@ -25,7 +26,8 @@ data class ButiranPelepasan(
     val resitList: List<Resit>,
     val jumlahDiguna: Double,
     val baki: Double,
-    val peratusan: Float
+    val peratusan: Float,
+    val tahunTaksiran: TahunTaksiran? = null,
 )
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
@@ -42,18 +44,19 @@ class DapatkanButiranPelepasanUseCase(
             val tahunId = PelepasanDinamikFactory.ekstrakTahunId(kategoriId)
                 ?: return flowOf(Resource.Error(DataError.NotFound))
             return flow {
-                val tahun = (tahunRepo.getTahunById(tahunId) as? Resource.Success)?.data?.tahun
+                val tahunObj = (tahunRepo.getTahunById(tahunId) as? Resource.Success)?.data
                 emitAll(
                     profilRepo.dapatkanProfil(bagiTahunId = tahunId).map { profil ->
                         val kategori = PelepasanDinamikFactory.dapatkanKategori(
                             kategoriId = kategoriId,
                             profil = profil,
-                            tahun = tahun,
+                            tahun = tahunObj?.tahun,
                         ) ?: return@map Resource.Error(DataError.NotFound)
                         calculateButiran(
                             katRes = Resource.Success(kategori),
                             resitRes = Resource.Success(emptyList()),
                             allSlips = emptyList(),
+                            tahunTaksiran = tahunObj,
                         )
                     }
                 )
@@ -67,10 +70,11 @@ class DapatkanButiranPelepasanUseCase(
 
                 combine(
                     resitRepo.dapatkanSemua(kategoriId),
-                    slipRepo.dapatkanBagiTahun(tahunId)
-                ) { resitRes, slipRes ->
+                    slipRepo.dapatkanBagiTahun(tahunId),
+                    flow { emit((tahunRepo.getTahunById(tahunId) as? Resource.Success)?.data) },
+                ) { resitRes, slipRes, tahunObj ->
                     val allSlips = if (slipRes is Resource.Success) slipRes.data else emptyList()
-                    calculateButiran(katRes, resitRes, allSlips)
+                    calculateButiran(katRes, resitRes, allSlips, tahunObj)
                 }
             } else if (katRes is Resource.Loading) {
                 flowOf(Resource.Loading())
@@ -83,7 +87,8 @@ class DapatkanButiranPelepasanUseCase(
     private fun calculateButiran(
         katRes: Resource<KategoriPelepasan?>,
         resitRes: Resource<List<Resit>>,
-        allSlips: List<SlipGaji>
+        allSlips: List<SlipGaji>,
+        tahunTaksiran: TahunTaksiran? = null,
     ): Resource<ButiranPelepasan> {
         return when {
             katRes is Resource.Loading || resitRes is Resource.Loading -> Resource.Loading()
@@ -119,7 +124,8 @@ class DapatkanButiranPelepasanUseCase(
                         resitList = resitList,
                         jumlahDiguna = jumlahDiguna,
                         baki = baki,
-                        peratusan = peratusan
+                        peratusan = peratusan,
+                        tahunTaksiran = tahunTaksiran,
                     )
                 )
             }

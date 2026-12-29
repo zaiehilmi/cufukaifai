@@ -18,6 +18,7 @@ import com.zaie.cufukaifai.feature.pelepasan.components.KesimpulanUtamaRebatCard
 import com.zaie.cufukaifai.feature.pelepasan.components.PelepasanTopBar
 import com.zaie.cufukaifai.feature.pelepasan.tambahResit.components.TambahResitBottomSheet
 import com.zaie.cufukaifai.ui.components.KategoriTidakBerkaitanSection
+import com.zaie.cufukaifai.ui.components.NotisTahunBelumBermulaCard
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptFilled
 import org.koin.androidx.compose.koinViewModel
 
@@ -75,18 +76,20 @@ fun PelepasanScreen(
             )
         },
         floatingActionButton = {
-            val isFabExtended by remember {
-                derivedStateOf { listState.firstVisibleItemIndex == 0 || !listState.canScrollForward }
-            }
+            if (!uiState.tahunBelumBermula) {
+                val isFabExtended by remember {
+                    derivedStateOf { listState.firstVisibleItemIndex == 0 || !listState.canScrollForward }
+                }
 
-            ExtendedFloatingActionButton(
-                onClick = { showAddResitSheet = true },
-                expanded = isFabExtended,
-                icon = { Icon(FluentuiSystemIconsReceiptFilled, contentDescription = null) },
-                text = { Text("Tambah Resit") },
-                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-            )
+                ExtendedFloatingActionButton(
+                    onClick = { showAddResitSheet = true },
+                    expanded = isFabExtended,
+                    icon = { Icon(FluentuiSystemIconsReceiptFilled, contentDescription = null) },
+                    text = { Text("Tambah Resit") },
+                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                )
+            }
         }
     ) { innerPadding ->
         if (uiState.isLoading && uiState.flatItems.isEmpty()) {
@@ -112,6 +115,12 @@ fun PelepasanScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 state = listState
             ) {
+                if (uiState.tahunBelumBermula && uiState.tahun != null) {
+                    item {
+                        NotisTahunBelumBermulaCard(tahun = uiState.tahun!!)
+                    }
+                }
+
                 if (uiState.flatItems.isEmpty() && uiState.filteredTidakBerkaitan.isEmpty()) {
                     item {
                         Box(

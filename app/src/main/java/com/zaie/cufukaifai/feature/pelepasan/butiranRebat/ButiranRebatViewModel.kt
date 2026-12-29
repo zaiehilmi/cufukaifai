@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zaie.cufukaifai.core.domain.model.KategoriRebat
 import com.zaie.cufukaifai.core.domain.model.Resit
+import com.zaie.cufukaifai.core.domain.model.TahunTaksiran
+import com.zaie.cufukaifai.core.domain.model.belumBermula
 import com.zaie.cufukaifai.core.domain.model.utils.Resource
 import com.zaie.cufukaifai.core.domain.usecase.rebat.DapatkanButiranRebatUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,10 +17,14 @@ import org.koin.core.annotation.KoinViewModel
 data class ButiranRebatUiState(
     val isLoading: Boolean = true,
     val rebat: KategoriRebat? = null,
+    val tahunTaksiran: TahunTaksiran? = null,
     val resitList: List<Resit> = emptyList(),
     val jumlahDiguna: Double = 0.0,
     val error: String? = null
-)
+) {
+    val tahunBelumBermula: Boolean
+        get() = tahunTaksiran?.belumBermula() == true
+}
 
 @KoinViewModel
 class ButiranRebatViewModel(
@@ -38,6 +44,7 @@ class ButiranRebatViewModel(
                             it.copy(
                                 isLoading = false,
                                 rebat = data.rebat,
+                                tahunTaksiran = data.tahunTaksiran,
                                 resitList = data.resitList,
                                 jumlahDiguna = data.jumlahDiguna
                             )

@@ -1,5 +1,11 @@
 package com.zaie.cufukaifai.feature.tetapan.admin
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -12,6 +18,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zaie.cufukaifai.core.util.tarikhHariIni
 import com.zaie.cufukaifai.feature.tetapan.admin.components.TahunCard
 import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.icons.FeatherPlus
@@ -136,9 +143,16 @@ fun UrusTahunScreen(
             sheetState = sheetState,
             shape = MaterialTheme.shapes.extraLarge,
         ) {
+            val motionScheme = MaterialTheme.motionScheme
+            var lastSelectedYear by remember { mutableStateOf(uiState.selectedYear) }
+            LaunchedEffect(uiState.selectedYear) {
+                uiState.selectedYear?.let { lastSelectedYear = it }
+            }
+
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .animateContentSize(animationSpec = motionScheme.defaultSpatialSpec())
                     .padding(horizontal = 24.dp)
                     .padding(bottom = 32.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -174,7 +188,13 @@ fun UrusTahunScreen(
                     }
                 }
 
-                if (uiState.selectedYear != null) {
+                AnimatedVisibility(
+                    visible = uiState.selectedYear != null,
+                    enter = fadeIn(animationSpec = motionScheme.defaultEffectsSpec()) +
+                        expandVertically(animationSpec = motionScheme.defaultSpatialSpec()),
+                    exit = fadeOut(animationSpec = motionScheme.defaultEffectsSpec()) +
+                        shrinkVertically(animationSpec = motionScheme.defaultSpatialSpec()),
+                ) {
                     Card(
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainerLow
@@ -182,12 +202,34 @@ fun UrusTahunScreen(
                         shape = MaterialTheme.shapes.large
                     ) {
                         Column(
-                            modifier = Modifier.padding(16.dp),
+                            modifier = Modifier
+                                .animateContentSize(animationSpec = motionScheme.defaultSpatialSpec())
+                                .padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             InfoRow("Tarikh Mula", uiState.formTarikhMula)
                             InfoRow("Tarikh Akhir", uiState.formTarikhAkhir)
                             InfoRow("Tarikh Expire", uiState.formTarikhExpire)
+                            val tahunCatatan = lastSelectedYear ?: uiState.selectedYear
+                            AnimatedVisibility(
+                                visible = (uiState.selectedYear ?: 0) > tarikhHariIni().year,
+                                enter = fadeIn(animationSpec = motionScheme.defaultEffectsSpec()) +
+                                    expandVertically(animationSpec = motionScheme.defaultSpatialSpec()),
+                                exit = fadeOut(animationSpec = motionScheme.defaultEffectsSpec()) +
+                                    shrinkVertically(animationSpec = motionScheme.defaultSpatialSpec()),
+                            ) {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    HorizontalDivider(
+                                        modifier = Modifier.padding(top = 4.dp),
+                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                                    )
+                                    Text(
+                                        text = "Kategori boleh disediakan lebih awal; muat naik resit dibuka mulai 1 Jan ${tahunCatatan ?: ""}.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+                            }
                         }
                     }
                 }

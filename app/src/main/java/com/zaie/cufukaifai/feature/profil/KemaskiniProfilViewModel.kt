@@ -7,6 +7,7 @@ import com.zaie.cufukaifai.core.domain.model.AnggaranCukai
 import com.zaie.cufukaifai.core.domain.model.ProfilPengguna
 import com.zaie.cufukaifai.core.domain.model.StatusPerkahwinan
 import com.zaie.cufukaifai.core.domain.model.TahunTaksiran
+import com.zaie.cufukaifai.core.domain.model.pilihTahunLalai
 import com.zaie.cufukaifai.core.domain.model.utils.Resource
 import com.zaie.cufukaifai.core.domain.repository.ProfilPenggunaRepository
 import com.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
@@ -63,7 +64,7 @@ class KemaskiniProfilViewModel(
                             ?: appSession.tahunAktif.value?.let { aktif ->
                                 senarai.find { it.id == aktif.id }
                             }
-                            ?: senarai.firstOrNull()
+                            ?: senarai.pilihTahunLalai()
 
                         uiState.update {
                             it.copy(

@@ -7,6 +7,10 @@ import com.zaie.cufukaifai.core.domain.model.AnggaranCukai
 import com.zaie.cufukaifai.core.domain.model.KategoriRebat
 import com.zaie.cufukaifai.core.domain.model.Pemberitahuan
 import com.zaie.cufukaifai.core.domain.model.TahunTaksiran
+import com.zaie.cufukaifai.core.domain.model.belumBermula
+import com.zaie.cufukaifai.core.domain.model.bolehPratontonTahunAkanDatang
+import com.zaie.cufukaifai.core.domain.model.pilihTahunLalai
+import com.zaie.cufukaifai.core.domain.model.sudahBermula
 import com.zaie.cufukaifai.core.domain.model.utils.Resource
 import com.zaie.cufukaifai.core.domain.repository.PemberitahuanRepository
 import com.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
@@ -32,6 +36,7 @@ data class DashboardGroupUiModel(
 data class DashboardUiState(
     val isLoading: Boolean = true,
     val tahunList: List<TahunTaksiranModel> = emptyList(),
+    val tahunAkanDatang: List<TahunTaksiranModel> = emptyList(),
     val tahunAktif: TahunTaksiranModel? = null,
     val reliefGroups: List<DashboardGroupUiModel> = emptyList(),
     val kategoriTidakBerkaitan: List<PelepasanItemModel> = emptyList(),
@@ -98,12 +103,24 @@ class DashboardViewModel(
                 when (resource) {
                     is Resource.Success -> {
                         domainTahunList = resource.data
-                        val mappedTahun = resource.data.map { domain ->
-                            TahunTaksiranModel.fromDomain(domain)
+                        val bolehPratonton = bolehPratontonTahunAkanDatang()
+                        val mappedTahun = resource.data
+                            .filter { it.sudahBermula() }
+                            .sortedByDescending { it.tahun }
+                            .map { TahunTaksiranModel.fromDomain(it) }
+                        val mappedAkanDatang = if (bolehPratonton) {
+                            resource.data
+                                .filter { it.belumBermula() }
+                                .sortedBy { it.tahun }
+                                .map { TahunTaksiranModel.fromDomain(it) }
+                        } else {
+                            emptyList()
                         }
 
-                        val domainAktif = resource.data.find { it.id == sessionTahun?.id }
-                            ?: resource.data.firstOrNull()
+                        val domainAktif = sessionTahun
+                            ?.let { s -> resource.data.find { it.id == s.id } }
+                            ?.takeIf { it.sudahBermula() || bolehPratonton }
+                            ?: resource.data.pilihTahunLalai()
 
                         if (domainAktif != sessionTahun) {
                             appSession.setTahunAktif(domainAktif)
@@ -115,6 +132,7 @@ class DashboardViewModel(
                             if (modelAktif == null) {
                                 it.copy(
                                     tahunList = mappedTahun,
+                                    tahunAkanDatang = mappedAkanDatang,
                                     tahunAktif = null,
                                     isLoading = false,
                                     reliefGroups = emptyList(),
@@ -129,6 +147,7 @@ class DashboardViewModel(
                             } else {
                                 it.copy(
                                     tahunList = mappedTahun,
+                                    tahunAkanDatang = mappedAkanDatang,
                                     tahunAktif = modelAktif,
                                     isLoading = true,
                                 )
@@ -200,6 +219,13 @@ class DashboardViewModel(
         val domain = domainTahunList.find { it.id == tahun.id }
         if (domain != null) {
             appSession.setTahunAktif(domain)
+        }
+    }
+
+    fun kembaliKeTahunSemasa() {
+        val lalai = domainTahunList.pilihTahunLalai()
+        if (lalai != null) {
+            appSession.setTahunAktif(lalai)
         }
     }
 

@@ -145,12 +145,10 @@ fun UrusKategoriScreen(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
 
-                val modelList = uiState.tahunList.map {
-                    TahunTaksiranModel(it.id, it.tahun, it.tarikhExpire.toString(), 0)
-                }
+                val modelList = uiState.tahunList.map { TahunTaksiranModel.fromDomain(it) }
                 val selectedModel =
                     uiState.tahunList.find { it.id == uiState.selectedTahunId }?.let {
-                        TahunTaksiranModel(it.id, it.tahun, it.tarikhExpire.toString(), 0)
+                        TahunTaksiranModel.fromDomain(it)
                     }
 
                 PilihTahunBar(

@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zaie.cufukaifai.core.util.keStringTarikh
+import com.zaie.cufukaifai.core.util.tarikhHariIni
 import com.zaie.cufukaifai.ui.icons.HeroiconsCalendar
 import kotlinx.datetime.*
 import java.util.Locale
@@ -23,72 +24,120 @@ fun AppDateCard(
     label: String = "Pilih Tarikh",
     hint: String = "Tekan untuk tukar tarikh",
     icon: ImageVector = HeroiconsCalendar,
+    tarikhMula: LocalDate? = null,
+    tarikhAkhir: LocalDate? = null,
+    mesejRalat: String? = null,
 ) {
     var showDatePicker by remember { mutableStateOf(false) }
     val localeSistem = remember { Locale.getDefault() }
 
-    Surface(
-        onClick = { showDatePicker = true },
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = modifier.fillMaxWidth()
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Row(
-            modifier = Modifier.padding(24.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        Surface(
+            onClick = { showDatePicker = true },
+            shape = MaterialTheme.shapes.extraLarge,
+            color = if (mesejRalat != null) {
+                MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f)
+            } else {
+                MaterialTheme.colorScheme.surfaceContainer
+            },
+            modifier = Modifier.fillMaxWidth()
         ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .background(
-                        MaterialTheme.colorScheme.primaryContainer,
-                        MaterialTheme.shapes.large
-                    ),
-                contentAlignment = Alignment.Center
+            Row(
+                modifier = Modifier.padding(24.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            }
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .background(
+                            if (mesejRalat != null) MaterialTheme.colorScheme.errorContainer
+                            else MaterialTheme.colorScheme.primaryContainer,
+                            MaterialTheme.shapes.large
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = if (mesejRalat != null) MaterialTheme.colorScheme.onErrorContainer
+                        else MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
 
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = tarikh?.keStringTarikh(localeSistem) ?: label,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = hint,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = tarikh?.keStringTarikh(localeSistem) ?: label,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = hint,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
+        }
+
+        if (mesejRalat != null) {
+            Text(
+                text = mesejRalat,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
         }
     }
 
     if (showDatePicker) {
-        val datePickerState = rememberDatePickerState(
-            initialSelectedDateMillis = tarikh?.let {
-                LocalDateTime(it, LocalTime(0, 0))
-                    .toInstant(TimeZone.UTC)
-                    .toEpochMilliseconds()
+        val selectableDates = remember(tarikhMula, tarikhAkhir) {
+            object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                    val date = utcTimeMillis.keLocalDateUtc()
+                    if (tarikhMula != null && date < tarikhMula) return false
+                    if (tarikhAkhir != null && date > tarikhAkhir) return false
+                    return true
+                }
+
+                override fun isSelectableYear(year: Int): Boolean {
+                    if (tarikhMula != null && year < tarikhMula.year) return false
+                    if (tarikhAkhir != null && year > tarikhAkhir.year) return false
+                    return true
+                }
             }
+        }
+
+        val initialMonthDate = remember(tarikh, tarikhMula, tarikhAkhir) {
+            val base = tarikh ?: tarikhHariIni()
+            when {
+                tarikhMula != null && base < tarikhMula -> tarikhMula
+                tarikhAkhir != null && base > tarikhAkhir -> tarikhAkhir
+                else -> base
+            }
+        }
+
+        val datePickerState = rememberDatePickerState(
+            initialSelectedDateMillis = tarikh
+                ?.takeIf { d ->
+                    (tarikhMula == null || d >= tarikhMula) &&
+                        (tarikhAkhir == null || d <= tarikhAkhir)
+                }
+                ?.keEpochMillisUtc(),
+            initialDisplayedMonthMillis = initialMonthDate.keEpochMillisUtc(),
+            selectableDates = selectableDates,
         )
 
         DatePickerDialog(
             onDismissRequest = { showDatePicker = false },
             confirmButton = {
                 TextButton(onClick = {
-                    datePickerState.selectedDateMillis?.let {
-                        val date = java.time.Instant.ofEpochMilli(it)
-                            .atZone(java.time.ZoneId.of("UTC"))
-                            .toLocalDate()
-                            .let { d -> LocalDate(d.year, d.monthValue, d.dayOfMonth) }
-                        onDateSelected(date)
+                    datePickerState.selectedDateMillis?.let { millis ->
+                        onDateSelected(millis.keLocalDateUtc())
                     }
                     showDatePicker = false
                 }) { Text("OK") }
@@ -101,3 +150,14 @@ fun AppDateCard(
         }
     }
 }
+
+private fun LocalDate.keEpochMillisUtc(): Long =
+    LocalDateTime(this, LocalTime(0, 0))
+        .toInstant(TimeZone.UTC)
+        .toEpochMilliseconds()
+
+private fun Long.keLocalDateUtc(): LocalDate =
+    java.time.Instant.ofEpochMilli(this)
+        .atZone(java.time.ZoneId.of("UTC"))
+        .toLocalDate()
+        .let { d -> LocalDate(d.year, d.monthValue, d.dayOfMonth) }

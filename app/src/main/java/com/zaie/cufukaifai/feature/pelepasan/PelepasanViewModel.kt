@@ -5,6 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.zaie.cufukaifai.core.data.local.UserPreferencesDataStore
 import com.zaie.cufukaifai.core.data.session.AppSession
 import com.zaie.cufukaifai.core.domain.model.KategoriRebat
+import com.zaie.cufukaifai.core.domain.model.belumBermula
+import com.zaie.cufukaifai.core.domain.model.bolehPratontonTahunAkanDatang
+import com.zaie.cufukaifai.core.domain.model.pilihTahunLalai
+import com.zaie.cufukaifai.core.domain.model.sudahBermula
 import com.zaie.cufukaifai.core.domain.model.utils.Resource
 import com.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import com.zaie.cufukaifai.core.domain.usecase.pelepasan.DapatkanRingkasanPelepasanUseCase
@@ -25,6 +29,7 @@ data class PelepasanUiState(
     val query: String = "",
     val sortOption: PelepasanSortOption = PelepasanSortOption.BAKI_TERBANYAK,
     val tahun: Int? = null,
+    val tahunBelumBermula: Boolean = false,
 ) {
     // Flatten semua items dengan group nama sebagai metadata
     data class FlatItem(val item: PelepasanItemModel, val groupNama: String)
@@ -124,20 +129,29 @@ class PelepasanViewModel(
             appSession.tahunAktif
         ) { resTahun, sessionTahun ->
             if (resTahun is Resource.Success) {
-                val domainAktif =
-                    resTahun.data.find { it.id == sessionTahun?.id } ?: resTahun.data.firstOrNull()
+                val bolehPratonton = bolehPratontonTahunAkanDatang()
+                val domainAktif = sessionTahun
+                    ?.let { s -> resTahun.data.find { it.id == s.id } }
+                    ?.takeIf { it.sudahBermula() || bolehPratonton }
+                    ?: resTahun.data.pilihTahunLalai()
 
                 if (domainAktif != sessionTahun) {
                     appSession.setTahunAktif(domainAktif)
                 }
 
                 if (domainAktif != null) {
-                    uiState.update { it.copy(tahun = domainAktif.tahun) }
+                    uiState.update {
+                        it.copy(
+                            tahun = domainAktif.tahun,
+                            tahunBelumBermula = domainAktif.belumBermula(),
+                        )
+                    }
                     dapatkanRingkasanPelepasanUseCase(domainAktif.id, domainAktif.tahun)
                 } else {
                     uiState.update {
                         it.copy(
                             tahun = null,
+                            tahunBelumBermula = false,
                             allGroups = emptyList(),
                             kategoriTidakBerkaitan = emptyList(),
                             rebat = emptyList(),

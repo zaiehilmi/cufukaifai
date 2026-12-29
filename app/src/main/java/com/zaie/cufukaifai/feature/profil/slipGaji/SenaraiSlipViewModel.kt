@@ -6,6 +6,8 @@ import com.zaie.cufukaifai.core.data.session.AppSession
 import com.zaie.cufukaifai.core.domain.model.Pekerjaan
 import com.zaie.cufukaifai.core.domain.model.SlipGaji
 import com.zaie.cufukaifai.core.domain.model.TahunTaksiran
+import com.zaie.cufukaifai.core.domain.model.pilihTahunLalai
+import com.zaie.cufukaifai.core.domain.model.sudahBermula
 import com.zaie.cufukaifai.core.domain.model.utils.Resource
 import com.zaie.cufukaifai.core.domain.repository.PekerjaanRepository
 import com.zaie.cufukaifai.core.domain.repository.SlipGajiRepository
@@ -84,7 +86,7 @@ class SenaraiSlipViewModel(
                     return@collectLatest
                 }
 
-                val domainTahunList = (pack.tahunRes as Resource.Success).data
+                val domainTahunList = (pack.tahunRes as Resource.Success).data.filter { it.sudahBermula() }
                 val allPekerjaan = (pack.pekerjaanRes as Resource.Success).data
                 val allSlips = (pack.slipRes as Resource.Success).data
 
@@ -111,8 +113,10 @@ class SenaraiSlipViewModel(
                     )
                 }.sortedBy { it.tahun.tahun }
 
-                val modelAktif = pack.sessionTahun?.let { TahunTaksiranModel.fromDomain(it) }
-                    ?: yearDataList.firstOrNull()?.tahun
+                val modelAktif = pack.sessionTahun
+                    ?.takeIf { it.sudahBermula() }
+                    ?.let { TahunTaksiranModel.fromDomain(it) }
+                    ?: domainTahunList.pilihTahunLalai()?.let { TahunTaksiranModel.fromDomain(it) }
 
                 uiState.update {
                     it.copy(

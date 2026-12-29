@@ -7,6 +7,9 @@ import com.zaie.cufukaifai.core.data.session.AppSession
 import com.zaie.cufukaifai.core.domain.model.KategoriPelepasan
 import com.zaie.cufukaifai.core.domain.model.KategoriRebat
 import com.zaie.cufukaifai.core.domain.model.TahunTaksiran
+import com.zaie.cufukaifai.core.domain.model.bolehPratontonTahunAkanDatang
+import com.zaie.cufukaifai.core.domain.model.pilihTahunLalai
+import com.zaie.cufukaifai.core.domain.model.sudahBermula
 import com.zaie.cufukaifai.core.domain.model.utils.Resource
 import com.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
 import com.zaie.cufukaifai.core.domain.repository.KategoriRebatRepository
@@ -64,25 +67,16 @@ class UrusKategoriViewModel(
 
     fun muatTahun() {
         viewModelScope.launch {
-            combine(
-                tahunRepository.getTahunList(),
-                appSession.tahunAktif
-            ) { result, sessionTahun ->
-                Pair(result, sessionTahun)
-            }.collect { [result, sessionTahun] ->
+            tahunRepository.getTahunList().collect { result ->
                 when (result) {
                     is Resource.Success -> {
                         val senaraiTahun = result.data.sortedByDescending { it.tahun }
+                        val semasaId = uiState.value.selectedTahunId
+                        val domainAktif = senaraiTahun.find { it.id == semasaId }
+                            ?: senaraiTahun.find { it.id == appSession.tahunAktif.value?.id }
+                            ?: senaraiTahun.pilihTahunLalai()
 
-                        // Priority: Session (jika valid) > Default (latest)
-                        val domainAktif = result.data.find { it.id == sessionTahun?.id }
-                            ?: result.data.firstOrNull()
-
-                        // Sync session jika berbeza
-                        if (domainAktif != sessionTahun) {
-                            appSession.setTahunAktif(domainAktif)
-                        }
-
+                        val berubahPilihan = domainAktif?.id != semasaId
                         uiState.update {
                             it.copy(
                                 tahunList = senaraiTahun,
@@ -91,10 +85,10 @@ class UrusKategoriViewModel(
                         }
 
                         val tId = domainAktif?.id
-                        if (tId != null) {
+                        if (tId != null && berubahPilihan) {
                             muatKategori(tId)
                             muatRebat(tId)
-                        } else {
+                        } else if (tId == null) {
                             uiState.update { it.copy(isLoading = false) }
                         }
                     }
@@ -119,8 +113,11 @@ class UrusKategoriViewModel(
     }
 
     fun pilihTahun(tahunId: String) {
-        val domain = uiState.value.tahunList.find { it.id == tahunId }
-        if (domain != null) {
+        val domain = uiState.value.tahunList.find { it.id == tahunId } ?: return
+        uiState.update { it.copy(selectedTahunId = tahunId) }
+        muatKategori(tahunId)
+        muatRebat(tahunId)
+        if (domain.sudahBermula() || bolehPratontonTahunAkanDatang()) {
             appSession.setTahunAktif(domain)
         }
     }

@@ -1,8 +1,10 @@
 package com.zaie.cufukaifai.core.util
 
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.toJavaLocalDate
+import kotlinx.datetime.toLocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
@@ -60,3 +62,6 @@ fun LocalDate.bakiHari(): Int {
 fun LocalDate.sudahTamat(): Boolean = bakiHari() < 0
 
 fun sekarang() = Clock.System.now()
+
+fun tarikhHariIni(): LocalDate =
+    sekarang().toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date

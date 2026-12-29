@@ -1,15 +1,25 @@
 package com.zaie.cufukaifai.core.domain.usecase.resit
 
 import com.zaie.cufukaifai.core.domain.model.Resit
+import com.zaie.cufukaifai.core.domain.model.semakKelayakanMuatNaikResit
+import com.zaie.cufukaifai.core.domain.model.utils.DataError
 import com.zaie.cufukaifai.core.domain.model.utils.Resource
+import com.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
+import com.zaie.cufukaifai.core.domain.repository.KategoriRebatRepository
 import com.zaie.cufukaifai.core.domain.repository.ResitRepository
+import com.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import com.zaie.cufukaifai.core.util.sekarang
+import com.zaie.cufukaifai.core.util.tarikhHariIni
+import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
 import org.koin.core.annotation.Factory
 
 @Factory
 class SimpanResitUseCase(
-    private val repository: ResitRepository
+    private val repository: ResitRepository,
+    private val kategoriRepo: KategoriPelepasanRepository,
+    private val rebatRepo: KategoriRebatRepository,
+    private val tahunRepo: TahunTaksiranRepository,
 ) {
     suspend operator fun invoke(
         editResitId: String?,
@@ -22,8 +32,36 @@ class SimpanResitUseCase(
         gambarNama: String?,
         bytes: ByteArray?,
         existingGambarUrl: String?,
-        urlAsal: String?
+        urlAsal: String?,
+        hariIni: LocalDate = tarikhHariIni(),
     ): Resource<Unit> {
+        val tahunId = if (isRebat) {
+            when (val res = rebatRepo.getKategoriRebatById(kategoriId)) {
+                is Resource.Success -> res.data.tahunId
+                is Resource.Error -> return Resource.Error(res.error)
+                is Resource.Loading -> return Resource.Error(DataError.Network("Ralat tidak diketahui"))
+            }
+        } else {
+            when (val res = kategoriRepo.dapatkan(kategoriId).first { it !is Resource.Loading }) {
+                is Resource.Success -> res.data?.tahunId ?: return Resource.Error(DataError.NotFound)
+                is Resource.Error -> return Resource.Error(res.error)
+                is Resource.Loading -> return Resource.Error(DataError.Network("Ralat tidak diketahui"))
+            }
+        }
+
+        val tahunTaksiran = when (val res = tahunRepo.getTahunById(tahunId)) {
+            is Resource.Success -> res.data ?: return Resource.Error(DataError.NotFound)
+            is Resource.Error -> return Resource.Error(res.error)
+            is Resource.Loading -> return Resource.Error(DataError.Network("Ralat tidak diketahui"))
+        }
+
+        tahunTaksiran.semakKelayakanMuatNaikResit(
+            tarikhResit = tarikh,
+            hariIni = hariIni,
+        )?.let { mesejRalat ->
+            return Resource.Error(DataError.Network(mesejRalat))
+        }
+
         var gambarUrl: String? = existingGambarUrl
 
         // 1. Upload gambar jika ada yang BARU
@@ -37,7 +75,7 @@ class SimpanResitUseCase(
             if (uploadResult is Resource.Success) {
                 gambarUrl = uploadResult.data
             } else if (uploadResult is Resource.Error) {
-                return Resource.Error(com.zaie.cufukaifai.core.domain.model.utils.DataError.Network("Gagal memuat naik gambar: ${uploadResult.error.asString()}"))
+                return Resource.Error(DataError.Network("Gagal memuat naik gambar: ${uploadResult.error.asString()}"))
             }
         }
 
@@ -72,6 +110,6 @@ class SimpanResitUseCase(
             return Resource.Error(result.error)
         }
 
-        return Resource.Error(com.zaie.cufukaifai.core.domain.model.utils.DataError.Network("Ralat tidak diketahui"))
+        return Resource.Error(DataError.Network("Ralat tidak diketahui"))
     }
 }

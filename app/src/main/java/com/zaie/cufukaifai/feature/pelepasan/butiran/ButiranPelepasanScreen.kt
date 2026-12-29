@@ -21,6 +21,7 @@ import com.zaie.cufukaifai.feature.pelepasan.butiran.components.KesimpulanButira
 import com.zaie.cufukaifai.feature.pelepasan.butiran.components.ResitUntukPelepasanItem
 import com.zaie.cufukaifai.feature.pelepasan.tambahResit.components.TambahResitBottomSheet
 import com.zaie.cufukaifai.ui.components.AppTopBar
+import com.zaie.cufukaifai.ui.components.NotisTahunBelumBermulaCard
 import com.zaie.cufukaifai.ui.icons.FeatherPlus
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptFilled
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptSparklesFilled
@@ -73,7 +74,7 @@ fun ButiranPelepasanScreen(
             )
         },
         floatingActionButton = {
-            if (uiState.kategori?.isAutoClaim != true) {
+            if (uiState.kategori?.isAutoClaim != true && !uiState.tahunBelumBermula) {
                 SmallExtendedFloatingActionButton(
                     onClick = { showAddResitSheet = true },
                     icon = {
@@ -185,35 +186,44 @@ fun ButiranPelepasanScreen(
 
                 if (uiState.resitList.isEmpty()) {
                     item {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 24.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                        if (uiState.tahunBelumBermula && uiState.tahunTaksiran != null) {
+                            NotisTahunBelumBermulaCard(
+                                tahun = uiState.tahunTaksiran!!.tahun,
+                                modifier = Modifier
+                                    .padding(horizontal = 20.dp)
+                                    .padding(top = 8.dp),
+                            )
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 24.dp),
+                                contentAlignment = Alignment.Center,
                             ) {
-                                val isAutoClaim = kategori.isAutoClaim
-                                Icon(
-                                    imageVector = if (isAutoClaim) FluentuiSystemIconsReceiptSparklesFilled else FluentuiSystemIconsReceiptFilled,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(48.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
-                                )
-                                Text(
-                                    text = if (isAutoClaim) "Pelepasan Automatik" else "Tiada resit lagi",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                                )
-                                Text(
-                                    text = if (isAutoClaim) "Anda tidak perlu menambah resit untuk pelepasan ini." else "Tekan + untuk tambah resit pertama",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.padding(horizontal = 40.dp)
-                                )
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    val isAutoClaim = kategori.isAutoClaim
+                                    Icon(
+                                        imageVector = if (isAutoClaim) FluentuiSystemIconsReceiptSparklesFilled else FluentuiSystemIconsReceiptFilled,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(48.dp),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
+                                    )
+                                    Text(
+                                        text = if (isAutoClaim) "Pelepasan Automatik" else "Tiada resit lagi",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                                    )
+                                    Text(
+                                        text = if (isAutoClaim) "Anda tidak perlu menambah resit untuk pelepasan ini." else "Tekan + untuk tambah resit pertama",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.padding(horizontal = 40.dp)
+                                    )
+                                }
                             }
                         }
                     }

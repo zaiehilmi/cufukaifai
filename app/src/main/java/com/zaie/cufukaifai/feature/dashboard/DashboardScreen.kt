@@ -21,6 +21,7 @@ import com.zaie.cufukaifai.R.string.dashboard_label_perincian
 import com.zaie.cufukaifai.feature.dashboard.components.*
 import com.zaie.cufukaifai.ui.components.AppSectionLabel
 import com.zaie.cufukaifai.ui.components.KategoriTidakBerkaitanSection
+import com.zaie.cufukaifai.ui.components.NotisTahunBelumBermulaCard
 import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.util.RequestNotificationPermission
 import org.koin.androidx.compose.koinViewModel
@@ -53,8 +54,10 @@ fun DashboardScreen(
             DashboardTopBar(
                 scrollBehavior = scrollBehavior,
                 senaraiTahun = uiState.tahunList,
+                senaraiTahunAkanDatang = uiState.tahunAkanDatang,
                 tahunAktif = uiState.tahunAktif,
                 onTahunSelected = viewModel::pilihTahun,
+                onKembaliTahunSemasa = viewModel::kembaliKeTahunSemasa,
                 onUrusTahun = onUrusTahun,
                 onNavigateToKalendar = onNavigateToAcaraList,
                 isLoading = uiState.isLoading
@@ -101,16 +104,23 @@ fun DashboardScreen(
                 )
             }
 
-            // ── Kad Anggaran Cukai & Pulangan PCB ──
+            // ── Kad Anggaran Cukai & Pulangan PCB / Notis Tahun Belum Bermula ──
             val tahunAktif = uiState.tahunAktif
             if (tahunAktif != null && !uiState.isLoading) {
                 item {
-                    AnggaranCukaiCard(
-                        modifier = Modifier.padding(horizontal = 20.dp),
-                        anggaran = uiState.anggaranCukai,
-                        onPress = { onTapAnggaranCukai(tahunAktif.id, tahunAktif.tahun) },
-                        onPressMuatNaikSlip = { onMuatNaikSlip(tahunAktif.id) },
-                    )
+                    if (tahunAktif.belumBermula) {
+                        NotisTahunBelumBermulaCard(
+                            tahun = tahunAktif.tahun,
+                            modifier = Modifier.padding(horizontal = 20.dp),
+                        )
+                    } else {
+                        AnggaranCukaiCard(
+                            modifier = Modifier.padding(horizontal = 20.dp),
+                            anggaran = uiState.anggaranCukai,
+                            onPress = { onTapAnggaranCukai(tahunAktif.id, tahunAktif.tahun) },
+                            onPressMuatNaikSlip = { onMuatNaikSlip(tahunAktif.id) },
+                        )
+                    }
                 }
             }
 

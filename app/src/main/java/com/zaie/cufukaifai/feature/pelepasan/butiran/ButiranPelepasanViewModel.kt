@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zaie.cufukaifai.core.domain.model.KategoriPelepasan
 import com.zaie.cufukaifai.core.domain.model.Resit
+import com.zaie.cufukaifai.core.domain.model.TahunTaksiran
+import com.zaie.cufukaifai.core.domain.model.belumBermula
 import com.zaie.cufukaifai.core.domain.model.utils.Resource
 import com.zaie.cufukaifai.core.domain.usecase.pelepasan.DapatkanButiranPelepasanUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,12 +18,16 @@ import org.koin.core.annotation.KoinViewModel
 data class ButiranPelepasanUiState(
     val isLoading: Boolean = true,
     val kategori: KategoriPelepasan? = null,
+    val tahunTaksiran: TahunTaksiran? = null,
     val resitList: List<Resit> = emptyList(),
     val jumlahDiguna: Double = 0.0,
     val baki: Double = 0.0,
     val peratusan: Float = 0f,
     val error: String? = null,
-)
+) {
+    val tahunBelumBermula: Boolean
+        get() = tahunTaksiran?.belumBermula() == true
+}
 
 @KoinViewModel
 class ButiranPelepasanViewModel(
@@ -43,6 +49,7 @@ class ButiranPelepasanViewModel(
                         uiState.update {
                             it.copy(
                                 kategori = data.kategori,
+                                tahunTaksiran = data.tahunTaksiran,
                                 resitList = data.resitList,
                                 jumlahDiguna = data.jumlahDiguna,
                                 baki = data.baki,

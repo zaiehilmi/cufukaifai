@@ -19,6 +19,7 @@ import com.zaie.cufukaifai.feature.pelepasan.butiran.components.ResitUntukPelepa
 import com.zaie.cufukaifai.feature.pelepasan.butiranRebat.components.KesimpulanButiranRebatCard
 import com.zaie.cufukaifai.feature.pelepasan.tambahResit.components.TambahResitBottomSheet
 import com.zaie.cufukaifai.ui.components.AppTopBar
+import com.zaie.cufukaifai.ui.components.NotisTahunBelumBermulaCard
 import com.zaie.cufukaifai.ui.icons.FeatherPlus
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptFilled
 import com.zaie.cufukaifai.ui.theme.bottomFade
@@ -54,13 +55,15 @@ fun ButiranRebatScreen(
             )
         },
         floatingActionButton = {
-            SmallExtendedFloatingActionButton(
-                onClick = { showAddResitSheet = true },
-                icon = { Icon(FeatherPlus, null) },
-                text = { Text("Tambah Resit") },
-                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-            )
+            if (!uiState.tahunBelumBermula) {
+                SmallExtendedFloatingActionButton(
+                    onClick = { showAddResitSheet = true },
+                    icon = { Icon(FeatherPlus, null) },
+                    text = { Text("Tambah Resit") },
+                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                )
+            }
         }
     ) { innerPadding ->
         if (uiState.isLoading) {
@@ -123,27 +126,36 @@ fun ButiranRebatScreen(
 
                 if (uiState.resitList.isEmpty()) {
                     item {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 40.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                        if (uiState.tahunBelumBermula && uiState.tahunTaksiran != null) {
+                            NotisTahunBelumBermulaCard(
+                                tahun = uiState.tahunTaksiran!!.tahun,
+                                modifier = Modifier
+                                    .padding(horizontal = 20.dp)
+                                    .padding(top = 8.dp),
+                            )
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 40.dp),
+                                contentAlignment = Alignment.Center
                             ) {
-                                Icon(
-                                    FluentuiSystemIconsReceiptFilled,
-                                    null,
-                                    modifier = Modifier.size(48.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
-                                )
-                                Text(
-                                    "Tiada resit lagi",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                                )
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Icon(
+                                        FluentuiSystemIconsReceiptFilled,
+                                        null,
+                                        modifier = Modifier.size(48.dp),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+                                    )
+                                    Text(
+                                        "Tiada resit lagi",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                                    )
+                                }
                             }
                         }
                     }

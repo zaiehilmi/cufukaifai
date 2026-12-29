@@ -1,5 +1,6 @@
 package com.zaie.cufukaifai.feature.tetapan.admin.components
 
+import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -9,13 +10,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.zaie.cufukaifai.core.data.remote.enum.TahunStatus
 import com.zaie.cufukaifai.core.domain.model.TahunTaksiran
+import com.zaie.cufukaifai.core.domain.model.belumBermula
+import com.zaie.cufukaifai.core.util.sekarang
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsDocumentBriefcase
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsDocumentEdit
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsDocumentLock
 import com.zaie.cufukaifai.ui.icons.HeroiconsEllipsisVertical
+import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
+import kotlinx.datetime.LocalDate
 
 @Composable
 fun TahunCard(
@@ -49,9 +55,9 @@ fun TahunCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 16.dp),
+                .padding(start = 16.dp, end = 8.dp, top = 16.dp, bottom = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             // Status icon
             Icon(
@@ -66,9 +72,10 @@ fun TahunCard(
             )
 
             Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         text = tahun.tahun.toString(),
@@ -85,8 +92,27 @@ fun TahunCard(
                             tahun.status.name,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
-                            color = statusColor
+                            color = statusColor,
+                            maxLines = 1,
+                            softWrap = false,
                         )
+                    }
+                    if (tahun.belumBermula()) {
+                        Box(
+                            modifier = Modifier
+                                .clip(MaterialTheme.shapes.extraLarge)
+                                .background(MaterialTheme.colorScheme.secondaryContainer)
+                                .padding(horizontal = 8.dp, vertical = 3.dp),
+                        ) {
+                            Text(
+                                "Akan Datang",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        }
                     }
                 }
                 Spacer(Modifier.height(4.dp))
@@ -246,5 +272,65 @@ fun TahunCard(
                 }) { Text("Batal") }
             },
         )
+    }
+}
+
+@Preview(showBackground = true)
+@Preview(showBackground = true, widthDp = 320)
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun TahunCardPreview() {
+    val now = sekarang()
+    CufukaifaiTheme {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            TahunCard(
+                tahun = TahunTaksiran(
+                    id = "2027",
+                    tahun = 2027,
+                    tarikhMula = LocalDate(2027, 1, 1),
+                    tarikhAkhir = LocalDate(2027, 12, 31),
+                    tarikhExpire = LocalDate(2034, 12, 31),
+                    status = TahunStatus.DRAFT,
+                    createdAt = now,
+                ),
+                onFinalize = {},
+                onArchive = {},
+                onRevertDraft = {},
+                onDelete = {},
+            )
+            TahunCard(
+                tahun = TahunTaksiran(
+                    id = "2026",
+                    tahun = 2026,
+                    tarikhMula = LocalDate(2026, 1, 1),
+                    tarikhAkhir = LocalDate(2026, 12, 31),
+                    tarikhExpire = LocalDate(2033, 12, 31),
+                    status = TahunStatus.DRAFT,
+                    createdAt = now,
+                ),
+                onFinalize = {},
+                onArchive = {},
+                onRevertDraft = {},
+                onDelete = {},
+            )
+            TahunCard(
+                tahun = TahunTaksiran(
+                    id = "2025",
+                    tahun = 2025,
+                    tarikhMula = LocalDate(2025, 1, 1),
+                    tarikhAkhir = LocalDate(2025, 12, 31),
+                    tarikhExpire = LocalDate(2032, 12, 31),
+                    status = TahunStatus.FINALIZED,
+                    createdAt = now,
+                ),
+                onFinalize = {},
+                onArchive = {},
+                onRevertDraft = {},
+                onDelete = {},
+            )
+        }
     }
 }

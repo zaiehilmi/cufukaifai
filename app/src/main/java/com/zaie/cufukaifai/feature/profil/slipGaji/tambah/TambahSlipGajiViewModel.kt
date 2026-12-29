@@ -6,6 +6,8 @@ import android.provider.OpenableColumns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zaie.cufukaifai.core.domain.model.Pekerjaan
+import com.zaie.cufukaifai.core.domain.model.pilihTahunLalai
+import com.zaie.cufukaifai.core.domain.model.sudahBermula
 import com.zaie.cufukaifai.core.domain.model.utils.Resource
 import com.zaie.cufukaifai.core.domain.repository.PekerjaanRepository
 import com.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
@@ -193,15 +195,19 @@ class TambahSlipGajiViewModel(
             tahunRepo.getTahunList().collectLatest { res ->
                 when (res) {
                     is Resource.Success -> {
-                        val mapped = res.data.map { domain ->
+                        val tahunSedia = res.data.filter { it.sudahBermula() }
+                        val mapped = tahunSedia.map { domain ->
                             TahunTaksiranModel.fromDomain(domain)
+                        }
+                        val lalaiModel = tahunSedia.pilihTahunLalai()?.let { domain ->
+                            mapped.find { it.id == domain.id }
                         }
 
                         var currentTahun: TahunTaksiranModel? = null
                         uiState.update { state ->
                             val initialTahun = when {
                                 state.editSlipId != null -> state.tahunDipilih // Kekalkan jika dalam mod edit
-                                else -> state.tahunDipilih ?: mapped.firstOrNull()
+                                else -> state.tahunDipilih ?: lalaiModel
                             }
                             currentTahun = initialTahun
                             state.copy(
