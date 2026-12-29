@@ -130,7 +130,7 @@ class UrusTahunViewModel(
     }
 
     // ── Actions ──
-    fun tambahTahun(onSuccess: () -> Unit) {
+    fun tambahTahun(onSuccess: (TahunTaksiran) -> Unit) {
         val state = uiState.value
         if (!state.isFormValid) return
 
@@ -148,10 +148,10 @@ class UrusTahunViewModel(
             )
 
             result.fold(
-                onSuccess = {
+                onSuccess = { tahunBaru ->
                     uiState.update { it.copy(isSubmitting = false) }
                     resetForm()
-                    onSuccess()
+                    onSuccess(tahunBaru)
                 },
                 onError = { error ->
                     uiState.update {

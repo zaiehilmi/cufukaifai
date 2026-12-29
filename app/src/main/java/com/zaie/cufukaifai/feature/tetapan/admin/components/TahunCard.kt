@@ -30,6 +30,7 @@ fun TahunCard(
     onArchive: () -> Unit,
     onRevertDraft: () -> Unit,
     onDelete: () -> Unit,
+    onPress: () -> Unit = {},
 ) {
     var showMenu by rememberSaveable { mutableStateOf(false) }
     var deleteStep by rememberSaveable { mutableIntStateOf(0) }
@@ -48,6 +49,7 @@ fun TahunCard(
     }
 
     Card(
+        onClick = onPress,
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
         elevation = CardDefaults.cardElevation(0.dp),

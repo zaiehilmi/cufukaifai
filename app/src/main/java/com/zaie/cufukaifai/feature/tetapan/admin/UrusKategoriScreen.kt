@@ -1,5 +1,6 @@
 package com.zaie.cufukaifai.feature.tetapan.admin
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -10,6 +11,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zaie.cufukaifai.core.data.remote.enum.TahunStatus
@@ -25,6 +29,8 @@ import com.zaie.cufukaifai.feature.tetapan.admin.components.TambahRebatSheet
 import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.icons.FeatherPlus
 import com.zaie.cufukaifai.ui.icons.HeroiconsAdjustmentsHorizontal
+import com.zaie.cufukaifai.ui.icons.HeroiconsPuzzlePieceOutlined
+import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 import com.zaie.cufukaifai.ui.theme.bottomFade
 import org.koin.androidx.compose.koinViewModel
 
@@ -33,11 +39,18 @@ import org.koin.androidx.compose.koinViewModel
 fun UrusKategoriScreen(
     onBack: () -> Unit,
     onUrusTahun: () -> Unit,
+    initialTahunId: String? = null,
     viewModel: UrusKategoriViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     val tabs = listOf("Pelepasan", "Rebat")
+
+    LaunchedEffect(initialTahunId) {
+        if (initialTahunId != null) {
+            viewModel.setTahunAwal(initialTahunId)
+        }
+    }
 
     val listState = rememberLazyListState(
         initialFirstVisibleItemIndex = viewModel.scrollIndex,
@@ -220,38 +233,72 @@ fun UrusKategoriScreen(
                 }
             }
 
-            // ── List ──
+            // ── List / Guided Empty State ──
             if (selectedTab == 0) {
-                items(
-                    items = filteredKategori,
-                    key = { it.id },
-                ) { kategori ->
-                    KategoriCard(
-                        kategori = kategori,
-                        onToggleAktif = { viewModel.toggleAktif(kategori) },
-                        onDelete = { viewModel.padamKategori(kategori.id) },
-                        onEdit = {
-                            editingKategori = kategori
-                            showTambahSheet = true
-                        },
-                        isEnabled = kategori.id !in uiState.updatingIds
-                    )
+                if (!uiState.isLoading && uiState.kategoriList.isEmpty() && uiState.filterAktif == null && tahunDipilih != null) {
+                    item(key = "empty_pelepasan") {
+                        KadKategoriKosong(
+                            tahun = tahunDipilih.tahun,
+                            adalahRebat = false,
+                            adalahDraft = tahunDipilih.status == TahunStatus.DRAFT,
+                            adaTahunLain = uiState.tahunList.size > 1,
+                            onPressSalin = viewModel::bukaSheetSalin,
+                            onPressTambah = {
+                                editingKategori = null
+                                editingRebat = null
+                                showTambahSheet = true
+                            },
+                        )
+                    }
+                } else {
+                    items(
+                        items = filteredKategori,
+                        key = { it.id },
+                    ) { kategori ->
+                        KategoriCard(
+                            kategori = kategori,
+                            onToggleAktif = { viewModel.toggleAktif(kategori) },
+                            onDelete = { viewModel.padamKategori(kategori.id) },
+                            onEdit = {
+                                editingKategori = kategori
+                                showTambahSheet = true
+                            },
+                            isEnabled = kategori.id !in uiState.updatingIds
+                        )
+                    }
                 }
             } else {
-                items(
-                    items = filteredRebat,
-                    key = { it.id },
-                ) { rebat ->
-                    RebatCard(
-                        rebat = rebat,
-                        onToggleAktif = { viewModel.toggleAktifRebat(rebat) },
-                        onDelete = { viewModel.padamRebat(rebat.id) },
-                        onEdit = {
-                            editingRebat = rebat
-                            showTambahSheet = true
-                        },
-                        isEnabled = rebat.id !in uiState.updatingIds
-                    )
+                if (!uiState.isLoading && uiState.rebatList.isEmpty() && uiState.filterAktif == null && tahunDipilih != null) {
+                    item(key = "empty_rebat") {
+                        KadKategoriKosong(
+                            tahun = tahunDipilih.tahun,
+                            adalahRebat = true,
+                            adalahDraft = tahunDipilih.status == TahunStatus.DRAFT,
+                            adaTahunLain = uiState.tahunList.size > 1,
+                            onPressSalin = viewModel::bukaSheetSalin,
+                            onPressTambah = {
+                                editingKategori = null
+                                editingRebat = null
+                                showTambahSheet = true
+                            },
+                        )
+                    }
+                } else {
+                    items(
+                        items = filteredRebat,
+                        key = { it.id },
+                    ) { rebat ->
+                        RebatCard(
+                            rebat = rebat,
+                            onToggleAktif = { viewModel.toggleAktifRebat(rebat) },
+                            onDelete = { viewModel.padamRebat(rebat.id) },
+                            onEdit = {
+                                editingRebat = rebat
+                                showTambahSheet = true
+                            },
+                            isEnabled = rebat.id !in uiState.updatingIds
+                        )
+                    }
                 }
             }
         }
@@ -339,5 +386,121 @@ fun UrusKategoriScreen(
             onPressPilihSemua = viewModel::togolPilihSemuaSalin,
             onPressSahkan = viewModel::sahkanSalinPilihan,
         )
+    }
+}
+
+@Composable
+private fun KadKategoriKosong(
+    tahun: Int,
+    adalahRebat: Boolean,
+    adalahDraft: Boolean,
+    adaTahunLain: Boolean,
+    onPressSalin: () -> Unit,
+    onPressTambah: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val labelJenis = if (adalahRebat) "rebat" else "kategori"
+    val labelTambah = if (adalahRebat) "Tambah Rebat" else "Tambah Kategori"
+
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = 12.dp),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 28.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(
+                imageVector = HeroiconsPuzzlePieceOutlined,
+                contentDescription = null,
+                modifier = Modifier.size(48.dp),
+                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
+            )
+            Text(
+                text = "Belum ada $labelJenis untuk $tahun",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = if (adaTahunLain) {
+                    "Salin daripada tahun sebelumnya atau tambah secara manual."
+                } else {
+                    "Tambah $labelJenis pertama untuk mula menjejak resit anda."
+                },
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            if (adalahDraft) {
+                Spacer(modifier = Modifier.height(4.dp))
+                if (adaTahunLain) {
+                    Button(
+                        onClick = onPressSalin,
+                        shape = MaterialTheme.shapes.extraLarge,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("Salin dari Tahun Lain")
+                    }
+                    OutlinedButton(
+                        onClick = onPressTambah,
+                        shape = MaterialTheme.shapes.extraLarge,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("Tambah Manual")
+                    }
+                } else {
+                    Button(
+                        onClick = onPressTambah,
+                        shape = MaterialTheme.shapes.extraLarge,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(labelTambah)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun KadKategoriKosongPreview() {
+    CufukaifaiTheme {
+        Surface {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                KadKategoriKosong(
+                    tahun = 2027,
+                    adalahRebat = false,
+                    adalahDraft = true,
+                    adaTahunLain = true,
+                    onPressSalin = {},
+                    onPressTambah = {},
+                )
+                KadKategoriKosong(
+                    tahun = 2026,
+                    adalahRebat = false,
+                    adalahDraft = true,
+                    adaTahunLain = false,
+                    onPressSalin = {},
+                    onPressTambah = {},
+                )
+            }
+        }
     }
 }

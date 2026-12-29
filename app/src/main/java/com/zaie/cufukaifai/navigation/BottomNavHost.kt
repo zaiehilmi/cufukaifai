@@ -98,6 +98,10 @@ fun BottomNavHost(
                         onNavigate(ButiranRebat(rebatId))
                     },
                     onUrusTahun = { onNavigate(UrusTahun) },
+                    onUrusKategori = { tahunId ->
+                        showNavBar = false
+                        onNavigate(UrusKategori(tahunId = tahunId))
+                    },
                     onNavigateToAcara = { notifikasiId ->
                         showNavBar = false
                         onNavigate(ButiranAcara(notifikasiId))
@@ -127,7 +131,7 @@ fun BottomNavHost(
                     },
                     onNavigateToUrusKategori = {
                         showNavBar = false
-                        onNavigate(UrusKategori)
+                        onNavigate(UrusKategori())
                     },
                 )
 

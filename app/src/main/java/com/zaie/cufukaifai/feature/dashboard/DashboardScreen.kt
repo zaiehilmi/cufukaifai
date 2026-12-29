@@ -34,6 +34,7 @@ fun DashboardScreen(
     onTapKategori: (String) -> Unit = {},
     onTapRebat: (String) -> Unit = {},
     onUrusTahun: () -> Unit = {},
+    onUrusKategori: (String) -> Unit = {},
     onNavigateToAcara: (String) -> Unit = {},
     onNavigateToAcaraList: () -> Unit = {},
     onTapAnggaranCukai: (String, Int) -> Unit = { _, _ -> },
@@ -148,7 +149,21 @@ fun DashboardScreen(
 
             // ── Relief groups (expandable) ──
             if (tunjukPaparanKosong) {
-                item { PaparanPelepasanKosong(modifier = Modifier.padding(horizontal = 20.dp)) }
+                item {
+                    if (uiState.tahunAktif == null) {
+                        PaparanPelepasanKosong(
+                            modifier = Modifier.padding(horizontal = 20.dp),
+                            teksButang = "Tambah Tahun Taksiran",
+                            onPressTindakan = onUrusTahun,
+                        )
+                    } else {
+                        PaparanPelepasanKosong(
+                            modifier = Modifier.padding(horizontal = 20.dp),
+                            teksButang = "Urus Kategori",
+                            onPressTindakan = { onUrusKategori(uiState.tahunAktif!!.id) },
+                        )
+                    }
+                }
             } else {
                 items(
                     items = uiState.reliefGroups,

@@ -22,16 +22,19 @@ import com.zaie.cufukaifai.feature.tetapan.admin.components.TahunCard
 import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.icons.FeatherPlus
 import com.zaie.cufukaifai.ui.theme.bottomFade
+import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun UrusTahunScreen(
     onBack: () -> Unit,
+    onNavigateToUrusKategori: (String) -> Unit,
     viewModel: UrusTahunViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     var showTambahSheet by rememberSaveable { mutableStateOf(false) }
     val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
@@ -123,6 +126,7 @@ fun UrusTahunScreen(
                             onArchive = { viewModel.archiveTahun(tahun.id) },
                             onRevertDraft = { viewModel.revertToDraft(tahun.id) },
                             onDelete = { viewModel.deleteTahun(tahun.id) },
+                            onPress = { onNavigateToUrusKategori(tahun.id) },
                         )
                     }
                 }
@@ -272,8 +276,18 @@ fun UrusTahunScreen(
 
                     TextButton(
                         onClick = {
-                            viewModel.tambahTahun(onSuccess = {
+                            viewModel.tambahTahun(onSuccess = { tahunBaru ->
                                 showTambahSheet = false
+                                scope.launch {
+                                    val result = snackbarHostState.showSnackbar(
+                                        message = "Tahun ${tahunBaru.tahun} berjaya ditambah.",
+                                        actionLabel = "Urus Kategori",
+                                        duration = SnackbarDuration.Long,
+                                    )
+                                    if (result == SnackbarResult.ActionPerformed) {
+                                        onNavigateToUrusKategori(tahunBaru.id)
+                                    }
+                                }
                             })
                         },
                         enabled = uiState.isFormValid && !uiState.isSubmitting,

@@ -209,7 +209,7 @@ fun CufukaifaiNavHost() {
                     isRebat = key.isRebat,
                     onBack = { backStack.removeLastOrNull() },
                     onNavigateToTambahKategori = {
-                        backStack.add(UrusKategori)
+                        backStack.add(UrusKategori())
                     }
                 )
             }
@@ -351,18 +351,26 @@ fun CufukaifaiNavHost() {
                 AdminScreen(
                     onBack = { backStack.removeLastOrNull() },
                     onNavigateToUrusTahun = { backStack.add(UrusTahun) },
-                    onNavigateToUrusKategori = { backStack.add(UrusKategori) },
+                    onNavigateToUrusKategori = { backStack.add(UrusKategori()) },
                 )
             }
 
             entry<UrusTahun> {
                 UrusTahunScreen(
                     onBack = { backStack.removeLastOrNull() },
+                    onNavigateToUrusKategori = { tahunId ->
+                        if (backStack.size >= 2 && backStack[backStack.size - 2] is UrusKategori) {
+                            backStack.removeLastOrNull()
+                            backStack.removeLastOrNull()
+                        }
+                        backStack.add(UrusKategori(tahunId = tahunId))
+                    },
                 )
             }
 
-            entry<UrusKategori> {
+            entry<UrusKategori> { key ->
                 UrusKategoriScreen(
+                    initialTahunId = key.tahunId,
                     onBack = { backStack.removeLastOrNull() },
                     onUrusTahun = { backStack.add(UrusTahun) },
                 )

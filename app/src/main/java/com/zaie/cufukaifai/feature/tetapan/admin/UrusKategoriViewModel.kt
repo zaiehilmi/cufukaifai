@@ -83,6 +83,19 @@ class UrusKategoriViewModel(
         }
     }
 
+    private var pendingInitialTahunId: String? = null
+
+    fun setTahunAwal(tahunId: String) {
+        if (uiState.value.tahunList.any { it.id == tahunId }) {
+            pendingInitialTahunId = null
+            if (uiState.value.selectedTahunId != tahunId) {
+                pilihTahun(tahunId)
+            }
+        } else {
+            pendingInitialTahunId = tahunId
+        }
+    }
+
     fun muatTahun() {
         viewModelScope.launch {
             tahunRepository.getTahunList().collect { result ->
@@ -90,7 +103,14 @@ class UrusKategoriViewModel(
                     is Resource.Success -> {
                         val senaraiTahun = result.data.sortedByDescending { it.tahun }
                         val semasaId = uiState.value.selectedTahunId
-                        val domainAktif = senaraiTahun.find { it.id == semasaId }
+                        val sasaranAwal = pendingInitialTahunId?.let { id ->
+                            senaraiTahun.find { it.id == id }
+                        }
+                        if (sasaranAwal != null) {
+                            pendingInitialTahunId = null
+                        }
+                        val domainAktif = sasaranAwal
+                            ?: senaraiTahun.find { it.id == semasaId }
                             ?: senaraiTahun.find { it.id == appSession.tahunAktif.value?.id }
                             ?: senaraiTahun.pilihTahunLalai()
 

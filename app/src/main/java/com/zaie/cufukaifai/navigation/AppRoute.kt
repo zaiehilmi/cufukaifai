@@ -105,7 +105,7 @@ data object Admin : CufukaifaiNavKey
 data object UrusTahun : CufukaifaiNavKey
 
 @Serializable
-data object UrusKategori : CufukaifaiNavKey
+data class UrusKategori(val tahunId: String? = null) : CufukaifaiNavKey
 
 @Serializable
 data object SenaraiAcara : CufukaifaiNavKey

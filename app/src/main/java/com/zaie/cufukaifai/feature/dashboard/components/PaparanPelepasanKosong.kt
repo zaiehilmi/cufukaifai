@@ -1,22 +1,29 @@
 package com.zaie.cufukaifai.feature.dashboard.components
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.zaie.cufukaifai.R.string.dashboard_empty_desc
 import com.zaie.cufukaifai.R.string.dashboard_empty_title
 import com.zaie.cufukaifai.ui.icons.HeroiconsPuzzlePieceOutlined
 import com.zaie.cufukaifai.ui.invoke
+import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 
 @Composable
 fun PaparanPelepasanKosong(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    teksButang: String? = null,
+    onPressTindakan: (() -> Unit)? = null,
 ) {
     Column(
         modifier = modifier
@@ -43,5 +50,33 @@ fun PaparanPelepasanKosong(
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = 32.dp)
         )
+        if (teksButang != null && onPressTindakan != null) {
+            Button(
+                onClick = onPressTindakan,
+                shape = MaterialTheme.shapes.extraLarge,
+            ) {
+                Text(teksButang)
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun PaparanPelepasanKosongPreview() {
+    CufukaifaiTheme {
+        Surface {
+            Column {
+                PaparanPelepasanKosong(
+                    teksButang = "Tambah Tahun Taksiran",
+                    onPressTindakan = {},
+                )
+                PaparanPelepasanKosong(
+                    teksButang = "Urus Kategori",
+                    onPressTindakan = {},
+                )
+            }
+        }
     }
 }
