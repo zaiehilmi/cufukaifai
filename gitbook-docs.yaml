@@ -1,0 +1,10 @@
+$schema: https://api.gitbook.com/openapi.yaml#/components/schemas/GitSyncSiteConfig
+site:
+  title: Panduan Cufukaifai
+  structure:
+    - type: space
+      key: panduan-cufukaifai
+      title: Panduan Cufukaifai
+      path: panduan
+      content:
+        directory: ./docs/panduan

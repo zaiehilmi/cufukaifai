@@ -1,5 +1,7 @@
 # Cufukaifai - Setup Database Automatik
 
+> 📘 **Pengguna baharu?** Baca [Panduan Onboarding Pengguna Baharu](docs/panduan/README.md) untuk langkah bergambar dari daftar akaun Supabase hingga guna aplikasi.
+
 Repo ni dah ada sistem migrasi automatik. Jadi kau tak payah pening kepala nak `import` SQL
 satu-satu masuk dalam Supabase. Biar App yang buatkan semua table untuk kau.
 
@@ -45,7 +47,7 @@ $$ language plpgsql security definer;
 Sekarang buka App Cufukaifai kat phone/emulator:
 
 1. Pergi kat **Profil** -> **Tetapan** -> **Supabase**.
-2. Masukkan **Supabase URL** dengan **Anon Key** (boleh cari kat *Project Settings > API*).
+2. Masukkan **Supabase URL** dengan **Publishable Key (atau Anon Key)** (boleh cari kat *Project Settings > API*).
 3. Tekan **Simpan Perubahan**.
 4. App akan automatik buatkan semua table (macam `tahun_taksiran`, `resit`, dll). Kau boleh check
    kat Table Editor kat Supabase, semua dah ada kat situ.
