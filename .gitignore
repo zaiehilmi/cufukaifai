@@ -31,3 +31,7 @@ credential JANGAN COMMIT.txt
 
 # APM dependencies
 apm_modules/
+
+# Python cache
+__pycache__/
+*.py[cod]
