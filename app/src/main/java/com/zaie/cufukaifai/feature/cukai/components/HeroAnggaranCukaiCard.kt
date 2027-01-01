@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -21,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -29,9 +31,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.animateLottieCompositionAsState
+import com.airbnb.lottie.compose.rememberLottieComposition
 import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.domain.model.AnggaranCukai
 import com.zaie.cufukaifai.core.domain.model.ModPengiraanCukai
@@ -101,24 +109,35 @@ fun HeroAnggaranCukaiCard(
                 .fillMaxWidth()
                 .padding(20.dp),
         ) {
-            Text(
-                text = labelStatus,
-                style = MaterialTheme.typography.labelLarge,
-                color = contentColor.copy(alpha = 0.8f),
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                text = anggaran.amaunBakiAtauPulangan.formatRM(),
-                style = MaterialTheme.typography.displaySmall,
-                fontWeight = FontWeight.Bold,
-                color = contentColor,
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                text = peneranganStatus,
-                style = MaterialTheme.typography.bodySmall,
-                color = contentColor.copy(alpha = 0.8f),
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = labelStatus,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = contentColor.copy(alpha = 0.8f),
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = anggaran.amaunBakiAtauPulangan.formatRM(),
+                        style = MaterialTheme.typography.displaySmall,
+                        fontWeight = FontWeight.Bold,
+                        color = contentColor,
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = peneranganStatus,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = contentColor.copy(alpha = 0.8f),
+                    )
+                }
+                if (anggaran.statusBaki == StatusBakiCukai.PULANGAN) {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    AnimasiPulanganCukai(modifier = Modifier.size(96.dp))
+                }
+            }
             Spacer(modifier = Modifier.height(14.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -288,6 +307,29 @@ private fun InfoKadarBox(
             )
         }
     }
+}
+
+@Composable
+private fun AnimasiPulanganCukai(modifier: Modifier = Modifier) {
+    val isInspectionMode = LocalInspectionMode.current
+    var sudahMain by rememberSaveable { mutableStateOf(false) }
+    val composition by rememberLottieComposition(
+        LottieCompositionSpec.RawRes(R.raw.lottie_pulangan_cukai)
+    )
+    val progress by animateLottieCompositionAsState(
+        composition = composition,
+        isPlaying = !isInspectionMode && !sudahMain,
+        iterations = 1,
+    )
+    LaunchedEffect(progress) {
+        if (progress >= 1f) sudahMain = true
+    }
+    LottieAnimation(
+        composition = composition,
+        progress = { if (isInspectionMode || sudahMain) 1f else progress },
+        modifier = modifier,
+        contentScale = ContentScale.Fit,
+    )
 }
 
 internal fun sampleAnggaranCukaiPreview(): AnggaranCukai = AnggaranCukai(
