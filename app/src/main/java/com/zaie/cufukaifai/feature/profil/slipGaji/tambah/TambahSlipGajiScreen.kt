@@ -7,6 +7,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -151,7 +153,11 @@ fun TambahSlipGajiScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalLayoutApi::class,
+)
 @Composable
 private fun TambahSlipGajiContent(
     uiState: TambahSlipGajiViewModel.UploadSlipUiState,
@@ -244,12 +250,16 @@ private fun TambahSlipGajiContent(
 
                 // ── Section 2: Tahun Taksiran ──
                 SlipSection(title = tambah_slip_section_tahun()) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
                         uiState.tahunList.forEach { tahun ->
                             FilterChip(
                                 selected = uiState.tahunDipilih?.id == tahun.id,
                                 onClick = { onPressPilihTahun(tahun) },
-                                label = { Text(tahun.tahun.toString()) }
+                                label = { Text(tahun.tahun.toString(), maxLines = 1) }
                             )
                         }
                     }
@@ -517,9 +527,20 @@ fun SlipSection(
 @Preview(name = "Kosong - Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun TambahSlipGajiEmptyPreview() {
+    val contohTahun = (2027 downTo 2023).map { tahun ->
+        TahunTaksiranModel(
+            id = "tahun-$tahun",
+            tahun = tahun,
+            tarikhExpire = "30 Apr ${tahun + 1}",
+            hariSebelumDeadline = 120,
+        )
+    }
     CufukaifaiTheme {
         TambahSlipGajiContent(
-            uiState = TambahSlipGajiViewModel.UploadSlipUiState(),
+            uiState = TambahSlipGajiViewModel.UploadSlipUiState(
+                tahunList = contohTahun,
+                tahunDipilih = contohTahun.first(),
+            ),
             snackbarHostState = remember { SnackbarHostState() },
             onBack = {},
             onPressTerusKePreview = {},

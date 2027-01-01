@@ -4,7 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zaie.cufukaifai.core.data.local.UserPreferencesDataStore
 import com.zaie.cufukaifai.core.data.session.AppSession
+import com.zaie.cufukaifai.feature.dashboard.components.SejarahLangkahMula
 import com.zaie.cufukaifai.feature.dashboard.components.StatusLangkahMula
+import com.zaie.cufukaifai.feature.dashboard.components.nilaiSejarahLangkahMula
 import com.zaie.cufukaifai.core.domain.model.AnggaranCukai
 import com.zaie.cufukaifai.core.domain.model.KategoriRebat
 import com.zaie.cufukaifai.core.domain.model.Pemberitahuan
@@ -15,6 +17,8 @@ import com.zaie.cufukaifai.core.domain.model.pilihTahunLalai
 import com.zaie.cufukaifai.core.domain.model.sudahBermula
 import com.zaie.cufukaifai.core.domain.model.utils.Resource
 import com.zaie.cufukaifai.core.domain.repository.PemberitahuanRepository
+import com.zaie.cufukaifai.core.domain.repository.ResitRepository
+import com.zaie.cufukaifai.core.domain.repository.SlipGajiRepository
 import com.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import com.zaie.cufukaifai.core.domain.usecase.cukai.KiraAnggaranCukaiUseCase
 import com.zaie.cufukaifai.core.domain.usecase.pelepasan.DapatkanRingkasanPelepasanUseCase
@@ -53,13 +57,18 @@ data class DashboardUiState(
     val readPemberitahuanIds: Set<String> = emptySet(),
     val notifiedPemberitahuanIds: Set<String> = emptySet(),
     val statusLangkahMula: StatusLangkahMula = StatusLangkahMula(),
+    val sejarahLangkahMula: SejarahLangkahMula? = null,
     val panduanMulaDitutup: Boolean = true,
 ) {
     val unreadPemberitahuan: Pemberitahuan?
         get() = pemberitahuanAktif.firstOrNull { it.id !in readPemberitahuanIds }
 
     val tunjukPanduanLangkahMula: Boolean
-        get() = !isLoading && !panduanMulaDitutup && !statusLangkahMula.semuaSelesai
+        get() = !isLoading &&
+            !panduanMulaDitutup &&
+            sejarahLangkahMula != null &&
+            !sejarahLangkahMula.adalahPenggunaLama &&
+            !statusLangkahMula.semuaSelesai
 }
 
 @KoinViewModel
@@ -68,6 +77,8 @@ class DashboardViewModel(
     private val dapatkanRingkasanPelepasanUseCase: DapatkanRingkasanPelepasanUseCase,
     private val prosesNotifikasiUseCase: ProsesNotifikasiUseCase,
     private val pemberitahuanRepo: PemberitahuanRepository,
+    private val slipGajiRepo: SlipGajiRepository,
+    private val resitRepo: ResitRepository,
     private val userPreferencesDataStore: UserPreferencesDataStore,
     private val appSession: AppSession
 ) : ViewModel() {
@@ -76,6 +87,7 @@ class DashboardViewModel(
         field = MutableStateFlow(DashboardUiState())
 
     private var muatDataJob: Job? = null
+    private var sejarahLangkahMulaJob: Job? = null
     private var domainTahunList: List<TahunTaksiran> = emptyList()
 
     init {
@@ -88,6 +100,52 @@ class DashboardViewModel(
         viewModelScope.launch {
             userPreferencesDataStore.panduanMulaDitutup.collect { ditutup ->
                 uiState.update { it.copy(panduanMulaDitutup = ditutup) }
+                if (ditutup) {
+                    sejarahLangkahMulaJob?.cancel()
+                    sejarahLangkahMulaJob = null
+                } else if (sejarahLangkahMulaJob == null) {
+                    observeSejarahLangkahMula()
+                }
+            }
+        }
+    }
+
+    private fun observeSejarahLangkahMula() {
+        sejarahLangkahMulaJob?.cancel()
+        sejarahLangkahMulaJob = viewModelScope.launch {
+            combine(
+                tahunTaksiranRepo.getTahunList(),
+                slipGajiRepo.dapatkanSemua(),
+                resitRepo.dapatkanSemua(),
+            ) { tahunRes, slipsRes, resitsRes ->
+                Triple(tahunRes, slipsRes, resitsRes)
+            }.collect { [tahunRes, slipsRes, resitsRes] ->
+                if (tahunRes !is Resource.Success ||
+                    slipsRes !is Resource.Success ||
+                    resitsRes !is Resource.Success
+                ) {
+                    return@collect
+                }
+                val sejarah = nilaiSejarahLangkahMula(
+                    slips = slipsRes.data,
+                    resits = resitsRes.data,
+                    tahunList = tahunRes.data,
+                )
+                var semuaSelesai = false
+                uiState.update { state ->
+                    val statusBaharu = state.statusLangkahMula.copy(
+                        adaSlipGaji = state.statusLangkahMula.adaSlipGaji || sejarah.adaSlipManaManaTahun,
+                        adaResitPertama = state.statusLangkahMula.adaResitPertama || sejarah.adaResitManaManaTahun,
+                    )
+                    semuaSelesai = statusBaharu.semuaSelesai
+                    state.copy(
+                        sejarahLangkahMula = sejarah,
+                        statusLangkahMula = statusBaharu,
+                    )
+                }
+                if (sejarah.adalahPenggunaLama || semuaSelesai) {
+                    tutupPanduanLangkahMula()
+                }
             }
         }
     }
@@ -206,7 +264,16 @@ class DashboardViewModel(
                             slips = data.slips,
                             profil = data.profil,
                         )
+                        var perluTutupPanduan = false
                         uiState.update {
+                            val sejarah = it.sejarahLangkahMula
+                            val statusBaharu = StatusLangkahMula(
+                                adaTahunTaksiran = true,
+                                adaKategoriPelepasan = data.bilanganKategoriManual > 0,
+                                adaSlipGaji = data.slips.isNotEmpty() || (sejarah?.adaSlipManaManaTahun == true),
+                                adaResitPertama = data.bilanganResit > 0 || (sejarah?.adaResitManaManaTahun == true),
+                            )
+                            perluTutupPanduan = statusBaharu.semuaSelesai && !it.panduanMulaDitutup
                             it.copy(
                                 isLoading = false,
                                 reliefGroups = data.groups.map { group ->
@@ -219,13 +286,11 @@ class DashboardViewModel(
                                 jumlahRebatKeseluruhan = data.jumlahRebatKeseluruhan,
                                 anggaranCukai = anggaran,
                                 showDeadlineBanner = true,
-                                statusLangkahMula = StatusLangkahMula(
-                                    adaTahunTaksiran = true,
-                                    adaKategoriPelepasan = data.bilanganKategoriManual > 0,
-                                    adaSlipGaji = data.slips.isNotEmpty(),
-                                    adaResitPertama = data.bilanganResit > 0,
-                                ),
+                                statusLangkahMula = statusBaharu,
                             )
+                        }
+                        if (perluTutupPanduan) {
+                            tutupPanduanLangkahMula()
                         }
                     }
 
@@ -280,6 +345,8 @@ class DashboardViewModel(
     }
 
     fun tutupPanduanLangkahMula() {
+        sejarahLangkahMulaJob?.cancel()
+        sejarahLangkahMulaJob = null
         uiState.update { it.copy(panduanMulaDitutup = true) }
         viewModelScope.launch {
             userPreferencesDataStore.simpanPanduanMulaDitutup(true)

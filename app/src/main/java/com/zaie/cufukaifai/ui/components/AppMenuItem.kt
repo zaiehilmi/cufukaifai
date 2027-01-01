@@ -32,6 +32,7 @@ fun AppMenuItem(
         colors = ListItemDefaults.segmentedColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ),
+        verticalAlignment = Alignment.CenterVertically,
         leadingContent = {
             Icon(
                 imageVector = icon,

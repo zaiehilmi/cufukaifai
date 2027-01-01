@@ -36,6 +36,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.zaie.cufukaifai.R.string.*
+import com.zaie.cufukaifai.core.domain.model.Resit
+import com.zaie.cufukaifai.core.domain.model.SlipGaji
+import com.zaie.cufukaifai.core.domain.model.TahunTaksiran
+import com.zaie.cufukaifai.core.util.tarikhHariIni
 import com.zaie.cufukaifai.ui.icons.FeatherChevronRight
 import com.zaie.cufukaifai.ui.icons.FeatherX
 import com.zaie.cufukaifai.ui.invoke
@@ -52,6 +56,34 @@ data class StatusLangkahMula(
     val jumlahLangkah: Int get() = 4
     val semuaSelesai: Boolean get() = bilanganSelesai == jumlahLangkah
     val kemajuan: Float get() = bilanganSelesai.toFloat() / jumlahLangkah.toFloat()
+}
+
+data class SejarahLangkahMula(
+    val adaSlipManaManaTahun: Boolean = false,
+    val adaResitManaManaTahun: Boolean = false,
+    val adaRekodTahunLain: Boolean = false,
+) {
+    val adalahPenggunaLama: Boolean
+        get() = adaRekodTahunLain || (adaSlipManaManaTahun && adaResitManaManaTahun)
+}
+
+fun nilaiSejarahLangkahMula(
+    slips: List<SlipGaji>,
+    resits: List<Resit>,
+    tahunList: List<TahunTaksiran>,
+    tahunSemasa: Int = tarikhHariIni().year,
+): SejarahLangkahMula {
+    val idTahunSemasa = tahunList
+        .filter { it.tahun == tahunSemasa }
+        .map { it.id }
+        .toSet()
+    val adaSlipTahunLain = slips.any { it.tahunId !in idTahunSemasa }
+    val adaResitTahunLain = resits.any { it.tarikh.year != tahunSemasa }
+    return SejarahLangkahMula(
+        adaSlipManaManaTahun = slips.isNotEmpty(),
+        adaResitManaManaTahun = resits.isNotEmpty(),
+        adaRekodTahunLain = adaSlipTahunLain || adaResitTahunLain,
+    )
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -272,7 +304,7 @@ private fun LangkahMulaRow(
                     text = penerangan,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha),
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }

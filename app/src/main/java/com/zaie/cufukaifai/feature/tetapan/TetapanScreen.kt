@@ -130,24 +130,6 @@ fun TetapanContent(
         ) {
             Spacer(modifier = Modifier.height(4.dp))
 
-            // ── Notifikasi section ──
-            AppSectionLabel(
-                text = tetapan_section_notifikasi(),
-                modifier = Modifier.padding(horizontal = 4.dp)
-            )
-
-            AppMenuCard {
-                TetapanSwitch(
-                    icon = HeroiconsBell,
-                    tajuk = tetapan_menu_peringatan_pelepasan(),
-                    subTajuk = tetapan_menu_peringatan_pelepasan_desc(),
-                    checkedState = uiState.peringatanPelepasanAktif,
-                    onCheckedChange = onTogglePeringatan,
-                )
-            }
-
-            Spacer(modifier = Modifier.height(4.dp))
-
             // ── Akaun section ──
             AppSectionLabel(
                 text = tetapan_section_akaun(),
@@ -199,6 +181,15 @@ fun TetapanContent(
             )
 
             AppMenuCard {
+                TetapanSwitch(
+                    icon = HeroiconsBell,
+                    tajuk = tetapan_menu_peringatan_pelepasan(),
+                    subTajuk = tetapan_menu_peringatan_pelepasan_desc(),
+                    checkedState = uiState.peringatanPelepasanAktif,
+                    onCheckedChange = onTogglePeringatan,
+                    index = 0,
+                    count = 4,
+                )
                 val ringkasanTema = tetapan_menu_tema_ringkasan(
                     stringResource(uiState.pilihanTema.modTema.labelRes()),
                     stringResource(uiState.pilihanTema.sumberWarna.labelRes()),
@@ -208,8 +199,8 @@ fun TetapanContent(
                     title = tetapan_menu_tema(),
                     subtitle = ringkasanTema,
                     onPress = onNavigateToTema,
-                    index = 0,
-                    count = 3,
+                    index = 1,
+                    count = 4,
                 )
                 AppMenuItem(
                     icon = HeroiconsLanguage,
@@ -217,8 +208,8 @@ fun TetapanContent(
                     subtitle = labelBahasa,
                     trailingIcon = HeroiconsArrowTopRightOnSquare,
                     onPress = onPressBahasa,
-                    index = 1,
-                    count = 3,
+                    index = 2,
+                    count = 4,
                 )
                 AppMenuItem(
                     icon = HeroiconsPuzzlePieceOutlined,
@@ -230,8 +221,8 @@ fun TetapanContent(
                     },
                     tunjukBadge = uiState.adaDotKemaskini,
                     onPress = onNavigateToTentang,
-                    index = 2,
-                    count = 3,
+                    index = 3,
+                    count = 4,
                 )
             }
 

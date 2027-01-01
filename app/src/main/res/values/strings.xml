@@ -291,7 +291,6 @@
     <string name="tetapan_section_akaun">Akaun</string>
     <string name="tetapan_menu_supabase">Supabase</string>
     <string name="tetapan_menu_supabase_desc">Urus sambungan database anda</string>
-    <string name="tetapan_section_notifikasi">Notifikasi</string>
     <string name="tetapan_menu_peringatan_pelepasan">Peringatan Pelepasan Cukai</string>
     <string name="tetapan_menu_peringatan_pelepasan_desc">Terima peringatan berkala untuk rekod resit dan pelepasan cukai</string>
     <string name="tetapan_section_data">Data</string>
@@ -522,7 +521,7 @@
     <!-- Tetapan Tema -->
     <string name="tema_title">Tema</string>
     <string name="tema_section_pratonton">Pratonton</string>
-    <string name="tema_pratonton_badge_draf">Draf belum disimpan</string>
+    <string name="tema_pratonton_badge_draf">Perubahan belum disimpan</string>
     <string name="tema_pratonton_badge_aktif">Tema aktif</string>
     <string name="tema_pratonton_label_taksiran">Anggaran Pelepasan 2027</string>
     <string name="tema_pratonton_amaun">RM 14,250</string>
@@ -758,7 +757,7 @@
     <string name="langkah_mula_2_tajuk">Tambah Kategori Pelepasan</string>
     <string name="langkah_mula_2_desc">Guna Pilihan Pantas atau tambah kategori &amp; rebat anda.</string>
     <string name="langkah_mula_3_tajuk">Muat Naik Slip Gaji</string>
-    <string name="langkah_mula_3_desc">Aktifkan anggaran cukai dan semakan PCB majikan.</string>
+    <string name="langkah_mula_3_desc">Muat naik bila slip gaji tersedia untuk anggaran cukai &amp; semakan PCB.</string>
     <string name="langkah_mula_4_tajuk">Rekod Resit Pertama</string>
     <string name="langkah_mula_4_desc">Imbas resit pelepasan atau rebat pertama anda.</string>
     <string name="langkah_mula_btn_panduan">Lihat panduan bergambar</string>

@@ -291,7 +291,6 @@
     <string name="tetapan_section_akaun">Account</string>
     <string name="tetapan_menu_supabase">Supabase</string>
     <string name="tetapan_menu_supabase_desc">Manage your database connection</string>
-    <string name="tetapan_section_notifikasi">Notifications</string>
     <string name="tetapan_menu_peringatan_pelepasan">Tax Relief Reminders</string>
     <string name="tetapan_menu_peringatan_pelepasan_desc">Receive periodic reminders to record receipts and tax reliefs</string>
     <string name="tetapan_section_data">Data</string>
@@ -522,7 +521,7 @@
     <!-- Theme Settings -->
     <string name="tema_title">Theme</string>
     <string name="tema_section_pratonton">Preview</string>
-    <string name="tema_pratonton_badge_draf">Unsaved preview</string>
+    <string name="tema_pratonton_badge_draf">Unsaved changes</string>
     <string name="tema_pratonton_badge_aktif">Active theme</string>
     <string name="tema_pratonton_label_taksiran">2027 Relief Summary</string>
     <string name="tema_pratonton_amaun">RM 14,250</string>
@@ -758,7 +757,7 @@
     <string name="langkah_mula_2_tajuk">Add Relief Categories</string>
     <string name="langkah_mula_2_desc">Use Quick Pick or add your own categories &amp; rebates.</string>
     <string name="langkah_mula_3_tajuk">Upload a Payslip</string>
-    <string name="langkah_mula_3_desc">Unlock tax estimates and employer MTD checks.</string>
+    <string name="langkah_mula_3_desc">Upload once your payslip is ready for tax estimates &amp; MTD checks.</string>
     <string name="langkah_mula_4_tajuk">Record First Receipt</string>
     <string name="langkah_mula_4_desc">Scan your first relief or rebate receipt.</string>
     <string name="langkah_mula_btn_panduan">View illustrated guide</string>
