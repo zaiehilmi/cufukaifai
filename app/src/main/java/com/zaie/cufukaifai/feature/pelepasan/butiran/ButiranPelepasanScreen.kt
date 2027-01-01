@@ -22,12 +22,12 @@ import com.zaie.cufukaifai.feature.pelepasan.butiran.components.KesimpulanButira
 import com.zaie.cufukaifai.feature.pelepasan.butiran.components.ResitUntukPelepasanItem
 import com.zaie.cufukaifai.feature.pelepasan.tambahResit.components.TambahResitBottomSheet
 import com.zaie.cufukaifai.ui.asString
+import com.zaie.cufukaifai.ui.components.AppEmptyState
 import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.components.NotisTahunBelumBermulaCard
 import com.zaie.cufukaifai.ui.contohItemUiTexts
 import com.zaie.cufukaifai.ui.deskripsiUiText
 import com.zaie.cufukaifai.ui.icons.FeatherPlus
-import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptFilled
 import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptSparklesFilled
 import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.namaUiText
@@ -201,7 +201,7 @@ fun ButiranPelepasanScreen(
                                     .padding(horizontal = 20.dp)
                                     .padding(top = 8.dp),
                             )
-                        } else {
+                        } else if (kategori.isAutoClaim) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -212,28 +212,19 @@ fun ButiranPelepasanScreen(
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
-                                    val isAutoClaim = kategori.isAutoClaim
                                     Icon(
-                                        imageVector = if (isAutoClaim) FluentuiSystemIconsReceiptSparklesFilled else FluentuiSystemIconsReceiptFilled,
+                                        imageVector = FluentuiSystemIconsReceiptSparklesFilled,
                                         contentDescription = null,
                                         modifier = Modifier.size(48.dp),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
                                     )
                                     Text(
-                                        text = if (isAutoClaim) {
-                                            R.string.pelepasan_butiran_auto_title()
-                                        } else {
-                                            R.string.pelepasan_butiran_tiada_resit()
-                                        },
+                                        text = R.string.pelepasan_butiran_auto_title(),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                                     )
                                     Text(
-                                        text = if (isAutoClaim) {
-                                            R.string.pelepasan_butiran_auto_desc()
-                                        } else {
-                                            R.string.pelepasan_butiran_tiada_resit_hint()
-                                        },
+                                        text = R.string.pelepasan_butiran_auto_desc(),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
                                         textAlign = TextAlign.Center,
@@ -241,6 +232,14 @@ fun ButiranPelepasanScreen(
                                     )
                                 }
                             }
+                        } else {
+                            AppEmptyState(
+                                title = R.string.pelepasan_butiran_tiada_resit(),
+                                description = R.string.pelepasan_butiran_tiada_resit_hint(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 16.dp),
+                            )
                         }
                     }
                 }
