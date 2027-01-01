@@ -17,9 +17,9 @@ import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.feature.profil.slipGaji.components.SlipGajiGrid
 import com.zaie.cufukaifai.feature.profil.slipGaji.components.SlipMiniDashboard
 import com.zaie.cufukaifai.ui.asString
+import com.zaie.cufukaifai.ui.components.AppEmptyState
 import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.icons.FeatherPlus
-import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsBookCoinsOutlined
 import com.zaie.cufukaifai.ui.invoke
 import org.koin.androidx.compose.koinViewModel
 
@@ -122,7 +122,10 @@ fun SenaraiSlipScreen(
         ) {
             if (!uiState.isLoading && uiState.senaraiTahunData.isEmpty()) {
                 item {
-                    EmptyState()
+                    AppEmptyState(
+                        title = R.string.slip_kosong(),
+                        modifier = Modifier.padding(vertical = 64.dp),
+                    )
                 }
             }
 
@@ -161,33 +164,6 @@ fun SenaraiSlipScreen(
                     )
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun EmptyState() {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 80.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Icon(
-                imageVector = FluentuiSystemIconsBookCoinsOutlined,
-                contentDescription = null,
-                modifier = Modifier.size(64.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f),
-            )
-            Text(
-                text = R.string.slip_kosong(),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-            )
         }
     }
 }

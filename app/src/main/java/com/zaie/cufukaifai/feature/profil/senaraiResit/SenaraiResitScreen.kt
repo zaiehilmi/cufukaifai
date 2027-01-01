@@ -8,15 +8,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.feature.profil.senaraiResit.components.ResitCard
+import com.zaie.cufukaifai.ui.components.AppEmptyState
 import com.zaie.cufukaifai.ui.components.AppTopBar
-import com.zaie.cufukaifai.ui.icons.FluentuiSystemIconsReceiptFilled
 import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.bottomFade
 import org.koin.androidx.compose.koinViewModel
@@ -71,27 +70,10 @@ fun SenaraiResitScreen(
         ) {
             if (!uiState.isLoading && uiState.senaraiResit.isEmpty()) {
                 item {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 60.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(
-                                imageVector = FluentuiSystemIconsReceiptFilled,
-                                contentDescription = null,
-                                modifier = Modifier.size(64.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f)
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                text = R.string.resit_senarai_kosong(),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                            )
-                        }
-                    }
+                    AppEmptyState(
+                        title = R.string.resit_senarai_kosong(),
+                        modifier = Modifier.padding(vertical = 48.dp),
+                    )
                 }
             }
 

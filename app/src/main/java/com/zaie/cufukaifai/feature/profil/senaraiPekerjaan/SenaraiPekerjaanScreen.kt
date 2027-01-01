@@ -14,6 +14,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.feature.profil.senaraiPekerjaan.components.PekerjaanBottomSheet
 import com.zaie.cufukaifai.feature.profil.senaraiPekerjaan.components.PekerjaanTimelineItem
+import com.zaie.cufukaifai.ui.components.AppEmptyState
 import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.icons.FeatherPlus
 import com.zaie.cufukaifai.ui.invoke
@@ -65,11 +66,7 @@ fun SenaraiPekerjaanScreen(
                     .fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = R.string.pekerjaan_kosong(),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                AppEmptyState(title = R.string.pekerjaan_kosong())
             }
         } else {
             LazyColumn(

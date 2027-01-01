@@ -23,6 +23,7 @@ import com.zaie.cufukaifai.core.util.formatRM
 import com.zaie.cufukaifai.core.util.keStringTarikh
 import com.zaie.cufukaifai.feature.acara.components.KalendarBulanan
 import com.zaie.cufukaifai.feature.acara.tambah.components.TambahAcaraBottomSheet
+import com.zaie.cufukaifai.ui.components.AppEmptyState
 import com.zaie.cufukaifai.ui.components.AppTopBar
 import com.zaie.cufukaifai.ui.icons.*
 import com.zaie.cufukaifai.ui.invoke
@@ -133,18 +134,11 @@ fun AcaraScreen(
             ) {
                 if (uiState.itemsForSelectedDate.isEmpty()) {
                     item {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 32.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = R.string.acara_kosong(),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                            )
-                        }
+                        AppEmptyState(
+                            title = R.string.acara_kosong(),
+                            animationSize = 128.dp,
+                            modifier = Modifier.padding(vertical = 16.dp),
+                        )
                     }
                 } else {
                     items(uiState.itemsForSelectedDate) { item ->
