@@ -32,7 +32,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LoadingIndicator
+import com.zaie.cufukaifai.ui.components.AppScanningState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -234,17 +234,9 @@ internal fun ImbasSlipGajiPreviewContent(
                             .fillMaxWidth(),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            LoadingIndicator()
-                            Text(
-                                text = R.string.slip_imbas_membaca(),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+                        AppScanningState(
+                            label = R.string.slip_imbas_membaca(),
+                        )
                     }
                 }
 
