@@ -28,12 +28,17 @@ object PelepasanDinamikFactory {
         else -> null
     }
 
-    const val HAD_INDIVIDU = 9000.0
+    const val HAD_INDIVIDU_SEBELUM_2027 = 9000.0
+    const val HAD_INDIVIDU_2027 = 12000.0
+    const val HAD_INDIVIDU = HAD_INDIVIDU_SEBELUM_2027
     const val HAD_PASANGAN = 4000.0
     const val HAD_PER_ANAK = 2000.0
     const val HAD_OKU_SEBELUM_2025 = 6000.0
     const val HAD_OKU_2025 = 7000.0
     const val HAD_OKU = HAD_OKU_2025
+
+    fun hadIndividuBagi(tahun: Int?): Double =
+        if (tahun != null && tahun >= 2027) HAD_INDIVIDU_2027 else HAD_INDIVIDU_SEBELUM_2027
 
     fun hadOkuBagi(tahun: Int?): Double =
         if (tahun != null && tahun < 2025) HAD_OKU_SEBELUM_2025 else HAD_OKU_2025
@@ -65,7 +70,7 @@ object PelepasanDinamikFactory {
                 tahunId = bagiTahunId,
                 kod = "PROFIL_INDIVIDU",
                 nama = "Individu & Saudara Tanggungan",
-                hadMaksimum = HAD_INDIVIDU,
+                hadMaksimum = hadIndividuBagi(tahun),
                 aktif = true,
                 isAutoClaim = true,
                 susunan = -100,

@@ -68,6 +68,31 @@ class PelepasanDinamikFactoryTest {
     }
 
     @Test
+    fun `had individu berubah mengikut tahun taksiran`() {
+        val profil = ProfilPengguna()
+
+        val individu2025 = PelepasanDinamikFactory.dapatkanKategori(
+            kategoriId = "dinamik:individu:tahun-2025",
+            profil = profil,
+            tahun = 2025,
+        )
+        val individu2026 = PelepasanDinamikFactory.dapatkanKategori(
+            kategoriId = "dinamik:individu:tahun-2026",
+            profil = profil,
+            tahun = 2026,
+        )
+        val individu2027 = PelepasanDinamikFactory.dapatkanKategori(
+            kategoriId = "dinamik:individu:tahun-2027",
+            profil = profil,
+            tahun = 2027,
+        )
+
+        assertEquals(9000.0, individu2025!!.hadMaksimum, 0.01)
+        assertEquals(9000.0, individu2026!!.hadMaksimum, 0.01)
+        assertEquals(12000.0, individu2027!!.hadMaksimum, 0.01)
+    }
+
+    @Test
     fun `mengelak pendua jika kod sudah wujud dalam Supabase`() {
         val profil = ProfilPengguna(bilanganAnak = 2, isOku = true)
         val hasil = PelepasanDinamikFactory.janaKategori(

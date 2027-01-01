@@ -3,8 +3,9 @@ package com.zaie.cufukaifai.core.domain.usecase.cukai
 import com.zaie.cufukaifai.core.domain.model.PecahanBanjaranCukai
 
 /**
- * Jadual kadar cukai pendapatan progresif LHDN Malaysia (Individu Bermastautin, YA 2023–2026)
- * dan had statutori berkaitan. Diasingkan di sini supaya mudah diselenggara setiap Belanjawan.
+ * Jadual kadar cukai pendapatan progresif LHDN Malaysia (Individu Bermastautin,
+ * YA 2023–2026 dan YA 2027+ / Belanjawan 2027) dan had statutori berkaitan.
+ * Diasingkan di sini supaya mudah diselenggara setiap Belanjawan.
  */
 object JadualCukaiLhdn {
 
@@ -39,7 +40,24 @@ object JadualCukaiLhdn {
         BanjaranCukai(hadBawah = 2_000_000.0, hadAtas = null, kadarPeratus = 30.0),
     )
 
-    fun kiraCukai(pendapatanBercukai: Double): HasilJadualCukai {
+    val banjaranProgresif2027: List<BanjaranCukai> = listOf(
+        BanjaranCukai(hadBawah = 0.0, hadAtas = 5_000.0, kadarPeratus = 0.0),
+        BanjaranCukai(hadBawah = 5_000.0, hadAtas = 20_000.0, kadarPeratus = 1.0),
+        BanjaranCukai(hadBawah = 20_000.0, hadAtas = 35_000.0, kadarPeratus = 3.0),
+        BanjaranCukai(hadBawah = 35_000.0, hadAtas = 50_000.0, kadarPeratus = 6.0),
+        BanjaranCukai(hadBawah = 50_000.0, hadAtas = 70_000.0, kadarPeratus = 11.0),
+        BanjaranCukai(hadBawah = 70_000.0, hadAtas = 100_000.0, kadarPeratus = 18.0),
+        BanjaranCukai(hadBawah = 100_000.0, hadAtas = 150_000.0, kadarPeratus = 24.0),
+        BanjaranCukai(hadBawah = 150_000.0, hadAtas = 400_000.0, kadarPeratus = 25.0),
+        BanjaranCukai(hadBawah = 400_000.0, hadAtas = 600_000.0, kadarPeratus = 26.0),
+        BanjaranCukai(hadBawah = 600_000.0, hadAtas = 1_000_000.0, kadarPeratus = 28.0),
+        BanjaranCukai(hadBawah = 1_000_000.0, hadAtas = null, kadarPeratus = 30.0),
+    )
+
+    fun banjaranProgresifBagi(tahun: Int? = null): List<BanjaranCukai> =
+        if (tahun != null && tahun >= 2027) banjaranProgresif2027 else banjaranProgresif
+
+    fun kiraCukai(pendapatanBercukai: Double, tahun: Int? = null): HasilJadualCukai {
         if (pendapatanBercukai <= 0.0) {
             return HasilJadualCukai(
                 cukaiKasar = 0.0,
@@ -52,7 +70,7 @@ object JadualCukaiLhdn {
         var cukaiKasar = 0.0
         var kadarMarginal = 0.0
 
-        for (banjaran in banjaranProgresif) {
+        for (banjaran in banjaranProgresifBagi(tahun)) {
             val jumlahDalamBanjaran = if (banjaran.hadAtas == null) {
                 (pendapatanBercukai - banjaran.hadBawah).coerceAtLeast(0.0)
             } else {

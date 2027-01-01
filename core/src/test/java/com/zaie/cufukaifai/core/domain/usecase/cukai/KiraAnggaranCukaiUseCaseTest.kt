@@ -342,4 +342,31 @@ class KiraAnggaranCukaiUseCaseTest {
         assertEquals(StatusSemakanPcb.TERLEBIH_POTONG, hasil.semakanPcb!!.status)
         assertTrue(hasil.semakanPcb.adalahUnjuran)
     }
+
+    @Test
+    fun `tahun taksiran 2027 guna pelepasan individu RM12000 dan kadar cukai baharu tanpa menjejaskan 2026`() {
+        val slips = (1..12).map { buatSlip(bulan = it, gajiKasar = 10_000.0, kwsp = 0.0) }
+
+        val hasil2026 = KiraAnggaranCukaiUseCase.kira(
+            tahun = 2026,
+            ringkasan = buatRingkasan(slips = slips, profil = ProfilPengguna(), tahun = 2026),
+            slips = slips,
+            profil = ProfilPengguna(),
+        )!!
+        assertEquals(9_000.0, hasil2026.jumlahPelepasan, 0.01)
+        assertEquals(111_000.0, hasil2026.pendapatanBercukai, 0.01)
+        assertEquals(12_150.0, hasil2026.cukaiKasar, 0.01)
+        assertEquals(25.0, hasil2026.kadarMarginal, 0.001)
+
+        val hasil2027 = KiraAnggaranCukaiUseCase.kira(
+            tahun = 2027,
+            ringkasan = buatRingkasan(slips = slips, profil = ProfilPengguna(), tahun = 2027),
+            slips = slips,
+            profil = ProfilPengguna(),
+        )!!
+        assertEquals(12_000.0, hasil2027.jumlahPelepasan, 0.01)
+        assertEquals(108_000.0, hasil2027.pendapatanBercukai, 0.01)
+        assertEquals(11_020.0, hasil2027.cukaiKasar, 0.01)
+        assertEquals(24.0, hasil2027.kadarMarginal, 0.001)
+    }
 }

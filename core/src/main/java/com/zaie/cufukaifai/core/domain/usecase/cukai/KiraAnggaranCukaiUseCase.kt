@@ -116,6 +116,7 @@ class KiraAnggaranCukaiUseCase(
                 jumlahPelepasan = jumlahPelepasan,
                 rebatZakatDanLain = ringkasan.jumlahRebatKeseluruhan,
                 profil = profil,
+                tahun = tahun,
             )
 
             // Asas perbandingan menggunakan profil bujang (individu asas sahaja)
@@ -132,6 +133,7 @@ class KiraAnggaranCukaiUseCase(
                 jumlahPelepasan = jumlahPelepasanAsas,
                 rebatZakatDanLain = ringkasan.jumlahRebatKeseluruhan,
                 profil = ProfilPengguna(),
+                tahun = tahun,
             )
             val penjimatanProfil = (cukaiAsas.cukaiBersih - cukaiSemasa.cukaiBersih).coerceAtLeast(0.0)
 
@@ -158,6 +160,7 @@ class KiraAnggaranCukaiUseCase(
                 rebatZakatDanLain = ringkasan.jumlahRebatKeseluruhan,
                 profil = profil,
                 groupsRelevan = ringkasan.groups,
+                tahun = tahun,
             )
 
             val semakanPcb = KiraSemakanPcb.kira(
@@ -282,10 +285,12 @@ class KiraAnggaranCukaiUseCase(
             pendapatanBercukai: Double,
             rebatZakatDanLain: Double,
             profil: ProfilPengguna,
+            tahun: Int? = null,
         ): Double = kiraButiranDaripadaBercukai(
             pendapatanBercukai = pendapatanBercukai,
             rebatZakatDanLain = rebatZakatDanLain,
             profil = profil,
+            tahun = tahun,
         ).cukaiBersih
 
         private fun kiraButiranCukai(
@@ -293,18 +298,21 @@ class KiraAnggaranCukaiUseCase(
             jumlahPelepasan: Double,
             rebatZakatDanLain: Double,
             profil: ProfilPengguna,
+            tahun: Int? = null,
         ): ButiranCukaiDalaman = kiraButiranDaripadaBercukai(
             pendapatanBercukai = (pendapatanTahunan - jumlahPelepasan).coerceAtLeast(0.0),
             rebatZakatDanLain = rebatZakatDanLain,
             profil = profil,
+            tahun = tahun,
         )
 
         private fun kiraButiranDaripadaBercukai(
             pendapatanBercukai: Double,
             rebatZakatDanLain: Double,
             profil: ProfilPengguna,
+            tahun: Int? = null,
         ): ButiranCukaiDalaman {
-            val hasilJadual = JadualCukaiLhdn.kiraCukai(pendapatanBercukai)
+            val hasilJadual = JadualCukaiLhdn.kiraCukai(pendapatanBercukai, tahun = tahun)
 
             val layakRebatStatutori =
                 pendapatanBercukai > 0.0 &&

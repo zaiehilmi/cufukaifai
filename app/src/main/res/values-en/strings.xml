@@ -663,7 +663,7 @@
     <string name="cukai_mod_sebenar">Actual (%1$d/12 mo)</string>
     <string name="cukai_mod_unjuran_desc">Gross salary, MTD, and auto EPF are projected to 12 months based on the average of %1$d payslip months. Receipts, SOCSO, and profile reliefs stay at recorded values.</string>
     <string name="cukai_mod_sebenar_desc">Using actual totals from %1$d recorded payslip months (YTD).</string>
-    <string name="cukai_penafian">Disclaimer: These figures are estimates based on LHDN Malaysia resident individual income tax brackets (YA 2023–2026) and not official tax advice. Please verify on MyTax / e-Filing for official calculations.</string>
+    <string name="cukai_penafian">Disclaimer: These figures are estimates based on LHDN Malaysia resident individual income tax brackets (YA 2023–2027) and not official tax advice. Please verify on MyTax / e-Filing for official calculations.</string>
     <string name="cukai_hero_desc_pulangan">MTD deductions exceed your estimated tax for this year.</string>
     <string name="cukai_hero_desc_baki">MTD deductions are lower than your estimated tax for this year.</string>
     <string name="cukai_hero_desc_seimbang">MTD deductions match your estimated net tax for this year.</string>

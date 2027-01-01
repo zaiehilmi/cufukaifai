@@ -15,6 +15,7 @@ object KiraPeluangPenjimatan {
         rebatZakatDanLain: Double,
         profil: ProfilPengguna,
         groupsRelevan: List<PelepasanGroupModel>,
+        tahun: Int? = null,
     ): PeluangPenjimatan {
         val itemBolehTuntut = groupsRelevan.flatMap { group ->
             group.items
@@ -38,6 +39,7 @@ object KiraPeluangPenjimatan {
                     pendapatanBercukai = bercukaiBaharu,
                     rebatZakatDanLain = rebatZakatDanLain,
                     profil = profil,
+                    tahun = tahun,
                 )
                 val jimat = (cukaiBersih - cukaiBaharu).coerceAtLeast(0.0)
                 PeluangKategori(
@@ -61,6 +63,7 @@ object KiraPeluangPenjimatan {
             pendapatanBercukai = bercukaiMaksimum,
             rebatZakatDanLain = rebatZakatDanLain,
             profil = profil,
+            tahun = tahun,
         )
         val potensiPenjimatanMaksimum = (cukaiBersih - cukaiMaksimum).coerceAtLeast(0.0)
 

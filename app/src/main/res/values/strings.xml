@@ -663,7 +663,7 @@
     <string name="cukai_mod_sebenar">Sebenar (%1$d/12 bln)</string>
     <string name="cukai_mod_unjuran_desc">Gaji kasar, PCB, dan KWSP Auto diunjurkan kepada 12 bulan berdasarkan purata %1$d bulan slip. Resit, SOCSO, dan pelepasan profil kekal pada nilai direkodkan.</string>
     <string name="cukai_mod_sebenar_desc">Menggunakan jumlah sebenar daripada %1$d bulan slip gaji yang direkodkan (YTD).</string>
-    <string name="cukai_penafian">Penafian: Angka ini ialah anggaran rujukan berdasarkan jadual kadar cukai pendapatan individu bermastautin LHDN Malaysia (YA 2023–2026) dan bukan nasihat cukai rasmi. Sila semak MyTax / e-Filing untuk pengiraan rasmi.</string>
+    <string name="cukai_penafian">Penafian: Angka ini ialah anggaran rujukan berdasarkan jadual kadar cukai pendapatan individu bermastautin LHDN Malaysia (YA 2023–2027) dan bukan nasihat cukai rasmi. Sila semak MyTax / e-Filing untuk pengiraan rasmi.</string>
     <string name="cukai_hero_desc_pulangan">Potongan PCB melebihi anggaran cukai tahun ini.</string>
     <string name="cukai_hero_desc_baki">Potongan PCB kurang daripada anggaran cukai tahun ini.</string>
     <string name="cukai_hero_desc_seimbang">Potongan PCB menyamai anggaran cukai bersih tahun ini.</string>
