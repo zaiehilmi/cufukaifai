@@ -4,6 +4,8 @@ package com.zaie.cufukaifai.feature.tetapan.tetapanSupabase
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -13,7 +15,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zaie.cufukaifai.R
@@ -30,6 +31,7 @@ import com.zaie.cufukaifai.ui.theme.autoScrollOnImeFocus
 import com.zaie.cufukaifai.ui.theme.bottomFade
 import com.zaie.cufukaifai.ui.theme.imeViewportPadding
 import com.zaie.cufukaifai.util.PanduanOnboarding
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
@@ -50,6 +52,24 @@ fun TetapanSupabaseScreen(
     val mesejSqlDisalin = R.string.panduan_supabase_sql_disalin()
     val labelSql = R.string.panduan_supabase_label_sql()
     val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val anonKeyState = rememberTextFieldState(initialText = uiState.anonKey)
+    val currentAnonKey by rememberUpdatedState(uiState.anonKey)
+
+    LaunchedEffect(uiState.anonKey) {
+        if (anonKeyState.text.toString() != uiState.anonKey) {
+            anonKeyState.setTextAndPlaceCursorAtEnd(uiState.anonKey)
+        }
+    }
+
+    LaunchedEffect(anonKeyState) {
+        snapshotFlow { anonKeyState.text.toString() }
+            .drop(1)
+            .collect { text ->
+                if (text != currentAnonKey) {
+                    viewModel.onAnonKeyChange(text)
+                }
+            }
+    }
 
     LaunchedEffect(uiState.isSaved) {
         if (uiState.isSaved) {
@@ -168,17 +188,14 @@ fun TetapanSupabaseScreen(
                 shape = AppTextFieldShape,
             )
 
-            OutlinedTextField(
-                value = uiState.anonKey,
-                onValueChange = { viewModel.onAnonKeyChange(it) },
+            OutlinedSecureTextField(
+                state = anonKeyState,
                 label = { Text(R.string.login_label_key()) },
                 placeholder = { Text(R.string.login_hint_key()) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .autoScrollOnImeFocus(),
-                singleLine = true,
                 isError = uiState.error != null,
-                visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Password,
                     imeAction = ImeAction.Done,

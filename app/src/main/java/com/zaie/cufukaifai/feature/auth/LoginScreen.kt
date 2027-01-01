@@ -4,6 +4,7 @@ import android.content.res.Configuration
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -14,12 +15,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -38,6 +39,7 @@ import com.zaie.cufukaifai.ui.theme.autoScrollOnImeFocus
 import com.zaie.cufukaifai.ui.theme.bottomFade
 import com.zaie.cufukaifai.ui.theme.imeViewportPadding
 import com.zaie.cufukaifai.util.PanduanOnboarding
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
@@ -117,6 +119,13 @@ internal fun LoginContent(
     onPressPanduan: () -> Unit,
 ) {
     val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val anonKeyState = rememberTextFieldState(initialText = uiState.anonKey)
+
+    LaunchedEffect(anonKeyState) {
+        snapshotFlow { anonKeyState.text.toString() }
+            .drop(1)
+            .collect { onAnonKeyChange(it) }
+    }
 
     Scaffold(
         modifier = Modifier
@@ -198,15 +207,13 @@ internal fun LoginContent(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            OutlinedTextField(
-                value = uiState.anonKey,
-                onValueChange = onAnonKeyChange,
+            OutlinedSecureTextField(
+                state = anonKeyState,
                 label = { Text(login_label_key()) },
                 placeholder = { Text(login_hint_key()) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .autoScrollOnImeFocus(),
-                visualTransformation = PasswordVisualTransformation(),
                 isError = uiState.error != null,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Password,
