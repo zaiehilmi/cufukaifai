@@ -12,6 +12,7 @@
 | `id`                    | `uuid`         | Primary     |
 | `status`                | `tahun_status` |             |
 | `created_at`            | `timestamptz`  | Nullable    |
+| `deleted_at`            | `timestamptz`  | Nullable    |
 
 ## Table `pekerjaan`
 

@@ -73,6 +73,13 @@ class UserPreferencesDataStore(
         }
     }
 
+    suspend fun padamProfil(bagiTahunId: String) {
+        if (bagiTahunId.isBlank()) return
+        context.userPrefsDataStore.edit { prefs ->
+            prefs.remove(profilKeyBagi(bagiTahunId))
+        }
+    }
+
     val lastMigrationVersion: Flow<Int> =
         context.userPrefsDataStore.data.map { prefs ->
             prefs[KEY_VERSI_MIGRASI_TERAKHIR] ?: 0

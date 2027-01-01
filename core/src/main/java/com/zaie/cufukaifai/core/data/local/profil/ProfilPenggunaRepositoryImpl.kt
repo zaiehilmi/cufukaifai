@@ -18,4 +18,8 @@ class ProfilPenggunaRepositoryImpl(
     override suspend fun simpanProfil(bagiTahunId: String?, profil: ProfilPengguna) {
         userPreferencesDataStore.simpanProfil(bagiTahunId, profil)
     }
+
+    override suspend fun padamProfil(bagiTahunId: String) {
+        userPreferencesDataStore.padamProfil(bagiTahunId)
+    }
 }

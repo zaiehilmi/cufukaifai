@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zaie.cufukaifai.core.data.local.UserPreferencesDataStore
 import com.zaie.cufukaifai.feature.acara.AcaraWorker
+import com.zaie.cufukaifai.feature.tetapan.admin.PembersihanTahunWorker
 import com.zaie.cufukaifai.navigation.CufukaifaiNavHost
 import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 import com.zaie.cufukaifai.util.AppUpdateManager
@@ -53,6 +54,7 @@ class CufukaifaiApp : Application() {
         }
 
         AcaraWorker.enqueue(this)
+        PembersihanTahunWorker.enqueueBerkala(this)
         get<AppUpdateManager>().bersihkanCachePadaPermulaan()
     }
 }

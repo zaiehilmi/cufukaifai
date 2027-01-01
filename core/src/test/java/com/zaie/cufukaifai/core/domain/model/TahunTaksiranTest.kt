@@ -9,12 +9,17 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 class TahunTaksiranTest {
 
     private fun ciptaTahun(
         tahun: Int,
         status: TahunStatus = TahunStatus.DRAFT,
+        deletedAt: Instant? = null,
     ) = TahunTaksiran(
         id = "t-$tahun",
         tahun = tahun,
@@ -23,6 +28,7 @@ class TahunTaksiranTest {
         tarikhExpire = LocalDate(tahun + 7, 12, 31),
         status = status,
         createdAt = sekarang(),
+        deletedAt = deletedAt,
     )
 
     @Test
@@ -113,5 +119,34 @@ class TahunTaksiranTest {
         assertTrue(bolehPratontonTahunAkanDatang(LocalDate(2026, 12, 1)))
         assertTrue(bolehPratontonTahunAkanDatang(LocalDate(2026, 12, 31)))
         assertFalse(bolehPratontonTahunAkanDatang(LocalDate(2027, 1, 1)))
+    }
+
+    @Test
+    fun `adalahDipadam dan sudahTamatTempohPadam tepat pada sempadan 30 hari`() {
+        val dipadamPada = Instant.parse("2026-01-01T00:00:00Z")
+        val tahunAktif = ciptaTahun(2026, deletedAt = null)
+        val tahunDipadam = ciptaTahun(2025, deletedAt = dipadamPada)
+
+        assertFalse(tahunAktif.adalahDipadam)
+        assertFalse(tahunAktif.sudahTamatTempohPadam(dipadamPada + 40.days))
+
+        assertTrue(tahunDipadam.adalahDipadam)
+        assertFalse(tahunDipadam.sudahTamatTempohPadam(dipadamPada + 29.days + 23.hours))
+        assertTrue(tahunDipadam.sudahTamatTempohPadam(dipadamPada + 30.days))
+        assertTrue(tahunDipadam.sudahTamatTempohPadam(dipadamPada + 31.days))
+    }
+
+    @Test
+    fun `bakiHariSebelumPadamKekal membundar ke atas dan sifar selepas tamat tempoh`() {
+        val dipadamPada = Instant.parse("2026-01-01T00:00:00Z")
+        val tahunAktif = ciptaTahun(2026, deletedAt = null)
+        val tahunDipadam = ciptaTahun(2025, deletedAt = dipadamPada)
+
+        assertEquals(0, tahunAktif.bakiHariSebelumPadamKekal(dipadamPada))
+        assertEquals(30, tahunDipadam.bakiHariSebelumPadamKekal(dipadamPada))
+        assertEquals(29, tahunDipadam.bakiHariSebelumPadamKekal(dipadamPada + 1.days + 1.minutes))
+        assertEquals(1, tahunDipadam.bakiHariSebelumPadamKekal(dipadamPada + 29.days + 12.hours))
+        assertEquals(0, tahunDipadam.bakiHariSebelumPadamKekal(dipadamPada + 30.days))
+        assertEquals(0, tahunDipadam.bakiHariSebelumPadamKekal(dipadamPada + 35.days))
     }
 }

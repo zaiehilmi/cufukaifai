@@ -264,10 +264,16 @@ class SimpanResitUseCaseTest {
         private val items: Map<String, TahunTaksiran>,
     ) : TahunTaksiranRepository {
         override fun getTahunList(): FlowResource<List<TahunTaksiran>> = flowOf(Resource.Success(items.values.toList()))
+        override fun getTahunDipadamList(): FlowResource<List<TahunTaksiran>> = flowOf(Resource.Success(emptyList()))
         override suspend fun getTahunById(id: String): Resource<TahunTaksiran?> = Resource.Success(items[id])
+        override suspend fun dapatkanSenaraiTahunDipadam(): Resource<List<TahunTaksiran>> = Resource.Success(emptyList())
         override suspend fun createTahun(request: CreateTahunRequest): Resource<TahunTaksiran> =
             Resource.Error(DataError.Network("unused"))
         override suspend fun updateStatus(id: String, status: TahunStatus): Resource<TahunTaksiran> =
+            Resource.Error(DataError.Network("unused"))
+        override suspend fun softDeleteTahun(id: String): Resource<TahunTaksiran> =
+            Resource.Error(DataError.Network("unused"))
+        override suspend fun pulihkanTahun(id: String): Resource<TahunTaksiran> =
             Resource.Error(DataError.Network("unused"))
         override suspend fun deleteTahun(id: String): Resource<Unit> = Resource.Success(Unit)
     }

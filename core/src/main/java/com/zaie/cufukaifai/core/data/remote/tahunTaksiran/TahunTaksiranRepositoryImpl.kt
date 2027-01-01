@@ -6,16 +6,21 @@ import com.zaie.cufukaifai.core.data.remote.SupabaseClientManager
 import com.zaie.cufukaifai.core.data.remote.enum.TahunStatus
 import com.zaie.cufukaifai.core.data.remote.safeCall
 import com.zaie.cufukaifai.core.domain.model.TahunTaksiran
+import com.zaie.cufukaifai.core.domain.model.adalahDipadam
 import com.zaie.cufukaifai.core.domain.model.utils.FlowResource
 import com.zaie.cufukaifai.core.domain.model.utils.Resource
 import com.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
 import com.zaie.cufukaifai.core.model.CreateTahunRequest
+import com.zaie.cufukaifai.core.util.sekarang
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import org.koin.core.annotation.Single
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -47,9 +52,31 @@ class TahunTaksiranRepositoryImpl(
                         }
                         .decodeList<TahunTaksiranDto>()
                         .map { it.toDomain() }
+                        .filter { !it.adalahDipadam }
                 }
                 emit(result)
             }
+        }
+
+    override fun getTahunDipadamList(): FlowResource<List<TahunTaksiran>> =
+        trigger.flatMapLatest {
+            flow {
+                emit(Resource.Loading())
+                emit(dapatkanSenaraiTahunDipadam())
+            }
+        }
+
+    override suspend fun dapatkanSenaraiTahunDipadam(): Resource<List<TahunTaksiran>> =
+        dbManager.safeCall { client ->
+            client
+                .from(TABLE)
+                .select {
+                    order("tahun", order = Order.DESCENDING)
+                }
+                .decodeList<TahunTaksiranDto>()
+                .map { it.toDomain() }
+                .filter { it.adalahDipadam }
+                .sortedByDescending { it.deletedAt }
         }
 
     override suspend fun getTahunById(id: String): Resource<TahunTaksiran?> =
@@ -85,6 +112,38 @@ class TahunTaksiranRepositoryImpl(
             client
                 .from(TABLE)
                 .update(mapOf("status" to status.toDto().name.lowercase())) {
+                    filter {
+                        TahunTaksiranDto::id eq id
+                    }
+                    select()
+                }
+                .decodeSingle<TahunTaksiranDto>()
+                .toDomain()
+        }.also { res ->
+            if (res is Resource.Success) refresh()
+        }
+
+    override suspend fun softDeleteTahun(id: String): Resource<TahunTaksiran> =
+        dbManager.safeCall { client ->
+            client
+                .from(TABLE)
+                .update(buildJsonObject { put("deleted_at", sekarang().toString()) }) {
+                    filter {
+                        TahunTaksiranDto::id eq id
+                    }
+                    select()
+                }
+                .decodeSingle<TahunTaksiranDto>()
+                .toDomain()
+        }.also { res ->
+            if (res is Resource.Success) refresh()
+        }
+
+    override suspend fun pulihkanTahun(id: String): Resource<TahunTaksiran> =
+        dbManager.safeCall { client ->
+            client
+                .from(TABLE)
+                .update(buildJsonObject { put("deleted_at", JsonNull) }) {
                     filter {
                         TahunTaksiranDto::id eq id
                     }

@@ -14,7 +14,8 @@ fun TahunTaksiranDto.toDomain(): TahunTaksiran {
         tarikhExpire = tarikh_expire,
         tarikhAkhirTuntutan = tarikh_akhir_tuntutan,
         status = status.toDomain(),
-        createdAt = created_at ?: sekarang()
+        createdAt = created_at ?: sekarang(),
+        deletedAt = deleted_at,
     )
 }
 

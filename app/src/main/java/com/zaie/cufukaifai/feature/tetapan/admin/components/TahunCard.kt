@@ -35,7 +35,7 @@ fun TahunCard(
     onPress: () -> Unit = {},
 ) {
     var showMenu by rememberSaveable { mutableStateOf(false) }
-    var deleteStep by rememberSaveable { mutableIntStateOf(0) }
+    var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
     var showFinalizeDialog by rememberSaveable { mutableStateOf(false) }
 
     val statusColor = when (tahun.status) {
@@ -159,7 +159,7 @@ fun TahunCard(
                                     R.string.common_padam(),
                                     color = MaterialTheme.colorScheme.error
                                 )
-                            }, onClick = { showMenu = false; deleteStep = 1 })
+                            }, onClick = { showMenu = false; showDeleteDialog = true })
                         }
 
                         TahunStatus.FINALIZED -> {
@@ -229,50 +229,31 @@ fun TahunCard(
         )
     }
 
-    if (deleteStep == 1) {
+    if (showDeleteDialog) {
         AlertDialog(
-            onDismissRequest = { deleteStep = 0 },
-            shape = MaterialTheme.shapes.extraLarge,
-            title = { Text(R.string.admin_tahun_padam_title(tahun.tahun), fontWeight = FontWeight.SemiBold) },
-            text = { Text(R.string.admin_tahun_padam_desc(tahun.tahun)) },
-            confirmButton = {
-                TextButton(
-                    onClick = { deleteStep = 2 },
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) { Text(R.string.admin_btn_teruskan()) }
-            },
-            dismissButton = {
-                TextButton(onClick = {
-                    deleteStep = 0
-                }) { Text(R.string.common_batal()) }
-            },
-        )
-    }
-
-    if (deleteStep == 2) {
-        AlertDialog(
-            onDismissRequest = { deleteStep = 0 },
+            onDismissRequest = { showDeleteDialog = false },
             shape = MaterialTheme.shapes.extraLarge,
             title = {
                 Text(
-                    R.string.admin_tahun_padam_final_title(),
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.error
+                    R.string.admin_tahun_padam_title(tahun.tahun),
+                    fontWeight = FontWeight.SemiBold,
                 )
             },
-            text = { Text(R.string.admin_tahun_padam_final_desc(tahun.tahun)) },
+            text = { Text(R.string.admin_tahun_padam_sementara_desc(tahun.tahun)) },
             confirmButton = {
                 Button(
                     onClick = {
-                        deleteStep = 0
+                        showDeleteDialog = false
                         onDelete()
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                ) { Text(R.string.admin_tahun_padam_final_btn()) }
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                    ),
+                ) { Text(R.string.admin_tahun_padam_sementara_btn()) }
             },
             dismissButton = {
                 TextButton(onClick = {
-                    deleteStep = 0
+                    showDeleteDialog = false
                 }) { Text(R.string.common_batal()) }
             },
         )

@@ -31,7 +31,8 @@ class MigrationManager(
         Migration(1, "v1_initial_schema.sql"),
         Migration(2, "v2_add_kategori_pengecualian.sql"),
         Migration(3, "v3_update_resit_for_pengecualian.sql"),
-        Migration(4, "v4_rename_pengecualian_to_rebat.sql")
+        Migration(4, "v4_rename_pengecualian_to_rebat.sql"),
+        Migration(5, "v5_add_deleted_at_tahun_taksiran.sql")
     )
 
     private val latestVersion: Int

@@ -4,25 +4,32 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.data.remote.enum.TahunStatus
+import com.zaie.cufukaifai.core.data.session.AppSession
 import com.zaie.cufukaifai.core.domain.model.TahunTaksiran
-import com.zaie.cufukaifai.ui.UiText
-import com.zaie.cufukaifai.ui.toUiText
 import com.zaie.cufukaifai.core.domain.model.utils.Resource
-import com.zaie.cufukaifai.core.domain.repository.KategoriPelepasanRepository
-import com.zaie.cufukaifai.core.domain.repository.KategoriRebatRepository
-import com.zaie.cufukaifai.core.domain.repository.ResitRepository
-import com.zaie.cufukaifai.core.domain.repository.SlipGajiRepository
 import com.zaie.cufukaifai.core.domain.repository.TahunTaksiranRepository
+import com.zaie.cufukaifai.core.domain.usecase.tahun.PadamKekalTahunUseCase
 import com.zaie.cufukaifai.core.model.CreateTahunRequest
 import com.zaie.cufukaifai.core.util.tarikhHariIni
-import kotlinx.coroutines.flow.*
+import com.zaie.cufukaifai.ui.UiText
+import com.zaie.cufukaifai.ui.toUiText
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
 
 data class UrusTahunUiState(
     val isLoading: Boolean = false,
     val tahunList: List<TahunTaksiran> = emptyList(),
+    val tahunDipadamList: List<TahunTaksiran> = emptyList(),
+    val isBaruDipadamExpanded: Boolean = false,
+    val sedangProsesId: String? = null,
     val error: UiText? = null,
+    val mesejMakluman: UiText? = null,
     val selectedYear: Int? = null,
     val availableYears: List<Int> = emptyList(),
     val formTahun: String = "",
@@ -39,10 +46,8 @@ data class UrusTahunUiState(
 @KoinViewModel
 class UrusTahunViewModel(
     private val repository: TahunTaksiranRepository,
-    private val kategoriRepo: KategoriPelepasanRepository,
-    private val rebatRepo: KategoriRebatRepository,
-    private val resitRepo: ResitRepository,
-    private val slipRepo: SlipGajiRepository,
+    private val padamKekalTahunUseCase: PadamKekalTahunUseCase,
+    private val appSession: AppSession,
 ) : ViewModel() {
 
     val uiState: StateFlow<UrusTahunUiState>
@@ -61,7 +66,12 @@ class UrusTahunViewModel(
 
     fun loadTahunList() {
         viewModelScope.launch {
-            repository.getTahunList()
+            combine(
+                repository.getTahunList(),
+                repository.getTahunDipadamList(),
+            ) { aktifRes, dipadamRes ->
+                Pair(aktifRes, dipadamRes)
+            }
                 .onStart {
                     uiState.update { it.copy(isLoading = true, error = null) }
                 }
@@ -74,15 +84,20 @@ class UrusTahunViewModel(
                         )
                     }
                 }
-                .collect { resource ->
-                    resource.fold(
-                        onSuccess = { list ->
-                            uiState.update { it.copy(isLoading = false, tahunList = list) }
-                        },
-                        onError = { error ->
-                            uiState.update { it.copy(isLoading = false, error = error.toUiText()) }
-                        }
-                    )
+                .collect { [aktifRes, dipadamRes] ->
+                    val sedangLoading = aktifRes is Resource.Loading || dipadamRes is Resource.Loading
+                    val ralat = (aktifRes as? Resource.Error)?.error
+                        ?: (dipadamRes as? Resource.Error)?.error
+
+                    uiState.update { state ->
+                        state.copy(
+                            isLoading = sedangLoading,
+                            tahunList = (aktifRes as? Resource.Success)?.data ?: state.tahunList,
+                            tahunDipadamList = (dipadamRes as? Resource.Success)?.data
+                                ?: state.tahunDipadamList,
+                            error = ralat?.toUiText() ?: state.error,
+                        )
+                    }
                 }
         }
     }
@@ -92,12 +107,6 @@ class UrusTahunViewModel(
         val tarikhMula = "$year-01-01"
         val tarikhAkhir = "$year-12-31"
         val expireYear = year + 7
-        val tarikhExpire =
-            "$expireYear-04-30" // Contoh: Deadline e-BE biasanya April tahun berikutnya+6?
-        // Tapi user minta 7 tahun selepas tahun dipilih. 
-        // "tarikh expire pulak buat dia 7 tahun selepas tahun yang dipilih"
-        // Jika pilih 2025, expire 2032. Biasanya 31 Disember atau 30 April.
-        // Saya buat 31 Disember mengikut kebiasaan rekod 7 tahun.
         val tarikhExpireFinal = "$expireYear-12-31"
 
         uiState.update {
@@ -199,33 +208,102 @@ class UrusTahunViewModel(
         }
     }
 
-    fun deleteTahun(id: String) {
+    fun softDeleteTahun(tahun: TahunTaksiran) {
+        if (uiState.value.sedangProsesId != null) return
         viewModelScope.launch {
-            val katRes = kategoriRepo.dapatkanMengikutTahun(id).first { it !is Resource.Loading }
-            val rebRes = rebatRepo.getKategoriRebat(id).first { it !is Resource.Loading }
-            val katIds = (katRes as? Resource.Success)?.data?.map { it.id }.orEmpty()
-            val rebIds = (rebRes as? Resource.Success)?.data?.map { it.id }.orEmpty()
-            val resitRes = resitRepo.dapatkanBagiKategoriDanRebat(katIds, rebIds)
-                .first { it !is Resource.Loading }
-            if (resitRes is Resource.Success) {
-                resitRes.data.mapNotNull { it.gambarUrl }.forEach { resitRepo.padamFail(it) }
-            }
-            val slipRes = slipRepo.dapatkanBagiTahun(id).first { it !is Resource.Loading }
-            if (slipRes is Resource.Success) {
-                slipRes.data.mapNotNull { it.dokumenUrl }.forEach { slipRepo.padamFail(it) }
-            }
-            val result = repository.deleteTahun(id)
+            uiState.update { it.copy(sedangProsesId = tahun.id, error = null) }
+            val result = repository.softDeleteTahun(tahun.id)
             result.fold(
-                onSuccess = {},
+                onSuccess = {
+                    if (appSession.tahunAktif.value?.id == tahun.id) {
+                        appSession.setTahunAktif(null)
+                    }
+                    uiState.update {
+                        it.copy(
+                            sedangProsesId = null,
+                            mesejMakluman = UiText.of(
+                                R.string.admin_tahun_dipadam_sementara_msg,
+                                tahun.tahun,
+                            ),
+                        )
+                    }
+                },
                 onError = { error ->
                     uiState.update {
-                        it.copy(error = error.toUiText())
+                        it.copy(
+                            sedangProsesId = null,
+                            error = error.toUiText(),
+                        )
                     }
-                }
+                },
             )
         }
     }
 
+    fun pulihkanTahun(tahun: TahunTaksiran) {
+        if (uiState.value.sedangProsesId != null) return
+        viewModelScope.launch {
+            uiState.update { it.copy(sedangProsesId = tahun.id, error = null) }
+            val result = repository.pulihkanTahun(tahun.id)
+            result.fold(
+                onSuccess = {
+                    uiState.update {
+                        it.copy(
+                            sedangProsesId = null,
+                            mesejMakluman = UiText.of(
+                                R.string.admin_tahun_dipulihkan_msg,
+                                tahun.tahun,
+                            ),
+                        )
+                    }
+                },
+                onError = { error ->
+                    uiState.update {
+                        it.copy(
+                            sedangProsesId = null,
+                            error = error.toUiText(),
+                        )
+                    }
+                },
+            )
+        }
+    }
+
+    fun padamKekalTahun(tahun: TahunTaksiran) {
+        if (uiState.value.sedangProsesId != null) return
+        viewModelScope.launch {
+            uiState.update { it.copy(sedangProsesId = tahun.id, error = null) }
+            val result = padamKekalTahunUseCase(tahun.id)
+            result.fold(
+                onSuccess = {
+                    uiState.update {
+                        it.copy(
+                            sedangProsesId = null,
+                            mesejMakluman = UiText.of(
+                                R.string.admin_tahun_dipadam_kekal_msg,
+                                tahun.tahun,
+                            ),
+                        )
+                    }
+                },
+                onError = { error ->
+                    uiState.update {
+                        it.copy(
+                            sedangProsesId = null,
+                            error = error.toUiText(),
+                        )
+                    }
+                },
+            )
+        }
+    }
+
+    fun toggleBaruDipadam() =
+        uiState.update { it.copy(isBaruDipadamExpanded = !it.isBaruDipadamExpanded) }
+
     fun dismissError() =
         uiState.update { it.copy(error = null) }
+
+    fun dismissMakluman() =
+        uiState.update { it.copy(mesejMakluman = null) }
 }
