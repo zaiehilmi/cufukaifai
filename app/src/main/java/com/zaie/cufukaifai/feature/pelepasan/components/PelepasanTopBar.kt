@@ -1,18 +1,24 @@
 package com.zaie.cufukaifai.feature.pelepasan.components
 
-import androidx.compose.animation.*
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -30,6 +36,8 @@ import com.zaie.cufukaifai.ui.icons.HeroiconsAdjustmentsHorizontal
 import com.zaie.cufukaifai.ui.icons.HeroiconsMagnifyingGlass
 import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.labelRes
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Preview(showBackground = true, showSystemUi = true)
@@ -59,90 +67,96 @@ fun PelepasanTopBar(
     modifier: Modifier = Modifier,
     scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
-    var searchActive by rememberSaveable { mutableStateOf(false) }
+    val searchBarState = rememberSearchBarState()
+    val textFieldState = rememberTextFieldState(initialText = uiState.query)
+    val currentQuery by rememberUpdatedState(uiState.query)
+    val coroutineScope = rememberCoroutineScope()
+    val searchBarColors = SearchBarDefaults.colors(
+        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+    )
+    val searchBarShape = RoundedCornerShape(32.dp)
 
-    val searchBarHorizontalPadding by animateDpAsState(
-        targetValue = if (searchActive) 0.dp else 20.dp,
-        label = "SearchBarHorizontalPadding"
-    )
-    val searchBarBottomPadding by animateDpAsState(
-        targetValue = if (searchActive) 0.dp else 8.dp,
-        label = "SearchBarBottomPadding"
-    )
-    val searchBarCornerRadius by animateDpAsState(
-        targetValue = if (searchActive) 0.dp else 32.dp,
-        label = "SearchBarCornerRadius"
-    )
+    LaunchedEffect(uiState.query) {
+        if (textFieldState.text.toString() != uiState.query) {
+            textFieldState.setTextAndPlaceCursorAtEnd(uiState.query)
+        }
+    }
+
+    LaunchedEffect(textFieldState) {
+        snapshotFlow { textFieldState.text.toString() }
+            .drop(1)
+            .collect { text ->
+                if (text != currentQuery) {
+                    onQueryChange(text)
+                }
+            }
+    }
+
+    val inputField = @Composable {
+        PelepasanSearchField(
+            textFieldState = textFieldState,
+            searchBarState = searchBarState,
+            onSearch = {
+                coroutineScope.launch { searchBarState.animateToCollapsed() }
+            },
+            onClear = {
+                textFieldState.clearText()
+                onQueryChange("")
+            },
+        )
+    }
 
     Column(
         modifier = modifier
             .fillMaxWidth()
             .statusBarsPadding()
     ) {
-        AnimatedVisibility(
-            visible = !searchActive,
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically()
-        ) {
-            PelepasanHeader(
-                tahun = uiState.tahun,
-                scrollBehavior = scrollBehavior,
-                onNavigateToUrusKategori = onNavigateToUrusKategori
-            )
-        }
+        PelepasanHeader(
+            tahun = uiState.tahun,
+            scrollBehavior = scrollBehavior,
+            onNavigateToUrusKategori = onNavigateToUrusKategori
+        )
 
         SearchBar(
+            state = searchBarState,
+            inputField = inputField,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = searchBarHorizontalPadding)
-                .padding(bottom = searchBarBottomPadding),
-            inputField = {
-                PelepasanSearchField(
-                    searchQuery = uiState.query,
-                    onQueryChange = onQueryChange,
-                    searchActive = searchActive,
-                    onSearchActiveChange = { searchActive = it }
-                )
-            },
-            expanded = searchActive,
-            onExpandedChange = { searchActive = it },
-            shape = RoundedCornerShape(searchBarCornerRadius),
-            colors = SearchBarDefaults.colors(
-                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            ),
-        ) {
-            PelepasanSearchContent(
-                searchQuery = uiState.query,
-                flatItems = uiState.semuaHasilCarian,
-                filteredRebat = uiState.filteredRebat,
-                onTapKategori = {
-                    onTapKategori(it)
-                    searchActive = false
-                },
-                onTapRebat = {
-                    onTapRebat(it)
-                    searchActive = false
-                }
-            )
-        }
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 8.dp),
+            shape = searchBarShape,
+            colors = searchBarColors,
+        )
 
-        val motionScheme = MaterialTheme.motionScheme
-        AnimatedVisibility(
-            visible = !searchActive,
-            enter = fadeIn(animationSpec = motionScheme.defaultEffectsSpec()) +
-                expandVertically(animationSpec = motionScheme.defaultSpatialSpec()),
-            exit = fadeOut(animationSpec = motionScheme.defaultEffectsSpec()) +
-                shrinkVertically(animationSpec = motionScheme.defaultSpatialSpec()),
-        ) {
-            PelepasanFooter(
-                kategoriSize = uiState.flatItems.size,
-                tidakBerkaitanSize = uiState.kategoriTidakBerkaitan.size,
-                sortOption = uiState.sortOption,
-                onSortOptionChange = onSortOptionChange
-            )
-        }
+        PelepasanFooter(
+            kategoriSize = uiState.flatItems.size,
+            tidakBerkaitanSize = uiState.kategoriTidakBerkaitan.size,
+            sortOption = uiState.sortOption,
+            onSortOptionChange = onSortOptionChange
+        )
 
         AppLinearWavyProgressIndicator(isLoading = uiState.isLoading)
+    }
+
+    ExpandedFullScreenSearchBar(
+        state = searchBarState,
+        inputField = inputField,
+        collapsedShape = searchBarShape,
+        colors = searchBarColors,
+    ) {
+        PelepasanSearchContent(
+            searchQuery = textFieldState.text.toString(),
+            flatItems = uiState.semuaHasilCarian,
+            filteredRebat = uiState.filteredRebat,
+            onTapKategori = {
+                onTapKategori(it)
+                coroutineScope.launch { searchBarState.animateToCollapsed() }
+            },
+            onTapRebat = {
+                onTapRebat(it)
+                coroutineScope.launch { searchBarState.animateToCollapsed() }
+            }
+        )
     }
 }
 
@@ -184,17 +198,15 @@ private fun PelepasanHeader(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PelepasanSearchField(
-    searchQuery: String,
-    onQueryChange: (String) -> Unit,
-    searchActive: Boolean,
-    onSearchActiveChange: (Boolean) -> Unit
+    textFieldState: TextFieldState,
+    searchBarState: SearchBarState,
+    onSearch: (String) -> Unit,
+    onClear: () -> Unit,
 ) {
     SearchBarDefaults.InputField(
-        query = searchQuery,
-        onQueryChange = onQueryChange,
-        onSearch = { onSearchActiveChange(false) },
-        expanded = searchActive,
-        onExpandedChange = onSearchActiveChange,
+        textFieldState = textFieldState,
+        searchBarState = searchBarState,
+        onSearch = onSearch,
         placeholder = {
             Text(
                 R.string.pelepasan_search_placeholder(),
@@ -209,8 +221,8 @@ private fun PelepasanSearchField(
             )
         },
         trailingIcon = {
-            if (searchQuery.isNotEmpty()) {
-                IconButton(onClick = { onQueryChange("") }) {
+            if (textFieldState.text.isNotEmpty()) {
+                IconButton(onClick = onClear) {
                     Icon(
                         imageVector = FeatherX,
                         contentDescription = R.string.pelepasan_cd_padam(),
