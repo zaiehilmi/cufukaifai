@@ -245,7 +245,7 @@
     <string name="profil_menu_resit">Arkib Resit</string>
     <string name="profil_menu_resit_desc">Senarai semua resit yang dimuat naik</string>
     <string name="profil_menu_tetapan">Tetapan</string>
-    <string name="profil_menu_tetapan_desc">Supabase, eksport rekod, admin</string>
+    <string name="profil_menu_tetapan_desc">Tema, bahasa, Supabase, eksport, admin</string>
     <string name="profil_tiada_tanggungan">Tiada tanggungan</string>
     <string name="profil_edit_tahun_nota">Profil disimpan berasingan bagi setiap tahun taksiran untuk ketepatan sejarah audit.</string>
     <string name="profil_edit_status_kahwin">Status Perkahwinan</string>
@@ -493,10 +493,38 @@
     <string name="resit_imbas_medan_nota">Nota</string>
     <string name="resit_ralat_tahun_belum_mula">Tahun taksiran belum bermula.</string>
     <string name="tetapan_section_aplikasi">Aplikasi</string>
+    <string name="tetapan_menu_tema">Tema</string>
+    <string name="tetapan_menu_tema_ringkasan">%1$s · %2$s</string>
+    <string name="tetapan_menu_bahasa">Bahasa</string>
+    <string name="tetapan_menu_bahasa_ikut_sistem">Ikut sistem · %1$s</string>
+    <string name="tetapan_bahasa_melayu">Bahasa Melayu</string>
+    <string name="tetapan_bahasa_english">English</string>
     <string name="tetapan_menu_tentang">Tentang Aplikasi</string>
     <string name="tetapan_menu_tentang_versi">Versi %1$s</string>
     <string name="tetapan_menu_tentang_kemaskini">Kemas kini tersedia</string>
     <string name="tetapan_menu_kemaskini_menyemak">Menyemak...</string>
+
+    <!-- Tetapan Tema -->
+    <string name="tema_title">Tema</string>
+    <string name="tema_section_pratonton">Pratonton</string>
+    <string name="tema_pratonton_badge_draf">Draf belum disimpan</string>
+    <string name="tema_pratonton_badge_aktif">Tema aktif</string>
+    <string name="tema_pratonton_label_taksiran">Anggaran Pelepasan 2027</string>
+    <string name="tema_pratonton_amaun">RM 14,250</string>
+    <string name="tema_pratonton_sub">68% daripada had dituntut</string>
+    <string name="tema_pratonton_chip_resit">+ Resit</string>
+    <string name="tema_section_mod">Mod Paparan</string>
+    <string name="tema_mod_sistem">Ikut Sistem</string>
+    <string name="tema_mod_cerah">Cerah</string>
+    <string name="tema_mod_gelap">Gelap</string>
+    <string name="tema_section_warna">Sumber Warna</string>
+    <string name="tema_warna_bulanan">Warna Bulanan</string>
+    <string name="tema_warna_bulanan_desc">Bertukar secara automatik mengikut suasana bulan di Malaysia</string>
+    <string name="tema_warna_dinamik">Warna Wallpaper</string>
+    <string name="tema_warna_dinamik_desc">Guna palet Material You daripada gambar latar peranti anda</string>
+    <string name="tema_warna_jenama">Jenama Cufukaifai</string>
+    <string name="tema_warna_jenama_desc">Palet hijau firus rasmi Cufukaifai yang tenang</string>
+    <string name="tema_btn_simpan">Simpan Tema</string>
 
     <!-- Tentang Aplikasi -->
     <string name="tentang_title">Tentang Aplikasi</string>

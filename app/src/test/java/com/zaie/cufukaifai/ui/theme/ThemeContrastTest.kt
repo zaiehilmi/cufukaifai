@@ -66,4 +66,33 @@ class ThemeContrastTest {
             }
         }
     }
+
+    @Test
+    fun paletJenamaLepasKontrasLightDanDark() {
+        for (isDark in listOf(false, true)) {
+            val scheme = skemaWarnaJenama(isDark)
+            val mode = if (isDark) "Dark" else "Light"
+
+            assertTrue(
+                "Jenama ($mode) onSurface vs surface",
+                contrastRatio(scheme.onSurface, scheme.surface) >= 4.5
+            )
+            assertTrue(
+                "Jenama ($mode) onPrimary vs primary",
+                contrastRatio(scheme.onPrimary, scheme.primary) >= 4.5
+            )
+            assertTrue(
+                "Jenama ($mode) onPrimaryContainer vs primaryContainer",
+                contrastRatio(scheme.onPrimaryContainer, scheme.primaryContainer) >= 4.5
+            )
+            assertTrue(
+                "Jenama ($mode) onSecondary vs secondary",
+                contrastRatio(scheme.onSecondary, scheme.secondary) >= 4.5
+            )
+            assertTrue(
+                "Jenama ($mode) onTertiary vs tertiary",
+                contrastRatio(scheme.onTertiary, scheme.tertiary) >= 4.5
+            )
+        }
+    }
 }

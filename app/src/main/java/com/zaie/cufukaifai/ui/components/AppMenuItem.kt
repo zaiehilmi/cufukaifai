@@ -24,6 +24,7 @@ fun AppMenuItem(
     index: Int = 0,
     count: Int = 1,
     tunjukBadge: Boolean = false,
+    trailingIcon: ImageVector = FeatherChevronRight,
 ) {
     SegmentedListItem(
         onClick = onPress,
@@ -55,7 +56,7 @@ fun AppMenuItem(
                     Badge()
                 }
                 Icon(
-                    imageVector = FeatherChevronRight,
+                    imageVector = trailingIcon,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                     modifier = Modifier.size(18.dp),

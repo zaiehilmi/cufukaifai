@@ -90,6 +90,9 @@ data class TambahResit(
 data object Tetapan : CufukaifaiNavKey
 
 @Serializable
+data object TetapanTema : CufukaifaiNavKey
+
+@Serializable
 data object TentangAplikasi : CufukaifaiNavKey
 
 @Serializable

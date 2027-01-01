@@ -245,7 +245,7 @@
     <string name="profil_menu_resit">Receipt Archive</string>
     <string name="profil_menu_resit_desc">List of all uploaded receipts</string>
     <string name="profil_menu_tetapan">Settings</string>
-    <string name="profil_menu_tetapan_desc">Supabase, export records, admin</string>
+    <string name="profil_menu_tetapan_desc">Theme, language, Supabase, export, admin</string>
     <string name="profil_tiada_tanggungan">No dependents</string>
     <string name="profil_edit_tahun_nota">Profile is saved separately for each assessment year for audit history accuracy.</string>
     <string name="profil_edit_status_kahwin">Marital Status</string>
@@ -493,10 +493,38 @@
     <string name="resit_imbas_medan_nota">Note</string>
     <string name="resit_ralat_tahun_belum_mula">Assessment year has not started yet.</string>
     <string name="tetapan_section_aplikasi">App</string>
+    <string name="tetapan_menu_tema">Theme</string>
+    <string name="tetapan_menu_tema_ringkasan">%1$s · %2$s</string>
+    <string name="tetapan_menu_bahasa">Language</string>
+    <string name="tetapan_menu_bahasa_ikut_sistem">System default · %1$s</string>
+    <string name="tetapan_bahasa_melayu">Bahasa Melayu</string>
+    <string name="tetapan_bahasa_english">English</string>
     <string name="tetapan_menu_tentang">About App</string>
     <string name="tetapan_menu_tentang_versi">Version %1$s</string>
     <string name="tetapan_menu_tentang_kemaskini">Update available</string>
     <string name="tetapan_menu_kemaskini_menyemak">Checking...</string>
+
+    <!-- Theme Settings -->
+    <string name="tema_title">Theme</string>
+    <string name="tema_section_pratonton">Preview</string>
+    <string name="tema_pratonton_badge_draf">Unsaved preview</string>
+    <string name="tema_pratonton_badge_aktif">Active theme</string>
+    <string name="tema_pratonton_label_taksiran">2027 Relief Summary</string>
+    <string name="tema_pratonton_amaun">RM 14,250</string>
+    <string name="tema_pratonton_sub">68% of relief limit claimed</string>
+    <string name="tema_pratonton_chip_resit">+ Receipt</string>
+    <string name="tema_section_mod">Appearance</string>
+    <string name="tema_mod_sistem">System</string>
+    <string name="tema_mod_cerah">Light</string>
+    <string name="tema_mod_gelap">Dark</string>
+    <string name="tema_section_warna">Color Source</string>
+    <string name="tema_warna_bulanan">Monthly Color</string>
+    <string name="tema_warna_bulanan_desc">Automatically shifts each month with Malaysian seasonal tones</string>
+    <string name="tema_warna_dinamik">Wallpaper Color</string>
+    <string name="tema_warna_dinamik_desc">Uses Material You palette from your device wallpaper</string>
+    <string name="tema_warna_jenama">Cufukaifai Brand</string>
+    <string name="tema_warna_jenama_desc">Cufukaifai\'s signature calm teal palette</string>
+    <string name="tema_btn_simpan">Save Theme</string>
 
     <!-- About App -->
     <string name="tentang_title">About App</string>

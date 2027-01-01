@@ -1,6 +1,11 @@
 package com.zaie.cufukaifai.ui.theme
 
 import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -9,12 +14,15 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
 import com.materialkolor.material3.rememberDynamicColorScheme
+import com.zaie.cufukaifai.core.model.enum.ModTema
+import com.zaie.cufukaifai.core.model.enum.SumberWarnaTema
 import java.time.LocalDate
 
 // ─────────────────────────────────────────────
@@ -145,33 +153,112 @@ fun seedColorUntukBulan(bulan: Int = LocalDate.now().monthValue): Color = when (
     else -> CufPrimary
 }
 
+internal fun skemaWarnaJenama(isDark: Boolean): ColorScheme =
+    if (isDark) DarkColorScheme else LightColorScheme
+
 @Composable
-fun CufukaifaiTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = false,
+fun skemaWarnaBagi(
+    sumberWarna: SumberWarnaTema,
+    darkTheme: Boolean,
     seedColor: Color = seedColorUntukBulan(),
-    content: @Composable () -> Unit,
-) {
-    val monthlyColorScheme = rememberDynamicColorScheme(
+): ColorScheme = when (sumberWarna) {
+    SumberWarnaTema.WARNA_BULANAN -> rememberDynamicColorScheme(
         seedColor = seedColor,
         isDark = darkTheme,
         style = PaletteStyle.TonalSpot,
         specVersion = ColorSpec.SpecVersion.SPEC_2021,
     )
 
-    val colorScheme: ColorScheme = if (dynamicColor) {
+    SumberWarnaTema.DINAMIK -> {
         val context = LocalContext.current
         if (darkTheme) dynamicDarkColorScheme(context)
         else dynamicLightColorScheme(context)
-    } else {
-        monthlyColorScheme
     }
 
+    SumberWarnaTema.JENAMA -> skemaWarnaJenama(darkTheme)
+}
+
+@Composable
+private fun animasikanSkemaWarna(
+    sasaran: ColorScheme,
+    aktif: Boolean,
+): ColorScheme {
+    if (!aktif || LocalInspectionMode.current) return sasaran
+
+    val spec = spring<Color>(stiffness = Spring.StiffnessMediumLow)
+    return sasaran.copy(
+        primary = animateColorAsState(sasaran.primary, spec, label = "primary").value,
+        onPrimary = animateColorAsState(sasaran.onPrimary, spec, label = "onPrimary").value,
+        primaryContainer = animateColorAsState(sasaran.primaryContainer, spec, label = "primaryContainer").value,
+        onPrimaryContainer = animateColorAsState(sasaran.onPrimaryContainer, spec, label = "onPrimaryContainer").value,
+        inversePrimary = animateColorAsState(sasaran.inversePrimary, spec, label = "inversePrimary").value,
+        secondary = animateColorAsState(sasaran.secondary, spec, label = "secondary").value,
+        onSecondary = animateColorAsState(sasaran.onSecondary, spec, label = "onSecondary").value,
+        secondaryContainer = animateColorAsState(sasaran.secondaryContainer, spec, label = "secondaryContainer").value,
+        onSecondaryContainer = animateColorAsState(sasaran.onSecondaryContainer, spec, label = "onSecondaryContainer").value,
+        tertiary = animateColorAsState(sasaran.tertiary, spec, label = "tertiary").value,
+        onTertiary = animateColorAsState(sasaran.onTertiary, spec, label = "onTertiary").value,
+        tertiaryContainer = animateColorAsState(sasaran.tertiaryContainer, spec, label = "tertiaryContainer").value,
+        onTertiaryContainer = animateColorAsState(sasaran.onTertiaryContainer, spec, label = "onTertiaryContainer").value,
+        background = animateColorAsState(sasaran.background, spec, label = "background").value,
+        onBackground = animateColorAsState(sasaran.onBackground, spec, label = "onBackground").value,
+        surface = animateColorAsState(sasaran.surface, spec, label = "surface").value,
+        onSurface = animateColorAsState(sasaran.onSurface, spec, label = "onSurface").value,
+        surfaceVariant = animateColorAsState(sasaran.surfaceVariant, spec, label = "surfaceVariant").value,
+        onSurfaceVariant = animateColorAsState(sasaran.onSurfaceVariant, spec, label = "onSurfaceVariant").value,
+        surfaceTint = animateColorAsState(sasaran.surfaceTint, spec, label = "surfaceTint").value,
+        inverseSurface = animateColorAsState(sasaran.inverseSurface, spec, label = "inverseSurface").value,
+        inverseOnSurface = animateColorAsState(sasaran.inverseOnSurface, spec, label = "inverseOnSurface").value,
+        error = animateColorAsState(sasaran.error, spec, label = "error").value,
+        onError = animateColorAsState(sasaran.onError, spec, label = "onError").value,
+        errorContainer = animateColorAsState(sasaran.errorContainer, spec, label = "errorContainer").value,
+        onErrorContainer = animateColorAsState(sasaran.onErrorContainer, spec, label = "onErrorContainer").value,
+        outline = animateColorAsState(sasaran.outline, spec, label = "outline").value,
+        outlineVariant = animateColorAsState(sasaran.outlineVariant, spec, label = "outlineVariant").value,
+        scrim = animateColorAsState(sasaran.scrim, spec, label = "scrim").value,
+        surfaceContainerLowest = animateColorAsState(sasaran.surfaceContainerLowest, spec, label = "surfaceContainerLowest").value,
+        surfaceContainerLow = animateColorAsState(sasaran.surfaceContainerLow, spec, label = "surfaceContainerLow").value,
+        surfaceContainer = animateColorAsState(sasaran.surfaceContainer, spec, label = "surfaceContainer").value,
+        surfaceContainerHigh = animateColorAsState(sasaran.surfaceContainerHigh, spec, label = "surfaceContainerHigh").value,
+        surfaceContainerHighest = animateColorAsState(sasaran.surfaceContainerHighest, spec, label = "surfaceContainerHighest").value,
+    )
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
+@Composable
+fun CufukaifaiTheme(
+    modTema: ModTema = ModTema.IKUT_SISTEM,
+    sumberWarna: SumberWarnaTema = SumberWarnaTema.WARNA_BULANAN,
+    darkTheme: Boolean = when (modTema) {
+        ModTema.IKUT_SISTEM -> isSystemInDarkTheme()
+        ModTema.CERAH -> false
+        ModTema.GELAP -> true
+    },
+    seedColor: Color = seedColorUntukBulan(),
+    animasiWarna: Boolean = true,
+    terapkanSystemBars: Boolean = true,
+    content: @Composable () -> Unit,
+) {
+    val skemaSasaran = skemaWarnaBagi(
+        sumberWarna = sumberWarna,
+        darkTheme = darkTheme,
+        seedColor = seedColor,
+    )
+    val colorScheme = animasikanSkemaWarna(
+        sasaran = skemaSasaran,
+        aktif = animasiWarna,
+    )
+
     val view = LocalView.current
-    if (!view.isInEditMode) {
+    if (!view.isInEditMode && terapkanSystemBars) {
         SideEffect {
-            val window = (view.context as Activity).window
-            val controller = WindowCompat.getInsetsController(window, view)
+            val activity = view.context.findActivity() ?: return@SideEffect
+            val controller = WindowCompat.getInsetsController(activity.window, view)
             controller.isAppearanceLightStatusBars = !darkTheme
             controller.isAppearanceLightNavigationBars = !darkTheme
         }

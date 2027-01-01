@@ -40,6 +40,7 @@ import com.zaie.cufukaifai.feature.tetapan.admin.AdminScreen
 import com.zaie.cufukaifai.feature.tetapan.admin.UrusKategoriScreen
 import com.zaie.cufukaifai.feature.tetapan.admin.UrusTahunScreen
 import com.zaie.cufukaifai.feature.tetapan.eksport.EksportScreen
+import com.zaie.cufukaifai.feature.tetapan.tema.TetapanTemaScreen
 import com.zaie.cufukaifai.feature.tetapan.tentang.TentangAplikasiScreen
 import com.zaie.cufukaifai.feature.tetapan.tetapanSupabase.TetapanSupabaseScreen
 import com.zaie.cufukaifai.feature.welcome.WelcomeScreen
@@ -321,7 +322,18 @@ fun CufukaifaiNavHost() {
                     onNavigateToSupabase = { backStack.add(SupabaseSetting) },
                     onNavigateToEksport = { backStack.add(EksportRekod) },
                     onNavigateToAdmin = { backStack.add(Admin) },
+                    onNavigateToTema = { backStack.add(TetapanTema) },
                     onNavigateToTentang = { backStack.add(TentangAplikasi) },
+                )
+            }
+
+            entry<TetapanTema> {
+                TetapanTemaScreen(
+                    onBack = {
+                        if (backStack.lastOrNull() is TetapanTema) {
+                            backStack.removeLastOrNull()
+                        }
+                    },
                 )
             }
 

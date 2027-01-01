@@ -9,7 +9,9 @@ import com.zaie.cufukaifai.core.domain.usecase.eksport.LabelEksport
 import com.zaie.cufukaifai.core.domain.usecase.pelepasan.JenisPelepasanDinamik
 import com.zaie.cufukaifai.core.domain.usecase.pelepasan.PelepasanDinamikFactory
 import com.zaie.cufukaifai.core.domain.usecase.pelepasan.SebabTidakBerkaitan
+import com.zaie.cufukaifai.core.model.enum.ModTema
 import com.zaie.cufukaifai.core.model.enum.PelepasanSortOption
+import com.zaie.cufukaifai.core.model.enum.SumberWarnaTema
 
 fun DataError.toUiText(): UiText = when (this) {
     is DataError.Network -> message.takeIf { it.isNotBlank() }?.let(UiText::Dynamic)
@@ -50,6 +52,27 @@ fun PelepasanSortOption.labelRes(): Int = when (this) {
     PelepasanSortOption.PERATUSAN_TINGGI -> R.string.sort_peratusan_tinggi
     PelepasanSortOption.PERATUSAN_RENDAH -> R.string.sort_peratusan_rendah
     PelepasanSortOption.NAMA_AZ -> R.string.sort_nama_az
+}
+
+@StringRes
+fun ModTema.labelRes(): Int = when (this) {
+    ModTema.IKUT_SISTEM -> R.string.tema_mod_sistem
+    ModTema.CERAH -> R.string.tema_mod_cerah
+    ModTema.GELAP -> R.string.tema_mod_gelap
+}
+
+@StringRes
+fun SumberWarnaTema.labelRes(): Int = when (this) {
+    SumberWarnaTema.WARNA_BULANAN -> R.string.tema_warna_bulanan
+    SumberWarnaTema.DINAMIK -> R.string.tema_warna_dinamik
+    SumberWarnaTema.JENAMA -> R.string.tema_warna_jenama
+}
+
+@StringRes
+fun SumberWarnaTema.deskripsiRes(): Int = when (this) {
+    SumberWarnaTema.WARNA_BULANAN -> R.string.tema_warna_bulanan_desc
+    SumberWarnaTema.DINAMIK -> R.string.tema_warna_dinamik_desc
+    SumberWarnaTema.JENAMA -> R.string.tema_warna_jenama_desc
 }
 
 @StringRes

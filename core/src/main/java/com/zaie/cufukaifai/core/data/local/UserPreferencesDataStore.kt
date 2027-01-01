@@ -10,7 +10,10 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.zaie.cufukaifai.core.domain.model.ProfilPengguna
+import com.zaie.cufukaifai.core.model.enum.ModTema
 import com.zaie.cufukaifai.core.model.enum.PelepasanSortOption
+import com.zaie.cufukaifai.core.model.enum.PilihanTema
+import com.zaie.cufukaifai.core.model.enum.SumberWarnaTema
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.encodeToString
@@ -33,6 +36,8 @@ class UserPreferencesDataStore(
         private val KEY_AKTIVITI_SUPABASE_TERAKHIR_MS = longPreferencesKey("aktiviti_supabase_terakhir_ms")
         private val KEY_TAG_KEMASKINI_DILIHAT = stringPreferencesKey("tag_kemaskini_dilihat")
         private val KEY_PANDUAN_MULA_DITUTUP = booleanPreferencesKey("panduan_mula_ditutup")
+        private val KEY_MOD_TEMA = stringPreferencesKey("mod_tema")
+        private val KEY_SUMBER_WARNA_TEMA = stringPreferencesKey("sumber_warna_tema")
 
         private fun profilKeyBagi(tahunId: String) =
             stringPreferencesKey("profil_pengguna_$tahunId")
@@ -140,6 +145,21 @@ class UserPreferencesDataStore(
     suspend fun simpanPanduanMulaDitutup(ditutup: Boolean) {
         context.userPrefsDataStore.edit { prefs ->
             prefs[KEY_PANDUAN_MULA_DITUTUP] = ditutup
+        }
+    }
+
+    val pilihanTema: Flow<PilihanTema> =
+        context.userPrefsDataStore.data.map { prefs ->
+            PilihanTema(
+                modTema = ModTema.dariNama(prefs[KEY_MOD_TEMA]),
+                sumberWarna = SumberWarnaTema.dariNama(prefs[KEY_SUMBER_WARNA_TEMA]),
+            )
+        }
+
+    suspend fun simpanPilihanTema(pilihan: PilihanTema) {
+        context.userPrefsDataStore.edit { prefs ->
+            prefs[KEY_MOD_TEMA] = pilihan.modTema.name
+            prefs[KEY_SUMBER_WARNA_TEMA] = pilihan.sumberWarna.name
         }
     }
 }

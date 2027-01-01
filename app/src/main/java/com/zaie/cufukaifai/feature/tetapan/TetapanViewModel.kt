@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zaie.cufukaifai.core.data.local.UserPreferencesDataStore
 import com.zaie.cufukaifai.core.data.remote.SupabaseClientManager
+import com.zaie.cufukaifai.core.model.enum.PilihanTema
 import com.zaie.cufukaifai.core.util.sekarang
 import com.zaie.cufukaifai.util.AppUpdateManager
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,6 +19,7 @@ import org.koin.core.annotation.KoinViewModel
 
 data class TetapanUiState(
     val peringatanPelepasanAktif: Boolean = false,
+    val pilihanTema: PilihanTema = PilihanTema(),
     val versiSemasa: String = "",
     val adaKemaskiniTersedia: Boolean = false,
     val adaDotKemaskini: Boolean = false,
@@ -38,6 +40,12 @@ class TetapanViewModel(
         userPreferencesDataStore.peringatanPelepasanAktif
             .onEach { aktif ->
                 uiState.update { it.copy(peringatanPelepasanAktif = aktif) }
+            }
+            .launchIn(viewModelScope)
+
+        userPreferencesDataStore.pilihanTema
+            .onEach { tema ->
+                uiState.update { it.copy(pilihanTema = tema) }
             }
             .launchIn(viewModelScope)
 
