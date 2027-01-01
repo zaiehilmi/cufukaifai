@@ -12,7 +12,7 @@ android {
 
     defaultConfig {
         applicationId = "com.zaie.cufukaifai"
-        minSdk = 33
+        minSdk = 34
         targetSdk = 37
         versionCode = project.findProperty("versionCode")?.toString()?.toInt() ?: 1
         versionName = project.findProperty("versionName")?.toString() ?: "1.0.0"
