@@ -30,6 +30,9 @@ dependencies:
     - git: diffusionstudio/lottie
       skills:
         - text-to-lottie
+    - git: kaankiziltug/logo-design-skill
+      skills:
+        - logo-design
   mcp:
     - name: supabase
       registry: false
