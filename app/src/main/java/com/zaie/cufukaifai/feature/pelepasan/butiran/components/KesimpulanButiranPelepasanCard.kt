@@ -19,6 +19,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.util.formatRM
+import com.zaie.cufukaifai.feature.pelepasan.components.PelepasanPenuhLottie
 import com.zaie.cufukaifai.ui.invoke
 import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 @Composable
@@ -32,6 +33,7 @@ fun KesimpulanButiranPelepasanCard(
 ) {
     val motionScheme = MaterialTheme.motionScheme
     val isHighUsage = peratusan >= 0.8f
+    val isFull = peratusan >= 1f
     val clampedProgress = peratusan.coerceIn(0f, 1f)
 
     val animatedProgress by animateFloatAsState(
@@ -77,45 +79,57 @@ fun KesimpulanButiranPelepasanCard(
         ) {
             // Peratusan hero — selari dengan kad hero Dashboard & Anggaran Cukai
             Row(
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(
-                    text = "${(peratusan * 100).toInt()}%",
-                    style = MaterialTheme.typography.displaySmall,
-                    fontWeight = FontWeight.Bold,
-                    color = contentColor,
-                )
-
-                if (isAutoClaim) {
-                    Surface(
-                        shape = MaterialTheme.shapes.extraLarge,
-                        color = accentColor,
-                        contentColor = if (isHighUsage) {
-                            MaterialTheme.colorScheme.onTertiary
-                        } else {
-                            MaterialTheme.colorScheme.onPrimary
-                        },
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Text(
-                            text = R.string.pelepasan_butiran_auto_claim(),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                            text = "${(peratusan * 100).toInt()}%",
+                            style = MaterialTheme.typography.displaySmall,
+                            fontWeight = FontWeight.Bold,
+                            color = contentColor,
                         )
+
+                        if (isAutoClaim) {
+                            Surface(
+                                shape = MaterialTheme.shapes.extraLarge,
+                                color = accentColor,
+                                contentColor = if (isHighUsage) {
+                                    MaterialTheme.colorScheme.onTertiary
+                                } else {
+                                    MaterialTheme.colorScheme.onPrimary
+                                },
+                            ) {
+                                Text(
+                                    text = R.string.pelepasan_butiran_auto_claim(),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                )
+                            }
+                        }
                     }
+
+                    Text(
+                        text = if (isAutoClaim) {
+                            R.string.pelepasan_butiran_auto_full()
+                        } else {
+                            R.string.pelepasan_butiran_used_of_limit()
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = contentColor.copy(alpha = 0.78f),
+                    )
+                }
+
+                if (isFull) {
+                    PelepasanPenuhLottie(modifier = Modifier.size(68.dp))
                 }
             }
-
-            Text(
-                text = if (isAutoClaim) {
-                    R.string.pelepasan_butiran_auto_full()
-                } else {
-                    R.string.pelepasan_butiran_used_of_limit()
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = contentColor.copy(alpha = 0.78f),
-            )
 
             Spacer(modifier = Modifier.height(14.dp))
 

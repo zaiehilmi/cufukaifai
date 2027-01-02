@@ -1,5 +1,6 @@
 package com.zaie.cufukaifai.feature.pelepasan.components
 
+import android.content.res.Configuration
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -179,6 +180,9 @@ private fun TopRow(
                     text = R.string.pelepasan_status_penuh(),
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
+                    leadingContent = {
+                        PelepasanPenuhLottie(modifier = Modifier.size(18.dp))
+                    },
                 )
 
                 isEmpty -> StatusBadge(
@@ -206,19 +210,31 @@ private fun StatusBadge(
     text: String,
     containerColor: Color,
     contentColor: Color,
+    leadingContent: (@Composable () -> Unit)? = null,
 ) {
     Box(
         modifier = Modifier
             .clip(MaterialTheme.shapes.extraLarge)
             .background(containerColor)
-            .padding(horizontal = 10.dp, vertical = 4.dp),
+            .padding(
+                start = if (leadingContent != null) 6.dp else 10.dp,
+                end = 10.dp,
+                top = 4.dp,
+                bottom = 4.dp,
+            ),
     ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = contentColor,
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            leadingContent?.invoke()
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = contentColor,
+            )
+        }
     }
 }
 
@@ -263,52 +279,55 @@ private fun BottomRow(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "Light", showBackground = true)
+@Preview(name = "Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun PreviewComponent() {
     CufukaifaiTheme {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            KesimpulanUtamaPelepasanCard(
-                item = PelepasanItemModel(
-                    id = "1",
-                    kod = "GAYA_HIDUP",
-                    nama = "Gaya Hidup, Sukan & Pembacaan",
-                    hadMaksimum = 2500.0,
-                    jumlahDiguna = 1250.0,
-                    isAutoClaim = false
-                ),
-                namaKumpulan = "Gaya Hidup",
-                onPress = {}
-            )
+        Surface {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                KesimpulanUtamaPelepasanCard(
+                    item = PelepasanItemModel(
+                        id = "1",
+                        kod = "GAYA_HIDUP",
+                        nama = "Gaya Hidup, Sukan & Pembacaan",
+                        hadMaksimum = 2500.0,
+                        jumlahDiguna = 1250.0,
+                        isAutoClaim = false
+                    ),
+                    namaKumpulan = "Gaya Hidup",
+                    onPress = {}
+                )
 
-            KesimpulanUtamaPelepasanCard(
-                item = PelepasanItemModel(
-                    id = "2",
-                    kod = "INDIVIDU",
-                    nama = "Individu & Saudara Tanggungan",
-                    hadMaksimum = 9000.0,
-                    jumlahDiguna = 9000.0,
-                    isAutoClaim = true
-                ),
-                namaKumpulan = "INDIVIDU",
-                onPress = {}
-            )
+                KesimpulanUtamaPelepasanCard(
+                    item = PelepasanItemModel(
+                        id = "2",
+                        kod = "INDIVIDU",
+                        nama = "Individu & Saudara Tanggungan",
+                        hadMaksimum = 9000.0,
+                        jumlahDiguna = 9000.0,
+                        isAutoClaim = true
+                    ),
+                    namaKumpulan = "INDIVIDU",
+                    onPress = {}
+                )
 
-            KesimpulanUtamaPelepasanCard(
-                item = PelepasanItemModel(
-                    id = "3",
-                    kod = "YURAN_BELAJAR",
-                    nama = "Yuran Belajar (Sendiri)",
-                    hadMaksimum = 7000.0,
-                    jumlahDiguna = 0.0,
-                    isAutoClaim = false
-                ),
-                namaKumpulan = "Pendidikan",
-                onPress = {}
-            )
+                KesimpulanUtamaPelepasanCard(
+                    item = PelepasanItemModel(
+                        id = "3",
+                        kod = "YURAN_BELAJAR",
+                        nama = "Yuran Belajar (Sendiri)",
+                        hadMaksimum = 7000.0,
+                        jumlahDiguna = 0.0,
+                        isAutoClaim = false
+                    ),
+                    namaKumpulan = "Pendidikan",
+                    onPress = {}
+                )
+            }
         }
     }
 }
