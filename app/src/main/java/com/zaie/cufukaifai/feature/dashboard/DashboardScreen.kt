@@ -1,10 +1,6 @@
 package com.zaie.cufukaifai.feature.dashboard
 
 import android.util.Log
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -74,41 +70,35 @@ fun DashboardScreen(
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize(),
-            contentPadding = PaddingValues(top = 16.dp),
+            contentPadding = PaddingValues(top = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             // ── Pemberitahuan banner ──
-            item {
-                AnimatedVisibility(
-                    modifier = Modifier.padding(horizontal = 20.dp),
-                    visible = uiState.unreadPemberitahuan != null,
-                    enter = fadeIn() + slideInVertically(),
-                    exit = fadeOut(),
-                ) {
-                    uiState.unreadPemberitahuan?.let { notif ->
-                        PemberitahuanBanner(
-                            title = notif.tajuk,
-                            subTitle = notif.subTajuk
-                                ?: (notif.kandungan.take(60) + if (notif.kandungan.length > 60) "..." else ""),
-                            onPress = {
-                                Log.i("DashboardScreen", "Buka pemberitahuan ${notif.id}")
-                                onNavigateToAcara(notif.id)
-                            },
-                            onDismiss = viewModel::dismissBanner,
-                        )
-                    }
+            uiState.unreadPemberitahuan?.let { notif ->
+                item(key = "pemberitahuan") {
+                    PemberitahuanBanner(
+                        modifier = Modifier
+                            .padding(horizontal = 20.dp)
+                            .animateItem(),
+                        title = notif.tajuk,
+                        subTitle = notif.subTajuk
+                            ?: (notif.kandungan.take(60) + if (notif.kandungan.length > 60) "..." else ""),
+                        onPress = {
+                            Log.i("DashboardScreen", "Buka pemberitahuan ${notif.id}")
+                            onNavigateToAcara(notif.id)
+                        },
+                        onDismiss = viewModel::dismissBanner,
+                    )
                 }
             }
 
             // ── Kad Langkah Mula (pengguna baharu) ──
-            item {
-                AnimatedVisibility(
-                    modifier = Modifier.padding(horizontal = 20.dp),
-                    visible = uiState.tunjukPanduanLangkahMula,
-                    enter = fadeIn() + slideInVertically(),
-                    exit = fadeOut(),
-                ) {
+            if (uiState.tunjukPanduanLangkahMula) {
+                item(key = "langkah_mula") {
                     PanduanLangkahMulaCard(
+                        modifier = Modifier
+                            .padding(horizontal = 20.dp)
+                            .animateItem(),
                         status = uiState.statusLangkahMula,
                         bolehRekodResit = uiState.tahunAktif?.belumBermula == false,
                         onPressTambahTahun = onUrusTahun,
@@ -128,9 +118,11 @@ fun DashboardScreen(
             }
 
             // ── Hero summary card ──
-            item {
+            item(key = "kesimpulan_pelepasan") {
                 KesimpulanPelepasanCard(
-                    modifier = Modifier.padding(horizontal = 20.dp),
+                    modifier = Modifier
+                        .padding(horizontal = 20.dp)
+                        .animateItem(),
                     jumlahDiguna = uiState.jumlahDigunaKeseluruhan,
                     hadMaksimum = uiState.hadMaksimumKeseluruhan,
                     jumlahRebat = uiState.jumlahRebatKeseluruhan,

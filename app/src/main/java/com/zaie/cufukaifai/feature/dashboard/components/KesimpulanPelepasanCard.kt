@@ -8,7 +8,11 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -23,6 +27,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.airbnb.lottie.LottieProperty
 import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieClipSpec
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.animateLottieCompositionAsState
@@ -80,14 +85,28 @@ fun KesimpulanPelepasanCard(
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val isInspectionMode = LocalInspectionMode.current
 
+    var masukSelesai by remember { mutableStateOf(false) }
     val peekComposition by rememberLottieComposition(
         LottieCompositionSpec.RawRes(R.raw.lottie_dashboard_peek_owl)
     )
-    val peekProgress by animateLottieCompositionAsState(
+    val clipSpec = remember(masukSelesai) {
+        if (masukSelesai) {
+            LottieClipSpec.Frame(min = 65, max = 284)
+        } else {
+            LottieClipSpec.Frame(min = 0, max = 65)
+        }
+    }
+    val peekState = animateLottieCompositionAsState(
         composition = peekComposition,
         isPlaying = !isInspectionMode,
-        iterations = LottieConstants.IterateForever,
+        clipSpec = clipSpec,
+        iterations = if (masukSelesai) LottieConstants.IterateForever else 1,
     )
+    LaunchedEffect(masukSelesai, peekState.isAtEnd) {
+        if (!masukSelesai && peekState.isAtEnd) {
+            masukSelesai = true
+        }
+    }
 
     val owlDepthColor = lerp(accentColor, Color.Black, 0.28f).toArgb()
     val owlSocketColor = lerp(accentColor, Color.Black, 0.34f).toArgb()
@@ -140,44 +159,43 @@ fun KesimpulanPelepasanCard(
         ),
     )
 
-    Box(modifier = modifier.fillMaxWidth()) {
-        LottieAnimation(
-            composition = peekComposition,
-            progress = { if (isInspectionMode) 0f else peekProgress },
-            dynamicProperties = owlDynamicProperties,
-            contentScale = ContentScale.Fit,
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(end = 26.dp)
-                .size(80.dp),
-        )
-
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 36.dp)
-                .animateContentSize(animationSpec = motionScheme.defaultSpatialSpec()),
-            colors = CardDefaults.cardColors(
-                containerColor = containerColor,
-                contentColor = contentColor,
-            ),
-            shape = MaterialTheme.shapes.extraLarge,
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(24.dp),
-        ) {
-            Text(
-                text = if (jumlahRebat > 0) {
-                    R.string.dashboard_jumlah_pelepasan_rebat()
-                } else {
-                    R.string.dashboard_jumlah_pelepasan()
-                },
-                style = MaterialTheme.typography.labelLarge,
-                color = contentColor.copy(alpha = 0.78f),
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .animateContentSize(animationSpec = motionScheme.defaultSpatialSpec()),
+        colors = CardDefaults.cardColors(
+            containerColor = containerColor,
+            contentColor = contentColor,
+        ),
+        shape = MaterialTheme.shapes.extraLarge,
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+    ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            LottieAnimation(
+                composition = peekComposition,
+                progress = { if (isInspectionMode) 1f else peekState.progress },
+                dynamicProperties = owlDynamicProperties,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(88.dp),
             )
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(24.dp),
+            ) {
+                Text(
+                    text = if (jumlahRebat > 0) {
+                        R.string.dashboard_jumlah_pelepasan_rebat()
+                    } else {
+                        R.string.dashboard_jumlah_pelepasan()
+                    },
+                    style = MaterialTheme.typography.labelLarge,
+                    color = contentColor.copy(alpha = 0.78f),
+                    modifier = Modifier.padding(end = 68.dp),
+                )
 
             Spacer(modifier = Modifier.height(8.dp))
 
