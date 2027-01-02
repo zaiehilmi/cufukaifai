@@ -41,7 +41,7 @@ fun AppEmptyState(
     title: String,
     modifier: Modifier = Modifier,
     description: String? = null,
-    @RawRes animationRes: Int = R.raw.lottie_empty_folder,
+    @RawRes animationRes: Int = R.raw.lottie_empty_owl,
     animationSize: Dp = 156.dp,
     playOnceOnVisible: Boolean = true,
 ) {
