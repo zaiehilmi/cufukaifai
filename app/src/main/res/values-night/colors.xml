@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="splash_bg">#0E1515</color>
+    <color name="splash_owl_body">#80D5D7</color>
+    <color name="splash_owl_eye">#FFFFFF</color>
+    <color name="splash_owl_accent">#004F51</color>
+    <color name="splash_owl_dark">#003738</color>
+</resources>

@@ -17,9 +17,6 @@
     <string name="nav_pelepasan">Pelepasan</string>
     <string name="nav_profil">Profil</string>
 
-    <!-- Splash -->
-    <string name="splash_tagline">Satu tempat khas untuk semua resit.</string>
-
     <!-- Notifikasi Sistem -->
     <string name="notif_channel_name">Pemberitahuan Sistem</string>
     <string name="notif_channel_desc">Notifikasi untuk pengumuman dan tarikh akhir penting.</string>

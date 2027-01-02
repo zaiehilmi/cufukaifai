@@ -2,6 +2,8 @@ package com.zaie.cufukaifai
 
 import android.app.Application
 import android.os.Bundle
+import android.view.View
+import android.view.ViewTreeObserver
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -26,11 +28,26 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        splashScreen.setOnExitAnimationListener { it.remove() }
+
+        var temaSedia = false
+        val contentView = findViewById<View>(android.R.id.content)
+        contentView.viewTreeObserver.addOnPreDrawListener(
+            object : ViewTreeObserver.OnPreDrawListener {
+                override fun onPreDraw(): Boolean {
+                    if (!temaSedia) return false
+                    contentView.viewTreeObserver.removeOnPreDrawListener(this)
+                    return true
+                }
+            }
+        )
+
         setContent {
             val pilihanTema by userPreferencesDataStore.pilihanTema.collectAsStateWithLifecycle(
                 initialValue = null
             )
             val temaSemasa = pilihanTema ?: return@setContent
+            temaSedia = true
             CufukaifaiTheme(
                 modTema = temaSemasa.modTema,
                 sumberWarna = temaSemasa.sumberWarna,

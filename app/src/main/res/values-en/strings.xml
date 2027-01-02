@@ -17,9 +17,6 @@
     <string name="nav_pelepasan">Reliefs</string>
     <string name="nav_profil">Profile</string>
 
-    <!-- Splash -->
-    <string name="splash_tagline">One dedicated place for all your receipts.</string>
-
     <!-- System Notifications -->
     <string name="notif_channel_name">System Notifications</string>
     <string name="notif_channel_desc">Notifications for important announcements and deadlines.</string>

@@ -7,4 +7,9 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="splash_bg">#F4FAFA</color>
+    <color name="splash_owl_body">#00696B</color>
+    <color name="splash_owl_eye">#9CF1F3</color>
+    <color name="splash_owl_accent">#9CF1F3</color>
+    <color name="splash_owl_dark">#002021</color>
 </resources>
