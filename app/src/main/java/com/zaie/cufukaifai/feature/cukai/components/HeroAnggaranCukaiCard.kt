@@ -1,6 +1,7 @@
 package com.zaie.cufukaifai.feature.cukai.components
 
 import android.content.res.Configuration
+import androidx.annotation.RawRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
@@ -133,10 +134,15 @@ fun HeroAnggaranCukaiCard(
                         color = contentColor.copy(alpha = 0.8f),
                     )
                 }
-                if (anggaran.statusBaki == StatusBakiCukai.PULANGAN) {
-                    Spacer(modifier = Modifier.width(8.dp))
-                    AnimasiPulanganCukai(modifier = Modifier.size(96.dp))
-                }
+                Spacer(modifier = Modifier.width(8.dp))
+                AnimasiStatusCukai(
+                    animationRes = when (anggaran.statusBaki) {
+                        StatusBakiCukai.PULANGAN -> R.raw.lottie_pulangan_cukai
+                        StatusBakiCukai.BAKI_BAYAR -> R.raw.lottie_baki_bayar
+                        StatusBakiCukai.SEIMBANG -> R.raw.lottie_seimbang
+                    },
+                    modifier = Modifier.size(96.dp),
+                )
             }
             Spacer(modifier = Modifier.height(14.dp))
             Row(
@@ -175,7 +181,6 @@ fun HeroAnggaranCukaiCard(
 
             AnimatedVisibility(visible = infoAktif != null) {
                 val aktif = infoAktif ?: return@AnimatedVisibility
-                Spacer(modifier = Modifier.height(12.dp))
                 InfoKadarBox(
                     infoAktif = aktif,
                     marginalInt = marginalInt,
@@ -183,6 +188,7 @@ fun HeroAnggaranCukaiCard(
                     cukaiBersihText = anggaran.cukaiBersih.formatRM(),
                     pendapatanTahunanText = anggaran.pendapatanTahunan.formatRM(),
                     contentColor = contentColor,
+                    modifier = Modifier.padding(top = 12.dp),
                 )
             }
         }
@@ -256,6 +262,7 @@ private fun InfoKadarBox(
     cukaiBersihText: String,
     pendapatanTahunanText: String,
     contentColor: Color,
+    modifier: Modifier = Modifier,
 ) {
     val [tajuk, maksud, kegunaan] = when (infoAktif) {
         InfoKadarCukai.MARGINAL -> Triple(
@@ -280,7 +287,7 @@ private fun InfoKadarBox(
     }
 
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         color = contentColor.copy(alpha = 0.12f),
         contentColor = contentColor,
@@ -310,11 +317,14 @@ private fun InfoKadarBox(
 }
 
 @Composable
-private fun AnimasiPulanganCukai(modifier: Modifier = Modifier) {
+private fun AnimasiStatusCukai(
+    @RawRes animationRes: Int,
+    modifier: Modifier = Modifier,
+) {
     val isInspectionMode = LocalInspectionMode.current
-    var sudahMain by rememberSaveable { mutableStateOf(false) }
+    var sudahMain by rememberSaveable(animationRes) { mutableStateOf(false) }
     val composition by rememberLottieComposition(
-        LottieCompositionSpec.RawRes(R.raw.lottie_pulangan_cukai)
+        LottieCompositionSpec.RawRes(animationRes)
     )
     val progress by animateLottieCompositionAsState(
         composition = composition,
