@@ -1,6 +1,13 @@
 package com.zaie.cufukaifai.feature.suaikenal
 
+import android.content.res.Configuration
+import androidx.annotation.RawRes
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -12,26 +19,30 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.animateLottieCompositionAsState
+import com.airbnb.lottie.compose.rememberLottieComposition
 import com.zaie.cufukaifai.R
+import com.zaie.cufukaifai.core.domain.model.ProfilPengguna
+import com.zaie.cufukaifai.core.domain.model.StatusPerkahwinan
+import com.zaie.cufukaifai.core.model.enum.ModTema
+import com.zaie.cufukaifai.core.model.enum.SumberWarnaTema
 import com.zaie.cufukaifai.feature.suaikenal.components.SlipGajiSheet
 import com.zaie.cufukaifai.feature.suaikenal.components.steps.OkuStep
 import com.zaie.cufukaifai.feature.suaikenal.components.steps.StatusPerkahwinanStep
 import com.zaie.cufukaifai.feature.suaikenal.components.steps.TanggunganAnakStep
 import com.zaie.cufukaifai.ui.icons.FeatherChevronLeft
 import com.zaie.cufukaifai.ui.invoke
+import com.zaie.cufukaifai.ui.theme.CufukaifaiTheme
 import org.koin.androidx.compose.koinViewModel
 
-@Preview
-@Composable
-private fun Lala() {
-    SuaiKenalScreen(
-        onOnboardingComplete = {},
-        onNavigateToUploadSlip = {}
-    )
-}
 @Composable
 fun SuaiKenalScreen(
     onOnboardingComplete: () -> Unit,
@@ -39,12 +50,42 @@ fun SuaiKenalScreen(
     viewModel: SuaiKenalViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val colorScheme = MaterialTheme.colorScheme
-    val motionScheme = MaterialTheme.motionScheme
 
     LaunchedEffect(uiState.isComplete) {
         if (uiState.isComplete) onOnboardingComplete()
     }
+
+    SuaiKenalContent(
+        uiState = uiState,
+        onPressBack = viewModel::previousStep,
+        onSelectMaritalStatus = viewModel::setMaritalStatus,
+        onChildCountChange = viewModel::setChildCount,
+        onSelectOku = viewModel::setOku,
+        onPressNext = viewModel::nextStep,
+        onUploadSlip = {
+            viewModel.simpanProfilOnboarding()
+            viewModel.dismissSalarySlipSheet()
+            onNavigateToUploadSlip()
+        },
+        onSkipSlip = viewModel::skipSalarySlip,
+        onDismissSlipSheet = viewModel::dismissSalarySlipSheet,
+    )
+}
+
+@Composable
+internal fun SuaiKenalContent(
+    uiState: OnboardingUiState,
+    onPressBack: () -> Unit,
+    onSelectMaritalStatus: (StatusPerkahwinan) -> Unit,
+    onChildCountChange: (Int) -> Unit,
+    onSelectOku: (Boolean) -> Unit,
+    onPressNext: () -> Unit,
+    onUploadSlip: () -> Unit,
+    onSkipSlip: () -> Unit,
+    onDismissSlipSheet: () -> Unit,
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    val motionScheme = MaterialTheme.motionScheme
 
     val [targetBg, targetContent] = when (uiState.step) {
         OnboardingStep.MARITAL_STATUS -> colorScheme.primary to colorScheme.onPrimary
@@ -63,6 +104,13 @@ fun SuaiKenalScreen(
         animationSpec = motionScheme.slowEffectsSpec(),
         label = "contentColorAnim",
     )
+
+    @RawRes val stepLottieRes = when (uiState.step) {
+        OnboardingStep.MARITAL_STATUS -> R.raw.lottie_suaikenal_kahwin
+        OnboardingStep.CHILDREN -> R.raw.lottie_suaikenal_anak
+        OnboardingStep.OKU -> R.raw.lottie_suaikenal_oku
+        OnboardingStep.SALARY_SLIP -> null
+    }
 
     CompositionLocalProvider(LocalContentColor provides contentColor) {
         Box(
@@ -86,7 +134,7 @@ fun SuaiKenalScreen(
                 ) {
                     if (uiState.step != OnboardingStep.MARITAL_STATUS) {
                         IconButton(
-                            onClick = viewModel::previousStep,
+                            onClick = onPressBack,
                             shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(
@@ -136,17 +184,17 @@ fun SuaiKenalScreen(
                 when (uiState.step) {
                     OnboardingStep.MARITAL_STATUS -> StatusPerkahwinanStep(
                         selected = uiState.profile.statusPerkahwinan,
-                        onSelect = viewModel::setMaritalStatus,
+                        onSelect = onSelectMaritalStatus,
                     )
 
                     OnboardingStep.CHILDREN -> TanggunganAnakStep(
                         childCount = uiState.profile.bilanganAnak,
-                        onCountChange = viewModel::setChildCount,
+                        onCountChange = onChildCountChange,
                     )
 
                     OnboardingStep.OKU -> OkuStep(
                         isOku = uiState.profile.isOku,
-                        onSelect = viewModel::setOku,
+                        onSelect = onSelectOku,
                     )
 
                     OnboardingStep.SALARY_SLIP -> {
@@ -154,12 +202,33 @@ fun SuaiKenalScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.weight(1f))
+                // Clay-3D step illustration
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    AnimatedContent(
+                        targetState = stepLottieRes,
+                        transitionSpec = {
+                            (fadeIn(motionScheme.defaultEffectsSpec()) +
+                                scaleIn(initialScale = 0.9f, animationSpec = motionScheme.defaultSpatialSpec()))
+                                .togetherWith(fadeOut(motionScheme.fastEffectsSpec()))
+                        },
+                        label = "stepLottieAnim",
+                    ) { animRes ->
+                        if (animRes != null) {
+                            StepLottieHero(animationRes = animRes)
+                        }
+                    }
+                }
 
                 // Next button
                 if (uiState.step != OnboardingStep.SALARY_SLIP) {
                     Button(
-                        onClick = viewModel::nextStep,
+                        onClick = onPressNext,
                         shapes = ButtonDefaults.shapes(),
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(
@@ -179,15 +248,103 @@ fun SuaiKenalScreen(
             // Bottom sheet
             if (uiState.showSalarySlipSheet) {
                 SlipGajiSheet(
-                    onUploadNow = {
-                        viewModel.simpanProfilOnboarding()
-                        viewModel.dismissSalarySlipSheet()
-                        onNavigateToUploadSlip()
-                    },
-                    onSkip = viewModel::skipSalarySlip,
-                    onDismiss = viewModel::dismissSalarySlipSheet,
+                    onUploadNow = onUploadSlip,
+                    onSkip = onSkipSlip,
+                    onDismiss = onDismissSlipSheet,
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun StepLottieHero(
+    @RawRes animationRes: Int,
+    modifier: Modifier = Modifier,
+) {
+    val isInspectionMode = LocalInspectionMode.current
+    val composition by rememberLottieComposition(
+        LottieCompositionSpec.RawRes(animationRes)
+    )
+    val progress by animateLottieCompositionAsState(
+        composition = composition,
+        isPlaying = !isInspectionMode,
+        iterations = LottieConstants.IterateForever,
+    )
+
+    LottieAnimation(
+        composition = composition,
+        progress = { if (isInspectionMode) 0f else progress },
+        contentScale = ContentScale.Fit,
+        modifier = modifier
+            .sizeIn(maxWidth = 176.dp, maxHeight = 176.dp)
+            .fillMaxSize(),
+    )
+}
+
+@Preview(name = "Langkah 1 Kahwin - Light", showBackground = true, heightDp = 760)
+@Preview(name = "Langkah 1 Kahwin - Dark", showBackground = true, heightDp = 760, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun SuaiKenalKahwinPreview() {
+    CufukaifaiTheme(
+        modTema = ModTema.IKUT_SISTEM,
+        sumberWarna = SumberWarnaTema.JENAMA,
+    ) {
+        SuaiKenalContent(
+            uiState = OnboardingUiState(step = OnboardingStep.MARITAL_STATUS),
+            onPressBack = {},
+            onSelectMaritalStatus = {},
+            onChildCountChange = {},
+            onSelectOku = {},
+            onPressNext = {},
+            onUploadSlip = {},
+            onSkipSlip = {},
+            onDismissSlipSheet = {},
+        )
+    }
+}
+
+@Preview(name = "Langkah 2 Anak - Light", showBackground = true, heightDp = 760)
+@Composable
+private fun SuaiKenalAnakPreview() {
+    CufukaifaiTheme(
+        modTema = ModTema.CERAH,
+        sumberWarna = SumberWarnaTema.JENAMA,
+    ) {
+        SuaiKenalContent(
+            uiState = OnboardingUiState(
+                step = OnboardingStep.CHILDREN,
+                profile = ProfilPengguna(bilanganAnak = 2),
+            ),
+            onPressBack = {},
+            onSelectMaritalStatus = {},
+            onChildCountChange = {},
+            onSelectOku = {},
+            onPressNext = {},
+            onUploadSlip = {},
+            onSkipSlip = {},
+            onDismissSlipSheet = {},
+        )
+    }
+}
+
+@Preview(name = "Langkah 3 OKU - Light", showBackground = true, heightDp = 760)
+@Composable
+private fun SuaiKenalOkuPreview() {
+    CufukaifaiTheme(
+        modTema = ModTema.CERAH,
+        sumberWarna = SumberWarnaTema.JENAMA,
+    ) {
+        SuaiKenalContent(
+            uiState = OnboardingUiState(step = OnboardingStep.OKU),
+            onPressBack = {},
+            onSelectMaritalStatus = {},
+            onChildCountChange = {},
+            onSelectOku = {},
+            onPressNext = {},
+            onUploadSlip = {},
+            onSkipSlip = {},
+            onDismissSlipSheet = {},
+        )
     }
 }
