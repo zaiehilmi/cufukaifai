@@ -55,7 +55,7 @@
     <!-- Welcome -->
     <string name="welcome_hero_title_1">Taxes</string>
     <string name="welcome_hero_title_2">\nMade\nEasy.</string>
-    <string name="welcome_hero_desc_1">No need for plastic\nto store receipts.</string>
+    <string name="welcome_hero_desc_1">One dedicated place\nfor all your receipts.</string>
     <string name="welcome_hero_desc_2">All your LHDN reliefs, neatly organized in your pocket.</string>
     <string name="welcome_btn_start">Get Started</string>
     <string name="welcome_btn_login">Log In</string>
