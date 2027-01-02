@@ -16,14 +16,22 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.animateLottieCompositionAsState
+import com.airbnb.lottie.compose.rememberLottieComposition
+import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.R.string.*
 import com.zaie.cufukaifai.feature.auth.components.KadBantuanSetupSupabase
 import com.zaie.cufukaifai.feature.auth.components.PanduanSupabaseSheet
@@ -120,6 +128,15 @@ internal fun LoginContent(
 ) {
     val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val anonKeyState = rememberTextFieldState(initialText = uiState.anonKey)
+    val isInspectionMode = LocalInspectionMode.current
+    val vaultComposition by rememberLottieComposition(
+        LottieCompositionSpec.RawRes(R.raw.lottie_supabase_vault)
+    )
+    val vaultProgress by animateLottieCompositionAsState(
+        composition = vaultComposition,
+        isPlaying = !isInspectionMode,
+        iterations = 1,
+    )
 
     LaunchedEffect(anonKeyState) {
         snapshotFlow { anonKeyState.text.toString() }
@@ -166,7 +183,18 @@ internal fun LoginContent(
                     bottom = innerPadding.calculateBottomPadding() + 24.dp,
                 ),
         ) {
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(8.dp))
+
+            LottieAnimation(
+                composition = vaultComposition,
+                progress = { if (isInspectionMode) 1f else vaultProgress },
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .size(136.dp)
+                    .align(Alignment.CenterHorizontally),
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
 
             Text(
                 text = login_title(),
