@@ -47,7 +47,7 @@ object SystemNotificationHelper {
         )
 
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher_monochrome)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(tajuk)
             .setContentText(kandungan)
             .setStyle(NotificationCompat.BigTextStyle().bigText(kandungan))
