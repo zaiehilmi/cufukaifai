@@ -13,9 +13,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.airbnb.lottie.LottieProperty
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.animateLottieCompositionAsState
+import com.airbnb.lottie.compose.rememberLottieComposition
+import com.airbnb.lottie.compose.rememberLottieDynamicProperties
+import com.airbnb.lottie.compose.rememberLottieDynamicProperty
 import com.zaie.cufukaifai.R
 import com.zaie.cufukaifai.core.util.formatPeratus
 import com.zaie.cufukaifai.core.util.formatRM
@@ -64,18 +77,93 @@ fun KesimpulanPelepasanCard(
     }
 
     val totalDeduction = jumlahDiguna + jumlahRebat
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val isInspectionMode = LocalInspectionMode.current
 
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .animateContentSize(animationSpec = motionScheme.defaultSpatialSpec()),
-        colors = CardDefaults.cardColors(
-            containerColor = containerColor,
-            contentColor = contentColor,
+    val peekComposition by rememberLottieComposition(
+        LottieCompositionSpec.RawRes(R.raw.lottie_dashboard_peek_owl)
+    )
+    val peekProgress by animateLottieCompositionAsState(
+        composition = peekComposition,
+        isPlaying = !isInspectionMode,
+        iterations = LottieConstants.IterateForever,
+    )
+
+    val owlDepthColor = lerp(accentColor, Color.Black, 0.28f).toArgb()
+    val owlSocketColor = lerp(accentColor, Color.Black, 0.34f).toArgb()
+    val owlDarkColor = (if (isDark) MaterialTheme.colorScheme.onPrimary else contentColor).toArgb()
+    val owlDynamicProperties = rememberLottieDynamicProperties(
+        rememberLottieDynamicProperty(
+            property = LottieProperty.COLOR,
+            value = accentColor.toArgb(),
+            keyPath = arrayOf("OwlBody", "**"),
         ),
-        shape = MaterialTheme.shapes.extraLarge,
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-    ) {
+        rememberLottieDynamicProperty(
+            property = LottieProperty.COLOR,
+            value = owlDepthColor,
+            keyPath = arrayOf("OwlDepth", "**"),
+        ),
+        rememberLottieDynamicProperty(
+            property = LottieProperty.COLOR,
+            value = owlSocketColor,
+            keyPath = arrayOf("EyeSocketLeft", "**"),
+        ),
+        rememberLottieDynamicProperty(
+            property = LottieProperty.COLOR,
+            value = owlSocketColor,
+            keyPath = arrayOf("EyeSocketRight", "**"),
+        ),
+        rememberLottieDynamicProperty(
+            property = LottieProperty.COLOR,
+            value = Color.White.toArgb(),
+            keyPath = arrayOf("EyeLeft", "**"),
+        ),
+        rememberLottieDynamicProperty(
+            property = LottieProperty.COLOR,
+            value = Color.White.toArgb(),
+            keyPath = arrayOf("EyeRight", "**"),
+        ),
+        rememberLottieDynamicProperty(
+            property = LottieProperty.COLOR,
+            value = owlDarkColor,
+            keyPath = arrayOf("PupilLeft", "**"),
+        ),
+        rememberLottieDynamicProperty(
+            property = LottieProperty.COLOR,
+            value = owlDarkColor,
+            keyPath = arrayOf("PupilRight", "**"),
+        ),
+        rememberLottieDynamicProperty(
+            property = LottieProperty.COLOR,
+            value = owlDarkColor,
+            keyPath = arrayOf("Beak", "**"),
+        ),
+    )
+
+    Box(modifier = modifier.fillMaxWidth()) {
+        LottieAnimation(
+            composition = peekComposition,
+            progress = { if (isInspectionMode) 0f else peekProgress },
+            dynamicProperties = owlDynamicProperties,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(end = 26.dp)
+                .size(80.dp),
+        )
+
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 36.dp)
+                .animateContentSize(animationSpec = motionScheme.defaultSpatialSpec()),
+            colors = CardDefaults.cardColors(
+                containerColor = containerColor,
+                contentColor = contentColor,
+            ),
+            shape = MaterialTheme.shapes.extraLarge,
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -180,6 +268,7 @@ fun KesimpulanPelepasanCard(
                 Spacer(modifier = Modifier.height(14.dp))
                 RebatRingkasanStrip(jumlahRebat = jumlahRebat)
             }
+        }
         }
     }
 }
